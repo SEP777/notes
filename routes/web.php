@@ -19,7 +19,8 @@ Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('not
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('galaxie', GalaxyController::class)->name('galaxy');
     Route::get('fernsteuerung', [RemoteController::class, 'poll'])->middleware('throttle:90,1')->name('remote.poll');
-    Route::post('sprachbefehl', [RemoteController::class, 'voice'])->middleware('throttle:30,1')->name('remote.voice');
+    Route::post('sprachbefehl', [RemoteController::class, 'voice'])->middleware('throttle:60,1')->name('remote.voice');
+    Route::post('sprachbefehl/ausfuehren', [RemoteController::class, 'perform'])->middleware('throttle:30,1')->name('remote.perform');
     Route::get('anleitung', [HelpController::class, 'index'])->name('help.index');
     Route::get('anleitung/{chapter}', [HelpController::class, 'show'])->where('chapter', '[a-z-]+')->name('help.show');
 });

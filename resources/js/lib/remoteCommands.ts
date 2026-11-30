@@ -12,13 +12,41 @@ import { index as notesIndex, show as showNote } from '@/routes/notes';
  */
 export type AppCommand = {
     id?: number;
-    action: 'open' | 'show' | 'search' | 'view' | 'back' | 'stop' | 'changed';
+    action:
+        | 'open'
+        | 'show'
+        | 'search'
+        | 'view'
+        | 'back'
+        | 'stop'
+        | 'append'
+        | 'changed';
     type: 'note' | 'folder' | 'board' | 'galaxy' | 'home' | null;
     target_id: number | null;
     text: string | null;
 };
 
 type Handler = (command: AppCommand) => boolean;
+
+/** What the user is looking at – voice commands like „diese Notiz“ refer to it. */
+export type ViewContext = { folder_id: number | null; note_id: number | null };
+
+let contextProvider: (() => ViewContext) | null = null;
+
+/** Pages tell the voice input what is open. Returns the unregister function. */
+export function provideViewContext(provider: () => ViewContext): () => void {
+    contextProvider = provider;
+
+    return () => {
+        if (contextProvider === provider) {
+            contextProvider = null;
+        }
+    };
+}
+
+export function viewContext(): ViewContext {
+    return contextProvider?.() ?? { folder_id: null, note_id: null };
+}
 
 const handlers: Handler[] = [];
 
@@ -47,7 +75,11 @@ export function runCommand(command: AppCommand): boolean {
         // Only pages that registered a handler react (lists reload, the editor asks).
         return true;
     }
-    if (command.action === 'view' || command.action === 'stop') {
+    if (
+        command.action === 'view' ||
+        command.action === 'stop' ||
+        command.action === 'append'
+    ) {
         return false;
     }
     if (command.action === 'back') {

@@ -34,7 +34,7 @@ import { formatLongDate } from '@/lib/date';
 import { sendJson } from '@/lib/http';
 import { editorText, noteExtensions } from '@/lib/noteEditor';
 import { cleanTitle, firstLine } from '@/lib/noteTitle';
-import { onAppCommand } from '@/lib/remoteCommands';
+import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
 import { show as showFolder } from '@/routes/folders';
 import { destroy, index as notesIndex, update } from '@/routes/notes';
 import type { FolderRef, NoteDetail } from '@/types';
@@ -239,8 +239,37 @@ const editor = useEditor({
 
 onBeforeUnmount(() => editor.value?.destroy());
 
-// Claude changed or deleted this note through the connector.
+// Voice: „diese Notiz“ means this one; „Schreib dazu …“ appends here.
+onBeforeUnmount(
+    provideViewContext(() => ({
+        folder_id: props.note.folder_id,
+        note_id: props.note.id,
+    })),
+);
+
+// Claude (or a voice command) changed or deleted this note, or dictates text.
 const stopCommands = onAppCommand((command) => {
+    if (
+        command.action === 'append' &&
+        command.target_id === props.note.id &&
+        editor.value
+    ) {
+        const lines = (command.text ?? '').split(/\n/);
+        const end = editor.value.state.doc.content.size;
+        editor.value
+            .chain()
+            .insertContentAt(
+                end,
+                lines.map((line) => ({
+                    type: 'paragraph',
+                    content: line ? [{ type: 'text', text: line }] : [],
+                })),
+            )
+            .focus('end')
+            .run();
+
+        return true;
+    }
     if (
         command.action !== 'changed' ||
         command.type !== 'note' ||

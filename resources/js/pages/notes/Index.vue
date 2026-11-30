@@ -36,7 +36,7 @@ import TransferController from '@/actions/App/Http/Controllers/Transfer/Transfer
 import { Spinner } from '@/components/ui/spinner';
 import { vDragMove } from '@/lib/dragMove';
 import { folderDropBlockers } from '@/lib/folders';
-import { onAppCommand } from '@/lib/remoteCommands';
+import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
 import { destroy as destroyFolder, show as showFolder } from '@/routes/folders';
 import { index as notesIndex, store as storeNote } from '@/routes/notes';
 import type {
@@ -55,11 +55,32 @@ const props = defineProps<{
     search: string | null;
 }>();
 
-// Claude changed notes or folders: show the new state.
+// Voice: „dieser Ordner“, „Neue Notiz …“ refer to the open folder.
+onBeforeUnmount(
+    provideViewContext(() => ({
+        folder_id: props.folder?.id ?? null,
+        note_id: null,
+    })),
+);
+
+// Claude or a voice command changed notes or folders: show the new state.
 onBeforeUnmount(
     onAppCommand((command) => {
         if (command.action !== 'changed') {
             return false;
+        }
+        if (
+            command.text === 'deleted' &&
+            command.type === 'folder' &&
+            props.folder?.id === command.target_id
+        ) {
+            router.visit(
+                props.folder.parent_id
+                    ? showFolder(props.folder.parent_id)
+                    : notesIndex(),
+            );
+
+            return true;
         }
         router.reload({ preserveScroll: true } as never);
 

@@ -180,3 +180,14 @@ export function buildLayout(
         radius: Math.max(RING_GAP * 1.5, (maxDepth + 0.6) * RING_GAP),
     };
 }
+
+/**
+ * Camera and toggles of the last galaxy view, so it can be rebuilt after a
+ * change (new folder, deleted note …) without jumping back to the overview.
+ */
+export const savedGalaxyView: {
+    position: Vec3 | null;
+    target: Vec3 | null;
+    autoRotate: boolean;
+    showLinks: boolean;
+} = { position: null, target: null, autoRotate: true, showLinks: true };

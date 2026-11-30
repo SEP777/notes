@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Remote\ParseVoiceCommand;
+use App\Actions\Remote\PerformVoiceAction;
 use App\Actions\Remote\RemoteControl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,8 +26,21 @@ class RemoteController extends Controller
 
     public function voice(Request $request, ParseVoiceCommand $parser): JsonResponse
     {
-        $data = $request->validate(['text' => ['required', 'string', 'max:300']], [], ['text' => 'Befehl']);
+        $data = $request->validate([
+            'text' => ['required', 'string', 'max:2000'],
+            'context.folder_id' => ['nullable', 'integer'],
+            'context.note_id' => ['nullable', 'integer'],
+        ], [], ['text' => 'Befehl']);
 
-        return response()->json($parser->handle($request->user(), $data['text']));
+        return response()->json($parser->handle($request->user(), $data['text'], [
+            'folder_id' => $data['context']['folder_id'] ?? null,
+            'note_id' => $data['context']['note_id'] ?? null,
+        ]));
+    }
+
+    /** Carries out a change from a voice command (create, delete, rename, move). */
+    public function perform(Request $request, PerformVoiceAction $action): JsonResponse
+    {
+        return response()->json($action->handle($request->user(), (array) $request->input('perform', [])));
     }
 }

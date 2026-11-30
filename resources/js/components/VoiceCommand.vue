@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { sendJson } from '@/lib/http';
-import { runCommand } from '@/lib/remoteCommands';
+import { runCommand, viewContext } from '@/lib/remoteCommands';
 import type { AppCommand } from '@/lib/remoteCommands';
-import { voice } from '@/routes/remote';
+import { perform as performRoute, voice } from '@/routes/remote';
 
 /**
  * Spoken (or typed) commands: „Öffne Notiz Motor“, „Zeig mir Ordner Technik“,
@@ -35,7 +35,22 @@ type Recognition = {
     onend: (() => void) | null;
 };
 
-type Choice = { label: string; detail: string; command: AppCommand };
+type Perform = Record<string, unknown>;
+type Choice = {
+    label: string;
+    detail: string;
+    command: AppCommand | null;
+    perform: Perform | null;
+    confirm: string | null;
+};
+type VoiceResult = {
+    ok: boolean;
+    message: string;
+    command: AppCommand | null;
+    perform: Perform | null;
+    confirm: string | null;
+    choices: Choice[];
+};
 
 const speechApi = window as unknown as {
     SpeechRecognition?: new () => Recognition;
@@ -70,6 +85,8 @@ const text = ref('');
 const stayOn = ref(readStay());
 const message = ref<{ ok: boolean; text: string } | null>(null);
 const choices = ref<Choice[]>([]);
+/** A change waiting for „Ja“ (deleting). */
+const pending = ref<{ perform: Perform; question: string } | null>(null);
 const input = ref<InstanceType<typeof Input> | null>(null);
 let recognition: Recognition | null = null;
 let wantListening = false;
@@ -111,6 +128,7 @@ function close() {
     open.value = false;
     stopListening();
     choices.value = [];
+    pending.value = null;
 }
 
 function listen() {
@@ -245,6 +263,63 @@ function pickChoice(said: string): Choice | null {
     );
 }
 
+function listenForAnswer() {
+    if (canListen.value && !listening.value) {
+        listen();
+    }
+}
+
+function choose(choice: Choice) {
+    if (choice.perform) {
+        choices.value = [];
+        if (choice.confirm) {
+            ask(choice.perform, choice.confirm);
+        } else {
+            void doPerform(choice.perform);
+        }
+    } else if (choice.command) {
+        execute(choice.command, choice.label);
+    }
+}
+
+function ask(change: Perform, question: string) {
+    pending.value = { perform: change, question };
+    message.value = null;
+    listenForAnswer();
+}
+
+function cancel() {
+    pending.value = null;
+    message.value = { ok: true, text: 'Abgebrochen – nichts gelöscht.' };
+}
+
+async function doPerform(change: Perform) {
+    pending.value = null;
+    busy.value = true;
+    try {
+        const result = await sendJson<{
+            ok: boolean;
+            message: string;
+            command: AppCommand | null;
+        }>(performRoute.url(), 'POST', { perform: change });
+        message.value = { ok: result.ok, text: result.message };
+        text.value = '';
+        if (result.ok && result.command) {
+            runCommand(result.command);
+            if (!stayOn.value && result.command.action === 'open') {
+                close();
+            }
+        }
+    } catch {
+        message.value = {
+            ok: false,
+            text: 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
+        };
+    } finally {
+        busy.value = false;
+    }
+}
+
 function execute(command: AppCommand, label: string) {
     choices.value = [];
     if (command.action === 'stop') {
@@ -276,9 +351,33 @@ async function submit(spoken?: string) {
         stopListening();
     }
 
+    // Answer to „… löschen?“
+    if (pending.value) {
+        const answer = said.toLocaleLowerCase('de-DE').replace(/[.,!?]/g, '');
+        if (
+            /^(ja|jawohl|jep|ok(ay)?|klar|bestätigen?|lösch\w*|ja\s.*)$/.test(
+                answer,
+            )
+        ) {
+            void doPerform(pending.value.perform);
+
+            return;
+        }
+        if (
+            /^(nein|nö|abbrechen|abbruch|stopp?|nicht|lieber nicht|nein\s.*)$/.test(
+                answer,
+            )
+        ) {
+            cancel();
+
+            return;
+        }
+        pending.value = null;
+    }
+
     const picked = pickChoice(said);
     if (picked) {
-        execute(picked.command, picked.label);
+        choose(picked);
 
         return;
     }
@@ -286,14 +385,19 @@ async function submit(spoken?: string) {
     busy.value = true;
     message.value = null;
     try {
-        const result = await sendJson<{
-            ok: boolean;
-            message: string;
-            command: AppCommand | null;
-            choices: Choice[];
-        }>(voice.url(), 'POST', { text: said });
+        const result = await sendJson<VoiceResult>(voice.url(), 'POST', {
+            text: said,
+            context: viewContext(),
+        });
         choices.value = result.choices ?? [];
-        if (result.ok && result.command) {
+        if (result.ok && result.perform) {
+            if (result.confirm) {
+                ask(result.perform, result.confirm);
+            } else {
+                message.value = { ok: true, text: result.message };
+                await doPerform(result.perform);
+            }
+        } else if (result.ok && result.command) {
             execute(result.command, result.message);
         } else {
             message.value = { ok: false, text: result.message };
@@ -436,12 +540,40 @@ onBeforeUnmount(() => {
                 {{ message.text }}
             </p>
 
+            <div
+                v-if="pending"
+                class="mt-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3"
+                role="alertdialog"
+                aria-label="Löschen bestätigen"
+            >
+                <p class="text-sm font-medium">{{ pending.question }}</p>
+                <p class="mt-1 text-xs text-muted-foreground">
+                    Sag „Ja“ oder „Nein“ – oder tippe.
+                </p>
+                <div class="mt-3 flex gap-2">
+                    <Button
+                        variant="destructive"
+                        class="h-11 flex-1"
+                        :disabled="busy"
+                        @click="pending && doPerform(pending.perform)"
+                        >Ja, löschen</Button
+                    >
+                    <Button
+                        variant="outline"
+                        class="h-11 flex-1"
+                        :disabled="busy"
+                        @click="cancel"
+                        >Abbrechen</Button
+                    >
+                </div>
+            </div>
+
             <ol v-if="choices.length" class="mt-2 grid gap-1">
                 <li v-for="(choice, i) in choices" :key="i">
                     <button
                         type="button"
                         class="flex min-h-11 w-full items-center gap-3 rounded-lg border px-3 py-2 text-left hover:bg-muted"
-                        @click="execute(choice.command, choice.label)"
+                        @click="choose(choice)"
                     >
                         <span
                             class="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-xs font-semibold text-amber-800 dark:text-amber-300"

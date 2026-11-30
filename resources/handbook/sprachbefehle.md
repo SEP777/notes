@@ -1,6 +1,6 @@
 # Sprachbefehle
 
-Mit dem **Mikrofon** oben rechts in der Kopfzeile steuerst du Notes per Sprache: Sag, was du sehen willst, und Notes öffnet es – oder fliegt in der Galaxie dorthin.
+Mit dem **Mikrofon** oben rechts in der Kopfzeile steuerst du Notes per Sprache: Sag, was du sehen willst, und Notes öffnet es – oder fliegt in der Galaxie dorthin. Du kannst auch Notizen und Ordner anlegen, Text diktieren, umbenennen, verschieben und löschen.
 
 ## So geht's
 
@@ -29,6 +29,24 @@ Statt zu sprechen, kannst du den Befehl auch ins Feld **eintippen** (oder mit de
 | „Öffne die Galaxie“ / „Geh zur Startseite“       | öffnet die Ansicht                                               |
 | „Zurück“                                         | eine Seite zurück                                                |
 | „Stopp“ / „Fertig“                               | hört auf zuzuhören und schließt das Feld                         |
+
+Anlegen, schreiben und ändern:
+
+| Du sagst                                              | Notes …                                                                 |
+| ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| „Neue Notiz“                                          | legt eine leere Notiz an (im offenen Ordner) und öffnet sie             |
+| „Neue Notiz in Technik Ölwechsel bei 120.000 km“      | legt sie im Ordner Technik an, der Rest wird der Text                   |
+| „Notiere Reifen bestellen“                            | neue Notiz mit diesem Text im offenen Ordner (sonst auf der Startseite) |
+| „Schreib dazu Zündkerzen gewechselt“                  | hängt den Satz unten an die **offene Notiz** an                         |
+| „Neuer Ordner Reifen“ / „Neuer Ordner Reifen in Audi“ | legt den Ordner an – im offenen Ordner bzw. im genannten                |
+| „Benenne Ordner Testen in Probe um“                   | benennt um (auch Notizen und Pinwände)                                  |
+| „Verschiebe Notiz Motor nach Technik“                 | verschiebt; „… nach oben“ bringt es auf die Startseite                  |
+| „Lösche Ordner Testen“ / „Notiz Motor löschen“        | fragt erst nach – gelöscht wird nur nach **„Ja“** oder „Ja, löschen“    |
+
+- **„Diese Notiz“ / „dieser Ordner“** meint, was gerade offen ist – in der Galaxie den angetippten Stern. Zum Beispiel: „Lösche diese Notiz“, „Verschiebe diesen Ordner nach Audi“.
+- **Löschen** fragt immer nach. Sag „Nein“ oder tippe **Abbrechen**, dann passiert nichts. Beim Löschen eines Ordners gehen keine Notizen verloren: Sein Inhalt wandert eine Ebene nach oben. Gelöschte Notizen sind dagegen endgültig weg.
+- Groß- und Kleinschreibung sowie Satzzeichen deines diktierten Textes bleiben so, wie der Browser sie erkannt hat.
+- Ändert sich etwas, während die Galaxie offen ist, baut sie sich neu auf und bleibt dabei an der gleichen Stelle.
 
 Nur in der **Galaxie**:
 
