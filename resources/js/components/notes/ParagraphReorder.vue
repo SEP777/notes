@@ -4,6 +4,7 @@ import type { Extensions, JSONContent } from '@tiptap/core';
 import { GripVertical } from '@lucide/vue';
 import { onBeforeUnmount, ref } from 'vue';
 import { Button } from '@/components/ui/button';
+import { joinParagraphs, paragraphGroups } from '@/lib/noteEditor';
 
 const props = defineProps<{
     /** Top-level blocks of the note (editor.getJSON().content). */
@@ -16,21 +17,16 @@ const emit = defineEmits<{
     cancel: [];
 }>();
 
-type Item = { key: number; node: JSONContent; html: string; empty: boolean };
+type Item = { key: number; nodes: JSONContent[]; html: string };
 
+// A paragraph is a group of lines up to an empty line (see noteEditor.ts).
+const { groups, gaps } = paragraphGroups(props.blocks);
 const items = ref<Item[]>(
-    props.blocks.map((node, index) => {
-        const html = generateHTML(
-            { type: 'doc', content: [node] },
-            props.extensions,
-        );
-        const empty = !(node.content ?? []).some(
-            (child) =>
-                child.type === 'text' && (child.text ?? '').trim() !== '',
-        );
-
-        return { key: index, node, html, empty };
-    }),
+    groups.map((nodes, index) => ({
+        key: index,
+        nodes,
+        html: generateHTML({ type: 'doc', content: nodes }, props.extensions),
+    })),
 );
 const changed = ref(false);
 
@@ -139,7 +135,15 @@ function onKey(event: KeyboardEvent, index: number) {
         <p class="text-sm text-muted-foreground">
             Absätze am Griff
             <GripVertical class="inline size-4 align-text-bottom" /> ziehen, um
-            die Reihenfolge zu ändern.
+            die Reihenfolge zu ändern. Ein Absatz endet an einer Leerzeile (2×
+            Enter).
+        </p>
+        <p
+            v-if="items.length < 2"
+            class="rounded-lg border border-dashed p-3 text-sm text-muted-foreground"
+        >
+            Die Notiz hat nur einen Absatz. Trenne Absätze mit einer Leerzeile,
+            dann lassen sie sich hier umsortieren.
         </p>
 
         <div ref="list">
@@ -154,14 +158,11 @@ function onKey(event: KeyboardEvent, index: number) {
                     :key="item.key"
                     data-card
                     class="flex items-stretch overflow-hidden rounded-xl border bg-card shadow-xs transition-shadow"
-                    :class="[
+                    :class="
                         draggingKey === item.key
                             ? 'z-10 border-amber-500 shadow-lg ring-2 ring-amber-500/40'
-                            : '',
-                        item.empty
-                            ? 'border-dashed bg-transparent shadow-none'
-                            : '',
-                    ]"
+                            : ''
+                    "
                 >
                     <button
                         type="button"
@@ -176,15 +177,8 @@ function onKey(event: KeyboardEvent, index: number) {
                     >
                         <GripVertical class="size-5" />
                     </button>
-                    <div
-                        v-if="item.empty"
-                        class="flex min-h-9 flex-1 items-center px-3 text-xs text-muted-foreground"
-                    >
-                        Leerzeile
-                    </div>
                     <!-- HTML from the note's own editor schema (no raw input) -->
                     <div
-                        v-else
                         class="note-content min-w-0 flex-1 px-3 py-2.5 text-base leading-relaxed break-words select-none"
                         v-html="item.html"
                     />
@@ -203,7 +197,15 @@ function onKey(event: KeyboardEvent, index: number) {
             size="lg"
             class="bg-amber-500 text-zinc-950 hover:bg-amber-400"
             @click="
-                emit('done', changed ? items.map((i) => i.node) : props.blocks)
+                emit(
+                    'done',
+                    changed
+                        ? joinParagraphs(
+                              items.map((i) => i.nodes),
+                              gaps,
+                          )
+                        : props.blocks,
+                )
             "
         >
             Fertig

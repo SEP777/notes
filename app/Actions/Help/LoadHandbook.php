@@ -22,7 +22,7 @@ class LoadHandbook
      */
     public const CHAPTERS = [
         'erste-schritte' => ['Erste Schritte', 'Anmelden, erste Notiz, als App auf den Home-Bildschirm', false],
-        'notizen' => ['Notizen schreiben', 'Titel, Text, Werkzeugleiste, Formatieren, Absätze umsortieren, Anheften', false],
+        'notizen' => ['Notizen schreiben', 'Titel, Zeilen und Absätze, Werkzeugleiste, Formatieren, Umsortieren, Anheften', false],
         'ordner' => ['Ordner', 'Anlegen, Unterordner, Name und Farbe, löschen', false],
         'verschieben' => ['Verschieben und Ordnen', 'Drag & Drop, Verschieben-Dialog, Überordner erstellen', false],
         'pinwaende' => ['Pinwände', 'Notizen anordnen, Größe ändern, mit Fäden verbinden', false],

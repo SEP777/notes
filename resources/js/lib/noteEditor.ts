@@ -1,5 +1,9 @@
-import type { Editor, Extensions } from '@tiptap/core';
+import { Extension } from '@tiptap/core';
+import type { Editor, Extensions, JSONContent } from '@tiptap/core';
 import { Placeholder } from '@tiptap/extensions';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import { Plugin } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import StarterKit from '@tiptap/starter-kit';
 
 /**
@@ -23,7 +27,115 @@ export function noteExtensions(placeholder: () => string): Extensions {
             trailingNode: false,
         }),
         Placeholder.configure({ placeholder }),
+        ParagraphMarks,
     ];
+}
+
+/*
+ * What counts as a paragraph ("Absatz"): every Enter starts a new line
+ * (a <p> in the editor), but only an empty line – Enter twice – ends a
+ * paragraph. Several empty lines in a row are still one paragraph break;
+ * the extra ones are just spacing. So a heading line stays with its text.
+ */
+
+const isBlankNode = (node: PMNode | JSONContent): boolean => {
+    if ('textContent' in node && typeof node.textContent === 'string') {
+        return node.textContent.trim() === '';
+    }
+    const json = node as JSONContent;
+
+    return !(json.content ?? []).some(
+        (child) => child.type === 'text' && (child.text ?? '').trim() !== '',
+    );
+};
+
+/** Shows ¶ on the empty line that ends a paragraph. */
+const ParagraphMarks = Extension.create({
+    name: 'paragraphMarks',
+    addProseMirrorPlugins() {
+        return [
+            new Plugin({
+                props: {
+                    decorations(state) {
+                        const marks: Decoration[] = [];
+                        let previousBlank = true;
+                        state.doc.forEach((node, offset) => {
+                            const blank = isBlankNode(node);
+                            if (blank && !previousBlank) {
+                                marks.push(
+                                    Decoration.node(
+                                        offset,
+                                        offset + node.nodeSize,
+                                        {
+                                            class: 'paragraph-break',
+                                        },
+                                    ),
+                                );
+                            }
+                            previousBlank = blank;
+                        });
+
+                        return DecorationSet.create(state.doc, marks);
+                    },
+                },
+            }),
+        ];
+    },
+});
+
+export type ParagraphGroups = {
+    /** Each paragraph: its lines (top-level blocks), never empty. */
+    groups: JSONContent[][];
+    /**
+     * Empty lines around the paragraphs: gaps[0] before the first,
+     * gaps[i] after paragraph i-1 (the last entry is trailing space).
+     */
+    gaps: JSONContent[][];
+};
+
+/** Splits the note's lines into paragraphs at empty lines. */
+export function paragraphGroups(blocks: JSONContent[]): ParagraphGroups {
+    const groups: JSONContent[][] = [];
+    const gaps: JSONContent[][] = [[]];
+    let inParagraph = false;
+    for (const block of blocks) {
+        if (isBlankNode(block)) {
+            gaps[gaps.length - 1].push(block);
+            inParagraph = false;
+        } else if (inParagraph) {
+            groups[groups.length - 1].push(block);
+        } else {
+            groups.push([block]);
+            gaps.push([]);
+            inParagraph = true;
+        }
+    }
+
+    return { groups, gaps };
+}
+
+/**
+ * Puts the paragraphs back together in a new order. The empty lines stay
+ * where they were (spacing between slot 1 and 2 stays the same), so the
+ * note keeps its look.
+ */
+export function joinParagraphs(
+    order: JSONContent[][],
+    gaps: JSONContent[][],
+): JSONContent[] {
+    const blocks: JSONContent[] = [...gaps[0]];
+    order.forEach((group, i) => {
+        blocks.push(...group);
+        const gap = gaps[i + 1] ?? [];
+        // Between two paragraphs there must be at least one empty line.
+        blocks.push(
+            ...(gap.length === 0 && i < order.length - 1
+                ? [{ type: 'paragraph' }]
+                : gap),
+        );
+    });
+
+    return blocks;
 }
 
 /** Plain text of the whole note, one line per paragraph. */
@@ -104,9 +216,41 @@ export function smartRanges(editor: Editor): SmartRanges {
         ? at(sentenceFrom, sentenceTo)
         : null;
 
-    const paragraph = text.trim() !== '' ? at(0, text.length) : null;
+    return { word, sentence, paragraph: paragraphAround(editor) };
+}
 
-    return { word, sentence, paragraph };
+/**
+ * The paragraph around the cursor: all neighbouring non-empty lines up to
+ * the next empty line in each direction. null on an empty line.
+ */
+function paragraphAround(editor: Editor): Range | null {
+    const { doc, selection } = editor.state;
+    const index = selection.$from.index(0);
+    if (index >= doc.childCount || isBlankNode(doc.child(index))) {
+        return null;
+    }
+
+    let first = index;
+    let last = index;
+    while (first > 0 && !isBlankNode(doc.child(first - 1))) {
+        first--;
+    }
+    while (last < doc.childCount - 1 && !isBlankNode(doc.child(last + 1))) {
+        last++;
+    }
+
+    let from = 0;
+    let to = 0;
+    doc.forEach((node, offset, i) => {
+        if (i === first) {
+            from = offset + 1;
+        }
+        if (i === last) {
+            to = offset + node.nodeSize - 1;
+        }
+    });
+
+    return { from, to };
 }
 
 /** Selected text as plain text ('' when nothing is selected). */

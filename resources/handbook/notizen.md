@@ -11,7 +11,15 @@ Leerzeichen am Anfang und am Ende des Titels werden entfernt. Ein Titel, der nur
 
 ## Text
 
-Unter dem Titel schreibst du einfach los. Die **Eingabetaste** beginnt einen neuen **Absatz**, **Umschalt + Eingabe** nur eine neue Zeile im selben Absatz. Lange Notizen scrollst du ganz normal.
+Unter dem Titel schreibst du einfach los. Lange Notizen scrollst du ganz normal.
+
+## Zeilen und Absätze
+
+- **Einmal Enter** beginnt eine **neue Zeile**. Sie gehört weiter zum selben Absatz. So bleibt eine Zeile, die du als Überschrift nutzt, bei ihrem Text.
+- **Zweimal Enter**, also eine Leerzeile, beendet den **Absatz**. Notes markiert diese Leerzeile mit einem kleinen **¶** am linken Rand.
+- **Mehrere Leerzeilen** hintereinander sind trotzdem nur ein Absatzwechsel. Die zusätzlichen Leerzeilen sind einfach Abstand und bleiben so, wie du sie gesetzt hast.
+
+Das gilt überall, wo Notes von Absätzen spricht: beim **Absatz markieren** und beim **Absätze umsortieren**.
 
 Rückgängig machen geht wie gewohnt mit **Strg + Z** (Mac: **⌘ + Z**), wiederholen mit **Strg + Umschalt + Z**.
 
@@ -42,7 +50,7 @@ Zwischen Titel und Text liegt die Werkzeugleiste. Fährst du am Rechner mit der 
 | zwei Blätter           | **Auswahl kopieren**: den markierten Text in die Zwischenablage       |
 | Pfeile hoch/runter     | **Absatz-Reihenfolge tauschen** (siehe unten)                         |
 
-**Wort, Satz und Absatz** erscheinen erst, wenn du mit dem Cursor in den Text getippt hast, und nur, wenn dort etwas zu erkennen ist. Steht der Cursor zum Beispiel zwischen zwei Leerzeichen, fehlt das Wort-Symbol. Ein Satz endet bei `.`, `!`, `?` oder `…` mit folgendem Leerzeichen, oder am Zeilen- bzw. Absatzende.
+**Wort, Satz und Absatz** erscheinen erst, wenn du mit dem Cursor in den Text getippt hast, und nur, wenn dort etwas zu erkennen ist. Steht der Cursor zum Beispiel zwischen zwei Leerzeichen, fehlt das Wort-Symbol; auf einer Leerzeile fehlt das Absatz-Symbol. Ein Satz endet bei `.`, `!`, `?` oder `…` mit folgendem Leerzeichen, oder am Zeilen- bzw. Absatzende.
 
 **Auswahl kopieren** kopiert den Text ohne Formatierung. Ist nichts markiert, sagt Notes Bescheid; nach dem Kopieren wird das Symbol kurz grün. Am Handy markierst du zum Beispiel mit **Absatz markieren** und tippst dann auf **Auswahl kopieren**, um den Absatz in eine andere App einzufügen.
 
@@ -69,13 +77,13 @@ Fügst du Text aus anderen Programmen ein, bleiben Fett, Kursiv, Unterstrichen u
 
 ## Absätze umsortieren
 
-Das Symbol **Pfeile hoch/runter** schaltet die Notiz in den Sortiermodus. Jeder Absatz erscheint als eigene Karte mit Rahmen, leere Zeilen als schmale „Leerzeile“-Karte.
+Das Symbol **Pfeile hoch/runter** schaltet die Notiz in den Sortiermodus. Jeder **Absatz** erscheint als eigene Karte mit Rahmen, mit allen seinen Zeilen. Ein Absatz endet an einer Leerzeile (siehe „Zeilen und Absätze“). Hat die Notiz keine Leerzeile, ist sie ein einziger Absatz, und Notes weist darauf hin.
 
 - Ziehe eine Karte an ihrem **Griff** (die sechs Punkte links) an die neue Stelle. Das funktioniert mit der Maus und mit dem Finger, ohne langes Drücken. Kommst du an den oberen oder unteren Rand, scrollt die Seite mit.
 - Mit der Tastatur: Griff mit Tab ansteuern, dann **Pfeil hoch/runter**.
 - **Fertig** übernimmt die neue Reihenfolge und speichert. **Abbrechen** lässt alles, wie es war.
 
-Formatierungen bleiben beim Umsortieren erhalten. Solange der Sortiermodus offen ist, sind die übrigen Werkzeuge ausgegraut.
+Formatierungen bleiben erhalten. Die Leerzeilen bleiben an ihren Stellen: Standen zwischen dem 2. und 3. Absatz drei Leerzeilen, stehen danach wieder drei zwischen dem neuen 2. und 3. Absatz. Solange der Sortiermodus offen ist, sind die übrigen Werkzeuge ausgegraut.
 
 ## Anheften
 
