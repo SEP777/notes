@@ -1,0 +1,245 @@
+<?php
+
+namespace App\Actions\Transfer;
+
+use App\Models\Board;
+use App\Models\Folder;
+use App\Models\Note;
+use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Reads a NotesFormat file and creates everything anew below $target
+ * (null = top level). Nothing existing is changed. All or nothing: any
+ * error in the file and nothing is created.
+ */
+class ImportNotes
+{
+    /** German messages; :attribute is the place in the file, e.g. "folders.3.name". */
+    private const MESSAGES = [
+        'required' => 'Angabe fehlt bei :attribute.',
+        'present' => 'Angabe fehlt bei :attribute.',
+        'string' => ':attribute muss ein Text sein.',
+        'integer' => ':attribute muss eine ganze Zahl sein.',
+        'boolean' => ':attribute muss true oder false sein.',
+        'array' => ':attribute hat die falsche Form.',
+        'date' => ':attribute ist kein gültiges Datum.',
+        'distinct' => ':attribute kommt doppelt vor.',
+        'in' => ':attribute hat einen ungültigen Wert.',
+        'regex' => ':attribute hat ein ungültiges Format (Farbe als #rrggbb).',
+        'size' => ':attribute muss genau :size Einträge haben.',
+        'between' => ':attribute muss zwischen :min und :max liegen.',
+        'max' => ':attribute ist zu lang oder zu groß (höchstens :max).',
+    ];
+
+    /**
+     * @param  array<mixed>  $data
+     * @return array{folders: int, notes: int, boards: int}
+     */
+    public function handle(User $user, array $data, ?Folder $target = null): array
+    {
+        $this->validate($data);
+
+        /** @var list<array{id: string, parent: string|null, name: string, color: string|null}> $folders */
+        $folders = array_values($data['folders'] ?? []);
+        /** @var list<array<string, mixed>> $notes */
+        $notes = array_values($data['notes'] ?? []);
+        /** @var list<array<string, mixed>> $boards */
+        $boards = array_values($data['boards'] ?? []);
+
+        $order = $this->folderOrder($folders);
+
+        return DB::transaction(function () use ($user, $target, $folders, $notes, $boards, $order) {
+            /** @var array<string, Folder> $folderMap */
+            $folderMap = [];
+            foreach ($order as $index) {
+                $row = $folders[$index];
+                $folder = new Folder([
+                    'name' => trim($row['name']),
+                    'color' => isset($row['color']) ? strtolower($row['color']) : null,
+                    'parent_id' => $row['parent'] !== null ? $folderMap[$row['parent']]->id : $target?->id,
+                ]);
+                $folder->user_id = $user->id;
+                $folder->save();
+                $folderMap[$row['id']] = $folder;
+            }
+
+            /** @var array<string, Note> $noteMap */
+            $noteMap = [];
+            foreach ($notes as $index => $row) {
+                $note = new Note([
+                    'body' => (string) ($row['body'] ?? ''),
+                    'custom_title' => isset($row['title']) ? (string) $row['title'] : null,
+                    'pinned' => (bool) ($row['pinned'] ?? false),
+                    'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
+                ]);
+                $note->user_id = $user->id;
+                if (! empty($row['created_at'])) {
+                    $note->created_at = Carbon::parse((string) $row['created_at']);
+                }
+                if (! empty($row['updated_at'])) {
+                    $note->updated_at = Carbon::parse((string) $row['updated_at']);
+                }
+                $note->save();
+                $noteMap[(string) ($row['id'] ?? "#{$index}")] = $note;
+            }
+
+            foreach ($boards as $row) {
+                $board = new Board([
+                    'name' => trim((string) $row['name']),
+                    'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
+                ]);
+                $board->user_id = $user->id;
+                $board->save();
+
+                foreach ($row['cards'] ?? [] as $card) {
+                    $note = $noteMap[$card['note']];
+                    // Only notes that the board actually shows get a place.
+                    if (! $board->shows($note)) {
+                        continue;
+                    }
+                    $board->items()->updateOrCreate(['note_id' => $note->id], [
+                        'x' => (int) $card['x'],
+                        'y' => (int) $card['y'],
+                        'width' => (int) $card['width'],
+                        'height' => (int) $card['height'],
+                    ]);
+                }
+
+                foreach ($row['links'] ?? [] as [$from, $to]) {
+                    $a = $noteMap[$from];
+                    $b = $noteMap[$to];
+                    if ($a->id === $b->id || ! $board->shows($a) || ! $board->shows($b)) {
+                        continue;
+                    }
+                    $board->links()->firstOrCreate([
+                        'from_note_id' => min($a->id, $b->id),
+                        'to_note_id' => max($a->id, $b->id),
+                    ]);
+                }
+            }
+
+            return ['folders' => count($folderMap), 'notes' => count($noteMap), 'boards' => count($boards)];
+        });
+    }
+
+    /** @param  array<mixed>  $data */
+    private function validate(array $data): void
+    {
+        if (($data['format'] ?? null) !== NotesFormat::NAME) {
+            throw ValidationException::withMessages(['file' => 'Die Datei ist keine Notes-Exportdatei.']);
+        }
+        if (is_int($data['version'] ?? null) && $data['version'] > NotesFormat::VERSION) {
+            throw ValidationException::withMessages([
+                'file' => 'Die Datei stammt aus einer neueren Version von Notes und lässt sich hier noch nicht importieren.',
+            ]);
+        }
+
+        $validator = Validator::make($data, [
+            'format' => ['required', 'in:'.NotesFormat::NAME],
+            'version' => ['required', 'integer', 'in:'.NotesFormat::VERSION],
+            'folders' => ['sometimes', 'array', 'max:2000'],
+            'folders.*' => ['array'],
+            'folders.*.id' => ['required', 'string', 'max:64', 'distinct'],
+            'folders.*.parent' => ['present', 'nullable', 'string', 'max:64'],
+            'folders.*.name' => ['required', 'string', 'max:120'],
+            'folders.*.color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'notes' => ['sometimes', 'array', 'max:10000'],
+            'notes.*' => ['array'],
+            'notes.*.id' => ['nullable', 'string', 'max:64', 'distinct'],
+            'notes.*.folder' => ['nullable', 'string', 'max:64'],
+            'notes.*.title' => ['nullable', 'string', 'max:200'],
+            'notes.*.body' => ['nullable', 'string', 'max:300000'],
+            'notes.*.pinned' => ['sometimes', 'boolean'],
+            'notes.*.created_at' => ['nullable', 'date'],
+            'notes.*.updated_at' => ['nullable', 'date'],
+            'boards' => ['sometimes', 'array', 'max:500'],
+            'boards.*' => ['array'],
+            'boards.*.folder' => ['nullable', 'string', 'max:64'],
+            'boards.*.name' => ['required', 'string', 'max:120'],
+            'boards.*.cards' => ['sometimes', 'array', 'max:10000'],
+            'boards.*.cards.*.note' => ['required', 'string', 'max:64'],
+            'boards.*.cards.*.x' => ['required', 'integer', 'between:-100000,100000'],
+            'boards.*.cards.*.y' => ['required', 'integer', 'between:-100000,100000'],
+            'boards.*.cards.*.width' => ['required', 'integer', 'between:160,1200'],
+            'boards.*.cards.*.height' => ['required', 'integer', 'between:100,1200'],
+            'boards.*.links' => ['sometimes', 'array', 'max:20000'],
+            'boards.*.links.*' => ['array', 'size:2'],
+            'boards.*.links.*.*' => ['string', 'max:64'],
+        ], self::MESSAGES);
+
+        $validator->after(function ($validator) use ($data) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+            $folderIds = array_column($data['folders'] ?? [], 'id');
+            $noteIds = array_filter(array_column($data['notes'] ?? [], 'id'), fn ($id) => $id !== null);
+
+            foreach ($data['folders'] ?? [] as $i => $folder) {
+                if ($folder['parent'] !== null && ! in_array($folder['parent'], $folderIds, true)) {
+                    $validator->errors()->add("folders.{$i}.parent", "Ordner „{$folder['name']}“ verweist auf einen unbekannten Überordner.");
+                }
+            }
+            foreach ($data['notes'] ?? [] as $i => $note) {
+                if (isset($note['folder']) && ! in_array($note['folder'], $folderIds, true)) {
+                    $validator->errors()->add("notes.{$i}.folder", 'Eine Notiz verweist auf einen unbekannten Ordner.');
+                }
+            }
+            foreach ($data['boards'] ?? [] as $i => $board) {
+                if (isset($board['folder']) && ! in_array($board['folder'], $folderIds, true)) {
+                    $validator->errors()->add("boards.{$i}.folder", "Pinwand „{$board['name']}“ verweist auf einen unbekannten Ordner.");
+                }
+                $refs = [...array_column($board['cards'] ?? [], 'note'), ...array_merge(...array_values($board['links'] ?? []) ?: [[]])];
+                foreach ($refs as $ref) {
+                    if (! in_array($ref, $noteIds, true)) {
+                        $validator->errors()->add("boards.{$i}", "Pinwand „{$board['name']}“ verweist auf eine unbekannte Notiz.");
+                        break;
+                    }
+                }
+            }
+            if ($validator->errors()->isEmpty() && $this->folderOrder(array_values($data['folders'] ?? [])) === null) {
+                $validator->errors()->add('folders', 'Die Ordner verweisen im Kreis aufeinander.');
+            }
+        });
+
+        if ($validator->fails()) {
+            throw ValidationException::withMessages([
+                'file' => 'Die Datei lässt sich nicht importieren: '.$validator->errors()->first(),
+            ]);
+        }
+    }
+
+    /**
+     * Folder indices in an order where every parent comes before its
+     * children; null if the parents form a cycle.
+     *
+     * @param  list<array<string, mixed>>  $folders
+     * @return list<int>|null
+     */
+    private function folderOrder(array $folders): ?array
+    {
+        $done = [];
+        $order = [];
+        while (count($order) < count($folders)) {
+            $progress = false;
+            foreach ($folders as $index => $folder) {
+                if (isset($done[$folder['id']])) {
+                    continue;
+                }
+                if ($folder['parent'] === null || isset($done[$folder['parent']])) {
+                    $done[$folder['id']] = true;
+                    $order[] = $index;
+                    $progress = true;
+                }
+            }
+            if (! $progress) {
+                return null;
+            }
+        }
+
+        return $order;
+    }
+}

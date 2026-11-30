@@ -3,6 +3,7 @@ import { Head, Link, router, setLayoutProps, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     ChevronRight,
+    Download,
     Ellipsis,
     FolderPlus,
     FolderUp,
@@ -11,6 +12,7 @@ import {
     Presentation,
     Search,
     SquarePen,
+    Upload,
     Trash2,
     X,
 } from '@lucide/vue';
@@ -30,6 +32,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import BoardController from '@/actions/App/Http/Controllers/Boards/BoardController';
+import TransferController from '@/actions/App/Http/Controllers/Transfer/TransferController';
 import { Spinner } from '@/components/ui/spinner';
 import { vDragMove } from '@/lib/dragMove';
 import { folderDropBlockers } from '@/lib/folders';
@@ -272,6 +275,30 @@ const isEmpty = computed(
                             @select="boardDialog = true"
                         >
                             <Presentation /> Neue Pinwand
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem as-child class="py-2.5">
+                            <a
+                                :href="
+                                    TransferController.export.url({
+                                        query: { folder: folder.id },
+                                    })
+                                "
+                                download
+                            >
+                                <Download /> Ordner exportieren
+                            </a>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem as-child class="py-2.5">
+                            <Link
+                                :href="
+                                    TransferController.index({
+                                        query: { folder: folder.id },
+                                    })
+                                "
+                            >
+                                <Upload /> Hierher importieren
+                            </Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem

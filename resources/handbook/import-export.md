@@ -1,0 +1,55 @@
+# Import & Export
+
+Unter **Import & Export** in der Seitenleiste sicherst du deine Notizen als Datei oder übernimmst sie aus einer Datei, zum Beispiel für ein zweites Konto, als eigene Sicherung oder um vorbereitete Notizen einzuspielen.
+
+## Exportieren
+
+- **Alles exportieren** lädt eine Datei mit allen Ordnern, Notizen und Pinwänden herunter.
+- **Einen Ordner exportieren:** im Ordner über **…** → **Ordner exportieren**. Die Datei enthält den Ordner mit allen Unterordnern, deren Notizen und Pinwänden.
+
+In der Datei steckt alles, was dazugehört: Ordnernamen und -farben, Titel, Text mit Formatierung, ob eine Notiz angeheftet ist, Erstell- und Änderungsdatum, auf Pinwänden die Anordnung, Größen und Fäden. Die Datei heißt z. B. `notizen-2026-11-30.json`.
+
+## Importieren
+
+1. **Import & Export** öffnen (oder im Ordner **…** → **Hierher importieren**).
+2. **Datei auswählen** (eine `.json`-Datei aus einem Export).
+3. Bei **Importieren nach** den Zielordner wählen, oder **Ganz oben**.
+4. **Importieren** antippen.
+
+Danach öffnet Notes den Zielordner und meldet, wie viele Ordner, Notizen und Pinwände übernommen wurden.
+
+Wichtig zu wissen:
+
+- Ein Import legt **immer alles neu an**. Bestehende Notizen und Ordner werden nie verändert oder überschrieben. Importierst du dieselbe Datei zweimal, gibt es alles doppelt.
+- **Alles oder nichts:** Ist in der Datei etwas falsch, zum Beispiel ein Verweis auf einen Ordner, den es in der Datei nicht gibt, wird gar nichts importiert. Notes sagt dann, was nicht stimmt.
+- Text in den Notizen wird beim Import genauso bereinigt wie beim Schreiben: Erhalten bleiben Absätze und die Formatierungen fett, kursiv, unterstrichen, durchgestrichen.
+- Dateien aus einer neueren Notes-Version lehnt Notes mit einem Hinweis ab. Ältere Exportdateien bleiben auch nach Updates importierbar.
+
+## Dateiformat
+
+Die Datei ist lesbares JSON. Wer möchte, kann sie mit einem Texteditor ansehen oder selbst schreiben:
+
+```json
+{
+    "format": "sep7-notes",
+    "version": 1,
+    "folders": [
+        { "id": "auto", "parent": null, "name": "Auto", "color": "#ef4444" }
+    ],
+    "notes": [
+        {
+            "id": "n1",
+            "folder": "auto",
+            "title": "Ölwechsel",
+            "body": "Alle 7500 km"
+        }
+    ],
+    "boards": []
+}
+```
+
+- `id` sind nur Verweise innerhalb der Datei (beliebiger Text).
+- `parent` und `folder` verweisen auf die `id` eines Ordners in derselben Datei, `null` heißt ganz oben bzw. direkt im Zielordner.
+- `title` ist optional. Ohne Titel wird wie gewohnt die erste Zeile zum Titel.
+- `body` darf HTML sein (`<p>`, `<br>`, `<strong>`, `<em>`, `<u>`, `<s>`) oder einfacher Text: dann wird jede Zeile eine Zeile der Notiz.
+- `color` ist optional, als `#rrggbb`.

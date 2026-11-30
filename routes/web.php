@@ -22,4 +22,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
 require __DIR__.'/settings.php';
 require __DIR__.'/notes.php';
 require __DIR__.'/boards.php';
+require __DIR__.'/transfer.php';
 require __DIR__.'/admin.php';

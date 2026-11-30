@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Actions\Transfer;
+
+use App\Models\Board;
+use App\Models\BoardLink;
+use App\Models\BoardNote;
+use App\Models\Folder;
+use App\Models\Note;
+use App\Models\User;
+
+/**
+ * Everything of a user – or one folder with its subfolders – as an array
+ * in the NotesFormat.
+ */
+class ExportNotes
+{
+    /** @return array<string, mixed> */
+    public function handle(User $user, ?Folder $root = null): array
+    {
+        $allFolders = $user->folders()->orderBy('id')->get();
+
+        if ($root !== null) {
+            $ids = [$root->id];
+            for ($i = 0; $i < count($ids); $i++) {
+                foreach ($allFolders as $folder) {
+                    if ($folder->parent_id === $ids[$i] && ! in_array($folder->id, $ids, true)) {
+                        $ids[] = $folder->id;
+                    }
+                }
+            }
+            $folders = $allFolders->whereIn('id', $ids)->values();
+            $notes = $user->notes()->whereIn('folder_id', $ids)->orderBy('id')->get();
+            $boards = $user->boards()->whereIn('folder_id', $ids)->orderBy('id')->get();
+        } else {
+            $folders = $allFolders;
+            $notes = $user->notes()->orderBy('id')->get();
+            $boards = $user->boards()->orderBy('id')->get();
+        }
+
+        $folderRef = fn (?int $id): ?string => $id !== null && $folders->contains('id', $id) ? "f{$id}" : null;
+        $noteIds = $notes->pluck('id')->all();
+
+        return [
+            'format' => NotesFormat::NAME,
+            'version' => NotesFormat::VERSION,
+            'exported_at' => now()->toIso8601String(),
+            'folders' => $folders->map(fn (Folder $folder) => [
+                'id' => "f{$folder->id}",
+                // The exported root becomes a top-level folder in the file.
+                'parent' => $root !== null && $folder->id === $root->id ? null : $folderRef($folder->parent_id),
+                'name' => $folder->name,
+                'color' => $folder->color,
+            ])->values()->all(),
+            'notes' => $notes->map(fn (Note $note) => [
+                'id' => "n{$note->id}",
+                'folder' => $folderRef($note->folder_id),
+                'title' => $note->custom_title,
+                'body' => $note->body,
+                'pinned' => $note->pinned,
+                'created_at' => $note->created_at?->toIso8601String(),
+                'updated_at' => $note->updated_at?->toIso8601String(),
+            ])->values()->all(),
+            'boards' => $boards->map(fn (Board $board) => [
+                'id' => "b{$board->id}",
+                'folder' => $root !== null && $board->folder_id === null ? null : $folderRef($board->folder_id),
+                'name' => $board->name,
+                'cards' => $board->items()->orderBy('id')->get()
+                    ->filter(fn (BoardNote $item) => in_array($item->note_id, $noteIds, true))
+                    ->map(fn (BoardNote $item) => [
+                        'note' => "n{$item->note_id}",
+                        'x' => $item->x,
+                        'y' => $item->y,
+                        'width' => $item->width,
+                        'height' => $item->height,
+                    ])->values()->all(),
+                'links' => $board->links()->orderBy('id')->get()
+                    ->filter(fn (BoardLink $link) => in_array($link->from_note_id, $noteIds, true) && in_array($link->to_note_id, $noteIds, true))
+                    ->map(fn (BoardLink $link) => ["n{$link->from_note_id}", "n{$link->to_note_id}"])
+                    ->values()->all(),
+            ])->values()->all(),
+        ];
+    }
+}

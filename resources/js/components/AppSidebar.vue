@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { BookOpen, FolderPlus, NotebookText, Settings2 } from '@lucide/vue';
+import {
+    ArrowDownUp,
+    BookOpen,
+    FolderPlus,
+    NotebookText,
+    Settings2,
+} from '@lucide/vue';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -23,6 +29,7 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { buildFolderTree } from '@/lib/folders';
 import { system } from '@/routes/admin';
 import { index as helpIndex } from '@/routes/help';
+import { index as transferIndex } from '@/routes/transfer';
 import { index as notesIndex } from '@/routes/notes';
 
 const page = usePage();
@@ -133,6 +140,18 @@ onBeforeUnmount(stop);
                             <Link :href="helpIndex()">
                                 <BookOpen />
                                 <span>Anleitung</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            as-child
+                            :is-active="isCurrentUrl(transferIndex())"
+                            tooltip="Import & Export"
+                        >
+                            <Link :href="transferIndex()">
+                                <ArrowDownUp />
+                                <span>Import &amp; Export</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

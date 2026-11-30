@@ -10,6 +10,7 @@ Intuitive Notiz-App, fürs Handy optimiert. Geplante Adresse: `https://notes.sep
 - **Werkzeugleiste** über dem Text: Alles markieren, Wort/Satz/Absatz markieren, Auswahl kopieren, Absätze per Drag & Drop umsortieren.
 - **Formatieren**: fett, kursiv, unterstrichen, durchgestrichen (zweite Leiste, auch per Tastenkürzel).
 - **Ordnerfarben** aus einer Palette oder frei per Farbauswahl.
+- **Import & Export**: alles oder einzelne Ordner als JSON-Datei sichern und wieder einspielen (legt immer neu an).
 - **Pinwände**: alle Notizen eines Ordners (samt Unterordnern) als Karten auf einer Korkwand – verschieben, Größe ändern, mit roten Fäden verbinden, die um andere Notizen herumlaufen.
 - **Suche** über alle Notizen (Titel und Text).
 - **Drag & Drop**: Notizen und Ordner auf einen Ordner ziehen (Liste oder Seitenleiste), auf den Zurück-Link für eine Ebene höher, auf „Notizen“ in der Seitenleiste für ganz oben. Am Handy: gedrückt halten, dann ziehen.

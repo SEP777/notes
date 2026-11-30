@@ -27,6 +27,7 @@ class LoadHandbook
         'verschieben' => ['Verschieben und Ordnen', 'Drag & Drop, Verschieben-Dialog, Überordner erstellen', false],
         'pinwaende' => ['Pinwände', 'Notizen anordnen, Größe ändern, mit Fäden verbinden', false],
         'suche' => ['Suchen', 'In allen Notizen nach Wörtern suchen', false],
+        'import-export' => ['Import & Export', 'Notizen als Datei sichern und übernehmen', false],
         'konto-und-sicherheit' => ['Konto und Sicherheit', 'Profil, Passwort, Passkeys, 2FA, Darstellung', false],
         'administration' => ['Administration', 'Updates per Knopfdruck, Admin-Rechte, Backups', true],
     ];
