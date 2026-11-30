@@ -8,12 +8,14 @@ import {
     FolderUp,
     NotebookPen,
     Pencil,
+    Presentation,
     Search,
     SquarePen,
     Trash2,
     X,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
+import BoardDialog from '@/components/boards/BoardDialog.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import FolderDialog from '@/components/notes/FolderDialog.vue';
 import FolderIcon from '@/components/notes/FolderIcon.vue';
@@ -27,6 +29,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import BoardController from '@/actions/App/Http/Controllers/Boards/BoardController';
 import { Spinner } from '@/components/ui/spinner';
 import { vDragMove } from '@/lib/dragMove';
 import { folderDropBlockers } from '@/lib/folders';
@@ -44,8 +47,11 @@ const props = defineProps<{
     trail: FolderRef[];
     subfolders: FolderSummary[];
     notes: NoteListItem[];
+    boards: Array<{ id: number; name: string; notes_count: number }>;
     search: string | null;
 }>();
+
+const boardDialog = ref(false);
 
 const page = usePage();
 
@@ -160,7 +166,10 @@ const title = computed(() =>
     props.search ? 'Suche' : (props.folder?.name ?? 'Notizen'),
 );
 const isEmpty = computed(
-    () => props.subfolders.length === 0 && props.notes.length === 0,
+    () =>
+        props.subfolders.length === 0 &&
+        props.notes.length === 0 &&
+        props.boards.length === 0,
 );
 </script>
 
@@ -207,11 +216,24 @@ const isEmpty = computed(
                 >
                     <FolderPlus class="size-5" />
                 </Button>
+                <!-- In a folder on phones this sits in the "…" menu (room for the name) -->
+                <Button
+                    v-if="!search"
+                    variant="ghost"
+                    size="icon"
+                    class="size-11 shrink-0 md:flex md:size-9"
+                    :class="folder ? 'hidden' : ''"
+                    aria-label="Neue Pinwand"
+                    title="Neue Pinwand"
+                    @click="boardDialog = true"
+                >
+                    <Presentation class="size-5" />
+                </Button>
                 <Button
                     v-if="folder && !search"
                     variant="ghost"
                     size="icon"
-                    class="size-11 shrink-0 md:size-9"
+                    class="hidden size-11 shrink-0 md:flex md:size-9"
                     aria-label="Überordner erstellen"
                     title="Überordner erstellen"
                     @click="wrapDialog = true"
@@ -238,6 +260,18 @@ const isEmpty = computed(
                             @select="openNewFolder"
                         >
                             <FolderPlus /> Unterordner anlegen
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            class="py-2.5"
+                            @select="wrapDialog = true"
+                        >
+                            <FolderUp /> Überordner erstellen
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            class="py-2.5"
+                            @select="boardDialog = true"
+                        >
+                            <Presentation /> Neue Pinwand
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
@@ -329,6 +363,37 @@ const isEmpty = computed(
                 </ul>
             </section>
 
+            <!-- Pinboards -->
+            <section v-if="boards.length" class="grid gap-2">
+                <h2
+                    class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                >
+                    Pinwände
+                </h2>
+                <ul class="divide-y overflow-hidden rounded-xl border bg-card">
+                    <li v-for="b in boards" :key="b.id">
+                        <Link
+                            :href="BoardController.show(b.id)"
+                            class="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-accent/60 focus-visible:bg-accent focus-visible:outline-none active:bg-accent"
+                        >
+                            <Presentation
+                                class="size-5 shrink-0 text-red-600 dark:text-red-400"
+                            />
+                            <span class="min-w-0 flex-1 truncate font-medium">{{
+                                b.name
+                            }}</span>
+                            <span
+                                class="text-sm text-muted-foreground tabular-nums"
+                                >{{ b.notes_count }}</span
+                            >
+                            <ChevronRight
+                                class="size-4 shrink-0 text-muted-foreground"
+                            />
+                        </Link>
+                    </li>
+                </ul>
+            </section>
+
             <!-- Notes -->
             <section v-if="pinned.length" class="grid gap-2">
                 <h2
@@ -411,6 +476,12 @@ const isEmpty = computed(
         v-model:open="folderDialog"
         :folder="renaming ? folder : null"
         :parent="renaming ? null : folder"
+    />
+
+    <BoardDialog
+        v-model:open="boardDialog"
+        :board="null"
+        :folder="folder ? { id: folder.id, name: folder.name } : null"
     />
 
     <WrapFolderDialog

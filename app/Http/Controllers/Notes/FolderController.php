@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Notes;
 use App\Actions\Folders\DeleteFolder;
 use App\Actions\Folders\SaveFolder;
 use App\Actions\Folders\WrapInNewFolder;
+use App\Http\Controllers\Boards\BoardList;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Notes\FolderRequest;
 use App\Http\Requests\Notes\WrapFolderRequest;
@@ -42,6 +43,7 @@ class FolderController extends Controller
             'subfolders' => $folder->children()->withCount('notes')->orderBy('name')->get()
                 ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name, 'color' => $f->color, 'notes_count' => $f->notes_count]),
             'notes' => $notes,
+            'boards' => BoardList::for($folder->boards()->orderBy('name')->get()),
             'search' => null,
         ]);
     }

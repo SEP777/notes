@@ -26,7 +26,7 @@ Die Farbe sieht man überall, wo der Ordner auftaucht: in der Liste, in der Seit
 
 ## Löschen
 
-Im Ordner über **…** → **Ordner löschen**. Dabei geht **nichts verloren**: Die Notizen und Unterordner des gelöschten Ordners wandern eine Ebene nach oben. War es ein Ordner ganz oben, landen seine Notizen unter „Ohne Ordner“.
+Im Ordner über **…** → **Ordner löschen**. Dabei geht **nichts verloren**: Die Notizen, Pinwände und Unterordner des gelöschten Ordners wandern eine Ebene nach oben. War es ein Ordner ganz oben, landen seine Notizen unter „Ohne Ordner“.
 
 ## Zählung
 

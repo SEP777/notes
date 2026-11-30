@@ -57,6 +57,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasMany(Folder::class);
     }
 
+    /** @return HasMany<Board, $this> */
+    public function boards(): HasMany
+    {
+        return $this->hasMany(Board::class);
+    }
+
     /** @return HasMany<Note, $this> */
     public function notes(): HasMany
     {

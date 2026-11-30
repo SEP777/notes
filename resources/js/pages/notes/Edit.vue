@@ -14,8 +14,10 @@ import {
 import type { JSONContent } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import BoardController from '@/actions/App/Http/Controllers/Boards/BoardController';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EditorToolbar from '@/components/notes/EditorToolbar.vue';
+import FolderIcon from '@/components/notes/FolderIcon.vue';
 import MoveNoteDialog from '@/components/notes/MoveNoteDialog.vue';
 import ParagraphReorder from '@/components/notes/ParagraphReorder.vue';
 import WrapFolderDialog from '@/components/notes/WrapFolderDialog.vue';
@@ -38,6 +40,8 @@ import type { FolderRef, NoteDetail } from '@/types';
 const props = defineProps<{
     note: NoteDetail;
     trail: FolderRef[];
+    /** Set when the note was opened from a pinboard. */
+    board: { id: number; name: string } | null;
 }>();
 
 const page = usePage();
@@ -50,8 +54,16 @@ setLayoutProps({
 });
 
 const folder = computed(() => props.trail[props.trail.length - 1] ?? null);
-const backHref = computed(() =>
+const folderHref = computed(() =>
     folder.value ? showFolder(folder.value.id) : notesIndex(),
+);
+const folderColor = computed(
+    () =>
+        (page.props.folders ?? []).find((f) => f.id === props.note.folder_id)
+            ?.color ?? null,
+);
+const boardHref = computed(() =>
+    props.board ? BoardController.show(props.board.id) : null,
 );
 
 // --- Title, text + autosave ------------------------------------------------
@@ -331,8 +343,32 @@ const headTitle = computed(
         <div
             class="sticky top-0 z-10 flex items-center gap-1 border-b bg-background/90 px-2 py-1.5 backdrop-blur md:px-4"
         >
+            <template v-if="boardHref">
+                <!-- From a pinboard: back to it, or to the note's folder -->
+                <Link
+                    :href="boardHref"
+                    class="flex h-11 min-w-0 shrink-0 items-center gap-1 rounded-md pr-2 pl-1 text-amber-700 hover:bg-accent md:h-9 dark:text-amber-400"
+                    :aria-label="`Zurück zur Pinwand „${board!.name}“`"
+                    :title="`Zurück zur Pinwand „${board!.name}“`"
+                >
+                    <ArrowLeft class="size-5 shrink-0" />
+                    <span class="hidden sm:inline">Zurück</span>
+                </Link>
+                <Link
+                    :href="folderHref"
+                    class="flex h-11 min-w-0 items-center gap-1.5 rounded-md px-2 text-amber-700 hover:bg-accent md:h-9 dark:text-amber-400"
+                    :aria-label="`Zurück im Ordner „${folder?.name ?? 'Notizen'}“`"
+                    :title="`Zurück im Ordner „${folder?.name ?? 'Notizen'}“`"
+                >
+                    <FolderIcon :color="folderColor" class="size-5 shrink-0" />
+                    <span class="hidden truncate sm:inline"
+                        >Zurück im Ordner</span
+                    >
+                </Link>
+            </template>
             <Link
-                :href="backHref"
+                v-else
+                :href="folderHref"
                 class="flex h-11 min-w-0 items-center gap-1 rounded-md pr-2 pl-1 text-amber-700 hover:bg-accent md:h-9 dark:text-amber-400"
             >
                 <ArrowLeft class="size-5 shrink-0" />

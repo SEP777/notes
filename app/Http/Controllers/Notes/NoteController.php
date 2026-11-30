@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Notes;
 
+use App\Http\Controllers\Boards\BoardList;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Notes\NoteRequest;
+use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
 use Illuminate\Http\JsonResponse;
@@ -44,6 +46,7 @@ class NoteController extends Controller
             'subfolders' => $search !== '' ? [] : $user->folders()->whereNull('parent_id')->withCount('notes')->orderBy('name')->get()
                 ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name, 'color' => $f->color, 'notes_count' => $f->notes_count]),
             'notes' => $notes,
+            'boards' => $search !== '' ? [] : BoardList::for($user->boards()->whereNull('folder_id')->orderBy('name')->get()),
             'search' => $search !== '' ? $search : null,
         ]);
     }
@@ -61,9 +64,17 @@ class NoteController extends Controller
         return to_route('notes.show', $note);
     }
 
-    public function show(Note $note): Response
+    public function show(Request $request, Note $note): Response
     {
         Gate::authorize('view', $note);
+
+        // Opened from a pinboard: the editor offers "back to the board".
+        $board = $request->integer('board')
+            ? $request->user()->boards()->find($request->integer('board'))
+            : null;
+        if ($board instanceof Board && ! $board->shows($note)) {
+            $board = null;
+        }
 
         return Inertia::render('notes/Edit', [
             'note' => [
@@ -78,6 +89,7 @@ class NoteController extends Controller
             'trail' => $note->folder
                 ? collect($note->folder->ancestry())->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name])->all()
                 : [],
+            'board' => $board ? ['id' => $board->id, 'name' => $board->name] : null,
         ]);
     }
 

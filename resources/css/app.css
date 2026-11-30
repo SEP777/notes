@@ -291,3 +291,88 @@ body.is-dragging * {
 .reorder-move {
     transition: transform 180ms ease;
 }
+
+/* Pinboard (resources/js/pages/boards/Show.vue) */
+.board-cork {
+    background-color: #c9a06b;
+    background-image:
+        radial-gradient(
+            circle at 30% 30%,
+            rgb(120 72 28 / 0.28) 1.4px,
+            transparent 1.6px
+        ),
+        radial-gradient(
+            circle at 75% 65%,
+            rgb(255 236 200 / 0.25) 1.2px,
+            transparent 1.4px
+        );
+}
+.dark .board-cork {
+    background-color: #3a2b1d;
+    background-image:
+        radial-gradient(
+            circle at 30% 30%,
+            rgb(0 0 0 / 0.35) 1.4px,
+            transparent 1.6px
+        ),
+        radial-gradient(
+            circle at 75% 65%,
+            rgb(255 220 170 / 0.08) 1.2px,
+            transparent 1.4px
+        );
+}
+.board-tab {
+    background: #fffdf7;
+    color: #3f3f46;
+    box-shadow: 0 -1px 3px rgb(0 0 0 / 0.12);
+}
+.board-paper {
+    background: #fffdf7;
+    color: #18181b;
+    box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.2),
+        0 6px 16px -6px rgb(0 0 0 / 0.35);
+}
+.dark .board-tab,
+.dark .board-paper {
+    background: #27272a;
+    color: #f4f4f5;
+}
+.board-fade {
+    background: linear-gradient(to bottom, transparent, #fffdf7);
+}
+.dark .board-fade {
+    background: linear-gradient(to bottom, transparent, #27272a);
+}
+.board-string {
+    fill: none;
+    stroke: #c81e1e;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    filter: drop-shadow(0 1.5px 1px rgb(0 0 0 / 0.35));
+    pointer-events: none;
+}
+.board-string.is-selected {
+    stroke: #ef4444;
+    stroke-width: 4;
+}
+.board-string.is-loose {
+    stroke-dasharray: 6 5;
+}
+.board-pin {
+    fill: #dc2626;
+    stroke: #7f1d1d;
+    stroke-width: 1;
+}
+.board-knot {
+    background: #dc2626;
+    box-shadow:
+        0 0 0 3px #fffdf7,
+        0 2px 6px rgb(0 0 0 / 0.35);
+    cursor: crosshair;
+}
+.dark .board-knot {
+    box-shadow:
+        0 0 0 3px #27272a,
+        0 2px 6px rgb(0 0 0 / 0.5);
+}

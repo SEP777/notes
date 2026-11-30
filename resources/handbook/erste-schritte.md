@@ -11,6 +11,7 @@ Melde dich mit E-Mail und Passwort an, oder mit einem Passkey, wenn du einen ein
 Nach dem Anmelden siehst du die Seite **Notizen**:
 
 - **Ordner** stehen oben. Die Zahl dahinter zeigt, wie viele Notizen direkt in diesem Ordner liegen.
+- **Pinwände** zeigen Notizen als Karten auf einer Korkwand (siehe „Pinwände“).
 - **Angeheftet** zeigt Notizen, die du angeheftet hast. Sie stehen immer oben.
 - **Ohne Ordner** sind alle Notizen, die in keinem Ordner liegen.
 - Über allem liegt die **Suche**.

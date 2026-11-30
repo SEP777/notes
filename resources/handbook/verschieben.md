@@ -26,7 +26,7 @@ In einer Notiz über **…** → **Verschieben …** wählst du den Zielordner a
 
 ## Überordner erstellen
 
-Das Symbol **Ordner mit Pfeil nach oben** (auch im **…**-Menü) legt einen neuen Ordner **an der aktuellen Stelle** an und schiebt das, was du gerade offen hast, hinein:
+Das Symbol **Ordner mit Pfeil nach oben** (im **…**-Menü; am Rechner und in Notizen auch direkt als Symbol) legt einen neuen Ordner **an der aktuellen Stelle** an und schiebt das, was du gerade offen hast, hinein:
 
 - **In einer Notiz:** Der neue Ordner entsteht dort, wo die Notiz liegt, und die Notiz wandert hinein. Liegt sie in keinem Ordner, entsteht der neue Ordner ganz oben.
 - **In einem Ordner:** Der neue Ordner entsteht auf derselben Ebene wie der aktuelle Ordner, und der aktuelle Ordner wandert hinein. Das funktioniert auf jeder Ebene, also auch bei Unterordnern.

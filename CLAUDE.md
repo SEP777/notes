@@ -3,29 +3,34 @@
 Intuitive Notiz-App, mobil optimiert. Läuft neben FinSight, Hexaria und BuildLog auf demselben Server (`https://notes.sep-7.de`).
 
 ## Stack
+
 - PHP 8.4, Laravel 13, Fortify, Inertia 3, Wayfinder; Vue 3.5 + TypeScript, Tailwind 4, shadcn-vue (reka-ui), Vite (vite-plus)
 - PostgreSQL 16 in Produktion, SQLite lokal und in Tests; Pest, Pint, Larastan (Level 7)
 - Deployment: `deploy/` (eigener Systemnutzer `notes`, PHP-FPM-Pool, vHost, systemd). Updates über den Button unter **System** (holt `origin/main`).
 
 ## Befehle
+
 - `composer run dev` – Server, Queue, Vite
 - `php artisan test` – Tests (Pest, SQLite in-memory)
 - `vendor/bin/pint` – PHP-Code-Stil, `vendor/bin/phpstan analyse` – statische Analyse
 - `npm run check:fix`, `npm run types:check`, `npm run build` – Frontend
 
 ## Regeln
+
 - **Anleitung immer mitpflegen:** Jede neue oder geänderte Funktion wird im selben Commit in der Anleitung beschrieben (`resources/handbook/*.md`, Kapitel-Liste in `App\Actions\Help\LoadHandbook::CHAPTERS`). Entfällt eine Funktion, fliegt sie auch aus der Anleitung. Neue Kapitel brauchen Datei **und** Eintrag in `CHAPTERS` (der Test `HelpTest` prüft beides). Seiten können ihr Kapitel über `<Heading help="…">` verlinken.
 - Notizen und Ordner gehören immer einem Nutzer (`user_id`). Zugriff serverseitig über Policies (`NotePolicy`, `FolderPolicy`) absichern, nie nur im Frontend. Fremdschlüssel aus Anfragen (`folder_id`, `parent_id`, `note_id`) per `Rule::exists(...)->where('user_id', …)` auf den Nutzer begrenzen. Zu jeder Ressource Tests, die fremde Daten als gesperrt nachweisen.
 - `user_id` ist nie massenzuweisbar.
 - Ordner löschen löscht nie Notizen: Inhalt wandert eine Ebene nach oben. Ordner dürfen nie in sich selbst oder einen eigenen Unterordner (Zyklus-Prüfung in `SaveFolder`).
 - Titel: `notes.title` ist der Anzeige-Titel (eigener Titel `custom_title` oder sonst die erste Textzeile). Eigene Titel werden vorn und hinten getrimmt, nur Leerzeichen = kein Titel (`Note::cleanTitle`, im Frontend `lib/noteTitle.ts` – beide gleich halten). Der Notiztext (`body`) wird nie getrimmt.
 - Notiztext: `notes.body` ist HTML aus dem Tiptap-Editor, aber nur eine feste Teilmenge: `<p>`, `<br>`, `<strong>`, `<em>`, `<u>`, `<s>`. Der Server bereinigt jeden gespeicherten Text mit `App\Support\NoteHtml::sanitize` (Model-Hook `saving`) – nie HTML ungeprüft speichern oder ausgeben. `notes.body_text` ist der Klartext dazu (Titel, Auszug, Suche). Neue Formatierungen immer an drei Stellen gleichzeitig: Editor-Erweiterungen (`lib/noteEditor.ts`), `NoteHtml`, Anleitung.
+- Pinwände (`boards`): zeigen live alle Notizen ihres Ordners samt Unterordnern (`Board::notesQuery()`, oben = alle). Gespeichert werden nur Position/Größe (`board_notes`) und Fäden (`board_links`, `from_note_id < to_note_id`). Jede Pinwand-Anfrage prüft per `Board::shows()`, dass die Notiz auf der Pinwand liegt. Linienführung in `lib/boardRouting.ts`: Fäden dürfen keine fremde Notiz kreuzen, außer es gibt keinen Weg; Änderungen daran mit vielen zufälligen Anordnungen gegenprüfen.
 - Ordnerfarben: `folders.color` ist `#rrggbb` oder `null` (Standard Bernstein); Palette in `lib/folderColors.ts`, Darstellung über `FolderIcon`.
 - Server-Aufgaben aus dem Admin-Bereich nur über `App\System\ServerTasks` (Auftragsdatei, feste Allowlist) – die Web-App führt nie selbst Shell-Befehle aus.
 - UI auf Deutsch, Datum im Format de-DE. Mobil zuerst: große Tippflächen (min. 44 px), Eingaben mit 16 px Schrift (kein Zoom auf iOS), Listen statt Tabellen, tastaturbedienbar, ausreichende Kontraste, Hell- und Dunkelmodus.
 - Keine Passwörter oder Notizinhalte in Logs. Geheimnisse nur in `.env` (nie committen).
 
 ## Arbeitsweise
+
 - Vor dem Commit: Tests, Pint, PHPStan, `npm run check:fix`, `npm run types:check`, `npm run build` grün.
 - Oberflächenänderungen im Browser in Handygröße prüfen (Playwright, iPhone-Profil).
 - Commit-Nachrichten auf Deutsch, pro Schritt ein Commit („Step N: …“).

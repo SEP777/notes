@@ -10,7 +10,7 @@ function xsrfToken(): string {
 
 export async function sendJson<T = unknown>(
     url: string,
-    method: 'PATCH' | 'POST' | 'DELETE',
+    method: 'PATCH' | 'POST' | 'PUT' | 'DELETE',
     data?: Record<string, unknown>,
     options: { keepalive?: boolean } = {},
 ): Promise<T> {
