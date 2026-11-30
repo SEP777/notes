@@ -86,7 +86,11 @@ onBeforeUnmount(stop);
                             tooltip="Notizen"
                             class="h-10"
                         >
-                            <Link :href="notesIndex()">
+                            <Link
+                                :href="notesIndex()"
+                                data-drop-folder="root"
+                                data-drop-label="Notizen"
+                            >
                                 <NotebookText />
                                 <span>Notizen</span>
                             </Link>

@@ -94,3 +94,79 @@ it('shares the folder list with every page', function () {
             ->where('folders.0.name', 'Ideen')
             ->where('folders.0.notes_count', 2));
 });
+
+it('moves a folder into another folder and back to the top level', function () {
+    $user = User::factory()->create();
+    $target = Folder::factory()->for($user)->create();
+    $folder = Folder::factory()->for($user)->create(['name' => 'Garage']);
+
+    $this->actingAs($user)->post(route('folders.move', $folder), ['parent_id' => $target->id])->assertRedirect();
+    expect($folder->fresh()->parent_id)->toBe($target->id)->and($folder->fresh()->name)->toBe('Garage');
+
+    $this->actingAs($user)->post(route('folders.move', $folder), ['parent_id' => null])->assertRedirect();
+    expect($folder->fresh()->parent_id)->toBeNull();
+});
+
+it('refuses to move a folder below itself or into a foreign folder', function () {
+    $parent = Folder::factory()->create();
+    $child = Folder::factory()->in($parent)->create();
+    $foreign = Folder::factory()->create();
+
+    $this->actingAs($parent->user)->post(route('folders.move', $parent), ['parent_id' => $child->id])
+        ->assertSessionHasErrors('parent_id');
+    $this->actingAs($parent->user)->post(route('folders.move', $parent), ['parent_id' => $foreign->id])
+        ->assertSessionHasErrors('parent_id');
+    $this->actingAs($foreign->user)->post(route('folders.move', $parent), ['parent_id' => null])
+        ->assertForbidden();
+
+    expect($parent->fresh()->parent_id)->toBeNull();
+});
+
+it('wraps a note in a new folder at its current place', function () {
+    $parent = Folder::factory()->create();
+    $note = Note::factory()->in($parent)->create();
+
+    $this->actingAs($parent->user)->post(route('folders.wrap'), ['name' => 'Neu', 'note_id' => $note->id])
+        ->assertRedirect(route('notes.show', $note));
+
+    $wrapper = Folder::query()->where('name', 'Neu')->sole();
+    expect($wrapper->parent_id)->toBe($parent->id)
+        ->and($wrapper->user_id)->toBe($parent->user_id)
+        ->and($note->fresh()->folder_id)->toBe($wrapper->id);
+});
+
+it('wraps a loose note in a new top-level folder', function () {
+    $note = Note::factory()->create();
+
+    $this->actingAs($note->user)->post(route('folders.wrap'), ['name' => 'Neu', 'note_id' => $note->id]);
+
+    $wrapper = Folder::query()->where('name', 'Neu')->sole();
+    expect($wrapper->parent_id)->toBeNull()->and($note->fresh()->folder_id)->toBe($wrapper->id);
+});
+
+it('wraps a folder in a new folder at its current place', function () {
+    $top = Folder::factory()->create();
+    $folder = Folder::factory()->in($top)->create();
+
+    $this->actingAs($top->user)->post(route('folders.wrap'), ['name' => 'Zwischen', 'folder_id' => $folder->id])
+        ->assertRedirect(route('folders.show', $folder));
+
+    $wrapper = Folder::query()->where('name', 'Zwischen')->sole();
+    expect($wrapper->parent_id)->toBe($top->id)
+        ->and($folder->fresh()->parent_id)->toBe($wrapper->id);
+});
+
+it('does not wrap foreign items', function () {
+    $note = Note::factory()->create();
+    $folder = Folder::factory()->create();
+    $other = User::factory()->create();
+
+    $this->actingAs($other)->post(route('folders.wrap'), ['name' => 'x', 'note_id' => $note->id])
+        ->assertSessionHasErrors('note_id');
+    $this->actingAs($other)->post(route('folders.wrap'), ['name' => 'x', 'folder_id' => $folder->id])
+        ->assertSessionHasErrors('folder_id');
+    $this->actingAs($other)->post(route('folders.wrap'), ['name' => 'x'])
+        ->assertSessionHasErrors(['note_id', 'folder_id']);
+
+    expect(Folder::query()->where('name', 'x')->exists())->toBeFalse();
+});

@@ -6,6 +6,7 @@ import {
     Ellipsis,
     Folder,
     FolderPlus,
+    FolderUp,
     NotebookPen,
     Pencil,
     Search,
@@ -17,6 +18,7 @@ import { computed, ref, watch } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import FolderDialog from '@/components/notes/FolderDialog.vue';
 import NoteList from '@/components/notes/NoteList.vue';
+import WrapFolderDialog from '@/components/notes/WrapFolderDialog.vue';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -26,6 +28,8 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
+import { vDragMove } from '@/lib/dragMove';
+import { folderDropBlockers } from '@/lib/folders';
 import { destroy as destroyFolder, show as showFolder } from '@/routes/folders';
 import { index as notesIndex, store as storeNote } from '@/routes/notes';
 import type {
@@ -67,6 +71,19 @@ const backHref = computed(() => {
         ? showFolder(props.folder.parent_id)
         : notesIndex();
 });
+/** Dropping on the back link moves an item one level up. */
+const backDropKey = computed(() => props.folder?.parent_id ?? 'root');
+
+function subfolderBlockers(id: number): Array<number | 'root'> {
+    return folderDropBlockers(
+        page.props.folders ?? [],
+        id,
+        props.folder?.id ?? null,
+    );
+}
+
+const wrapDialog = ref(false);
+
 const backLabel = computed(() =>
     props.trail.length > 1
         ? props.trail[props.trail.length - 2].name
@@ -158,6 +175,8 @@ const isEmpty = computed(
             <Link
                 v-if="backHref && !search"
                 :href="backHref"
+                :data-drop-folder="backDropKey"
+                :data-drop-label="backLabel"
                 class="-ml-1 flex w-fit items-center gap-1 rounded-md py-1 pr-2 text-sm text-amber-700 hover:underline dark:text-amber-400"
             >
                 <ArrowLeft class="size-4" />
@@ -181,6 +200,17 @@ const isEmpty = computed(
                     @click="openNewFolder"
                 >
                     <FolderPlus class="size-5" />
+                </Button>
+                <Button
+                    v-if="folder && !search"
+                    variant="ghost"
+                    size="icon"
+                    class="size-11 shrink-0 md:size-9"
+                    aria-label="Überordner erstellen"
+                    title="Überordner erstellen"
+                    @click="wrapDialog = true"
+                >
+                    <FolderUp class="size-5" />
                 </Button>
                 <DropdownMenu v-if="folder && !search">
                     <DropdownMenuTrigger as-child>
@@ -263,6 +293,14 @@ const isEmpty = computed(
                 <ul class="divide-y overflow-hidden rounded-xl border bg-card">
                     <li v-for="sub in subfolders" :key="sub.id">
                         <Link
+                            v-drag-move="{
+                                type: 'folder',
+                                id: sub.id,
+                                label: sub.name,
+                                invalid: subfolderBlockers(sub.id),
+                            }"
+                            :data-drop-folder="sub.id"
+                            :data-drop-label="sub.name"
                             :href="showFolder(sub.id)"
                             class="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-accent/60 focus-visible:bg-accent focus-visible:outline-none active:bg-accent"
                         >
@@ -302,6 +340,14 @@ const isEmpty = computed(
                 </h2>
                 <NoteList :notes="others" />
             </section>
+
+            <p
+                v-if="!isEmpty && (subfolders.length || folder)"
+                class="px-1 text-xs text-muted-foreground"
+            >
+                Tipp: Notizen und Ordner lassen sich verschieben – am Handy
+                gedrückt halten und ziehen, am Rechner einfach ziehen.
+            </p>
 
             <!-- Empty state -->
             <div
@@ -358,6 +404,12 @@ const isEmpty = computed(
         v-model:open="folderDialog"
         :folder="renaming ? folder : null"
         :parent="renaming ? null : folder"
+    />
+
+    <WrapFolderDialog
+        v-if="folder"
+        v-model:open="wrapDialog"
+        :item="{ type: 'folder', id: folder.id, name: folder.name }"
     />
 
     <ConfirmDialog

@@ -55,3 +55,12 @@ export function descendantIds(
 
     return ids;
 }
+
+/** Drop targets a dragged folder must avoid: itself, its subtree, its current place. */
+export function folderDropBlockers(
+    folders: SharedFolder[],
+    id: number,
+    parentId: number | null,
+): Array<number | 'root'> {
+    return [...descendantIds(folders, id), parentId ?? 'root'];
+}

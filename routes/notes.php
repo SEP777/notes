@@ -12,6 +12,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('notes/{note}', [NoteController::class, 'destroy'])->name('notes.destroy');
 
     Route::post('folders', [FolderController::class, 'store'])->name('folders.store');
+    Route::post('folders/wrap', [FolderController::class, 'wrap'])->name('folders.wrap');
+    Route::post('folders/{folder}/move', [FolderController::class, 'move'])->name('folders.move');
     Route::get('folders/{folder}', [FolderController::class, 'show'])->name('folders.show');
     Route::patch('folders/{folder}', [FolderController::class, 'update'])->name('folders.update');
     Route::delete('folders/{folder}', [FolderController::class, 'destroy'])->name('folders.destroy');

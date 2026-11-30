@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronRight, Folder, FolderOpen } from '@lucide/vue';
 import { ref, watchEffect } from 'vue';
 import {
@@ -7,6 +7,8 @@ import {
     SidebarMenuSubButton,
     SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
+import { vDragMove } from '@/lib/dragMove';
+import { folderDropBlockers } from '@/lib/folders';
 import type { FolderNode } from '@/lib/folders';
 import { show } from '@/routes/folders';
 
@@ -16,6 +18,10 @@ const props = defineProps<{
     activePath: number[];
     activeId: number | null;
 }>();
+
+const page = usePage();
+const blockers = (node: FolderNode) =>
+    folderDropBlockers(page.props.folders ?? [], node.id, node.parent_id);
 
 const expanded = ref(new Set<number>());
 
@@ -42,7 +48,17 @@ function toggle(id: number) {
                     :is-active="activeId === node.id"
                     class="h-9 min-w-0 flex-1"
                 >
-                    <Link :href="show(node.id)">
+                    <Link
+                        v-drag-move="{
+                            type: 'folder',
+                            id: node.id,
+                            label: node.name,
+                            invalid: blockers(node),
+                        }"
+                        :href="show(node.id)"
+                        :data-drop-folder="node.id"
+                        :data-drop-label="node.name"
+                    >
                         <FolderOpen v-if="activeId === node.id" />
                         <Folder v-else />
                         <span class="truncate">{{ node.name }}</span>

@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { Pin } from '@lucide/vue';
 import { formatListDate } from '@/lib/date';
+import { vDragMove } from '@/lib/dragMove';
 import { show } from '@/routes/notes';
 import type { NoteListItem } from '@/types';
 
@@ -16,6 +17,12 @@ defineProps<{
     <ul class="divide-y overflow-hidden rounded-xl border bg-card">
         <li v-for="note in notes" :key="note.id">
             <Link
+                v-drag-move="{
+                    type: 'note',
+                    id: note.id,
+                    label: note.title,
+                    invalid: [note.folder_id ?? 'root'],
+                }"
                 :href="show(note.id)"
                 class="flex min-h-16 flex-col justify-center gap-0.5 px-4 py-3 transition-colors hover:bg-accent/60 focus-visible:bg-accent focus-visible:outline-none active:bg-accent"
             >

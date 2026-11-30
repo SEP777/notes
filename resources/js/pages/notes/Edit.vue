@@ -6,6 +6,7 @@ import {
     CloudAlert,
     Ellipsis,
     FolderInput,
+    FolderUp,
     Pin,
     PinOff,
     Trash2,
@@ -20,6 +21,7 @@ import {
 } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import MoveNoteDialog from '@/components/notes/MoveNoteDialog.vue';
+import WrapFolderDialog from '@/components/notes/WrapFolderDialog.vue';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -196,6 +198,7 @@ async function togglePin() {
 }
 
 const moveDialog = ref(false);
+const wrapDialog = ref(false);
 
 async function moveTo(folderId: number | null) {
     if (folderId === props.note.folder_id) {
@@ -211,7 +214,6 @@ async function moveTo(folderId: number | null) {
         { folder_id: folderId },
         {
             preserveScroll: true,
-            preserveState: true,
             onSuccess: () =>
                 import('vue-sonner').then(({ toast }) =>
                     toast.success(`Verschoben nach „${name}“.`),
@@ -284,6 +286,17 @@ const headTitle = computed(
                 variant="ghost"
                 size="icon"
                 class="size-11 shrink-0 md:size-9"
+                aria-label="Überordner erstellen"
+                title="Überordner erstellen"
+                @click="wrapDialog = true"
+            >
+                <FolderUp class="size-5" />
+            </Button>
+
+            <Button
+                variant="ghost"
+                size="icon"
+                class="size-11 shrink-0 md:size-9"
                 :aria-label="note.pinned ? 'Nicht mehr anheften' : 'Anheften'"
                 :title="note.pinned ? 'Nicht mehr anheften' : 'Anheften'"
                 :aria-pressed="note.pinned"
@@ -312,6 +325,12 @@ const headTitle = computed(
                         @select="moveDialog = true"
                     >
                         <FolderInput /> Verschieben …
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                        class="py-2.5"
+                        @select="wrapDialog = true"
+                    >
+                        <FolderUp /> Überordner erstellen
                     </DropdownMenuItem>
                     <DropdownMenuItem class="py-2.5" @select="togglePin">
                         <PinOff v-if="note.pinned" />
@@ -350,6 +369,12 @@ const headTitle = computed(
         v-model:open="moveDialog"
         :current="note.folder_id"
         @select="moveTo"
+    />
+
+    <WrapFolderDialog
+        v-model:open="wrapDialog"
+        :item="{ type: 'note', id: note.id, name: headTitle }"
+        :before-submit="save"
     />
 
     <ConfirmDialog
