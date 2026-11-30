@@ -50,6 +50,25 @@ Admin-Rechte für ein weiteres Konto vergeben:
 sudo -u notes php8.4 /var/www/notes/artisan notes:make-admin andere@mail.de
 ```
 
+## Claude-Connector
+
+Notes bietet unter `https://notes.sep-7.de/mcp` einen Connector für Claude an (MCP mit OAuth über Laravel Passport, nur lesend). Einrichten: in Notes **Einstellungen → Claude verbinden**, die Adresse in claude.ai unter _Connectors_ eintragen, dann in Notes **Erlauben**.
+
+Auf dem Server ist dafür nichts von Hand zu tun:
+
+- Das Schlüsselpaar `storage/oauth-private.key` / `oauth-public.key` erzeugt das erste Update (Migration) oder `install-server.sh`. Es liegt außerhalb von Git und bleibt bei `git reset --hard` erhalten. Neu erzeugen (`artisan passport:keys --force`) macht alle bestehenden Verbindungen ungültig.
+- Apache reicht den `Authorization`-Header über die mitgelieferte `public/.htaccess` an PHP weiter.
+- Erlaubte Rücksprung-Adressen: `NOTES_MCP_REDIRECT_DOMAINS` in `/etc/notes/notes.env` (Standard: claude.ai, claude.com, localhost). Fehlt die Zeile, gilt der Standard.
+
+Prüfen nach dem Update:
+
+```bash
+curl -s https://notes.sep-7.de/.well-known/oauth-authorization-server | head -c 300
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://notes.sep-7.de/mcp
+```
+
+Die erste Zeile zeigt JSON mit `authorization_endpoint`, die zweite `401` (ohne Anmeldung richtig so).
+
 ## Updates
 
 **Per Button:** Menü _System_ → _Jetzt aktualisieren_ (nur für Admins, mit erneuter Passwortabfrage).

@@ -146,6 +146,25 @@ class NoteHtml
         return html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
+    /**
+     * The note as Markdown for Claude: **fett**, *kursiv*, ~~durchgestrichen~~
+     * (unterstrichen has no Markdown, it stays plain), one line per line.
+     */
+    public static function toMarkdown(string $html): string
+    {
+        if ($html === '') {
+            return '';
+        }
+
+        $text = preg_replace(
+            ['#<br\s*/?>#i', '#</p>\s*<p[^>]*>#i', '#</?strong>#i', '#</?em>#i', '#</?s>#i'],
+            ["  \n", "\n", '**', '*', '~~'],
+            $html,
+        ) ?? $html;
+
+        return html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
     /** @param  list<string>  $marks */
     private static function wrap(string $html, array $marks): string
     {

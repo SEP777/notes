@@ -30,7 +30,15 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
           }
         : {}),
     onSuccess: (response) => {
-        router.visit(response.redirect ?? '/dashboard');
+        const target = response.redirect ?? '/dashboard';
+        // The OAuth approval page (Claude connector) is no Inertia page.
+        if (
+            new URL(target, window.location.href).pathname.startsWith('/oauth/')
+        ) {
+            window.location.assign(target);
+        } else {
+            router.visit(target);
+        }
     },
 });
 </script>

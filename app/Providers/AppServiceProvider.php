@@ -4,10 +4,12 @@ namespace App\Providers;
 
 use App\System\ServerTasks;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterval;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +27,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureConnector();
+    }
+
+    /**
+     * Claude connector (MCP over OAuth): the approval page in German, short
+     * lived access tokens that Claude renews with its refresh token.
+     */
+    protected function configureConnector(): void
+    {
+        Passport::authorizationView('mcp.authorize');
+        Passport::tokensExpireIn(CarbonInterval::days(1));
+        Passport::refreshTokensExpireIn(CarbonInterval::days(90));
     }
 
     /**

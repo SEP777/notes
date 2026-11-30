@@ -18,6 +18,10 @@ Für diese Seite fragt Notes dein Passwort noch einmal ab.
 
 Hell, Dunkel oder wie das System eingestellt ist.
 
+## Claude verbinden
+
+Hier richtest du den Claude-Connector ein und siehst, welche Anwendungen gerade Zugriff auf deine Notizen haben (siehe Kapitel „Claude verbinden“).
+
 ## Datenschutz
 
-Deine Notizen und Ordner sieht nur dein Konto. Auch Admins sehen keine Notizen anderer Konten.
+Deine Notizen und Ordner sieht nur dein Konto. Auch Admins sehen keine Notizen anderer Konten. Claude bekommt nur Zugriff, wenn du ihn selbst erlaubst, und nur lesend.

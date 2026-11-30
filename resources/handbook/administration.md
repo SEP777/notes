@@ -18,6 +18,13 @@ Das erste Konto wird automatisch Admin, danach ist die Registrierung geschlossen
 - E-Mail von Hand bestätigen (wenn keine Mail ankommt): `sudo -u notes php8.4 /var/www/notes/artisan notes:verify-email mail@beispiel.de`
 - Registrierung wieder öffnen: `NOTES_OPEN_REGISTRATION=true` in `/etc/notes/notes.env`
 
+## Claude-Connector auf dem Server
+
+Der Connector (`/mcp`) braucht ein Schlüsselpaar, mit dem Notes die Zugänge signiert: `storage/oauth-private.key` und `storage/oauth-public.key`. Es entsteht beim ersten Update automatisch und bleibt bei allen weiteren Updates erhalten.
+
+- Gehen die Schlüssel verloren oder werden neu erzeugt (`sudo -u notes php8.4 /var/www/notes/artisan passport:keys --force`), werden alle bestehenden Verbindungen ungültig. Jede Person muss Claude dann neu verbinden. Notizen sind davon nicht betroffen.
+- Erlaubte Rücksprung-Adressen stehen in `NOTES_MCP_REDIRECT_DOMAINS` (Standard: `https://claude.ai,https://claude.com,http://localhost,http://127.0.0.1`).
+
 ## Backups
 
 Jede Nacht um 3:45 Uhr sichert der Server die Datenbank nach `/var/backups/notes/`. Backups werden 14 Tage aufbewahrt.

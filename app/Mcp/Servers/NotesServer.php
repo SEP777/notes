@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Mcp\Servers;
+
+use App\Mcp\Tools\GetBoard;
+use App\Mcp\Tools\GetNote;
+use App\Mcp\Tools\ListBoards;
+use App\Mcp\Tools\ListFolders;
+use App\Mcp\Tools\ListNotes;
+use App\Mcp\Tools\SearchNotes;
+use Laravel\Mcp\Server;
+use Laravel\Mcp\Server\Attributes\Instructions;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Attributes\Version;
+
+#[Name('Notes')]
+#[Version('1.0.0')]
+#[Instructions(<<<'TXT'
+    Zugriff auf die persönlichen Notizen der Person aus der App „Notes“ (nur lesen).
+    Die Notizen sind auf Deutsch, in Ordnern und Unterordnern sortiert; Pinwände
+    verbinden Notizen mit Fäden (Zusammenhänge).
+
+    So gehst du vor:
+    - Für eine Frage zuerst `search-notes` mit Stichworten, dann die passenden
+      Notizen mit `get-note` vollständig lesen.
+    - Für einen Überblick `list-folders`, dann `list-notes` für einen Ordner.
+    - `get-board` zeigt, welche Notizen auf einer Pinwand verbunden sind.
+
+    Antworte auf Grundlage der Notizen und sage dazu, aus welcher Notiz eine Angabe
+    stammt. Steht etwas nicht in den Notizen, sag das, statt es zu erfinden.
+    TXT)]
+class NotesServer extends Server
+{
+    /** @var array<int, class-string<Server\Tool>> */
+    protected array $tools = [
+        SearchNotes::class,
+        GetNote::class,
+        ListFolders::class,
+        ListNotes::class,
+        ListBoards::class,
+        GetBoard::class,
+    ];
+}

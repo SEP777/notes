@@ -181,6 +181,8 @@ VITE_APP_NAME=Notes
 
 NOTES_TASKS_DIR=$STATE
 NOTES_OPEN_REGISTRATION=false
+# Claude connector: who may receive OAuth codes (comma separated)
+NOTES_MCP_REDIRECT_DOMAINS=https://claude.ai,https://claude.com,http://localhost,http://127.0.0.1
 ENV
 fi
 chown root:"$APP_USER" "$ENV_FILE"
@@ -212,6 +214,11 @@ if ! grep -qE '^APP_KEY=base64:' "$ENV_FILE"; then
 fi
 as_app "cd $APP_DIR && npm ci --no-audit --no-fund && npm run build"
 as_app "cd $APP_DIR && php8.4 artisan migrate --force && php8.4 artisan storage:link >/dev/null 2>&1 || true"
+# Claude connector (OAuth): key pair for signing access tokens. The first
+# migration creates it as well; existing keys are never replaced.
+as_app "cd $APP_DIR && { [ -f storage/oauth-private.key ] || php8.4 artisan passport:keys; }"
+chmod 600 "$APP_DIR/storage/oauth-private.key"
+chmod 640 "$APP_DIR/storage/oauth-public.key"
 as_app "cd $APP_DIR && php8.4 artisan optimize"
 
 # --------------------------------------------------------------------------
@@ -271,6 +278,8 @@ Nächste Schritte:
        sudo -u $APP_USER php8.4 $APP_DIR/artisan notes:verify-email deine@mail.de
   3. Updates ab jetzt über "System" -> "Jetzt aktualisieren" (holt origin/$BRANCH)
      oder von Hand:  sudo notes-update
+  4. Claude verbinden: in Notes Einstellungen -> "Claude verbinden",
+     Connector-Adresse https://$DOMAIN/mcp in claude.ai eintragen.
 
 Dienste:  systemctl status notes-queue notes-tasks.path
 Logs:     $APP_DIR/storage/logs/  ·  /var/log/apache2/notes-*.log  ·  $STATE/status/update.log
