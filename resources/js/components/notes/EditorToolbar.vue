@@ -5,6 +5,7 @@ import {
     ClipboardCheck,
     Copy,
     Italic,
+    Mic,
     Pilcrow,
     RemoveFormatting,
     SquareDashedText,
@@ -19,6 +20,8 @@ import { toast } from 'vue-sonner';
 import BoldIcon from '@/components/notes/BoldIcon.vue';
 import { copyText } from '@/lib/clipboard';
 import { selectedText, smartRanges } from '@/lib/noteEditor';
+import { createRecognition, noSpeechHint, Recognizer } from '@/lib/speech';
+import type { Recognition } from '@/lib/speech';
 import type { Range, SmartRanges } from '@/lib/noteEditor';
 
 const props = defineProps<{
@@ -158,6 +161,130 @@ function clearFormatting() {
     props.editor?.chain().focus().unsetAllMarks().run();
 }
 
+// --- Dictation: speak, the text appears at the cursor ------------------------
+const dictating = ref(false);
+let dictation: Recognition | null = null;
+let keepDictating = false;
+
+/** Spoken punctuation – Chrome rarely adds it on its own in German. */
+const SPOKEN: Array<[RegExp, string]> = [
+    [/\s*\b(?:punkt)\b/giu, '.'],
+    [/\s*\b(?:komma)\b/giu, ','],
+    [/\s*\b(?:fragezeichen)\b/giu, '?'],
+    [/\s*\b(?:ausrufezeichen)\b/giu, '!'],
+    [/\s*\b(?:doppelpunkt)\b/giu, ':'],
+    [/\s*\b(?:bindestrich)\b\s*/giu, '-'],
+];
+
+function insertDictated(transcript: string) {
+    const editor = props.editor;
+    if (!editor) {
+        return;
+    }
+    let spoken = transcript.trim();
+    for (const [pattern, mark] of SPOKEN) {
+        spoken = spoken.replace(pattern, mark);
+    }
+    // „neue Zeile“ = Enter, „neuer Absatz“ = blank line (2× Enter).
+    const parts = spoken.split(
+        /\s*\b(neue zeile|nächste zeile|neuer absatz)\b\s*/iu,
+    );
+    const chain = editor.chain().focus();
+    parts.forEach((part, index) => {
+        if (index % 2 === 1) {
+            chain.splitBlock();
+            if (/absatz/i.test(part)) {
+                chain.splitBlock();
+            }
+
+            return;
+        }
+        if (part === '') {
+            return;
+        }
+        const { from } = editor.state.selection;
+        const before =
+            from > 1 ? editor.state.doc.textBetween(from - 1, from, '\n') : '';
+        const needsSpace =
+            index === 0 &&
+            before !== '' &&
+            !/[\s\n]/.test(before) &&
+            !/^[.,!?:]/.test(part);
+        chain.insertContent((needsSpace ? ' ' : '') + part);
+    });
+    chain.run();
+}
+
+function startDictation() {
+    const recognition = createRecognition();
+    if (!recognition) {
+        return;
+    }
+    dictation = recognition;
+    recognition.onresult = (event) => {
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const result = event.results[i];
+            if (result.isFinal) {
+                insertDictated(result[0].transcript);
+            }
+        }
+    };
+    recognition.onerror = (event) => {
+        if (
+            event.error === 'not-allowed' ||
+            event.error === 'service-not-allowed'
+        ) {
+            keepDictating = false;
+            toast.error(
+                'Kein Zugriff aufs Mikrofon. Erlaube es in den Browser-Einstellungen.',
+            );
+        } else if (event.error === 'network') {
+            keepDictating = false;
+            toast.info(noSpeechHint);
+        }
+    };
+    recognition.onend = () => {
+        if (dictation === recognition) {
+            dictation = null;
+        }
+        // Keep listening until the button is tapped again.
+        if (keepDictating) {
+            window.setTimeout(() => keepDictating && startDictation(), 200);
+        } else {
+            dictating.value = false;
+        }
+    };
+    try {
+        recognition.start();
+        dictating.value = true;
+    } catch {
+        dictating.value = false;
+    }
+}
+
+function toggleDictation() {
+    if (!Recognizer) {
+        toast.info(noSpeechHint);
+
+        return;
+    }
+    if (dictating.value) {
+        keepDictating = false;
+        dictation?.stop();
+        dictating.value = false;
+
+        return;
+    }
+    keepDictating = true;
+    props.editor?.commands.focus();
+    startDictation();
+}
+
+onBeforeUnmount(() => {
+    keepDictating = false;
+    dictation?.abort();
+});
+
 const formatButtons: Array<{ mark: Mark; label: string; shortcut: string }> = [
     { mark: 'bold', label: 'Fett', shortcut: 'Strg+B' },
     { mark: 'italic', label: 'Kursiv', shortcut: 'Strg+I' },
@@ -265,6 +392,27 @@ const iconButton =
 
             <span class="mx-1 h-6 w-px shrink-0 bg-border" aria-hidden="true" />
 
+            <button
+                type="button"
+                :class="[
+                    iconButton,
+                    dictating
+                        ? 'bg-red-500/15 text-red-600 dark:text-red-400'
+                        : '',
+                ]"
+                :title="dictating ? 'Diktieren beenden' : 'Diktieren'"
+                :aria-label="dictating ? 'Diktieren beenden' : 'Diktieren'"
+                :aria-pressed="dictating"
+                :disabled="reordering"
+                @pointerdown.prevent
+                @mousedown.prevent
+                @click="toggleDictation"
+            >
+                <Mic
+                    class="size-5"
+                    :class="dictating ? 'motion-safe:animate-pulse' : ''"
+                />
+            </button>
             <button
                 type="button"
                 :class="iconButton"

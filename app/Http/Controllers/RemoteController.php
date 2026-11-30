@@ -30,11 +30,15 @@ class RemoteController extends Controller
             'text' => ['required', 'string', 'max:2000'],
             'context.folder_id' => ['nullable', 'integer'],
             'context.note_id' => ['nullable', 'integer'],
+            'context.last_type' => ['nullable', 'string', 'in:note,folder,board'],
+            'context.last_id' => ['nullable', 'integer'],
         ], [], ['text' => 'Befehl']);
 
         return response()->json($parser->handle($request->user(), $data['text'], [
             'folder_id' => $data['context']['folder_id'] ?? null,
             'note_id' => $data['context']['note_id'] ?? null,
+            'last_type' => $data['context']['last_type'] ?? null,
+            'last_id' => $data['context']['last_id'] ?? null,
         ]));
     }
 

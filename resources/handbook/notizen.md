@@ -40,15 +40,16 @@ Ist die Verbindung kurz weg, erscheint „Nicht gespeichert – neuer Versuch �
 
 Zwischen Titel und Text liegt die Werkzeugleiste. Fährst du am Rechner mit der Maus über ein Symbol, steht dort, was es tut.
 
-| Symbol                 | Funktion                                                              |
-| ---------------------- | --------------------------------------------------------------------- |
-| Pfeil nach unten       | blendet die **Formatierungsleiste** ein bzw. wieder aus (siehe unten) |
-| gestricheltes Rechteck | **Alles markieren**: den ganzen Text der Notiz                        |
-| „ab“ unterstrichen     | **Wort markieren**: das Wort, in dem der Cursor steht                 |
-| Zeilen                 | **Satz markieren**: den Satz, in dem der Cursor steht                 |
-| ¶                      | **Absatz markieren**: den ganzen Absatz, in dem der Cursor steht      |
-| zwei Blätter           | **Auswahl kopieren**: den markierten Text in die Zwischenablage       |
-| Pfeile hoch/runter     | **Absatz-Reihenfolge tauschen** (siehe unten)                         |
+| Symbol                 | Funktion                                                                  |
+| ---------------------- | ------------------------------------------------------------------------- |
+| Pfeil nach unten       | blendet die **Formatierungsleiste** ein bzw. wieder aus (siehe unten)     |
+| gestricheltes Rechteck | **Alles markieren**: den ganzen Text der Notiz                            |
+| „ab“ unterstrichen     | **Wort markieren**: das Wort, in dem der Cursor steht                     |
+| Zeilen                 | **Satz markieren**: den Satz, in dem der Cursor steht                     |
+| ¶                      | **Absatz markieren**: den ganzen Absatz, in dem der Cursor steht          |
+| Mikrofon               | **Diktieren**: Gesprochenes erscheint am Cursor (siehe **Sprachbefehle**) |
+| zwei Blätter           | **Auswahl kopieren**: den markierten Text in die Zwischenablage           |
+| Pfeile hoch/runter     | **Absatz-Reihenfolge tauschen** (siehe unten)                             |
 
 **Wort, Satz und Absatz** erscheinen erst, wenn du mit dem Cursor in den Text getippt hast, und nur, wenn dort etwas zu erkennen ist. Steht der Cursor zum Beispiel zwischen zwei Leerzeichen, fehlt das Wort-Symbol; auf einer Leerzeile fehlt das Absatz-Symbol. Ein Satz endet bei `.`, `!`, `?` oder `…` mit folgendem Leerzeichen, oder am Zeilen- bzw. Absatzende.
 

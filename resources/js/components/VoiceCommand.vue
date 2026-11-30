@@ -1,39 +1,25 @@
 <script setup lang="ts">
-import { Loader2, Mic, Send, X } from '@lucide/vue';
+import { Check, Loader2, Mic, Send, X } from '@lucide/vue';
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { sendJson } from '@/lib/http';
-import { runCommand, viewContext } from '@/lib/remoteCommands';
+import { runCommand, settle, viewContext } from '@/lib/remoteCommands';
 import type { AppCommand } from '@/lib/remoteCommands';
+import { createRecognition, noSpeechHint, Recognizer } from '@/lib/speech';
+import type { Recognition } from '@/lib/speech';
 import { perform as performRoute, voice } from '@/routes/remote';
 
 /**
- * Spoken (or typed) commands: „Öffne Notiz Motor“, „Zeig mir Ordner Technik“,
- * „Zoom rein“, „Suche Ölwechsel“. The browser turns speech into text (Web
- * Speech API), the server finds the matching note or folder. A small panel
- * at the top keeps the page visible – the galaxy flies while you talk.
+ * Spoken (or typed) commands – also several in one sentence:
+ * „Lösche Ordner Test, öffne Audi 80 und erstelle drei Notizen Öl, Motor und
+ * Kosten und öffne Motor auf der Karte“. The server understands the first
+ * command and hands back the rest; each step runs after the one before has
+ * finished (page loaded, change saved), so „Audi 80“ is open when the notes
+ * are created. Questions („wirklich löschen?“, „welche meinst du?“) pause the
+ * chain until answered.
  */
-
-type Recognition = {
-    lang: string;
-    interimResults: boolean;
-    continuous: boolean;
-    maxAlternatives: number;
-    start(): void;
-    abort(): void;
-    onresult:
-        | ((event: {
-              resultIndex: number;
-              results: ArrayLike<
-                  ArrayLike<{ transcript: string }> & { isFinal: boolean }
-              >;
-          }) => void)
-        | null;
-    onerror: ((event: { error: string }) => void) | null;
-    onend: (() => void) | null;
-};
 
 type Perform = Record<string, unknown>;
 type Choice = {
@@ -50,24 +36,17 @@ type VoiceResult = {
     perform: Perform | null;
     confirm: string | null;
     choices: Choice[];
+    rest: string | null;
 };
+type PerformResult = {
+    ok: boolean;
+    message: string;
+    command: AppCommand | null;
+    subject?: { type: string; id: number };
+};
+type Subject = { type: string; id: number };
 
-const speechApi = window as unknown as {
-    SpeechRecognition?: new () => Recognition;
-    webkitSpeechRecognition?: new () => Recognition;
-};
-// Brave offers the API but never delivers results (no Google speech service).
-const isBrave =
-    typeof (navigator as unknown as { brave?: unknown }).brave === 'object';
-const Recognizer = isBrave
-    ? null
-    : (speechApi.SpeechRecognition ??
-      speechApi.webkitSpeechRecognition ??
-      null);
 const canListen = ref(Recognizer !== null);
-const noSpeechHint = isBrave
-    ? 'Brave kann keine Sprache erkennen. Tippe ins Feld und nutze das Mikrofon deiner Tastatur – oder öffne Notes in Chrome.'
-    : 'Dein Browser kann hier nicht zuhören. Tippe ins Feld und nutze das Mikrofon deiner Tastatur.';
 
 const STAY_KEY = 'notes.voice.stay';
 function readStay(): boolean {
@@ -84,10 +63,16 @@ const busy = ref(false);
 const text = ref('');
 const stayOn = ref(readStay());
 const message = ref<{ ok: boolean; text: string } | null>(null);
+/** Steps of the current sentence that are done. */
+const log = ref<string[]>([]);
 const choices = ref<Choice[]>([]);
 /** A change waiting for „Ja“ (deleting). */
 const pending = ref<{ perform: Perform; question: string } | null>(null);
 const input = ref<InstanceType<typeof Input> | null>(null);
+/** The rest of the sentence while a question is open. */
+let queued: string | null = null;
+/** What „ihn“, „sie“, „dahin“ refer to. */
+let lastSubject: Subject | null = null;
 let recognition: Recognition | null = null;
 let wantListening = false;
 let restartTimer: number | undefined;
@@ -113,8 +98,7 @@ function toggle() {
         return;
     }
     open.value = true;
-    message.value = null;
-    choices.value = [];
+    reset();
     text.value = '';
     if (canListen.value) {
         listen();
@@ -124,25 +108,31 @@ function toggle() {
     }
 }
 
+function reset() {
+    message.value = null;
+    choices.value = [];
+    pending.value = null;
+    queued = null;
+    log.value = [];
+}
+
 function close() {
     open.value = false;
     stopListening();
-    choices.value = [];
-    pending.value = null;
+    reset();
 }
 
 function listen() {
-    if (!Recognizer || listening.value) {
+    if (listening.value) {
+        return;
+    }
+    const current = createRecognition();
+    if (!current) {
         return;
     }
     window.clearTimeout(restartTimer);
     wantListening = true;
-    const current = new Recognizer();
     recognition = current;
-    current.lang = 'de-DE';
-    current.interimResults = true;
-    current.continuous = false;
-    current.maxAlternatives = 1;
     let handled = false;
     current.onresult = (event) => {
         let interim = '';
@@ -178,7 +168,12 @@ function listen() {
             canListen.value = false;
             message.value = { ok: false, text: noSpeechHint };
             focusInput();
-        } else if (event.error === 'no-speech' && !stayOn.value) {
+        } else if (
+            event.error === 'no-speech' &&
+            !stayOn.value &&
+            !pending.value &&
+            choices.value.length === 0
+        ) {
             wantListening = false;
             message.value = {
                 ok: false,
@@ -191,8 +186,12 @@ function listen() {
             recognition = null;
         }
         listening.value = false;
-        // "Weiter zuhören": start the next round right away.
-        if (open.value && wantListening && stayOn.value) {
+        // "Weiter zuhören" or an open question: start the next round right away.
+        if (
+            open.value &&
+            wantListening &&
+            (stayOn.value || pending.value || choices.value.length > 0)
+        ) {
             restartTimer = window.setTimeout(listen, 250);
         }
     };
@@ -210,6 +209,12 @@ function stopListening() {
     recognition?.abort();
     recognition = null;
     listening.value = false;
+}
+
+function listenForAnswer() {
+    if (canListen.value && !listening.value) {
+        listen();
+    }
 }
 
 const ORDINALS: Record<string, number> = {
@@ -263,83 +268,222 @@ function pickChoice(said: string): Choice | null {
     );
 }
 
-function listenForAnswer() {
-    if (canListen.value && !listening.value) {
-        listen();
+function done(line: string) {
+    log.value = [...log.value, line];
+    message.value = { ok: true, text: line };
+}
+
+function failed(line: string) {
+    message.value = { ok: false, text: line };
+}
+
+/** Remember what the step was about, for „ihn“ / „sie“ / „dahin“. */
+function remember(subject: Subject | null) {
+    if (subject) {
+        lastSubject = subject;
     }
 }
 
-function choose(choice: Choice) {
-    if (choice.perform) {
-        choices.value = [];
-        if (choice.confirm) {
-            ask(choice.perform, choice.confirm);
-        } else {
-            void doPerform(choice.perform);
+function subjectOf(
+    command: AppCommand | null,
+    change?: Perform,
+): Subject | null {
+    if (
+        command?.target_id &&
+        (command.type === 'note' ||
+            command.type === 'folder' ||
+            command.type === 'board')
+    ) {
+        return { type: command.type, id: command.target_id };
+    }
+    if (
+        change &&
+        typeof change.id === 'number' &&
+        typeof change.type === 'string'
+    ) {
+        return { type: change.type, id: change.id };
+    }
+
+    return null;
+}
+
+/** Runs a navigation/view command. False if it can't run here. */
+async function runStep(command: AppCommand, label: string): Promise<boolean> {
+    if (command.action === 'stop') {
+        done(label);
+        close();
+
+        return false;
+    }
+    if (!runCommand(command)) {
+        failed('Das geht nur in der Galaxie.');
+
+        return false;
+    }
+    remember(subjectOf(command));
+    done(label);
+    await settle();
+
+    return true;
+}
+
+/** Saves a change (create, delete, rename, move). */
+async function performStep(change: Perform): Promise<boolean> {
+    try {
+        const result = await sendJson<PerformResult>(
+            performRoute.url(),
+            'POST',
+            { perform: change },
+        );
+        if (!result.ok) {
+            failed(result.message);
+
+            return false;
         }
-    } else if (choice.command) {
-        execute(choice.command, choice.label);
+        remember(result.subject ?? subjectOf(null, change));
+        done(result.message);
+        if (result.command) {
+            runCommand(result.command);
+            await settle();
+        }
+
+        return true;
+    } catch {
+        failed('Das hat nicht geklappt. Bitte noch einmal versuchen.');
+
+        return false;
     }
 }
 
-function ask(change: Perform, question: string) {
-    pending.value = { perform: change, question };
-    message.value = null;
-    listenForAnswer();
-}
-
-function cancel() {
-    pending.value = null;
-    message.value = { ok: true, text: 'Abgebrochen – nichts gelöscht.' };
-}
-
-async function doPerform(change: Perform) {
-    pending.value = null;
+/**
+ * Works through a sentence step by step. Stops at a question (the rest waits
+ * in `queued`) or at an error.
+ */
+async function run(sentence: string): Promise<void> {
+    let remaining: string | null = sentence;
     busy.value = true;
     try {
-        const result = await sendJson<{
-            ok: boolean;
-            message: string;
-            command: AppCommand | null;
-        }>(performRoute.url(), 'POST', { perform: change });
-        message.value = { ok: result.ok, text: result.message };
-        text.value = '';
-        if (result.ok && result.command) {
-            runCommand(result.command);
-            if (!stayOn.value && result.command.action === 'open') {
-                close();
+        while (remaining && open.value) {
+            const context = viewContext();
+            const result: VoiceResult = await sendJson<VoiceResult>(
+                voice.url(),
+                'POST',
+                {
+                    text: remaining,
+                    context: {
+                        ...context,
+                        last_type: lastSubject?.type ?? null,
+                        last_id: lastSubject?.id ?? null,
+                    },
+                },
+            );
+            remaining = result.rest;
+            choices.value = result.choices ?? [];
+
+            if (result.ok && result.perform && result.confirm) {
+                queued = remaining;
+                pending.value = {
+                    perform: result.perform,
+                    question: result.confirm,
+                };
+                message.value = null;
+                listenForAnswer();
+
+                return;
+            }
+            if (choices.value.length > 0) {
+                queued = remaining;
+                failed(result.message);
+                listenForAnswer();
+
+                return;
+            }
+            let ok = false;
+            if (result.ok && result.perform) {
+                ok = await performStep(result.perform);
+            } else if (result.ok && result.command) {
+                ok = await runStep(result.command, result.message);
+            } else {
+                failed(result.message);
+            }
+            if (!ok) {
+                return;
             }
         }
+        // All done.
+        text.value = '';
+        if (!stayOn.value && open.value) {
+            window.setTimeout(
+                () => {
+                    if (
+                        !busy.value &&
+                        !pending.value &&
+                        choices.value.length === 0
+                    ) {
+                        close();
+                    }
+                },
+                log.value.length > 1 ? 1800 : 600,
+            );
+        }
     } catch {
-        message.value = {
-            ok: false,
-            text: 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
-        };
+        failed('Das hat nicht geklappt. Bitte noch einmal versuchen.');
     } finally {
         busy.value = false;
     }
 }
 
-function execute(command: AppCommand, label: string) {
+/** Continue the sentence after a question was answered. */
+async function resume() {
+    const rest = queued;
+    queued = null;
+    if (rest) {
+        await run(rest);
+    } else if (!stayOn.value) {
+        window.setTimeout(close, 900);
+    }
+}
+
+async function choose(choice: Choice) {
     choices.value = [];
-    if (command.action === 'stop') {
-        message.value = { ok: true, text: label };
-        close();
+    if (choice.perform && choice.confirm) {
+        pending.value = { perform: choice.perform, question: choice.confirm };
+        message.value = null;
+        listenForAnswer();
 
         return;
     }
-    if (!runCommand(command)) {
-        message.value = {
-            ok: false,
-            text: 'Das geht nur in der Galaxie.',
-        };
+    busy.value = true;
+    const ok = choice.perform
+        ? await performStep(choice.perform)
+        : choice.command
+          ? await runStep(choice.command, choice.label)
+          : false;
+    busy.value = false;
+    if (ok) {
+        await resume();
+    }
+}
 
+async function confirmPending() {
+    const change = pending.value;
+    if (!change) {
         return;
     }
-    message.value = { ok: true, text: label };
-    if (!stayOn.value) {
-        close();
+    pending.value = null;
+    busy.value = true;
+    const ok = await performStep(change.perform);
+    busy.value = false;
+    if (ok) {
+        await resume();
     }
+}
+
+async function cancel() {
+    pending.value = null;
+    done('Abgebrochen – nichts gelöscht.');
+    // The other steps of the sentence still run.
+    await resume();
 }
 
 async function submit(spoken?: string) {
@@ -347,7 +491,7 @@ async function submit(spoken?: string) {
     if (said === '' || busy.value) {
         return;
     }
-    if (!stayOn.value) {
+    if (!stayOn.value && !pending.value && choices.value.length === 0) {
         stopListening();
     }
 
@@ -359,7 +503,7 @@ async function submit(spoken?: string) {
                 answer,
             )
         ) {
-            void doPerform(pending.value.perform);
+            await confirmPending();
 
             return;
         }
@@ -368,59 +512,26 @@ async function submit(spoken?: string) {
                 answer,
             )
         ) {
-            cancel();
+            await cancel();
 
             return;
         }
+        // Something else: forget the question, treat it as a new command.
         pending.value = null;
+        queued = null;
     }
 
     const picked = pickChoice(said);
     if (picked) {
-        choose(picked);
+        await choose(picked);
 
         return;
     }
-
-    busy.value = true;
+    choices.value = [];
+    queued = null;
+    log.value = [];
     message.value = null;
-    try {
-        const result = await sendJson<VoiceResult>(voice.url(), 'POST', {
-            text: said,
-            context: viewContext(),
-        });
-        choices.value = result.choices ?? [];
-        if (result.ok && result.perform) {
-            if (result.confirm) {
-                ask(result.perform, result.confirm);
-            } else {
-                message.value = { ok: true, text: result.message };
-                await doPerform(result.perform);
-            }
-        } else if (result.ok && result.command) {
-            execute(result.command, result.message);
-        } else {
-            message.value = { ok: false, text: result.message };
-            // Let the user answer the question by voice.
-            if (
-                choices.value.length > 0 &&
-                canListen.value &&
-                !listening.value
-            ) {
-                listen();
-            }
-        }
-    } catch {
-        message.value = {
-            ok: false,
-            text: 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
-        };
-    } finally {
-        busy.value = false;
-        if (!stayOn.value || !canListen.value) {
-            text.value = message.value?.ok ? '' : text.value;
-        }
-    }
+    await run(said);
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -525,6 +636,21 @@ onBeforeUnmount(() => {
                 </Button>
             </form>
 
+            <ol
+                v-if="log.length > 1"
+                class="mt-2 grid gap-0.5 text-xs text-muted-foreground"
+                aria-label="Erledigt"
+            >
+                <li
+                    v-for="(line, i) in log.slice(0, -1)"
+                    :key="i"
+                    class="flex items-start gap-1.5"
+                >
+                    <Check class="mt-0.5 size-3.5 shrink-0 text-amber-600" />
+                    <span>{{ line }}</span>
+                </li>
+            </ol>
+
             <p
                 v-if="message"
                 class="mt-2 rounded-lg px-3 py-2 text-sm"
@@ -555,7 +681,7 @@ onBeforeUnmount(() => {
                         variant="destructive"
                         class="h-11 flex-1"
                         :disabled="busy"
-                        @click="pending && doPerform(pending.perform)"
+                        @click="confirmPending"
                         >Ja, löschen</Button
                     >
                     <Button

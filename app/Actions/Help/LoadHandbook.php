@@ -27,7 +27,7 @@ class LoadHandbook
         'verschieben' => ['Verschieben und Ordnen', 'Drag & Drop, Verschieben-Dialog, Überordner erstellen', false],
         'pinwaende' => ['Pinwände', 'Notizen anordnen, Größe ändern, mit Fäden verbinden', false],
         'galaxie' => ['Galaxie', 'Alle Ordner und Notizen als 3D-Sternenkarte, drehen, zoomen, suchen', false],
-        'sprachbefehle' => ['Sprachbefehle', 'Per Sprache öffnen, anlegen, diktieren, verschieben, löschen, in der Galaxie fliegen und zoomen', false],
+        'sprachbefehle' => ['Sprachbefehle', 'Per Sprache – auch mehrere Befehle in einem Satz – öffnen, anlegen, diktieren, verschieben, löschen, auf der Karte zeigen', false],
         'suche' => ['Suchen', 'In allen Notizen nach Wörtern suchen', false],
         'import-export' => ['Import & Export', 'Notizen als Datei sichern und übernehmen', false],
         'claude-connector' => ['Claude verbinden', 'Claude lesen, ändern und in der App zeigen lassen, Rechte, Verbindung trennen', false],

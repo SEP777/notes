@@ -1,20 +1,35 @@
 # Sprachbefehle
 
-Mit dem **Mikrofon** oben rechts in der Kopfzeile steuerst du Notes per Sprache: Sag, was du sehen willst, und Notes öffnet es – oder fliegt in der Galaxie dorthin. Du kannst auch Notizen und Ordner anlegen, Text diktieren, umbenennen, verschieben und löschen.
+Mit dem **Mikrofon** oben rechts in der Kopfzeile bewegst du dich per Sprache durch Notes: öffnen, in der Galaxie hinfliegen, Notizen und Ordner anlegen, Text diktieren, umbenennen, verschieben und löschen – auch mehrere Befehle in einem Satz.
 
 ## So geht's
 
 1. Oben rechts auf das **Mikrofon** tippen. Oben öffnet sich ein kleines Feld, die Seite darunter bleibt sichtbar.
 2. Beim ersten Mal fragt der Browser, ob Notes das Mikrofon benutzen darf – **Erlauben** wählen.
-3. Den Befehl sprechen. Sobald der Browser ihn verstanden hat, führt Notes ihn sofort aus.
+3. Den Befehl sprechen. Sobald der Browser ihn verstanden hat, führt Notes ihn aus.
 
 Solange Notes zuhört, leuchtet am Mikrofon oben ein roter Punkt. Mit dem **×**, der **Esc**-Taste oder einem zweiten Tipp aufs Mikrofon schließt du das Feld.
 
-**Weiter zuhören:** Hakst du das unten im Feld an, hört Notes nach jedem Befehl gleich wieder zu. So sagst du zum Beispiel in der Galaxie nacheinander „Zeig Technik“, „Zoom rein“, „Zeig Notiz Motor“. **„Stopp“** oder **„Fertig“** beendet das Zuhören. Die Einstellung merkt sich dein Browser.
+**Weiter zuhören:** Hakst du das unten im Feld an, hört Notes nach jedem Befehl gleich wieder zu. **„Stopp“** oder **„Fertig“** beendet das Zuhören. Die Einstellung merkt sich dein Browser.
 
 Statt zu sprechen, kannst du den Befehl auch ins Feld **eintippen** (oder mit dem Mikrofon deiner Handy-Tastatur diktieren) und mit **Enter** bestätigen.
 
-## Was du sagen kannst
+## Mehrere Befehle in einem Satz
+
+Hänge Befehle mit **„und“**, **„dann“** oder einer Pause (Komma) aneinander. Notes führt sie der Reihe nach aus, und jeder Schritt sieht, was der vorige gemacht hat:
+
+> „Lösche Ordner Test, öffne Audi 80 und erstelle drei Notizen mit den Namen Öl, Motor und Kosten und öffne Motor auf der Karte.“
+
+1. Fragt, ob „Test“ wirklich gelöscht werden soll – nach „Ja“ geht es weiter (nach „Nein“ auch, nur ohne Löschen).
+2. Öffnet den Ordner Audi 80.
+3. Legt dort die Notizen Öl, Motor und Kosten an.
+4. Öffnet die Galaxie und fliegt zu „Motor“.
+
+Im Sprachfeld siehst du mit Häkchen, was schon erledigt ist. Ein „und“ innerhalb eines Namens oder Textes stört nicht: Ein neuer Schritt beginnt nur, wenn nach dem „und“ ein Befehl kommt („öffne“, „lösche“, „erstelle“ …).
+
+**„Ihn“, „sie“, „dahin“** meinen das Letzte, worum es ging: „Erstelle Ordner Reifen und öffne ihn“, „Erstelle Ordner Reifen und verschiebe Notiz Öl dahin“.
+
+## Öffnen und zeigen
 
 | Du sagst                                         | Notes …                                                          |
 | ------------------------------------------------ | ---------------------------------------------------------------- |
@@ -24,31 +39,36 @@ Statt zu sprechen, kannst du den Befehl auch ins Feld **eintippen** (oder mit de
 | „Öffne die Pinwand Ermittlung“                   | öffnet die Pinwand                                               |
 | „Zeig mir den Ordner Technik“                    | in der **Galaxie**: fliegt zum Ordner; sonst: öffnet ihn         |
 | „Zeige Cluster Audi“                             | wie Ordner – ein Cluster ist ein Ordner mit seiner Notizen-Wolke |
-| „Zeig mir Notiz Ölwechsel“                       | in der Galaxie: fliegt zur Notiz; sonst: öffnet sie              |
+| „Öffne Motor auf der Karte“                      | öffnet die Galaxie (Karte) und fliegt zu Motor – von überall aus |
 | „Suche Ölwechsel“                                | sucht in allen Notizen (in der Galaxie im Galaxie-Suchfeld)      |
-| „Öffne die Galaxie“ / „Geh zur Startseite“       | öffnet die Ansicht                                               |
+| „Öffne die Galaxie“ / „Öffne die Karte“          | öffnet die Galaxie                                               |
+| „Geh zur Startseite“                             | öffnet die Startseite                                            |
 | „Zurück“                                         | eine Seite zurück                                                |
 | „Stopp“ / „Fertig“                               | hört auf zuzuhören und schließt das Feld                         |
 
-Anlegen, schreiben und ändern:
+## Anlegen, schreiben und ändern
 
-| Du sagst                                              | Notes …                                                                 |
-| ----------------------------------------------------- | ----------------------------------------------------------------------- |
-| „Neue Notiz“                                          | legt eine leere Notiz an (im offenen Ordner) und öffnet sie             |
-| „Neue Notiz in Technik Ölwechsel bei 120.000 km“      | legt sie im Ordner Technik an, der Rest wird der Text                   |
-| „Notiere Reifen bestellen“                            | neue Notiz mit diesem Text im offenen Ordner (sonst auf der Startseite) |
-| „Schreib dazu Zündkerzen gewechselt“                  | hängt den Satz unten an die **offene Notiz** an                         |
-| „Neuer Ordner Reifen“ / „Neuer Ordner Reifen in Audi“ | legt den Ordner an – im offenen Ordner bzw. im genannten                |
-| „Benenne Ordner Testen in Probe um“                   | benennt um (auch Notizen und Pinwände)                                  |
-| „Verschiebe Notiz Motor nach Technik“                 | verschiebt; „… nach oben“ bringt es auf die Startseite                  |
-| „Lösche Ordner Testen“ / „Notiz Motor löschen“        | fragt erst nach – gelöscht wird nur nach **„Ja“** oder „Ja, löschen“    |
+| Du sagst                                                   | Notes …                                                                 |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------- |
+| „Neue Notiz“                                               | legt eine leere Notiz an (im offenen Ordner) und öffnet sie             |
+| „Neue Notiz in Technik Ölwechsel bei 120.000 km“           | legt sie im Ordner Technik an, der Rest wird der Text                   |
+| „Neue Notiz mit dem Namen Kosten“                          | neue Notiz mit diesem **Titel**                                         |
+| „Notiere Reifen bestellen“                                 | neue Notiz mit diesem Text im offenen Ordner (sonst auf der Startseite) |
+| „Erstelle drei Notizen mit den Namen Öl, Motor und Kosten“ | legt alle auf einmal an (im offenen oder „… in Technik“ im genannten)   |
+| „Schreib dazu Zündkerzen gewechselt“                       | hängt den Satz unten an die **offene Notiz** an                         |
+| „Neuer Ordner Reifen“ / „Neuer Ordner Reifen in Audi“      | legt den Ordner an – im offenen Ordner bzw. im genannten                |
+| „Erstelle die Ordner Reifen und Felgen“                    | legt mehrere Ordner an                                                  |
+| „Benenne Ordner Testen in Probe um“                        | benennt um (auch Notizen und Pinwände)                                  |
+| „Verschiebe Notiz Motor nach Technik“                      | verschiebt; „… nach oben“ bringt es auf die Startseite                  |
+| „Lösche Ordner Testen“ / „Notiz Motor löschen“             | fragt erst nach – gelöscht wird nur nach **„Ja“** oder „Ja, löschen“    |
 
 - **„Diese Notiz“ / „dieser Ordner“** meint, was gerade offen ist – in der Galaxie den angetippten Stern. Zum Beispiel: „Lösche diese Notiz“, „Verschiebe diesen Ordner nach Audi“.
 - **Löschen** fragt immer nach. Sag „Nein“ oder tippe **Abbrechen**, dann passiert nichts. Beim Löschen eines Ordners gehen keine Notizen verloren: Sein Inhalt wandert eine Ebene nach oben. Gelöschte Notizen sind dagegen endgültig weg.
+- Notizen mit Text werden nur angelegt; eine leere „Neue Notiz“ öffnet sich zum Schreiben. Zum Öffnen einfach „… und öffne sie“ anhängen.
 - Groß- und Kleinschreibung sowie Satzzeichen deines diktierten Textes bleiben so, wie der Browser sie erkannt hat.
 - Ändert sich etwas, während die Galaxie offen ist, baut sie sich neu auf und bleibt dabei an der gleichen Stelle.
 
-Nur in der **Galaxie**:
+## Nur in der Galaxie
 
 | Du sagst                                | Notes …                                |
 | --------------------------------------- | -------------------------------------- |
@@ -59,19 +79,26 @@ Nur in der **Galaxie**:
 | „Fäden an“ / „Fäden aus“                | zeigt oder versteckt die Pinwand-Fäden |
 | „Schließen“                             | schließt die Karte unten               |
 
-Gut zu wissen:
+## Gut zu wissen
 
-- **„Öffne“** öffnet immer die Seite. **„Zeige“** bleibt in der Galaxie und fliegt hin.
+- **„Öffne“** öffnet immer die Seite. **„Zeige“** bleibt in der Galaxie und fliegt hin. **„… auf der Karte“** fliegt in der Galaxie hin, egal wo du gerade bist.
 - Das Wort **Notiz**, **Ordner**/**Cluster** oder **Pinwand** kannst du weglassen. Dann nimmt Notes den besten Treffer.
 - Der Name muss nicht exakt stimmen: Groß- und Kleinschreibung, Akzente und kleine Hörfehler macht Notes wett, und ein Teil des Namens reicht („Notiz Motor“ findet „Motor DS“). Passt kein Name, sucht Notes im Text der Notizen.
-- **Mehrere Treffer:** Passen mehrere gleich gut, zeigt Notes eine nummerierte Auswahl. Tippe einen an oder sag „die erste“, „die zweite“ oder „Nummer 3“.
+- **Mehrere Treffer:** Passen mehrere gleich gut, zeigt Notes eine nummerierte Auswahl. Tippe einen an oder sag „die erste“, „die zweite“ oder „Nummer 3“ – danach läuft der Satz weiter.
 - Höflichkeiten stören nicht: „Hey Claude, kannst du mir bitte den Ordner Technik zeigen“ funktioniert auch.
-- Findet Notes nichts Passendes, sagt es dir das, und nichts passiert.
+- Findet Notes nichts Passendes, sagt es dir das, und die restlichen Schritte des Satzes werden nicht ausgeführt.
+
+## Diktieren in einer Notiz
+
+In jeder Notiz gibt es in der Werkzeugleiste ein **Mikrofon** („Diktieren“). Tippe es an und sprich: Der Text erscheint dort, wo der Cursor steht – so lange, bis du das Mikrofon wieder antippst.
+
+- **„Punkt“**, **„Komma“**, **„Fragezeichen“**, **„Ausrufezeichen“**, **„Doppelpunkt“** werden zu Satzzeichen.
+- **„Neue Zeile“** springt in die nächste Zeile, **„neuer Absatz“** macht eine Leerzeile (neuer Absatz).
 
 ## Welcher Browser?
 
 - **Chrome** (Android, Rechner), **Edge** und **Safari** (iPhone, Mac) erkennen Sprache.
-- **Brave** und **Firefox** können das nicht. Notes sagt dir das und öffnet gleich das Eingabefeld: Tippe dort aufs **Mikrofon deiner Tastatur** (z. B. Gboard oder Samsung-Tastatur) und diktiere den Befehl – das geht in jedem Browser.
+- **Brave** und **Firefox** können das nicht. Notes sagt dir das und öffnet gleich das Eingabefeld: Tippe dort aufs **Mikrofon deiner Tastatur** (z. B. Gboard oder Samsung-Tastatur) und diktiere den Befehl – das geht in jedem Browser. Auch ganze Sätze mit mehreren Befehlen funktionieren so.
 
 ## Datenschutz
 

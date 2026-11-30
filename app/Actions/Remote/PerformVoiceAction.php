@@ -9,6 +9,7 @@ use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
 use App\Support\NoteHtml;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -27,7 +28,7 @@ class PerformVoiceAction
 
     /**
      * @param  array<string, mixed>  $input
-     * @return array{ok: bool, message: string, command: array{action: string, type: string|null, target_id: int|null, text: string|null}|null}
+     * @return array{ok: bool, message: string, command: array{action: string, type: string|null, target_id: int|null, text: string|null}|null, subject?: array{type: string, id: int}}
      */
     public function handle(User $user, array $input): array
     {
@@ -35,13 +36,19 @@ class PerformVoiceAction
 
         try {
             $data = Validator::make($input, [
-                'kind' => ['required', 'string', 'in:create-note,create-folder,delete,rename,move'],
+                'kind' => ['required', 'string', 'in:create-note,create-notes,create-folder,create-folders,delete,rename,move'],
                 'type' => ['required_if:kind,delete,rename,move', 'nullable', 'string', 'in:note,folder,board'],
                 'id' => ['required_if:kind,delete,rename,move', 'nullable', 'integer'],
                 'folder_id' => ['nullable', 'integer', $ownFolder],
                 'parent_id' => ['nullable', 'integer', $ownFolder],
                 'name' => ['required_if:kind,create-folder,rename', 'nullable', 'string', 'max:120'],
                 'text' => ['nullable', 'string', 'max:20000'],
+                'title' => ['nullable', 'string', 'max:255'],
+                'open' => ['nullable', 'boolean'],
+                'titles' => ['required_if:kind,create-notes', 'array', 'max:20'],
+                'titles.*' => ['string', 'max:255'],
+                'names' => ['required_if:kind,create-folders', 'array', 'max:20'],
+                'names.*' => ['string', 'max:120'],
             ])->validate();
         } catch (ValidationException) {
             return $this->fail('Das konnte ich nicht ausführen.');
@@ -49,7 +56,9 @@ class PerformVoiceAction
 
         return match ($data['kind']) {
             'create-note' => $this->createNote($user, $data),
+            'create-notes' => $this->createNotes($user, $data),
             'create-folder' => $this->createFolder($user, $data),
+            'create-folders' => $this->createFolders($user, $data),
             'delete' => $this->delete($user, $data),
             'rename' => $this->rename($user, $data),
             default => $this->move($user, $data),
@@ -62,14 +71,77 @@ class PerformVoiceAction
      */
     private function createNote(User $user, array $data): array
     {
+        $text = (string) ($data['text'] ?? '');
+        $note = $this->newNote($user, $data['folder_id'] ?? null, $text, $data['title'] ?? null);
+
+        // A blank note opens for typing; one with content just gets created.
+        $open = (bool) ($data['open'] ?? ($text === '' && ($data['title'] ?? null) === null));
+        $result = $this->ok(
+            $open ? 'Neue Notiz – los geht’s.' : 'Notiz „'.$note->title.'“ angelegt.',
+            $open ? ['action' => 'open', 'type' => 'note', 'target_id' => $note->id, 'text' => null] : $this->changed('note', $note->id),
+        );
+        $result['subject'] = ['type' => 'note', 'id' => $note->id];
+
+        return $result;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{ok: bool, message: string, command: array{action: string, type: string|null, target_id: int|null, text: string|null}|null, subject?: array{type: string, id: int}}
+     */
+    private function createNotes(User $user, array $data): array
+    {
+        $titles = array_values(array_filter(array_map(fn ($title) => trim((string) $title), (array) $data['titles']), fn ($title) => $title !== ''));
+        if ($titles === []) {
+            return $this->fail('Die Notizen brauchen Namen.');
+        }
+
+        $notes = DB::transaction(fn () => array_map(
+            fn (string $title) => $this->newNote($user, $data['folder_id'] ?? null, '', $title),
+            $titles,
+        ));
+        $last = end($notes);
+
+        $result = $this->ok(count($notes).' Notizen angelegt.', $this->changed('note', $last->id));
+        $result['subject'] = ['type' => 'note', 'id' => $last->id];
+
+        return $result;
+    }
+
+    private function newNote(User $user, ?int $folderId, string $text, ?string $title): Note
+    {
         $note = new Note([
-            'folder_id' => $data['folder_id'] ?? null,
-            'body' => NoteHtml::fromPlainText((string) ($data['text'] ?? '')),
+            'folder_id' => $folderId,
+            'custom_title' => $title,
+            'body' => NoteHtml::fromPlainText($text),
         ]);
         $note->user_id = $user->id;
         $note->save();
 
-        return $this->ok('Notiz angelegt.', ['action' => 'open', 'type' => 'note', 'target_id' => $note->id, 'text' => null]);
+        return $note;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{ok: bool, message: string, command: array{action: string, type: string|null, target_id: int|null, text: string|null}|null, subject?: array{type: string, id: int}}
+     */
+    private function createFolders(User $user, array $data): array
+    {
+        $names = array_values(array_filter(array_map(fn ($name) => trim((string) $name), (array) $data['names']), fn ($name) => $name !== ''));
+        if ($names === []) {
+            return $this->fail('Die Ordner brauchen Namen.');
+        }
+
+        $folders = DB::transaction(fn () => array_map(
+            fn (string $name) => $this->saveFolder->handle($user, ['name' => $name, 'parent_id' => $data['parent_id'] ?? null]),
+            $names,
+        ));
+        $last = end($folders);
+
+        $result = $this->ok(count($folders).' Ordner angelegt.', $this->changed('folder', $last->id));
+        $result['subject'] = ['type' => 'folder', 'id' => $last->id];
+
+        return $result;
     }
 
     /**
@@ -84,7 +156,10 @@ class PerformVoiceAction
         }
         $folder = $this->saveFolder->handle($user, ['name' => $name, 'parent_id' => $data['parent_id'] ?? null]);
 
-        return $this->ok("Ordner „{$folder->name}“ angelegt.", $this->changed('folder', $folder->id));
+        $result = $this->ok("Ordner „{$folder->name}“ angelegt.", $this->changed('folder', $folder->id));
+        $result['subject'] = ['type' => 'folder', 'id' => $folder->id];
+
+        return $result;
     }
 
     /**

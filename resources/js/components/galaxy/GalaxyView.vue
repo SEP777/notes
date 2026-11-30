@@ -117,6 +117,27 @@ onMounted(async () => {
         s.setLinksVisible(showLinks.value);
         s.onFrame = updateLabels;
         scene.value = s;
+
+        // „Öffne Motor auf der Karte“ from another page: ?zeige=note-12
+        const wanted = new URLSearchParams(window.location.search).get('zeige');
+        const match = wanted?.match(/^(note|folder)-(\d+)$/);
+        if (match) {
+            const id = Number(match[2]);
+            pendingFly =
+                match[1] === 'note'
+                    ? { type: 'note', id }
+                    : { type: 'folder', id };
+            window.history.replaceState(
+                window.history.state,
+                '',
+                window.location.pathname,
+            );
+        }
+        if (pendingFly) {
+            const pick = pendingFly;
+            pendingFly = null;
+            choose(pick, true);
+        }
     } catch {
         failed.value = true;
     }
@@ -162,8 +183,14 @@ function onPointerUp(event: PointerEvent) {
     );
 }
 
+/** A flight asked for before the 3D scene was ready. */
+let pendingFly: Pick | null = null;
+
 function choose(pick: Pick | null, fly: boolean) {
     const s = scene.value;
+    if (!s && pick && fly) {
+        pendingFly = pick;
+    }
     if (!pick) {
         selected.value = null;
         s?.select(null);

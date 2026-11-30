@@ -92,6 +92,17 @@ export function runCommand(command: AppCommand): boolean {
 
         return true;
     }
+    // „… auf der Karte“ from another page: open the galaxy, it flies there.
+    if (
+        command.action === 'show' &&
+        command.text === 'galaxy' &&
+        (command.type === 'note' || command.type === 'folder') &&
+        id !== null
+    ) {
+        router.visit(galaxy({ query: { zeige: `${command.type}-${id}` } }));
+
+        return true;
+    }
     switch (command.type) {
         case 'note':
             if (id !== null) {
@@ -178,4 +189,34 @@ export function startRemotePolling(): () => void {
         window.clearTimeout(timer);
         document.removeEventListener('visibilitychange', onVisibility);
     };
+}
+
+// --- Waiting for a page change (voice commands run one after another) -----
+let visiting = false;
+const waiting: Array<() => void> = [];
+router.on('start', () => {
+    visiting = true;
+});
+router.on('finish', () => {
+    visiting = false;
+    // Give the new page a moment to mount and register its handlers.
+    window.setTimeout(
+        () => waiting.splice(0).forEach((resolve) => resolve()),
+        300,
+    );
+});
+
+/** Resolves once a page change started by a command has finished. */
+export function settle(): Promise<void> {
+    return new Promise((resolve) => {
+        window.setTimeout(() => {
+            if (!visiting) {
+                resolve();
+
+                return;
+            }
+            waiting.push(resolve);
+            window.setTimeout(resolve, 8000);
+        }, 150);
+    });
 }

@@ -33,6 +33,12 @@ class ParseVoiceCommand
 
     private const SEARCH = '(?:such(?:e)?(?:\s+nach)?|durchsuche(?:\s+nach)?)';
 
+    /** A clause of a longer sentence starts with one of these – „…, öffne X und lösche Y“. */
+    private const STARTERS = '(?:öffne|öffnen|oeffne|zeig|zeige|geh|gehe|wechsle|navigiere|lade|starte|such|suche|durchsuche|lösch|lösche|löschen|loesche|entferne|entfern|erstell|erstelle|leg|lege|mach|mache|neue|neuer|neuen|notiere|notier|merk|schreib|schreibe|ergänze|ergänz|füg|füge|häng|hänge|diktiere|verschieb|verschiebe|schieb|schiebe|pack|benenne|nenne|ändere|zoom|zoome|flieg|fliege|dreh|drehe|drehen|fäden|zurück|stopp|stop|schließ|schließe|zentrieren|wo\s+ist|finde|markiere|spring|springe|halte|hör|höre)';
+
+    /** „drei Notizen“ */
+    private const COUNTS = ['zwei' => 2, 'drei' => 3, 'vier' => 4, 'fünf' => 5, 'sechs' => 6, 'sieben' => 7, 'acht' => 8, 'neun' => 9, 'zehn' => 10];
+
     private const TYPES = [
         'notiz' => 'note', 'notizen' => 'note', 'note' => 'note', 'eintrag' => 'note',
         'ordner' => 'folder', 'cluster' => 'folder', 'unterordner' => 'folder', 'sternhaufen' => 'folder',
@@ -63,11 +69,47 @@ class ParseVoiceCommand
     /** @var array{folder_id: int|null, note_id: int|null} what the user is looking at */
     private array $context = ['folder_id' => null, 'note_id' => null];
 
+    /** @var array{type: string, id: int, name: string, parent: int|null, score: float}|null what „ihn“, „sie“, „dahin“ mean */
+    private ?array $last = null;
+
     /**
-     * @param  array{folder_id?: int|null, note_id?: int|null}  $context  current folder / open note (checked here)
+     * Understands the first command of the sentence; the rest (further commands
+     * joined by „und“, „dann“ or commas) comes back as "rest" for the next round,
+     * so every step sees what the one before did.
+     *
+     * @param  array{folder_id?: int|null, note_id?: int|null, last_type?: string|null, last_id?: int|null}  $context  current folder / open note / last item (checked here)
      * @return array<string, mixed>
      */
     public function handle(User $user, string $sentence, array $context = []): array
+    {
+        [$first, $rest] = $this->splitFirst($sentence);
+        $result = $this->handleClause($user, $first, $context);
+        $result['rest'] = $rest !== '' ? $rest : null;
+
+        return $result;
+    }
+
+    /** @return array{0: string, 1: string} first command and the rest */
+    public function splitFirst(string $sentence): array
+    {
+        $parts = preg_split('/(\s*[,;]\s*|\.\s+|\s+und\s+(?:dann\s+|danach\s+|anschließend\s+)?|\s+(?:dann|danach|anschließend)\s+)/iu', trim($sentence), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        $first = $parts[0] ?? '';
+        for ($i = 1; $i + 1 < count($parts); $i += 2) {
+            $piece = $parts[$i + 1];
+            if (preg_match('/^(?:bitte\s+)?'.self::STARTERS.'\b/iu', $piece)) {
+                return [trim($first), trim(implode('', array_slice($parts, $i + 1)))];
+            }
+            $first .= $parts[$i].$piece;
+        }
+
+        return [trim($first), ''];
+    }
+
+    /**
+     * @param  array{folder_id?: int|null, note_id?: int|null, last_type?: string|null, last_id?: int|null}  $context
+     * @return array<string, mixed>
+     */
+    private function handleClause(User $user, string $sentence, array $context = []): array
     {
         $this->user = $user;
         $this->knowledge = new NotesKnowledge($user);
@@ -77,6 +119,7 @@ class ParseVoiceCommand
             'folder_id' => $folderId !== null && $this->knowledge->folder($folderId) !== null ? $folderId : null,
             'note_id' => $noteId !== null && $this->knowledge->notes()->whereKey($noteId)->exists() ? $noteId : null,
         ];
+        $this->last = $this->lastItem($context['last_type'] ?? null, isset($context['last_id']) ? (int) $context['last_id'] : null);
 
         $said = mb_strtolower($this->clean($sentence));
         if ($said === '') {
@@ -91,6 +134,14 @@ class ParseVoiceCommand
 
         if (($write = $this->writeCommand($this->clean($sentence, keepText: true))) !== null) {
             return $write;
+        }
+
+        // „… auf der Karte“ / „… in der Galaxie“: show it there.
+        $onMap = false;
+        $stripped = trim((string) preg_replace('/\s+(?:auf|in)\s+(?:der\s+)?(?:karte|galaxie|galaxy|sternenkarte)$/u', '', $said));
+        if ($stripped !== $said && $stripped !== '') {
+            $onMap = true;
+            $said = $stripped;
         }
 
         $action = 'show';
@@ -111,26 +162,31 @@ class ParseVoiceCommand
         // Articles and fillers between verb and name.
         $said = trim((string) preg_replace('/^(?:(?:mir|mal|bitte|den|die|das|dem|der|zum|zur|meine?[nrm]?)\s+)+/u', '', $said));
 
-        if (preg_match('/^(?:galaxie|galaxy|sternenkarte|3d[- ]?ansicht)$/u', $said)) {
+        if (preg_match('/^(?:galaxie|galaxy|karte|sternenkarte|3d[- ]?ansicht)$/u', $said)) {
             return $this->ok('Öffne die Galaxie', 'open', 'galaxy');
         }
         if (preg_match('/^(?:startseite|start|übersicht|alle\s+notizen|home)$/u', $said)) {
             return $this->ok('Öffne die Startseite', 'open', 'home');
         }
 
-        $target = $this->resolveTarget($said);
+        $target = $this->resolveTarget($said, $onMap ? ['folder', 'note'] : []);
         if (isset($target['fail'])) {
             return $this->fail($target['fail']);
         }
+        if ($onMap) {
+            // Galaxy: always fly there (text "galaxy" = open the galaxy first if needed).
+            $action = 'show';
+        }
         $verb = $action === 'open' ? 'Öffne' : 'Zeige';
+        $where = $onMap ? ' auf der Karte' : '';
         if (isset($target['choices'])) {
             return $this->choices(array_map(fn (array $match) => $this->choice($match, [
-                'command' => ['action' => $action, 'type' => $match['type'], 'target_id' => $match['id'], 'text' => null],
+                'command' => ['action' => $action, 'type' => $match['type'], 'target_id' => $match['id'], 'text' => $onMap ? 'galaxy' : null],
             ]), $target['choices']));
         }
         $best = $target['match'];
 
-        return $this->ok("{$verb} {$this->label($best['type'])} „{$best['name']}“", $action, $best['type'], $best['id']);
+        return $this->ok("{$verb} {$this->label($best['type'])} „{$best['name']}“{$where}", $action, $best['type'], $best['id'], $onMap ? 'galaxy' : null);
     }
 
     /**
@@ -143,6 +199,15 @@ class ParseVoiceCommand
     private function resolveTarget(string $phrase, array $types = []): array
     {
         $phrase = trim((string) preg_replace('/^(?:(?:mir|mal|bitte|den|die|das|dem|der|zum|zur|meine?[nrm]?)\s+)+/iu', '', $phrase));
+
+        // „ihn“, „sie“, „es“ – the item of the step before
+        if (preg_match('/^(?:ihn|sie|es|ihm|ihr|den|die|das|dahin|dorthin|da|dort|dazu|darin|davon)$/iu', $phrase)) {
+            if ($this->last !== null && ($types === [] || in_array($this->last['type'], $types, true))) {
+                return ['match' => $this->last];
+            }
+
+            return ['fail' => 'Ich weiß nicht, was mit „'.$phrase.'“ gemeint ist. Sag den Namen dazu.'];
+        }
 
         // „diese Notiz“, „diesen Ordner“, „hier“
         if (preg_match('/^(?:diese[nrsm]?|die\s+hier|der\s+hier|hier|aktuelle[nrm]?|offene[nrm]?)(?:\s+(notiz|ordner|cluster))?(?:\s+hier)?$/iu', $phrase, $m)) {
@@ -210,6 +275,22 @@ class ParseVoiceCommand
      */
     private function writeCommand(string $said): ?array
     {
+        // „Erstelle drei Notizen mit den Namen Öl, Motor und Kosten [in Ordner]“
+        $count = '(zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|\d+)';
+        if (preg_match('/^(?:erstell(?:e)?|leg(?:e)?|mach(?:e)?)\s+(?:mir\s+)?(?:die\s+)?(?:'.$count.'\s+)?(?:neue\s+)?notizen(?:\s+an)?(?:\s+(.*))?$/iu', $said, $m)
+            || preg_match('/^(?:'.$count.'\s+)?neue\s+notizen(?:\s+(.*))?$/iu', $said, $m)) {
+            return $this->createMany('note', $m[1] ?? '', trim($m[2] ?? ''));
+        }
+        // „Erstelle die Ordner A, B und C“ / „drei Ordner …“ / „Ordner mit den Namen …“
+        if (preg_match('/^(?:erstell(?:e)?|leg(?:e)?|mach(?:e)?)\s+(?:mir\s+)?(?:die\s+|'.$count.'\s+)(?:neuen?\s+)?ordner(?:\s+an)?\s+(.+)$/iu', $said, $m)
+            || preg_match('/^'.$count.'\s+neue\s+ordner\s+(.+)$/iu', $said, $m)) {
+            return $this->createMany('folder', $m[1], trim($m[2]));
+        }
+        if (preg_match('/^(?:(?:erstell(?:e)?|leg(?:e)?|mach(?:e)?)\s+)?(?:neue\s+)?ordner\s+(?:mit\s+den\s+namen|namens)\s+(.+)$/iu', $said, $m)
+            && preg_match('/(?:,|\s+und\s+)/u', $m[1])) {
+            return $this->createMany('folder', '', $m[1]);
+        }
+
         // Neue Notiz [in Ordner] [Text]
         if (preg_match('/^(?:(?:erstell(?:e)?|leg(?:e)?|mach(?:e)?|schreib(?:e)?)\s+)?(?:mir\s+)?(?:eine\s+)?neue\s+notiz(?:\s+an)?(?:\s+(.*))?$/iu', $said, $m)
             || preg_match('/^(?:erstell(?:e)?|leg(?:e)?)\s+(?:eine\s+)?notiz(?:\s+an)?(?:\s+(.*))?$/iu', $said, $m)
@@ -237,7 +318,8 @@ class ParseVoiceCommand
         }
 
         // Verschieben
-        if (preg_match('/^(?:verschieb(?:e)?|schieb(?:e)?|pack(?:e)?|tu(?:e)?|leg(?:e)?)\s+(.+?)\s+(?:nach|in|ins|zu|zum|zur|unter)\s+(.+?)(?:\s+(?:rein|hinein))?$/iu', $said, $m)) {
+        if (preg_match('/^(?:verschieb(?:e)?|schieb(?:e)?|pack(?:e)?|tu(?:e)?|leg(?:e)?)\s+(.+?)\s+(dahin|dorthin|da\s*rein|dort\s*hin(?:ein)?)$/iu', $said, $m)
+            || preg_match('/^(?:verschieb(?:e)?|schieb(?:e)?|pack(?:e)?|tu(?:e)?|leg(?:e)?)\s+(.+?)\s+(?:nach|in|ins|zu|zum|zur|unter)\s+(.+?)(?:\s+(?:rein|hinein))?$/iu', $said, $m)) {
             return $this->move($m[1], $m[2]);
         }
 
@@ -265,11 +347,21 @@ class ParseVoiceCommand
             }
             [$folderId, $rest] = $split;
         }
-        $text = trim((string) preg_replace('/^(?:(?:mit\s+(?:dem\s+)?(?:text|inhalt|titel)|namens|titel|text|inhalt|über|zu|zum|zur)\s*:?\s+|:\s*)/iu', '', $rest));
         $where = $folderId !== null ? '„'.$this->knowledge?->path($folderId).'“' : 'der Startseite';
 
+        // „… mit dem Namen Öl“ / „namens Öl“ → title; otherwise the words are the text.
+        if (preg_match('/^(?:mit\s+(?:dem\s+)?(?:namen|titel)|namens|genannt|titel)\s*:?\s+(.+)$/iu', $rest, $m)) {
+            $title = trim($m[1]);
+
+            return $this->perform(
+                ['kind' => 'create-note', 'folder_id' => $folderId, 'title' => $title, 'text' => '', 'open' => false],
+                "Neue Notiz „{$title}“ in {$where}",
+            );
+        }
+        $text = trim((string) preg_replace('/^(?:(?:mit\s+(?:dem\s+)?(?:text|inhalt)|text|inhalt|über|zu|zum|zur)\s*:?\s+|:\s*)/iu', '', $rest));
+
         return $this->perform(
-            ['kind' => 'create-note', 'folder_id' => $folderId, 'text' => $text],
+            ['kind' => 'create-note', 'folder_id' => $folderId, 'text' => $text, 'open' => $text === ''],
             $text !== '' ? "Neue Notiz in {$where}: „".Str::limit($text, 60).'“' : "Neue Notiz in {$where}",
         );
     }
@@ -355,6 +447,9 @@ class ParseVoiceCommand
         if (preg_match('/^(?:ganz\s+)?(?:oben|nach\s+oben|startseite|die\s+startseite|ohne\s+ordner|hauptebene|oberste\s+ebene)$/u', $destination)) {
             $folderId = null;
             $where = 'die Startseite';
+        } elseif (preg_match('/^(?:dahin|dorthin|da\s*rein|dort\s*hin|ihn|den|diesen|dort|da)$/u', $destination) && $this->last !== null && $this->last['type'] === 'folder') {
+            $folderId = $this->last['id'];
+            $where = '„'.$this->knowledge?->path($folderId).'“';
         } else {
             $folderId = $this->bestFolder($destination, 65);
             if ($folderId === null) {
@@ -378,6 +473,79 @@ class ParseVoiceCommand
             ['kind' => 'move', 'type' => $match['type'], 'id' => $match['id'], 'folder_id' => $folderId],
             "{$this->label($match['type'])} „{$match['name']}“ nach {$where}",
         );
+    }
+
+    /**
+     * Several notes or folders at once: „drei Notizen mit den Namen Öl, Motor und Kosten“.
+     *
+     * @return array<string, mixed>
+     */
+    private function createMany(string $type, string $countWord, string $rest): array
+    {
+        $count = ctype_digit($countWord) ? (int) $countWord : (self::COUNTS[mb_strtolower($countWord)] ?? null);
+        $parentId = $this->context['folder_id'];
+
+        // „… in Technik mit den Namen …“ or „… mit den Namen … in Technik“
+        if (preg_match('/^(?:in|im|unter)\s+(.+?)\s+(?:mit\s+(?:den\s+)?(?:namen|titeln)|namens|genannt)\s*:?\s+(.+)$/iu', $rest, $m)) {
+            $folder = $this->bestFolder($m[1], 80);
+            if ($folder === null) {
+                return $this->fail("Den Ordner „{$m[1]}“ habe ich nicht gefunden.");
+            }
+            $parentId = $folder;
+            $rest = $m[2];
+        } else {
+            $rest = trim((string) preg_replace('/^(?:mit\s+(?:den\s+)?(?:namen|titeln)|namens|genannt)\s*:?\s+/iu', '', $rest));
+            if (preg_match_all('/\s+(?:in|im|unter)\s+/iu', $rest, $all, PREG_OFFSET_CAPTURE)) {
+                foreach (array_reverse($all[0]) as [$separator, $offset]) {
+                    $folder = $this->bestFolder(substr($rest, $offset + strlen($separator)), 85);
+                    if ($folder !== null) {
+                        $parentId = $folder;
+                        $rest = substr($rest, 0, $offset);
+                        break;
+                    }
+                }
+            }
+        }
+
+        $names = array_values(array_filter(array_map(
+            fn (string $name) => Str::ucfirst(trim($name)),
+            preg_split('/\s*,\s*|\s+und\s+|\s+sowie\s+/iu', trim($rest)) ?: [],
+        ), fn (string $name) => $name !== ''));
+        // Without commas speech often gives „Öl Motor und Kosten“ – the count tells.
+        if ($count !== null && count($names) < $count) {
+            $words = preg_split('/\s+|\s*,\s*/u', (string) preg_replace('/\s+und\s+/iu', ' ', trim($rest))) ?: [];
+            if (count($words) === $count) {
+                $names = array_map(fn (string $word) => Str::ucfirst($word), $words);
+            }
+        }
+        if ($names === []) {
+            return $this->fail($type === 'note'
+                ? 'Wie sollen die Notizen heißen? Sag z. B. „Erstelle Notizen Öl, Motor und Kosten“.'
+                : 'Wie sollen die Ordner heißen? Sag z. B. „Erstelle die Ordner Reifen und Felgen“.');
+        }
+
+        $where = $parentId !== null ? '„'.$this->knowledge?->path($parentId).'“' : 'der Startseite';
+        $list = implode(', ', array_map(fn ($name) => "„{$name}“", $names));
+        $label = $type === 'note' ? (count($names) === 1 ? 'Notiz' : 'Notizen') : 'Ordner';
+
+        return $type === 'note'
+            ? $this->perform(['kind' => 'create-notes', 'folder_id' => $parentId, 'titles' => $names], count($names)." {$label} in {$where}: {$list}")
+            : $this->perform(['kind' => 'create-folders', 'parent_id' => $parentId, 'names' => $names], count($names)." {$label} in {$where}: {$list}");
+    }
+
+    /** @return array{type: string, id: int, name: string, parent: int|null, score: float}|null */
+    private function lastItem(?string $type, ?int $id): ?array
+    {
+        if ($id === null) {
+            return null;
+        }
+
+        return match ($type) {
+            'folder' => ($folder = $this->knowledge?->folder($id)) ? ['type' => 'folder', 'id' => $folder->id, 'name' => $folder->name, 'parent' => $folder->parent_id, 'score' => 100.0] : null,
+            'board' => ($board = $this->user->boards()->find($id)) ? ['type' => 'board', 'id' => $board->id, 'name' => $board->name, 'parent' => $board->folder_id, 'score' => 100.0] : null,
+            'note' => ($note = $this->user->notes()->find($id)) ? ['type' => 'note', 'id' => $note->id, 'name' => $note->title ?: 'Neue Notiz', 'parent' => $note->folder_id, 'score' => 100.0] : null,
+            default => null,
+        };
     }
 
     /**
@@ -418,7 +586,15 @@ class ParseVoiceCommand
             $target = $this->knowledge?->path($folder?->parent_id);
             $target = $target === '(ohne Ordner)' ? 'auf die Startseite' : "nach „{$target}“";
 
-            return "Ordner „{$match['name']}“ löschen? Seine {$notes} Notizen und {$children} Unterordner wandern {$target}.";
+            $parts = array_filter([
+                $notes > 0 ? ($notes === 1 ? '1 Notiz' : "{$notes} Notizen") : null,
+                $children > 0 ? "{$children} Unterordner" : null,
+            ]);
+            if ($parts === []) {
+                return "Ordner „{$match['name']}“ löschen? Er ist leer.";
+            }
+
+            return "Ordner „{$match['name']}“ löschen? Sein Inhalt ({$this->joinList($parts)}) wandert {$target}.";
         }
         if ($match['type'] === 'board') {
             return "Pinwand „{$match['name']}“ löschen? Die Notizen darauf bleiben erhalten.";
@@ -560,6 +736,14 @@ class ParseVoiceCommand
         $path = $this->knowledge?->path($match['parent']) ?? '';
 
         return $path === '(ohne Ordner)' ? 'Startseite' : $path;
+    }
+
+    /** @param  array<int, string>  $parts */
+    private function joinList(array $parts): string
+    {
+        $parts = array_values($parts);
+
+        return count($parts) > 1 ? implode(', ', array_slice($parts, 0, -1)).' und '.end($parts) : ($parts[0] ?? '');
     }
 
     private function label(string $type): string
