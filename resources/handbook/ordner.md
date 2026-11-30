@@ -14,9 +14,15 @@ Gib einen Namen ein und tippe auf **Anlegen**. Du landest direkt im neuen Ordner
 
 Ordner lassen sich beliebig tief verschachteln. In einem Ordner siehst du zuerst seine Unterordner, darunter seine Notizen. Der Zurück-Link oben führt eine Ebene höher. Am Rechner zeigt zusätzlich die Pfadleiste ganz oben, wo du gerade bist.
 
-## Umbenennen
+## Name und Farbe
 
-Im Ordner über **…** → **Umbenennen**.
+Im Ordner über **…** → **Name und Farbe**. Dort änderst du den Namen und die **Farbe** des Ordners. Die Farbe wählst du auch schon beim Anlegen.
+
+- Die erste Farbe (Bernstein) ist der **Standard**.
+- Dazu gibt es eine Palette, die zum Aussehen von Notes passt: Orange, Rot, Pink, Lila, Indigo, Blau, Himmelblau, Türkis, Grün, Limette und Stein.
+- Das gestrichelte Feld mit der **Pipette** öffnet die Farbauswahl deines Geräts. Damit geht jede beliebige Farbe.
+
+Die Farbe sieht man überall, wo der Ordner auftaucht: in der Liste, in der Seitenleiste, im Verschieben-Dialog und oben im Ordner selbst. Beim Verschieben behält der Ordner seine Farbe.
 
 ## Löschen
 

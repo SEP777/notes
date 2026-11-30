@@ -17,8 +17,8 @@ class NoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Roughly 100k characters – plenty for text notes, keeps rows small.
-            'body' => ['sometimes', 'nullable', 'string', 'max:100000'],
+            // HTML of the editor; about 100k characters of text plus formatting.
+            'body' => ['sometimes', 'nullable', 'string', 'max:300000'],
             'title' => ['sometimes', 'nullable', 'string', 'max:200'],
             'folder_id' => [
                 'sometimes',

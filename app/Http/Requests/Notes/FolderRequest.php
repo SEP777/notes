@@ -18,6 +18,7 @@ class FolderRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
+            'color' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'parent_id' => [
                 'nullable',
                 'integer',
@@ -29,11 +30,14 @@ class FolderRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['name' => 'Name', 'parent_id' => 'Überordner'];
+        return ['name' => 'Name', 'color' => 'Farbe', 'parent_id' => 'Überordner'];
     }
 
     protected function prepareForValidation(): void
     {
         $this->merge(['name' => trim((string) $this->input('name'))]);
+        if (is_string($this->input('color'))) {
+            $this->merge(['color' => $this->input('color') === '' ? null : strtolower($this->input('color'))]);
+        }
     }
 }

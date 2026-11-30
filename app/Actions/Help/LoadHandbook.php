@@ -22,8 +22,8 @@ class LoadHandbook
      */
     public const CHAPTERS = [
         'erste-schritte' => ['Erste Schritte', 'Anmelden, erste Notiz, als App auf den Home-Bildschirm', false],
-        'notizen' => ['Notizen schreiben', 'Titel, Text, automatisches Speichern, Werkzeugleiste, Anheften', false],
-        'ordner' => ['Ordner', 'Anlegen, Unterordner, umbenennen, löschen', false],
+        'notizen' => ['Notizen schreiben', 'Titel, Text, Werkzeugleiste, Formatieren, Absätze umsortieren, Anheften', false],
+        'ordner' => ['Ordner', 'Anlegen, Unterordner, Name und Farbe, löschen', false],
         'verschieben' => ['Verschieben und Ordnen', 'Drag & Drop, Verschieben-Dialog, Überordner erstellen', false],
         'suche' => ['Suchen', 'In allen Notizen nach Wörtern suchen', false],
         'konto-und-sicherheit' => ['Konto und Sicherheit', 'Profil, Passwort, Passkeys, 2FA, Darstellung', false],

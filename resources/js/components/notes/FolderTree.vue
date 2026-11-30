@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { ChevronRight, Folder, FolderOpen } from '@lucide/vue';
+import { ChevronRight } from '@lucide/vue';
+import FolderIcon from '@/components/notes/FolderIcon.vue';
 import { ref, watchEffect } from 'vue';
 import {
     SidebarMenuSub,
@@ -59,8 +60,10 @@ function toggle(id: number) {
                         :data-drop-folder="node.id"
                         :data-drop-label="node.name"
                     >
-                        <FolderOpen v-if="activeId === node.id" />
-                        <Folder v-else />
+                        <FolderIcon
+                            :color="node.color"
+                            :open="activeId === node.id"
+                        />
                         <span class="truncate">{{ node.name }}</span>
                         <span
                             v-if="node.notes_count"

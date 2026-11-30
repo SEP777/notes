@@ -44,10 +44,11 @@ class HandleInertiaRequests extends Middleware
             ],
             // Flat folder list for the sidebar tree and the "move to" picker.
             'folders' => fn () => $request->user()
-                ? $request->user()->folders()->withCount('notes')->orderBy('name')->get(['id', 'name', 'parent_id'])
+                ? $request->user()->folders()->withCount('notes')->orderBy('name')->get(['id', 'name', 'color', 'parent_id'])
                     ->map(fn (Folder $folder) => [
                         'id' => $folder->id,
                         'name' => $folder->name,
+                        'color' => $folder->color,
                         'parent_id' => $folder->parent_id,
                         'notes_count' => $folder->notes_count,
                     ])

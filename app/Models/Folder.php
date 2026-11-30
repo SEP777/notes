@@ -15,11 +15,12 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property int|null $parent_id
  * @property string $name
+ * @property string|null $color
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Folder|null $parent
  */
-#[Fillable(['name', 'parent_id'])]
+#[Fillable(['name', 'color', 'parent_id'])]
 class Folder extends Model
 {
     /** @use HasFactory<FolderFactory> */

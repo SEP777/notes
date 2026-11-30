@@ -7,7 +7,9 @@ Intuitive Notiz-App, fürs Handy optimiert. Geplante Adresse: `https://notes.sep
 - **Ordner** anlegen, umbenennen, löschen, beliebig verschachteln. Löschen verliert nie Notizen: Inhalt und Unterordner wandern eine Ebene nach oben.
 - **Notizen** als Text mit **optionalem Titel** (ohne eigenen Titel ist die erste Zeile der Titel), gespeichert wird automatisch beim Tippen (auch beim App-Wechsel am Handy). Leer verlassene Notizen verschwinden von selbst.
 - Notizen **anheften**, in einen anderen Ordner **verschieben**, **löschen**.
-- **Werkzeugleiste** über dem Text: Alles markieren, Auswahl kopieren.
+- **Werkzeugleiste** über dem Text: Alles markieren, Wort/Satz/Absatz markieren, Auswahl kopieren, Absätze per Drag & Drop umsortieren.
+- **Formatieren**: fett, kursiv, unterstrichen, durchgestrichen (zweite Leiste, auch per Tastenkürzel).
+- **Ordnerfarben** aus einer Palette oder frei per Farbauswahl.
 - **Suche** über alle Notizen (Titel und Text).
 - **Drag & Drop**: Notizen und Ordner auf einen Ordner ziehen (Liste oder Seitenleiste), auf den Zurück-Link für eine Ebene höher, auf „Notizen“ in der Seitenleiste für ganz oben. Am Handy: gedrückt halten, dann ziehen.
 - **Überordner erstellen** (Icon in der Notiz und im Ordner): legt an der aktuellen Stelle einen neuen Ordner an und schiebt die Notiz bzw. den Ordner hinein.

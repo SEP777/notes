@@ -11,7 +11,9 @@ Leerzeichen am Anfang und am Ende des Titels werden entfernt. Ein Titel, der nur
 
 ## Text
 
-Unter dem Titel schreibst du einfach los. Das Textfeld wächst mit, lange Notizen scrollst du ganz normal.
+Unter dem Titel schreibst du einfach los. Die **Eingabetaste** beginnt einen neuen **Absatz**, **Umschalt + Eingabe** nur eine neue Zeile im selben Absatz. Lange Notizen scrollst du ganz normal.
+
+Rückgängig machen geht wie gewohnt mit **Strg + Z** (Mac: **⌘ + Z**), wiederholen mit **Strg + Umschalt + Z**.
 
 ## Automatisches Speichern
 
@@ -28,12 +30,52 @@ Ist die Verbindung kurz weg, erscheint „Nicht gespeichert – neuer Versuch �
 
 ## Werkzeugleiste
 
-Zwischen Titel und Text liegt die Werkzeugleiste:
+Zwischen Titel und Text liegt die Werkzeugleiste. Fährst du am Rechner mit der Maus über ein Symbol, steht dort, was es tut.
 
-- **Alles markieren** markiert den ganzen Text der Notiz.
-- **Auswahl kopieren** kopiert den markierten Text in die Zwischenablage. Ist nichts markiert, sagt Notes Bescheid. Nach dem Kopieren wird das Symbol kurz grün.
+| Symbol                 | Funktion                                                              |
+| ---------------------- | --------------------------------------------------------------------- |
+| Pfeil nach unten       | blendet die **Formatierungsleiste** ein bzw. wieder aus (siehe unten) |
+| gestricheltes Rechteck | **Alles markieren**: den ganzen Text der Notiz                        |
+| „ab“ unterstrichen     | **Wort markieren**: das Wort, in dem der Cursor steht                 |
+| Zeilen                 | **Satz markieren**: den Satz, in dem der Cursor steht                 |
+| ¶                      | **Absatz markieren**: den ganzen Absatz, in dem der Cursor steht      |
+| zwei Blätter           | **Auswahl kopieren**: den markierten Text in die Zwischenablage       |
+| Pfeile hoch/runter     | **Absatz-Reihenfolge tauschen** (siehe unten)                         |
 
-Am Handy markierst du zum Beispiel mit **Alles markieren** und tippst dann auf **Auswahl kopieren**, um den Text in eine andere App einzufügen.
+**Wort, Satz und Absatz** erscheinen erst, wenn du mit dem Cursor in den Text getippt hast, und nur, wenn dort etwas zu erkennen ist. Steht der Cursor zum Beispiel zwischen zwei Leerzeichen, fehlt das Wort-Symbol. Ein Satz endet bei `.`, `!`, `?` oder `…` mit folgendem Leerzeichen, oder am Zeilen- bzw. Absatzende.
+
+**Auswahl kopieren** kopiert den Text ohne Formatierung. Ist nichts markiert, sagt Notes Bescheid; nach dem Kopieren wird das Symbol kurz grün. Am Handy markierst du zum Beispiel mit **Absatz markieren** und tippst dann auf **Auswahl kopieren**, um den Absatz in eine andere App einzufügen.
+
+Die Tasten der Leiste nehmen dem Text nicht den Fokus weg: Am Handy bleibt die Tastatur offen.
+
+## Formatieren
+
+Der **Pfeil nach unten** ganz links öffnet unter der Werkzeugleiste eine zweite Leiste. Notes merkt sich, ob sie offen oder zu ist.
+
+- **Fett** (Strg + B)
+- **Kursiv** (Strg + I)
+- **Unterstrichen** (Strg + U)
+- **Durchgestrichen** (Strg + Umschalt + S)
+- **Formatierung entfernen**: nimmt alle vier Formatierungen von der Auswahl
+
+Es gilt die übliche Regel:
+
+- **Ist Text markiert**, wirkt die Formatierung nur auf das Markierte. Ein zweiter Klick nimmt sie wieder weg.
+- **Ist nichts markiert**, schreibst du ab dem Cursor im gewählten Format weiter, bis du die Formatierung wieder ausschaltest.
+
+Was gerade aktiv ist, ist in der Leiste farbig hinterlegt. Formatierungen lassen sich kombinieren, z. B. fett und durchgestrichen.
+
+Fügst du Text aus anderen Programmen ein, bleiben Fett, Kursiv, Unterstrichen und Durchgestrichen erhalten. Überschriften, Listen, Links, Bilder und Farben werden zu normalem Text.
+
+## Absätze umsortieren
+
+Das Symbol **Pfeile hoch/runter** schaltet die Notiz in den Sortiermodus. Jeder Absatz erscheint als eigene Karte mit Rahmen, leere Zeilen als schmale „Leerzeile“-Karte.
+
+- Ziehe eine Karte an ihrem **Griff** (die sechs Punkte links) an die neue Stelle. Das funktioniert mit der Maus und mit dem Finger, ohne langes Drücken. Kommst du an den oberen oder unteren Rand, scrollt die Seite mit.
+- Mit der Tastatur: Griff mit Tab ansteuern, dann **Pfeil hoch/runter**.
+- **Fertig** übernimmt die neue Reihenfolge und speichert. **Abbrechen** lässt alles, wie es war.
+
+Formatierungen bleiben beim Umsortieren erhalten. Solange der Sortiermodus offen ist, sind die übrigen Werkzeuge ausgegraut.
 
 ## Anheften
 

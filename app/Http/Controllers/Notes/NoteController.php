@@ -29,7 +29,7 @@ class NoteController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search)).'%';
                 $query->where(fn ($q) => $q
-                    ->whereRaw('LOWER(body) LIKE ?', [$like])
+                    ->whereRaw('LOWER(body_text) LIKE ?', [$like])
                     ->orWhereRaw('LOWER(title) LIKE ?', [$like]));
             }, fn ($query) => $query->whereNull('folder_id'))
             ->orderByDesc('pinned')
@@ -42,7 +42,7 @@ class NoteController extends Controller
             'folder' => null,
             'trail' => [],
             'subfolders' => $search !== '' ? [] : $user->folders()->whereNull('parent_id')->withCount('notes')->orderBy('name')->get()
-                ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name, 'notes_count' => $f->notes_count]),
+                ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name, 'color' => $f->color, 'notes_count' => $f->notes_count]),
             'notes' => $notes,
             'search' => $search !== '' ? $search : null,
         ]);
@@ -118,7 +118,7 @@ class NoteController extends Controller
         Gate::authorize('delete', $note);
 
         $folderId = $note->folder_id;
-        $wasEmpty = trim($note->body) === '' && $note->custom_title === null;
+        $wasEmpty = trim($note->body_text) === '' && $note->custom_title === null;
         $note->delete();
 
         // The editor removes notes that were left empty in the background.

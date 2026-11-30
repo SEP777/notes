@@ -3,27 +3,21 @@ import { Head, Link, router, setLayoutProps, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     Check,
-    ClipboardCheck,
     CloudAlert,
-    Copy,
     Ellipsis,
     FolderInput,
     FolderUp,
     Pin,
     PinOff,
-    SquareDashedText,
     Trash2,
 } from '@lucide/vue';
-import {
-    computed,
-    nextTick,
-    onBeforeUnmount,
-    onMounted,
-    ref,
-    watch,
-} from 'vue';
+import type { JSONContent } from '@tiptap/core';
+import { EditorContent, useEditor } from '@tiptap/vue-3';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import EditorToolbar from '@/components/notes/EditorToolbar.vue';
 import MoveNoteDialog from '@/components/notes/MoveNoteDialog.vue';
+import ParagraphReorder from '@/components/notes/ParagraphReorder.vue';
 import WrapFolderDialog from '@/components/notes/WrapFolderDialog.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,10 +28,9 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatLongDate } from '@/lib/date';
-import { copyText } from '@/lib/clipboard';
 import { sendJson } from '@/lib/http';
+import { editorText, noteExtensions } from '@/lib/noteEditor';
 import { cleanTitle, firstLine } from '@/lib/noteTitle';
-import { toast } from 'vue-sonner';
 import { show as showFolder } from '@/routes/folders';
 import { destroy, index as notesIndex, update } from '@/routes/notes';
 import type { FolderRef, NoteDetail } from '@/types';
@@ -62,7 +55,10 @@ const backHref = computed(() =>
 );
 
 // --- Title, text + autosave ------------------------------------------------
+/** HTML from the editor (paragraphs + bold/italic/underline/strike). */
 const body = ref(props.note.body);
+/** Same text without formatting, for title suggestion and "empty?" checks. */
+const plainText = ref('');
 const title = ref(props.note.title ?? '');
 const updatedAt = ref(props.note.updated_at);
 let lastSaved = { body: props.note.body, title: cleanTitle(props.note.title) };
@@ -72,7 +68,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let inFlight: Promise<void> | null = null;
 
 const isBlank = computed(
-    () => body.value.trim() === '' && cleanTitle(title.value) === null,
+    () => plainText.value.trim() === '' && cleanTitle(title.value) === null,
 );
 const dirty = () =>
     body.value !== lastSaved.body ||
@@ -139,7 +135,7 @@ function tidyTitle() {
 }
 
 const titlePlaceholder = computed(
-    () => firstLine(body.value) || 'Titel (optional)',
+    () => firstLine(plainText.value) || 'Titel (optional)',
 );
 
 // --- Leaving the editor -----------------------------------------------------
@@ -193,61 +189,69 @@ onBeforeUnmount(() => {
     window.removeEventListener('beforeunload', onBeforeUnload);
 });
 
-// --- Textarea that grows with the text --------------------------------------
-const textarea = ref<HTMLTextAreaElement | null>(null);
+// --- Editor ---------------------------------------------------------------------
+const extensions = noteExtensions(() =>
+    cleanTitle(title.value)
+        ? 'Einfach losschreiben …'
+        : 'Ohne eigenen Titel wird die erste Zeile zum Titel …',
+);
 
-// --- Toolbar ------------------------------------------------------------------
-const justCopied = ref(false);
-
-function selectAll() {
-    const el = textarea.value;
-    if (!el) {
-        return;
-    }
-    el.focus();
-    el.setSelectionRange(0, el.value.length);
-}
-
-async function copySelection() {
-    const el = textarea.value;
-    if (!el) {
-        return;
-    }
-    const selected = el.value.slice(el.selectionStart, el.selectionEnd);
-    if (selected === '') {
-        toast.info(
-            'Nichts markiert. Erst Text auswählen oder „Alles markieren“.',
-        );
-
-        return;
-    }
-    if (await copyText(selected, el)) {
-        justCopied.value = true;
-        setTimeout(() => (justCopied.value = false), 1500);
-        toast.success('Kopiert.');
-    } else {
-        toast.error('Kopieren hat nicht geklappt.');
-    }
-}
-
-function resize() {
-    const el = textarea.value;
-    if (!el) {
-        return;
-    }
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
-}
-
-watch(body, () => nextTick(resize));
-
-onMounted(() => {
-    resize();
-    // A fresh note: open the keyboard right away.
-    if (isBlank.value) {
-        textarea.value?.focus();
-    }
+const editor = useEditor({
+    content: props.note.body,
+    extensions,
+    editorProps: {
+        attributes: {
+            id: 'note-body',
+            class: 'tiptap note-content',
+            'aria-label': 'Notiz',
+            'aria-multiline': 'true',
+            role: 'textbox',
+            spellcheck: 'true',
+            autocapitalize: 'sentences',
+        },
+    },
+    onCreate: ({ editor }) => {
+        plainText.value = editorText(editor);
+        // A fresh note: open the keyboard right away.
+        if (isBlank.value) {
+            editor.commands.focus('end');
+        }
+    },
+    onUpdate: ({ editor }) => {
+        plainText.value = editorText(editor);
+        body.value = editor.isEmpty ? '' : editor.getHTML();
+    },
 });
+
+onBeforeUnmount(() => editor.value?.destroy());
+
+function focusText() {
+    editor.value?.commands.focus('start');
+}
+
+// --- Reorder paragraphs ---------------------------------------------------------
+const reordering = ref(false);
+const reorderBlocks = ref<JSONContent[]>([]);
+
+function toggleReorder() {
+    if (reordering.value) {
+        reordering.value = false;
+
+        return;
+    }
+    reorderBlocks.value = editor.value?.getJSON().content ?? [];
+    reordering.value = true;
+}
+
+function applyReorder(blocks: JSONContent[]) {
+    reordering.value = false;
+    if (blocks !== reorderBlocks.value) {
+        editor.value?.commands.setContent(
+            { type: 'doc', content: blocks },
+            { emitUpdate: true },
+        );
+    }
+}
 
 // --- Pin, move, delete ------------------------------------------------------
 async function togglePin() {
@@ -314,7 +318,7 @@ const statusLabel = computed(() => {
 
 const headTitle = computed(
     () =>
-        (cleanTitle(title.value) ?? firstLine(body.value)).slice(0, 60) ||
+        (cleanTitle(title.value) ?? firstLine(plainText.value)).slice(0, 60) ||
         'Neue Notiz',
 );
 </script>
@@ -428,59 +432,26 @@ const headTitle = computed(
             :placeholder="titlePlaceholder"
             class="w-full bg-transparent px-4 pt-3 font-display text-2xl font-semibold tracking-tight outline-none placeholder:font-normal placeholder:text-muted-foreground/60 md:px-6"
             @blur="tidyTitle"
-            @keydown.enter.prevent="textarea?.focus()"
+            @keydown.enter.prevent="focusText"
         />
 
-        <!-- Text tools; mousedown.prevent keeps the text selection on desktop -->
-        <div
-            role="toolbar"
-            aria-label="Text-Werkzeuge"
-            class="flex items-center gap-1 border-b px-2 py-1 md:px-4"
-        >
-            <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                class="h-10 gap-1.5 px-2.5 text-muted-foreground md:h-8"
-                title="Alles markieren"
-                @mousedown.prevent
-                @click="selectAll"
-            >
-                <SquareDashedText class="size-4" />
-                <span class="text-xs">Alles markieren</span>
-            </Button>
-            <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                class="h-10 gap-1.5 px-2.5 text-muted-foreground md:h-8"
-                title="Auswahl kopieren"
-                @mousedown.prevent
-                @click="copySelection"
-            >
-                <ClipboardCheck
-                    v-if="justCopied"
-                    class="size-4 text-green-600 dark:text-green-400"
-                />
-                <Copy v-else class="size-4" />
-                <span class="text-xs">Auswahl kopieren</span>
-            </Button>
-        </div>
+        <EditorToolbar
+            :editor="editor"
+            :reordering="reordering"
+            @reorder="toggleReorder"
+        />
 
-        <label for="note-body" class="sr-only">Notiz</label>
-        <textarea
-            id="note-body"
-            ref="textarea"
-            v-model="body"
-            rows="12"
-            spellcheck="true"
-            autocapitalize="sentences"
-            :placeholder="
-                cleanTitle(title)
-                    ? 'Einfach losschreiben …'
-                    : 'Ohne eigenen Titel wird die erste Zeile zum Titel …'
-            "
-            class="min-h-[55dvh] w-full flex-1 resize-none overflow-hidden bg-transparent px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] text-base leading-relaxed outline-none placeholder:text-muted-foreground/70 md:px-6 md:text-[1.05rem]"
+        <ParagraphReorder
+            v-if="reordering"
+            :blocks="reorderBlocks"
+            :extensions="extensions"
+            @done="applyReorder"
+            @cancel="reordering = false"
+        />
+        <EditorContent
+            v-show="!reordering"
+            :editor="editor"
+            class="flex-1 px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:px-6"
         />
     </div>
 

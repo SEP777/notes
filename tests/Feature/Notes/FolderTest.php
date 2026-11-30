@@ -170,3 +170,28 @@ it('does not wrap foreign items', function () {
 
     expect(Folder::query()->where('name', 'x')->exists())->toBeFalse();
 });
+
+it('stores a folder colour and keeps it when the folder is moved', function () {
+    $user = User::factory()->create();
+    $target = Folder::factory()->for($user)->create();
+
+    $this->actingAs($user)->post(route('folders.store'), ['name' => 'Bunt', 'color' => '#0EA5E9'])->assertRedirect();
+    $folder = $user->folders()->where('name', 'Bunt')->sole();
+    expect($folder->color)->toBe('#0ea5e9');
+
+    $this->actingAs($user)->post(route('folders.move', $folder), ['parent_id' => $target->id]);
+    expect($folder->fresh()->color)->toBe('#0ea5e9');
+
+    $this->actingAs($user)->get(route('folders.show', $target))
+        ->assertInertia(fn ($page) => $page->where('subfolders.0.color', '#0ea5e9'));
+
+    $this->actingAs($user)->patch(route('folders.update', $folder), ['name' => 'Bunt', 'color' => null]);
+    expect($folder->fresh()->color)->toBeNull();
+});
+
+it('rejects colours that are not #rrggbb', function (string $color) {
+    $folder = Folder::factory()->create();
+
+    $this->actingAs($folder->user)->patch(route('folders.update', $folder), ['name' => 'x', 'color' => $color])
+        ->assertSessionHasErrors('color');
+})->with(['red', '#fff', 'url(javascript:x)', '#12345g']);

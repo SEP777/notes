@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\NoteHtml;
 use Database\Factories\NoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -18,6 +19,7 @@ use Illuminate\Support\Str;
  * @property string $title
  * @property string|null $custom_title
  * @property string $body
+ * @property string $body_text
  * @property bool $pinned
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -32,6 +34,7 @@ class Note extends Model
     protected $attributes = [
         'title' => '',
         'body' => '',
+        'body_text' => '',
         'pinned' => false,
     ];
 
@@ -39,7 +42,11 @@ class Note extends Model
     {
         // Display title: the user's own title, otherwise the first non-empty line.
         static::saving(function (Note $note) {
-            $note->title = $note->custom_title ?? self::titleFrom($note->body);
+            if ($note->isDirty('body')) {
+                $note->body = NoteHtml::sanitize($note->body);
+                $note->body_text = NoteHtml::toPlainText($note->body);
+            }
+            $note->title = $note->custom_title ?? self::titleFrom($note->body_text);
         });
     }
 
@@ -97,7 +104,7 @@ class Note extends Model
      */
     public function excerpt(int $length = 140): string
     {
-        $lines = preg_split('/\R/u', $this->body) ?: [];
+        $lines = preg_split('/\R/u', $this->body_text) ?: [];
         $rest = [];
         $titleSeen = $this->custom_title !== null;
 

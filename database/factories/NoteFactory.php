@@ -17,7 +17,7 @@ class NoteFactory extends Factory
         return [
             'user_id' => User::factory(),
             'folder_id' => null,
-            'body' => $this->faker->sentence(4)."\n".$this->faker->paragraph(),
+            'body' => '<p>'.$this->faker->sentence(4).'</p><p>'.$this->faker->paragraph().'</p>',
             'pinned' => false,
         ];
     }

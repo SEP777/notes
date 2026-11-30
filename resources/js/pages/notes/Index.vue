@@ -4,7 +4,6 @@ import {
     ArrowLeft,
     ChevronRight,
     Ellipsis,
-    Folder,
     FolderPlus,
     FolderUp,
     NotebookPen,
@@ -17,6 +16,7 @@ import {
 import { computed, ref, watch } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import FolderDialog from '@/components/notes/FolderDialog.vue';
+import FolderIcon from '@/components/notes/FolderIcon.vue';
 import NoteList from '@/components/notes/NoteList.vue';
 import WrapFolderDialog from '@/components/notes/WrapFolderDialog.vue';
 import { Button } from '@/components/ui/button';
@@ -183,6 +183,12 @@ const isEmpty = computed(
                 {{ backLabel }}
             </Link>
             <div class="flex items-center gap-2">
+                <FolderIcon
+                    v-if="folder && !search"
+                    :color="folder.color"
+                    open
+                    class="size-7 shrink-0"
+                />
                 <h1
                     class="min-w-0 flex-1 truncate font-display text-3xl font-semibold tracking-tight"
                 >
@@ -225,7 +231,7 @@ const isEmpty = computed(
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" class="min-w-52">
                         <DropdownMenuItem class="py-2.5" @select="openRename">
-                            <Pencil /> Umbenennen
+                            <Pencil /> Name und Farbe
                         </DropdownMenuItem>
                         <DropdownMenuItem
                             class="py-2.5"
@@ -304,8 +310,9 @@ const isEmpty = computed(
                             :href="showFolder(sub.id)"
                             class="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-accent/60 focus-visible:bg-accent focus-visible:outline-none active:bg-accent"
                         >
-                            <Folder
-                                class="size-5 shrink-0 fill-amber-400/30 text-amber-600 dark:text-amber-400"
+                            <FolderIcon
+                                :color="sub.color"
+                                class="size-5 shrink-0"
                             />
                             <span class="min-w-0 flex-1 truncate font-medium">{{
                                 sub.name

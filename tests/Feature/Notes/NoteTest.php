@@ -68,12 +68,33 @@ it('autosaves the text as JSON and derives the title from the first line', funct
     $note = Note::factory()->create();
 
     $this->actingAs($note->user)
-        ->patchJson(route('notes.update', $note), ['body' => "\n\n  Einkaufsliste  \n- Eier\n- Mehl"])
+        ->patchJson(route('notes.update', $note), ['body' => '<p></p><p>  Einkaufsliste  </p><p>- <strong>Eier</strong></p><p>- Mehl</p>'])
         ->assertOk()
         ->assertJson(['title' => 'Einkaufsliste']);
 
-    expect($note->fresh()->body)->toBe("\n\n  Einkaufsliste  \n- Eier\n- Mehl")
-        ->and($note->fresh()->excerpt())->toBe('- Eier - Mehl');
+    $note->refresh();
+    expect($note->body)->toBe('<p></p><p>  Einkaufsliste  </p><p>- <strong>Eier</strong></p><p>- Mehl</p>')
+        ->and($note->body_text)->toBe("\n  Einkaufsliste  \n- Eier\n- Mehl")
+        ->and($note->excerpt())->toBe('- Eier - Mehl');
+});
+
+it('strips everything but the allowed formatting from the text', function () {
+    $note = Note::factory()->create();
+
+    $this->actingAs($note->user)->patchJson(route('notes.update', $note), [
+        'body' => '<p onclick="x()">Hi <b>fett</b><script>alert(1)</script><img src=x onerror=alert(1)></p><h1 style="color:red">Kopf</h1><a href="javascript:alert(1)">Link</a>',
+    ])->assertOk();
+
+    expect($note->fresh()->body)->toBe('<p>Hi <strong>fett</strong></p><p>Kopf</p><p>Link</p>');
+});
+
+it('searches the plain text, not the markup', function () {
+    $note = Note::factory()->create(['body' => '<p><strong>Werk</strong>statt</p>']);
+
+    $this->actingAs($note->user)->get(route('notes.index', ['q' => 'werkstatt']))
+        ->assertInertia(fn ($page) => $page->has('notes', 1));
+    $this->actingAs($note->user)->get(route('notes.index', ['q' => 'strong']))
+        ->assertInertia(fn ($page) => $page->has('notes', 0));
 });
 
 it('accepts an empty text', function () {
@@ -135,7 +156,7 @@ it('removes an empty note in the background', function () {
 });
 
 it('stores an optional own title, trimmed', function () {
-    $note = Note::factory()->create(['body' => "Erste Zeile\nZweite Zeile"]);
+    $note = Note::factory()->create(['body' => '<p>Erste Zeile</p><p>Zweite Zeile</p>']);
 
     $this->actingAs($note->user)
         ->patchJson(route('notes.update', $note), ['title' => "  Mein Titel \u{00A0} "])

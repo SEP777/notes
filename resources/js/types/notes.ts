@@ -4,6 +4,7 @@ export type FolderRef = {
 };
 
 export type FolderSummary = FolderRef & {
+    color: string | null;
     notes_count: number;
 };
 
@@ -12,6 +13,7 @@ export type SharedFolder = FolderSummary & {
 };
 
 export type CurrentFolder = FolderRef & {
+    color: string | null;
     parent_id: number | null;
 };
 

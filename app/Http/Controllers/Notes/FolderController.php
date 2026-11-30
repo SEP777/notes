@@ -33,13 +33,14 @@ class FolderController extends Controller
             'folder' => [
                 'id' => $folder->id,
                 'name' => $folder->name,
+                'color' => $folder->color,
                 'parent_id' => $folder->parent_id,
             ],
             'trail' => collect($folder->ancestry())
                 ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name])
                 ->all(),
             'subfolders' => $folder->children()->withCount('notes')->orderBy('name')->get()
-                ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name, 'notes_count' => $f->notes_count]),
+                ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name, 'color' => $f->color, 'notes_count' => $f->notes_count]),
             'notes' => $notes,
             'search' => null,
         ]);
@@ -47,7 +48,7 @@ class FolderController extends Controller
 
     public function store(FolderRequest $request, SaveFolder $save): RedirectResponse
     {
-        /** @var array{name: string, parent_id?: int|null} $data */
+        /** @var array{name: string, parent_id?: int|null, color?: string|null} $data */
         $data = $request->validated();
         $folder = $save->handle($request->user(), $data);
 
@@ -60,7 +61,7 @@ class FolderController extends Controller
     {
         Gate::authorize('update', $folder);
 
-        /** @var array{name: string, parent_id?: int|null} $data */
+        /** @var array{name: string, parent_id?: int|null, color?: string|null} $data */
         $data = $request->validated();
         $save->handle($request->user(), $data, $folder);
 

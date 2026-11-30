@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { Check, Folder, Inbox } from '@lucide/vue';
+import { Check, Inbox } from '@lucide/vue';
+import FolderIcon from '@/components/notes/FolderIcon.vue';
 import { computed } from 'vue';
 import {
     Dialog,
@@ -58,8 +59,9 @@ function choose(id: number | null) {
                         }"
                         @click="choose(option.id)"
                     >
-                        <Folder
-                            class="size-5 shrink-0 fill-amber-400/30 text-amber-600 dark:text-amber-400"
+                        <FolderIcon
+                            :color="option.color"
+                            class="size-5 shrink-0"
                         />
                         <span class="min-w-0 flex-1 truncate">{{
                             option.name
