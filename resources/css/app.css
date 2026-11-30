@@ -651,7 +651,7 @@ html[data-theme='xp'] {
 
 /* Inputs: thin blue-grey border, square */
 [data-theme='xp'] [data-slot='input'],
-[data-theme='xp'] input[type='search'],
+[data-theme='xp'] input[type='search']:not([data-galaxy-search]),
 [data-theme='xp'] select,
 [data-theme='xp'] input[type='text'],
 [data-theme='xp'] input[type='email'],

@@ -1,0 +1,561 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { DEFAULT_FOLDER_COLOR } from '@/lib/folderColors';
+import { seeded } from '@/lib/galaxyLayout';
+import type { GalaxyLayout, Vec3 } from '@/lib/galaxyLayout';
+
+export type Pick =
+    | { type: 'core' }
+    | { type: 'folder'; id: number }
+    | { type: 'note'; id: number };
+
+const STAR_VERTEX = /* glsl */ `
+    attribute float size;
+    attribute vec3 color;
+    attribute float phase;
+    attribute float highlight;
+    uniform float time;
+    uniform float pixelRatio;
+    uniform float dim;
+    uniform float twinkle;
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        float tw = mix(1.0, 0.72 + 0.28 * sin(time * 1.6 + phase), twinkle);
+        float s = size * (1.0 + highlight * 1.6);
+        gl_PointSize = clamp(s * pixelRatio * (320.0 / -mv.z), 1.0, 120.0);
+        gl_Position = projectionMatrix * mv;
+        vColor = color;
+        vAlpha = tw * mix(dim, 1.0, highlight);
+    }
+`;
+
+const STAR_FRAGMENT = /* glsl */ `
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        float glow = pow(smoothstep(0.5, 0.0, d), 2.2);
+        float core = smoothstep(0.16, 0.0, d);
+        gl_FragColor = vec4(vColor * (0.55 + glow) + core * 0.6, glow * vAlpha);
+    }
+`;
+
+type StarLayer = {
+    points: THREE.Points;
+    picks: Pick[];
+    highlight: THREE.BufferAttribute;
+};
+
+/**
+ * The three.js side of the galaxy view: scene, controls, picking and
+ * camera flights. The Vue page owns the data and the UI around it.
+ */
+export class GalaxyScene {
+    readonly renderer: THREE.WebGLRenderer;
+    readonly camera: THREE.PerspectiveCamera;
+    readonly controls: OrbitControls;
+    private readonly scene = new THREE.Scene();
+    private readonly clock = new THREE.Clock();
+    private readonly raycaster = new THREE.Raycaster();
+    private readonly materials: THREE.ShaderMaterial[] = [];
+    private stars: StarLayer | null = null;
+    private linkLines: THREE.LineSegments | null = null;
+    private selection: THREE.Mesh;
+    private frame = 0;
+    private flight: {
+        from: THREE.Vector3;
+        to: THREE.Vector3;
+        fromTarget: THREE.Vector3;
+        toTarget: THREE.Vector3;
+        start: number;
+        duration: number;
+    } | null = null;
+    private readonly reducedMotion: boolean;
+    private readonly resizeObserver: ResizeObserver;
+    onFrame: (() => void) | null = null;
+
+    constructor(private readonly container: HTMLElement) {
+        this.reducedMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)',
+        ).matches;
+        this.renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: false,
+        });
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.setClearColor(0x05060b, 1);
+        container.appendChild(this.renderer.domElement);
+        this.renderer.domElement.style.display = 'block';
+        this.renderer.domElement.style.touchAction = 'none';
+
+        this.camera = new THREE.PerspectiveCamera(55, 1, 0.5, 8000);
+        this.controls = new OrbitControls(
+            this.camera,
+            this.renderer.domElement,
+        );
+        this.controls.enableDamping = true;
+        this.controls.dampingFactor = 0.08;
+        this.controls.zoomToCursor = true;
+        this.controls.autoRotate = !this.reducedMotion;
+        this.controls.autoRotateSpeed = 0.35;
+        this.controls.touches = {
+            ONE: THREE.TOUCH.ROTATE,
+            TWO: THREE.TOUCH.DOLLY_PAN,
+        };
+        // Any user interaction stops a running camera flight.
+        this.controls.addEventListener('start', () => (this.flight = null));
+
+        this.selection = new THREE.Mesh(
+            new THREE.RingGeometry(1, 1.07, 64),
+            new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.6,
+                side: THREE.DoubleSide,
+                depthWrite: false,
+            }),
+        );
+        this.selection.visible = false;
+        this.scene.add(this.selection);
+
+        this.resizeObserver = new ResizeObserver(() => this.resize());
+        this.resizeObserver.observe(container);
+        this.resize();
+        this.loop();
+    }
+
+    private starMaterial(): THREE.ShaderMaterial {
+        const material = new THREE.ShaderMaterial({
+            uniforms: {
+                time: { value: 0 },
+                pixelRatio: { value: this.renderer.getPixelRatio() },
+                dim: { value: 1 },
+                twinkle: { value: this.reducedMotion ? 0 : 1 },
+            },
+            vertexShader: STAR_VERTEX,
+            fragmentShader: STAR_FRAGMENT,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+        });
+        this.materials.push(material);
+
+        return material;
+    }
+
+    private pointsOf(
+        positions: number[],
+        colors: number[],
+        sizes: number[],
+        phases: number[],
+        material: THREE.ShaderMaterial,
+    ): { points: THREE.Points; highlight: THREE.BufferAttribute } {
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute(
+            'position',
+            new THREE.Float32BufferAttribute(positions, 3),
+        );
+        geometry.setAttribute(
+            'color',
+            new THREE.Float32BufferAttribute(colors, 3),
+        );
+        geometry.setAttribute(
+            'size',
+            new THREE.Float32BufferAttribute(sizes, 1),
+        );
+        geometry.setAttribute(
+            'phase',
+            new THREE.Float32BufferAttribute(phases, 1),
+        );
+        const highlight = new THREE.Float32BufferAttribute(
+            Array.from({ length: sizes.length }, () => 0),
+            1,
+        );
+        geometry.setAttribute('highlight', highlight);
+
+        return { points: new THREE.Points(geometry, material), highlight };
+    }
+
+    /** Builds everything from the layout (call once). */
+    setLayout(layout: GalaxyLayout, links: Array<[number, number]>): void {
+        const r = layout.radius;
+        const folderColor = new Map<number, THREE.Color>();
+        for (const folder of layout.folders) {
+            folderColor.set(
+                folder.id,
+                new THREE.Color(folder.color ?? DEFAULT_FOLDER_COLOR),
+            );
+        }
+
+        // --- Background: far stars and dust in spiral arms -----------------
+        const bg: number[] = [],
+            bgC: number[] = [],
+            bgS: number[] = [],
+            bgP: number[] = [];
+        const random = seeded(42);
+        for (let i = 0; i < 1800; i++) {
+            const u = random() * 2 - 1,
+                t = random() * Math.PI * 2,
+                d = 2500 + random() * 1500;
+            const s = Math.sqrt(1 - u * u);
+            bg.push(Math.cos(t) * s * d, u * d, Math.sin(t) * s * d);
+            const c = 0.5 + random() * 0.5;
+            bgC.push(c * 0.85, c * 0.9, c);
+            bgS.push(random() * 3 + 1.5);
+            bgP.push(random() * 10);
+        }
+        // Spiral-arm dust: warm near the core, cool blue and violet outside.
+        const warm = new THREE.Color(1, 0.78, 0.5);
+        const cool = new THREE.Color(0.45, 0.6, 1);
+        const violet = new THREE.Color(0.85, 0.5, 1);
+        for (let i = 0; i < 9000; i++) {
+            const arm = i % 3;
+            const rr = Math.pow(random(), 0.85) * (r + 80);
+            const spread = (random() - 0.5) * (0.35 + 0.9 * random());
+            const angle = (arm / 3) * Math.PI * 2 + rr / 85 + spread;
+            bg.push(
+                Math.cos(angle) * rr,
+                (random() - 0.5) * (6 + rr * 0.05) * (random() + 0.3),
+                Math.sin(angle) * rr,
+            );
+            const t = Math.min(1, rr / (r + 80));
+            const c = warm
+                .clone()
+                .lerp(random() < 0.25 ? violet : cool, Math.pow(t, 0.7));
+            const light = (0.35 + random() * 0.45) * (1 - t * 0.35);
+            bgC.push(c.r * light, c.g * light, c.b * light);
+            bgS.push(0.8 + random() * 1.8);
+            bgP.push(random() * 10);
+        }
+        // Soft halo of the bulge around the core.
+        for (let i = 0; i < 1400; i++) {
+            const rr = Math.pow(random(), 2.2) * r * 0.45;
+            const a = random() * Math.PI * 2;
+            bg.push(
+                Math.cos(a) * rr,
+                (random() - 0.5) * 18 * (1 - rr / (r * 0.45)),
+                Math.sin(a) * rr,
+            );
+            const light = 0.35 + random() * 0.35;
+            bgC.push(light, light * 0.82, light * 0.6);
+            bgS.push(1 + random() * 2);
+            bgP.push(random() * 10);
+        }
+        this.scene.add(
+            this.pointsOf(bg, bgC, bgS, bgP, this.starMaterial()).points,
+        );
+
+        // --- Orbits (one ring per folder depth) ------------------------------
+        for (const radius of layout.ringRadii) {
+            const curve = new THREE.EllipseCurve(
+                0,
+                0,
+                radius,
+                radius,
+                0,
+                Math.PI * 2,
+            );
+            const pts = curve
+                .getPoints(160)
+                .map((p) => new THREE.Vector3(p.x, 0, p.y));
+            const ring = new THREE.LineLoop(
+                new THREE.BufferGeometry().setFromPoints(pts),
+                new THREE.LineBasicMaterial({
+                    color: 0x9fb4ff,
+                    transparent: true,
+                    opacity: 0.13,
+                    depthWrite: false,
+                }),
+            );
+            this.scene.add(ring);
+        }
+
+        // --- Structure: faint spokes from each folder to its parent ----------
+        const positionOf = new Map(
+            layout.folders.map((f) => [f.id, f.position]),
+        );
+        const spokes: number[] = [];
+        for (const folder of layout.folders) {
+            const parent =
+                folder.parent_id !== null
+                    ? positionOf.get(folder.parent_id)
+                    : { x: 0, y: 0, z: 0 };
+            if (parent) {
+                spokes.push(
+                    parent.x,
+                    parent.y,
+                    parent.z,
+                    folder.position.x,
+                    folder.position.y,
+                    folder.position.z,
+                );
+            }
+        }
+        const spokeGeometry = new THREE.BufferGeometry();
+        spokeGeometry.setAttribute(
+            'position',
+            new THREE.Float32BufferAttribute(spokes, 3),
+        );
+        this.scene.add(
+            new THREE.LineSegments(
+                spokeGeometry,
+                new THREE.LineBasicMaterial({
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0.12,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                }),
+            ),
+        );
+
+        // --- Links of the pinboards -------------------------------------------
+        const notePos = new Map(layout.notes.map((n) => [n.id, n.position]));
+        const linkPts: number[] = [];
+        for (const [a, b] of links) {
+            const pa = notePos.get(a),
+                pb = notePos.get(b);
+            if (pa && pb) {
+                linkPts.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
+            }
+        }
+        const linkGeometry = new THREE.BufferGeometry();
+        linkGeometry.setAttribute(
+            'position',
+            new THREE.Float32BufferAttribute(linkPts, 3),
+        );
+        this.linkLines = new THREE.LineSegments(
+            linkGeometry,
+            new THREE.LineBasicMaterial({
+                color: 0xff8a7a,
+                transparent: true,
+                opacity: 0.35,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+            }),
+        );
+        this.scene.add(this.linkLines);
+
+        // --- Core, folders, notes (pickable) ------------------------------------
+        const pos: number[] = [],
+            col: number[] = [],
+            size: number[] = [],
+            phase: number[] = [];
+        const picks: Pick[] = [];
+        pos.push(0, 0, 0);
+        col.push(1, 0.86, 0.62);
+        size.push(60);
+        phase.push(0);
+        picks.push({ type: 'core' });
+        for (const folder of layout.folders) {
+            const c = folderColor
+                .get(folder.id)!
+                .clone()
+                .lerp(new THREE.Color(1, 1, 1), 0.25);
+            pos.push(folder.position.x, folder.position.y, folder.position.z);
+            col.push(c.r, c.g, c.b);
+            size.push(
+                Math.max(11, 22 - folder.depth * 3) +
+                    Math.min(
+                        8,
+                        Math.sqrt(folder.noteCount + folder.childCount) * 1.6,
+                    ),
+            );
+            phase.push(folder.id);
+            picks.push({ type: 'folder', id: folder.id });
+        }
+        for (const note of layout.notes) {
+            const base =
+                note.folder_id !== null && folderColor.has(note.folder_id)
+                    ? folderColor.get(note.folder_id)!
+                    : new THREE.Color(0xfff1d6);
+            const c = base.clone().lerp(new THREE.Color(1, 1, 1), 0.4);
+            pos.push(note.position.x, note.position.y, note.position.z);
+            col.push(c.r, c.g, c.b);
+            size.push(note.pinned ? 9 : 6.5);
+            phase.push(note.id * 1.37);
+            picks.push({ type: 'note', id: note.id });
+        }
+        const { points, highlight } = this.pointsOf(
+            pos,
+            col,
+            size,
+            phase,
+            this.starMaterial(),
+        );
+        this.scene.add(points);
+        this.stars = { points, picks, highlight };
+
+        // --- Camera: tilted view on the whole galaxy, like a telescope ----------
+        this.camera.position.set(0, r * 0.75, r * 1.2);
+        this.controls.target.set(0, 0, 0);
+        this.controls.minDistance = 8;
+        this.controls.maxDistance = r * 6;
+        this.controls.update();
+    }
+
+    /** Highlights the given picks and dims the rest (empty = normal view). */
+    highlight(match: (pick: Pick) => boolean, active: boolean): void {
+        if (!this.stars) {
+            return;
+        }
+        const { picks, highlight } = this.stars;
+        for (let i = 0; i < picks.length; i++) {
+            highlight.setX(i, active && match(picks[i]) ? 1 : 0);
+        }
+        highlight.needsUpdate = true;
+        const material = this.stars.points.material as THREE.ShaderMaterial;
+        material.uniforms.dim.value = active ? 0.18 : 1;
+    }
+
+    setLinksVisible(visible: boolean): void {
+        if (this.linkLines) {
+            this.linkLines.visible = visible;
+        }
+    }
+
+    setAutoRotate(on: boolean): void {
+        this.controls.autoRotate = on;
+    }
+
+    /** The star under a screen point (CSS pixels relative to the canvas). */
+    pick(x: number, y: number): Pick | null {
+        if (!this.stars) {
+            return null;
+        }
+        const rect = this.renderer.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+            (x / rect.width) * 2 - 1,
+            -(y / rect.height) * 2 + 1,
+        );
+        this.raycaster.setFromCamera(ndc, this.camera);
+        const distance = this.camera.position.distanceTo(this.controls.target);
+        this.raycaster.params.Points = {
+            threshold: Math.max(0.8, distance * 0.018),
+        };
+        const hits = this.raycaster.intersectObject(this.stars.points);
+        if (hits.length === 0) {
+            return null;
+        }
+        // Prefer the star closest to the ray; folders win over notes when close.
+        hits.sort((a, b) => (a.distanceToRay ?? 0) - (b.distanceToRay ?? 0));
+
+        return this.stars.picks[hits[0].index ?? 0] ?? null;
+    }
+
+    select(position: Vec3 | null, radius = 4): void {
+        if (!position) {
+            this.selection.visible = false;
+
+            return;
+        }
+        this.selection.visible = true;
+        this.selection.position.set(position.x, position.y, position.z);
+        this.selection.scale.setScalar(radius);
+    }
+
+    /** Smooth flight to a point, keeping the current viewing direction. */
+    flyTo(position: Vec3, distance: number): void {
+        const target = new THREE.Vector3(position.x, position.y, position.z);
+        const direction = this.camera.position
+            .clone()
+            .sub(this.controls.target)
+            .normalize();
+        this.flight = {
+            from: this.camera.position.clone(),
+            to: target.clone().add(direction.multiplyScalar(distance)),
+            fromTarget: this.controls.target.clone(),
+            toTarget: target,
+            start: performance.now(),
+            duration: this.reducedMotion ? 1 : 1100,
+        };
+    }
+
+    /** Screen position of a world point, or null when behind the camera. */
+    project(position: Vec3): { x: number; y: number; distance: number } | null {
+        const v = new THREE.Vector3(position.x, position.y, position.z);
+        const distance = v.distanceTo(this.camera.position);
+        v.project(this.camera);
+        if (v.z > 1) {
+            return null;
+        }
+        const rect = this.renderer.domElement.getBoundingClientRect();
+
+        return {
+            x: ((v.x + 1) / 2) * rect.width,
+            y: ((1 - v.y) / 2) * rect.height,
+            distance,
+        };
+    }
+
+    private resize(): void {
+        const { clientWidth: w, clientHeight: h } = this.container;
+        if (w === 0 || h === 0) {
+            return;
+        }
+        this.renderer.setSize(w, h, false);
+        this.renderer.domElement.style.width = '100%';
+        this.renderer.domElement.style.height = '100%';
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+    }
+
+    private loop = (): void => {
+        this.frame = requestAnimationFrame(this.loop);
+        const time = this.clock.getElapsedTime();
+        for (const material of this.materials) {
+            material.uniforms.time.value = time;
+        }
+
+        if (this.flight) {
+            const t = Math.min(
+                1,
+                (performance.now() - this.flight.start) / this.flight.duration,
+            );
+            const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            this.camera.position.lerpVectors(
+                this.flight.from,
+                this.flight.to,
+                e,
+            );
+            this.controls.target.lerpVectors(
+                this.flight.fromTarget,
+                this.flight.toTarget,
+                e,
+            );
+            if (t >= 1) {
+                this.flight = null;
+            }
+        }
+
+        this.controls.update();
+        this.selection.lookAt(this.camera.position);
+        this.renderer.render(this.scene, this.camera);
+        this.onFrame?.();
+    };
+
+    dispose(): void {
+        cancelAnimationFrame(this.frame);
+        this.resizeObserver.disconnect();
+        this.controls.dispose();
+        this.scene.traverse((object) => {
+            const mesh = object as THREE.Mesh;
+            mesh.geometry?.dispose();
+            const material = mesh.material as
+                | THREE.Material
+                | THREE.Material[]
+                | undefined;
+            (Array.isArray(material)
+                ? material
+                : material
+                  ? [material]
+                  : []
+            ).forEach((m) => m.dispose());
+        });
+        this.renderer.dispose();
+        this.renderer.domElement.remove();
+    }
+}

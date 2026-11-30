@@ -1,0 +1,486 @@
+<script setup lang="ts">
+import { Head, Link, setLayoutProps } from '@inertiajs/vue3';
+import {
+    FileText,
+    Folder,
+    Pause,
+    Play,
+    Scan,
+    Search,
+    Spline,
+    Sparkles,
+    X,
+} from '@lucide/vue';
+import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    shallowRef,
+    watch,
+} from 'vue';
+import { buildLayout } from '@/lib/galaxyLayout';
+import type {
+    GalaxyFolder,
+    GalaxyNote,
+    FolderNode,
+    NoteNode,
+} from '@/lib/galaxyLayout';
+import type { GalaxyScene, Pick } from '@/lib/galaxyScene';
+import { formatListDate } from '@/lib/date';
+import { galaxy } from '@/routes';
+import { show as showFolder } from '@/routes/folders';
+import { index as notesIndex, show as showNote } from '@/routes/notes';
+
+const props = defineProps<{
+    folders: GalaxyFolder[];
+    notes: GalaxyNote[];
+    links: Array<[number, number]>;
+}>();
+
+setLayoutProps({ breadcrumbs: [{ title: 'Galaxie', href: galaxy() }] });
+
+const layout = buildLayout(props.folders, props.notes);
+const folderById = new Map(layout.folders.map((f) => [f.id, f]));
+const noteById = new Map(layout.notes.map((n) => [n.id, n]));
+
+function path(folderId: number | null): string {
+    const names: string[] = [];
+    let id = folderId;
+    let guard = 0;
+    while (id !== null && guard++ < 50) {
+        const folder = folderById.get(id);
+        if (!folder) {
+            break;
+        }
+        names.unshift(folder.name);
+        id = folder.parent_id;
+    }
+
+    return names.length ? names.join(' / ') : 'Notizen';
+}
+
+// --- Scene ---------------------------------------------------------------------
+const container = ref<HTMLElement | null>(null);
+const scene = shallowRef<GalaxyScene | null>(null);
+const failed = ref(false);
+const labelEls = ref<HTMLElement[]>([]);
+const labelFolders = layout.folders
+    .slice()
+    .sort((a, b) => a.depth - b.depth)
+    .slice(0, 250);
+
+function updateLabels() {
+    const s = scene.value;
+    if (!s) {
+        return;
+    }
+    labelFolders.forEach((folder, i) => {
+        const el = labelEls.value[i];
+        if (!el) {
+            return;
+        }
+        const p = s.project(folder.position);
+        // Deeper rings only get names when you come closer.
+        const visibleUntil =
+            folder.depth === 1
+                ? layout.radius * 4
+                : (layout.radius * 2.2) / folder.depth;
+        if (!p || p.distance > visibleUntil) {
+            el.style.opacity = '0';
+
+            return;
+        }
+        el.style.opacity = String(
+            Math.min(1, (visibleUntil - p.distance) / (visibleUntil * 0.35)),
+        );
+        el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, 0.9rem)`;
+    });
+}
+
+onMounted(async () => {
+    if (!container.value) {
+        return;
+    }
+    try {
+        const { GalaxyScene } = await import('@/lib/galaxyScene');
+        const s = new GalaxyScene(container.value);
+        s.setLayout(layout, props.links);
+        s.onFrame = updateLabels;
+        scene.value = s;
+    } catch {
+        failed.value = true;
+    }
+});
+
+onBeforeUnmount(() => scene.value?.dispose());
+
+// --- Picking (tap / click without dragging) ----------------------------------------
+type Selected =
+    | { type: 'core' }
+    | { type: 'folder'; folder: FolderNode }
+    | { type: 'note'; note: NoteNode };
+const selected = shallowRef<Selected | null>(null);
+let down: { x: number; y: number; t: number } | null = null;
+
+function onPointerDown(event: PointerEvent) {
+    down = { x: event.clientX, y: event.clientY, t: performance.now() };
+}
+
+function onPointerUp(event: PointerEvent) {
+    if (!down || !scene.value || !container.value) {
+        return;
+    }
+    const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
+    const quick = performance.now() - down.t < 500;
+    down = null;
+    if (moved > 6 || !quick) {
+        return;
+    }
+    const rect = container.value.getBoundingClientRect();
+    choose(
+        scene.value.pick(event.clientX - rect.left, event.clientY - rect.top),
+        false,
+    );
+}
+
+function choose(pick: Pick | null, fly: boolean) {
+    const s = scene.value;
+    if (!pick) {
+        selected.value = null;
+        s?.select(null);
+
+        return;
+    }
+    if (pick.type === 'core') {
+        selected.value = { type: 'core' };
+        s?.select({ x: 0, y: 0, z: 0 }, 9);
+        if (fly) {
+            s?.flyTo({ x: 0, y: 0, z: 0 }, layout.radius * 1.2);
+        }
+    } else if (pick.type === 'folder') {
+        const folder = folderById.get(pick.id);
+        if (!folder) {
+            return;
+        }
+        selected.value = { type: 'folder', folder };
+        s?.select(folder.position, 6);
+        if (fly) {
+            s?.flyTo(folder.position, 70);
+        }
+    } else {
+        const note = noteById.get(pick.id);
+        if (!note) {
+            return;
+        }
+        selected.value = { type: 'note', note };
+        s?.select(note.position, 2.6);
+        if (fly) {
+            s?.flyTo(note.position, 28);
+        }
+    }
+    if (fly) {
+        autoRotate.value = false;
+    }
+}
+
+// --- Search ----------------------------------------------------------------------
+const query = ref('');
+const listOpen = ref(false);
+const terms = computed(() => query.value.trim().toLocaleLowerCase('de-DE'));
+const results = computed(() => {
+    const t = terms.value;
+    if (t.length < 2) {
+        return [];
+    }
+    const folders = layout.folders
+        .filter((f) => f.name.toLocaleLowerCase('de-DE').includes(t))
+        .map((f) => ({
+            key: `f${f.id}`,
+            pick: { type: 'folder', id: f.id } as Pick,
+            title: f.name,
+            sub: path(f.parent_id),
+            folder: true,
+        }));
+    const notes = layout.notes
+        .filter((n) =>
+            `${n.title} ${n.excerpt}`.toLocaleLowerCase('de-DE').includes(t),
+        )
+        .map((n) => ({
+            key: `n${n.id}`,
+            pick: { type: 'note', id: n.id } as Pick,
+            title: n.title || 'Neue Notiz',
+            sub: path(n.folder_id),
+            folder: false,
+        }));
+
+    return [...folders, ...notes];
+});
+
+watch([results, scene], () => {
+    const keys = new Set(results.value.map((r) => r.key));
+    scene.value?.highlight(
+        (pick) =>
+            pick.type !== 'core' &&
+            keys.has(`${pick.type === 'folder' ? 'f' : 'n'}${pick.id}`),
+        terms.value.length >= 2,
+    );
+});
+
+function jump(pick: Pick) {
+    listOpen.value = false;
+    choose(pick, true);
+}
+
+// --- Toggles ----------------------------------------------------------------------
+const autoRotate = ref(
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+);
+const showLinks = ref(true);
+watch(autoRotate, (on) => scene.value?.setAutoRotate(on));
+watch(showLinks, (on) => scene.value?.setLinksVisible(on));
+
+function overview() {
+    selected.value = null;
+    scene.value?.select(null);
+    scene.value?.flyTo({ x: 0, y: 0, z: 0 }, layout.radius * 1.42);
+}
+
+const empty = props.folders.length === 0 && props.notes.length === 0;
+
+const iconButton =
+    'flex size-11 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white/85 backdrop-blur transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none md:size-10';
+</script>
+
+<template>
+    <Head title="Galaxie" />
+
+    <div
+        class="relative h-[calc(100dvh-3.5rem)] overflow-hidden bg-[#05060b] text-white md:h-[calc(100dvh-5rem)]"
+    >
+        <!-- 3D canvas -->
+        <div
+            ref="container"
+            class="absolute inset-0"
+            role="img"
+            :aria-label="`Galaxie mit ${folders.length} Ordnern und ${notes.length} Notizen`"
+            @pointerdown="onPointerDown"
+            @pointerup="onPointerUp"
+        />
+
+        <!-- Folder names, moved by the scene each frame -->
+        <div
+            class="pointer-events-none absolute inset-0 overflow-hidden"
+            aria-hidden="true"
+        >
+            <span
+                v-for="(folder, i) in labelFolders"
+                :key="folder.id"
+                :ref="
+                    (el) => {
+                        if (el) labelEls[i] = el as HTMLElement;
+                    }
+                "
+                class="absolute top-0 left-0 max-w-40 truncate rounded px-1.5 py-0.5 text-[11px] font-medium tracking-wide whitespace-nowrap text-white/90 opacity-0 [text-shadow:0_0_6px_rgba(0,0,0,0.9)]"
+                :class="folder.depth === 1 ? 'text-xs uppercase' : ''"
+                >{{ folder.name }}</span
+            >
+        </div>
+
+        <!-- Search and controls -->
+        <div class="absolute inset-x-0 top-0 flex items-start gap-2 p-3 md:p-4">
+            <div class="relative min-w-0 flex-1 md:max-w-sm">
+                <Search
+                    class="pointer-events-none absolute top-3 left-3 z-10 size-4 text-white/60"
+                />
+                <input
+                    v-model="query"
+                    @input="listOpen = true"
+                    @focus="listOpen = true"
+                    type="search"
+                    data-galaxy-search
+                    placeholder="Ordner oder Notiz suchen"
+                    aria-label="In der Galaxie suchen"
+                    class="h-11 w-full rounded-full border border-white/15 bg-black/45 pr-10 pl-9 text-base text-white backdrop-blur outline-none placeholder:text-white/50 focus:border-white/40 md:h-10 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+                    @keydown.enter="results[0] && jump(results[0].pick)"
+                />
+                <button
+                    v-if="query"
+                    type="button"
+                    class="absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10"
+                    aria-label="Suche leeren"
+                    @click="query = ''"
+                >
+                    <X class="size-4" />
+                </button>
+                <ul
+                    v-if="listOpen && terms.length >= 2"
+                    class="mt-2 max-h-[40dvh] overflow-y-auto rounded-2xl border border-white/15 bg-black/70 p-1 backdrop-blur"
+                >
+                    <li
+                        v-if="results.length === 0"
+                        class="px-3 py-2 text-sm text-white/60"
+                    >
+                        Nichts gefunden.
+                    </li>
+                    <li v-for="r in results.slice(0, 30)" :key="r.key">
+                        <button
+                            type="button"
+                            class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                            @click="jump(r.pick)"
+                        >
+                            <Folder
+                                v-if="r.folder"
+                                class="size-4 shrink-0 text-amber-300"
+                            />
+                            <FileText
+                                v-else
+                                class="size-4 shrink-0 text-white/70"
+                            />
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-sm">{{
+                                    r.title
+                                }}</span>
+                                <span
+                                    class="block truncate text-xs text-white/50"
+                                    >{{ r.sub }}</span
+                                >
+                            </span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="flex shrink-0 gap-2">
+                <button
+                    type="button"
+                    :class="iconButton"
+                    :aria-pressed="autoRotate"
+                    :aria-label="
+                        autoRotate ? 'Drehen anhalten' : 'Langsam drehen'
+                    "
+                    :title="autoRotate ? 'Drehen anhalten' : 'Langsam drehen'"
+                    @click="autoRotate = !autoRotate"
+                >
+                    <Pause v-if="autoRotate" class="size-5" />
+                    <Play v-else class="size-5" />
+                </button>
+                <button
+                    type="button"
+                    :class="[iconButton, showLinks ? '' : 'opacity-50']"
+                    :aria-pressed="showLinks"
+                    aria-label="Verbindungen der Pinwände zeigen"
+                    title="Verbindungen der Pinwände zeigen"
+                    @click="showLinks = !showLinks"
+                >
+                    <Spline class="size-5" />
+                </button>
+                <button
+                    type="button"
+                    :class="iconButton"
+                    aria-label="Ganze Galaxie zeigen"
+                    title="Ganze Galaxie zeigen"
+                    @click="overview"
+                >
+                    <Scan class="size-5" />
+                </button>
+            </div>
+        </div>
+
+        <!-- Details of the selected star -->
+        <div
+            v-if="selected"
+            class="absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] mx-auto max-w-md rounded-2xl border border-white/15 bg-black/70 p-4 backdrop-blur md:inset-x-auto md:right-4 md:bottom-4"
+        >
+            <button
+                type="button"
+                class="absolute top-2 right-2 flex size-9 items-center justify-center rounded-full text-white/60 hover:bg-white/10"
+                aria-label="Schließen"
+                @click="choose(null, false)"
+            >
+                <X class="size-4" />
+            </button>
+            <template v-if="selected.type === 'core'">
+                <p class="text-xs tracking-wide text-white/50 uppercase">
+                    Zentrum
+                </p>
+                <p class="font-display text-lg font-semibold">Notizen</p>
+                <p class="mt-1 text-sm text-white/70">
+                    {{ folders.length }} Ordner · {{ notes.length }} Notizen ·
+                    {{ links.length }} Verbindungen
+                </p>
+                <Link
+                    :href="notesIndex()"
+                    class="mt-3 inline-flex h-10 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"
+                >
+                    Startseite öffnen
+                </Link>
+            </template>
+            <template v-else-if="selected.type === 'folder'">
+                <p class="text-xs tracking-wide text-white/50 uppercase">
+                    Ordner · Ebene {{ selected.folder.depth }}
+                </p>
+                <p class="truncate pr-8 font-display text-lg font-semibold">
+                    {{ selected.folder.name }}
+                </p>
+                <p class="mt-1 text-sm text-white/70">
+                    {{ path(selected.folder.parent_id) }} ·
+                    {{ selected.folder.noteCount }} Notizen ·
+                    {{ selected.folder.childCount }} Unterordner
+                </p>
+                <Link
+                    :href="showFolder(selected.folder.id)"
+                    class="mt-3 inline-flex h-10 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"
+                >
+                    Ordner öffnen
+                </Link>
+            </template>
+            <template v-else>
+                <p class="text-xs tracking-wide text-white/50 uppercase">
+                    Notiz · {{ path(selected.note.folder_id) }}
+                </p>
+                <p class="truncate pr-8 font-display text-lg font-semibold">
+                    {{ selected.note.title || 'Neue Notiz' }}
+                </p>
+                <p class="mt-1 line-clamp-3 text-sm text-white/70">
+                    {{ selected.note.excerpt || 'Kein weiterer Text' }}
+                </p>
+                <p class="mt-1 text-xs text-white/40">
+                    geändert {{ formatListDate(selected.note.updated_at) }}
+                </p>
+                <Link
+                    :href="showNote(selected.note.id)"
+                    class="mt-3 inline-flex h-10 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"
+                >
+                    Notiz öffnen
+                </Link>
+            </template>
+        </div>
+
+        <p
+            v-else-if="!empty && !failed"
+            class="pointer-events-none absolute inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] px-4 text-center text-[11px] tracking-wide text-white/45 uppercase"
+        >
+            Ziehen: drehen · Zwei Finger / Mausrad: zoomen · Antippen: Details
+        </p>
+
+        <div
+            v-if="empty || failed"
+            class="absolute inset-0 flex items-center justify-center p-6"
+        >
+            <div
+                class="max-w-sm rounded-2xl border border-white/15 bg-black/60 p-6 text-center backdrop-blur"
+            >
+                <Sparkles class="mx-auto mb-3 size-8 text-amber-300" />
+                <p v-if="failed" class="text-sm text-white/80">
+                    Dein Browser kann die 3D-Ansicht nicht darstellen (WebGL
+                    fehlt oder ist abgeschaltet).
+                </p>
+                <p v-else class="text-sm text-white/80">
+                    Noch leer. Sobald du Ordner und Notizen anlegst, entsteht
+                    hier deine Galaxie.
+                </p>
+            </div>
+        </div>
+    </div>
+</template>

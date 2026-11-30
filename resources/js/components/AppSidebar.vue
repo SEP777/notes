@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowDownUp,
     BookOpen,
+    Orbit,
     FolderPlus,
     NotebookText,
     Settings2,
@@ -27,6 +28,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { buildFolderTree } from '@/lib/folders';
+import { galaxy } from '@/routes';
 import { system } from '@/routes/admin';
 import { index as helpIndex } from '@/routes/help';
 import { index as transferIndex } from '@/routes/transfer';
@@ -101,6 +103,19 @@ onBeforeUnmount(stop);
                             >
                                 <NotebookText />
                                 <span>Notizen</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            as-child
+                            :is-active="isCurrentUrl(galaxy())"
+                            tooltip="Galaxie"
+                            class="h-10"
+                        >
+                            <Link :href="galaxy()">
+                                <Orbit />
+                                <span>Galaxie</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

@@ -26,6 +26,7 @@ class LoadHandbook
         'ordner' => ['Ordner', 'Anlegen, Unterordner, Name und Farbe, löschen', false],
         'verschieben' => ['Verschieben und Ordnen', 'Drag & Drop, Verschieben-Dialog, Überordner erstellen', false],
         'pinwaende' => ['Pinwände', 'Notizen anordnen, Größe ändern, mit Fäden verbinden', false],
+        'galaxie' => ['Galaxie', 'Alle Ordner und Notizen als 3D-Sternenkarte, drehen, zoomen, suchen', false],
         'suche' => ['Suchen', 'In allen Notizen nach Wörtern suchen', false],
         'import-export' => ['Import & Export', 'Notizen als Datei sichern und übernehmen', false],
         'claude-connector' => ['Claude verbinden', 'Claude die Notizen lesen lassen, Verbindung trennen', false],

@@ -1,0 +1,44 @@
+# Galaxie
+
+Die **Galaxie** zeigt alle deine Ordner und Notizen auf einmal – als 3D-Sternenkarte. Du öffnest sie in der Seitenleiste (auf dem Handy über das Menü) unter **Galaxie**.
+
+## Was du siehst
+
+- **Die Sonne in der Mitte** ist die oberste Ebene, also die Startseite „Notizen“.
+- **Jeder Ring ist eine Ordner-Ebene:** Die Hauptordner kreisen auf dem innersten Ring, ihre Unterordner auf dem nächsten Ring weiter außen und so weiter. Feine Linien führen von jedem Ordner zu seinem Überordner.
+- **Größere Sterne sind Ordner.** Sie leuchten in ihrer Ordnerfarbe; je mehr Inhalt ein Ordner hat, desto größer ist er.
+- **Die kleinen Punkte sind Notizen.** Sie schweben als Wolke um ihren Ordner. Angeheftete Notizen sind etwas größer. Notizen ohne Ordner kreisen direkt um die Sonne.
+- **Rötliche Linien** sind die Fäden deiner Pinwände – so siehst du Zusammenhänge über Ordner hinweg.
+- Die Namen der Hauptordner stehen immer dabei; Namen tieferer Ordner erscheinen, wenn du näher heranfliegst.
+
+## Bewegen und zoomen
+
+| Was         | Handy                            | Computer                                         |
+| ----------- | -------------------------------- | ------------------------------------------------ |
+| Drehen      | mit einem Finger ziehen          | mit der Maus ziehen                              |
+| Zoomen      | zwei Finger auseinander/zusammen | Mausrad (zoomt dorthin, wo der Mauszeiger steht) |
+| Verschieben | mit zwei Fingern ziehen          | rechte Maustaste ziehen                          |
+
+Oben rechts gibt es drei Knöpfe:
+
+- **Pause/Abspielen** – die Galaxie dreht sich langsam von selbst; hier hältst du das an.
+- **Linien-Symbol** – Fäden der Pinwände ein- oder ausblenden.
+- **Rahmen-Symbol** – zurück zur Gesamtansicht.
+
+Ist auf deinem Gerät „Bewegung reduzieren“ eingestellt, dreht und funkelt die Galaxie nicht und Sprünge passieren ohne Flug.
+
+## Antippen
+
+Tippe auf einen Stern (oder klicke ihn an), und unten erscheint eine Karte:
+
+- **Ordner:** Name, wo er liegt, Anzahl der Notizen und Unterordner, Knopf **Ordner öffnen**.
+- **Notiz:** Titel, Ordner, Anfang des Textes, letzte Änderung, Knopf **Notiz öffnen**.
+- **Sonne:** Anzahl aller Ordner, Notizen und Verbindungen.
+
+Mit dem **×** schließt du die Karte.
+
+## Suchen
+
+Das Suchfeld oben durchsucht Ordnernamen sowie Titel und Anfang der Notizen. Ab zwei Buchstaben leuchten die Treffer in der Galaxie auf, alles andere wird dunkler. Tippe auf einen Treffer in der Liste, und die Kamera fliegt hin. **Enter** fliegt zum ersten Treffer.
+
+Die Galaxie braucht WebGL. Kann dein Browser das nicht, siehst du stattdessen einen Hinweis.

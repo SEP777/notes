@@ -14,6 +14,7 @@ Intuitive Notiz-App, fürs Handy optimiert. Geplante Adresse: `https://notes.sep
 - **Claude-Connector**: Claude kann die Notizen lesen (MCP mit OAuth, nur lesend), einzurichten unter Einstellungen → Claude verbinden.
 - **Import & Export**: alles oder einzelne Ordner als JSON-Datei sichern und wieder einspielen (legt immer neu an).
 - **Pinwände**: alle Notizen eines Ordners (samt Unterordnern) als Karten auf einer Korkwand – verschieben, Größe ändern, mit roten Fäden verbinden, die um andere Notizen herumlaufen.
+- **Galaxie**: alle Ordner und Notizen als drehbare 3D-Sternenkarte – Hauptordner im inneren Ring, jede Ordnerebene ein weiterer Ring, Notizen als Punkte; zoomen, suchen, antippen.
 - **Suche** über alle Notizen (Titel und Text).
 - **Drag & Drop**: Notizen und Ordner auf einen Ordner ziehen (Liste oder Seitenleiste), auf den Zurück-Link für eine Ebene höher, auf „Notizen“ in der Seitenleiste für ganz oben. Am Handy: gedrückt halten, dann ziehen.
 - **Überordner erstellen** (Icon in der Notiz und im Ordner): legt an der aktuellen Stelle einen neuen Ordner an und schiebt die Notiz bzw. den Ordner hinein.

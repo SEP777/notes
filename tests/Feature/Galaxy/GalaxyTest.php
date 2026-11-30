@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\Board;
+use App\Models\Folder;
+use App\Models\Note;
+use App\Models\User;
+
+it('requires login', function () {
+    $this->get(route('galaxy'))->assertRedirect(route('login'));
+});
+
+it('shows only the own folders, notes and strings', function () {
+    $user = User::factory()->create();
+    $folder = Folder::factory()->for($user)->create(['name' => 'Auto', 'color' => '#ef4444']);
+    $child = Folder::factory()->in($folder)->create(['name' => 'Motor']);
+    $a = Note::factory()->in($child)->create(['custom_title' => 'Zündung']);
+    $b = Note::factory()->for($user)->create();
+    $board = Board::factory()->for($user)->create();
+    $board->links()->create(['from_note_id' => $a->id, 'to_note_id' => $b->id]);
+    // The same pair on a second board is listed only once.
+    Board::factory()->for($user)->create()->links()->create(['from_note_id' => $a->id, 'to_note_id' => $b->id]);
+
+    $stranger = User::factory()->create();
+    $foreignFolder = Folder::factory()->for($stranger)->create();
+    $x = Note::factory()->in($foreignFolder)->create();
+    $y = Note::factory()->in($foreignFolder)->create();
+    Board::factory()->for($stranger)->create()->links()->create(['from_note_id' => $x->id, 'to_note_id' => $y->id]);
+
+    $this->actingAs($user)->get(route('galaxy'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('galaxy/Index')
+            ->has('folders', 2)
+            ->where('folders.0.name', 'Auto')
+            ->where('folders.0.color', '#ef4444')
+            ->where('folders.1.parent_id', $folder->id)
+            ->has('notes', 2)
+            ->where('notes.0.title', 'Zündung')
+            ->where('notes.0.folder_id', $child->id)
+            ->where('links', [[$a->id, $b->id]]));
+});
+
+it('works for an empty account', function () {
+    $this->actingAs(User::factory()->create())->get(route('galaxy'))
+        ->assertInertia(fn ($page) => $page->has('folders', 0)->has('notes', 0)->has('links', 0));
+});

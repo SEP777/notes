@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Http\Controllers\GalaxyController;
 use App\Http\Controllers\HelpController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +16,7 @@ Route::get('/', fn (Request $request) => $request->user()
 Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('notes.index'))->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('galaxie', GalaxyController::class)->name('galaxy');
     Route::get('anleitung', [HelpController::class, 'index'])->name('help.index');
     Route::get('anleitung/{chapter}', [HelpController::class, 'show'])->where('chapter', '[a-z-]+')->name('help.show');
 });
