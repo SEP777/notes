@@ -3,12 +3,15 @@ import { Head, Link, router, setLayoutProps, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     Check,
+    ClipboardCheck,
     CloudAlert,
+    Copy,
     Ellipsis,
     FolderInput,
     FolderUp,
     Pin,
     PinOff,
+    SquareDashedText,
     Trash2,
 } from '@lucide/vue';
 import {
@@ -31,7 +34,10 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatLongDate } from '@/lib/date';
+import { copyText } from '@/lib/clipboard';
 import { sendJson } from '@/lib/http';
+import { cleanTitle, firstLine } from '@/lib/noteTitle';
+import { toast } from 'vue-sonner';
 import { show as showFolder } from '@/routes/folders';
 import { destroy, index as notesIndex, update } from '@/routes/notes';
 import type { FolderRef, NoteDetail } from '@/types';
@@ -55,17 +61,22 @@ const backHref = computed(() =>
     folder.value ? showFolder(folder.value.id) : notesIndex(),
 );
 
-// --- Text + autosave ------------------------------------------------------
+// --- Title, text + autosave ------------------------------------------------
 const body = ref(props.note.body);
+const title = ref(props.note.title ?? '');
 const updatedAt = ref(props.note.updated_at);
-let lastSaved = props.note.body;
+let lastSaved = { body: props.note.body, title: cleanTitle(props.note.title) };
 type SaveState = 'saved' | 'pending' | 'saving' | 'error';
 const saveState = ref<SaveState>('saved');
 let timer: ReturnType<typeof setTimeout> | undefined;
 let inFlight: Promise<void> | null = null;
 
-const isBlank = computed(() => body.value.trim() === '');
-const dirty = () => body.value !== lastSaved;
+const isBlank = computed(
+    () => body.value.trim() === '' && cleanTitle(title.value) === null,
+);
+const dirty = () =>
+    body.value !== lastSaved.body ||
+    cleanTitle(title.value) !== lastSaved.title;
 
 async function save(options: { keepalive?: boolean } = {}): Promise<void> {
     clearTimeout(timer);
@@ -78,12 +89,12 @@ async function save(options: { keepalive?: boolean } = {}): Promise<void> {
         return;
     }
 
-    const sending = body.value;
+    const sending = { body: body.value, title: cleanTitle(title.value) };
     saveState.value = 'saving';
     inFlight = sendJson<{ updated_at: string }>(
         update(props.note.id).url,
         'PATCH',
-        { body: sending },
+        sending,
         options,
     )
         .then((result) => {
@@ -109,10 +120,27 @@ function schedule() {
     timer = setTimeout(() => void save(), 700);
 }
 
-watch(body, () => {
+watch([body, title], () => {
+    if (!dirty()) {
+        // e.g. only spaces typed into the title
+        if (saveState.value === 'pending') {
+            saveState.value = 'saved';
+        }
+
+        return;
+    }
     saveState.value = 'pending';
     schedule();
 });
+
+/** Spaces around the title disappear as soon as the field is left. */
+function tidyTitle() {
+    title.value = cleanTitle(title.value) ?? '';
+}
+
+const titlePlaceholder = computed(
+    () => firstLine(body.value) || 'Titel (optional)',
+);
 
 // --- Leaving the editor -----------------------------------------------------
 // Before any other page loads, save the text (or drop the note when it stayed
@@ -167,6 +195,40 @@ onBeforeUnmount(() => {
 
 // --- Textarea that grows with the text --------------------------------------
 const textarea = ref<HTMLTextAreaElement | null>(null);
+
+// --- Toolbar ------------------------------------------------------------------
+const justCopied = ref(false);
+
+function selectAll() {
+    const el = textarea.value;
+    if (!el) {
+        return;
+    }
+    el.focus();
+    el.setSelectionRange(0, el.value.length);
+}
+
+async function copySelection() {
+    const el = textarea.value;
+    if (!el) {
+        return;
+    }
+    const selected = el.value.slice(el.selectionStart, el.selectionEnd);
+    if (selected === '') {
+        toast.info(
+            'Nichts markiert. Erst Text auswählen oder „Alles markieren“.',
+        );
+
+        return;
+    }
+    if (await copyText(selected, el)) {
+        justCopied.value = true;
+        setTimeout(() => (justCopied.value = false), 1500);
+        toast.success('Kopiert.');
+    } else {
+        toast.error('Kopieren hat nicht geklappt.');
+    }
+}
 
 function resize() {
     const el = textarea.value;
@@ -251,7 +313,9 @@ const statusLabel = computed(() => {
 });
 
 const headTitle = computed(
-    () => body.value.trim().split('\n')[0]?.slice(0, 60) || 'Neue Notiz',
+    () =>
+        (cleanTitle(title.value) ?? firstLine(body.value)).slice(0, 60) ||
+        'Neue Notiz',
 );
 </script>
 
@@ -352,6 +416,57 @@ const headTitle = computed(
             {{ formatLongDate(updatedAt) }}
         </p>
 
+        <label for="note-title" class="sr-only">Titel (optional)</label>
+        <input
+            id="note-title"
+            v-model="title"
+            type="text"
+            maxlength="200"
+            autocomplete="off"
+            autocapitalize="sentences"
+            enterkeyhint="next"
+            :placeholder="titlePlaceholder"
+            class="w-full bg-transparent px-4 pt-3 font-display text-2xl font-semibold tracking-tight outline-none placeholder:font-normal placeholder:text-muted-foreground/60 md:px-6"
+            @blur="tidyTitle"
+            @keydown.enter.prevent="textarea?.focus()"
+        />
+
+        <!-- Text tools; mousedown.prevent keeps the text selection on desktop -->
+        <div
+            role="toolbar"
+            aria-label="Text-Werkzeuge"
+            class="flex items-center gap-1 border-b px-2 py-1 md:px-4"
+        >
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                class="h-10 gap-1.5 px-2.5 text-muted-foreground md:h-8"
+                title="Alles markieren"
+                @mousedown.prevent
+                @click="selectAll"
+            >
+                <SquareDashedText class="size-4" />
+                <span class="text-xs">Alles markieren</span>
+            </Button>
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                class="h-10 gap-1.5 px-2.5 text-muted-foreground md:h-8"
+                title="Auswahl kopieren"
+                @mousedown.prevent
+                @click="copySelection"
+            >
+                <ClipboardCheck
+                    v-if="justCopied"
+                    class="size-4 text-green-600 dark:text-green-400"
+                />
+                <Copy v-else class="size-4" />
+                <span class="text-xs">Auswahl kopieren</span>
+            </Button>
+        </div>
+
         <label for="note-body" class="sr-only">Notiz</label>
         <textarea
             id="note-body"
@@ -360,8 +475,12 @@ const headTitle = computed(
             rows="12"
             spellcheck="true"
             autocapitalize="sentences"
-            placeholder="Titel in die erste Zeile, dann einfach weiterschreiben …"
-            class="min-h-[60dvh] w-full flex-1 resize-none overflow-hidden bg-transparent px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] text-base leading-relaxed outline-none placeholder:text-muted-foreground/70 md:px-6 md:text-[1.05rem]"
+            :placeholder="
+                cleanTitle(title)
+                    ? 'Einfach losschreiben …'
+                    : 'Ohne eigenen Titel wird die erste Zeile zum Titel …'
+            "
+            class="min-h-[55dvh] w-full flex-1 resize-none overflow-hidden bg-transparent px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] text-base leading-relaxed outline-none placeholder:text-muted-foreground/70 md:px-6 md:text-[1.05rem]"
         />
     </div>
 

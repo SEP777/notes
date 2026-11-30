@@ -1,0 +1,43 @@
+# Erste Schritte
+
+Notes ist deine Notiz-App: Notizen schreiben, in Ordnern sortieren, schnell wiederfinden. Sie ist fürs Handy gebaut und funktioniert genauso am Rechner.
+
+## Anmelden
+
+Melde dich mit E-Mail und Passwort an, oder mit einem Passkey, wenn du einen eingerichtet hast. Das **erste Konto**, das sich registriert, wird automatisch Admin. Danach ist die Registrierung geschlossen.
+
+## Die Startseite
+
+Nach dem Anmelden siehst du die Seite **Notizen**:
+
+- **Ordner** stehen oben. Die Zahl dahinter zeigt, wie viele Notizen direkt in diesem Ordner liegen.
+- **Angeheftet** zeigt Notizen, die du angeheftet hast. Sie stehen immer oben.
+- **Ohne Ordner** sind alle Notizen, die in keinem Ordner liegen.
+- Über allem liegt die **Suche**.
+
+Jede Notiz zeigt den Titel, die Uhrzeit der letzten Änderung (oder „Gestern“, den Wochentag oder das Datum) und den Anfang des Textes.
+
+## Die erste Notiz
+
+Tippe auf den orangefarbenen Knopf **Neue Notiz** unten rechts. Die Notiz öffnet sich und du kannst sofort schreiben. Gespeichert wird automatisch, einen Speichern-Knopf gibt es nicht. Mehr dazu im Kapitel „Notizen schreiben“.
+
+Bist du gerade in einem Ordner, landet die neue Notiz direkt in diesem Ordner.
+
+## Die Seitenleiste
+
+Über das Symbol oben links öffnest du die Seitenleiste. Dort findest du:
+
+- **Notizen**: zurück zur Startseite
+- **Ordner**: alle Ordner als Baum. Mit dem Pfeil klappst du Unterordner auf und zu, mit dem Ordner-Plus-Symbol legst du einen neuen Ordner an.
+- **Anleitung**: diese Seiten
+- **System**: nur für Admins, siehe „Administration“
+- unten dein **Profil** mit Einstellungen und Abmelden
+
+Am Handy schließt sich die Seitenleiste von selbst, sobald du etwas antippst.
+
+## Als App auf den Home-Bildschirm
+
+Notes lässt sich wie eine App auf den Home-Bildschirm legen, mit eigenem Symbol und ohne Browser-Leisten:
+
+- **iPhone (Safari):** Teilen-Symbol → **Zum Home-Bildschirm**
+- **Android (Chrome):** Menü (⋮) → **App installieren** oder **Zum Startbildschirm hinzufügen**

@@ -1,0 +1,25 @@
+# Administration
+
+Dieses Kapitel sehen nur Admins.
+
+## Updates per Knopfdruck
+
+Unter **System** (Seitenleiste) siehst du die installierte Version. Mit **Jetzt aktualisieren** holt der Server den aktuellen Stand von `main` aus GitHub, baut das Frontend neu und migriert die Datenbank. Notes ist dabei kurz im Wartungsmodus, meist unter einer Minute. Notizen bleiben erhalten.
+
+Während das Update läuft, aktualisiert sich die Seite von selbst. Danach stehen Status und Protokoll darunter. Schlägt ein Schritt fehl, wird der Wartungsmodus trotzdem beendet und der Status zeigt „fehlgeschlagen“.
+
+Die Seite fragt beim Öffnen dein Passwort erneut ab.
+
+## Admin-Rechte und Registrierung
+
+Das erste Konto wird automatisch Admin, danach ist die Registrierung geschlossen. Auf dem Server:
+
+- weiteres Konto zum Admin machen: `sudo -u notes php8.4 /var/www/notes/artisan notes:make-admin mail@beispiel.de`
+- E-Mail von Hand bestätigen (wenn keine Mail ankommt): `sudo -u notes php8.4 /var/www/notes/artisan notes:verify-email mail@beispiel.de`
+- Registrierung wieder öffnen: `NOTES_OPEN_REGISTRATION=true` in `/etc/notes/notes.env`
+
+## Backups
+
+Jede Nacht um 3:45 Uhr sichert der Server die Datenbank nach `/var/backups/notes/`. Backups werden 14 Tage aufbewahrt.
+
+Mehr zur Installation steht in `deploy/README.md` im Repository.

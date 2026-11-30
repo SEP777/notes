@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\NoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,13 +16,14 @@ use Illuminate\Support\Str;
  * @property int $user_id
  * @property int|null $folder_id
  * @property string $title
+ * @property string|null $custom_title
  * @property string $body
  * @property bool $pinned
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Folder|null $folder
  */
-#[Fillable(['body', 'folder_id', 'pinned'])]
+#[Fillable(['body', 'custom_title', 'folder_id', 'pinned'])]
 class Note extends Model
 {
     /** @use HasFactory<NoteFactory> */
@@ -35,9 +37,9 @@ class Note extends Model
 
     protected static function booted(): void
     {
-        // The first non-empty line is the title, like in most note apps.
+        // Display title: the user's own title, otherwise the first non-empty line.
         static::saving(function (Note $note) {
-            $note->title = self::titleFrom($note->body);
+            $note->title = $note->custom_title ?? self::titleFrom($note->body);
         });
     }
 
@@ -46,6 +48,23 @@ class Note extends Model
         return [
             'pinned' => 'boolean',
         ];
+    }
+
+    /**
+     * Spaces around the title are dropped; a title of only spaces is no title.
+     *
+     * @return Attribute<string|null, string|null>
+     */
+    protected function customTitle(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value): ?string => self::cleanTitle($value));
+    }
+
+    public static function cleanTitle(?string $value): ?string
+    {
+        $value = preg_replace('/^[\s\x{00A0}\x{2000}-\x{200B}\x{202F}\x{3000}\x{FEFF}]+|[\s\x{00A0}\x{2000}-\x{200B}\x{202F}\x{3000}\x{FEFF}]+$/u', '', (string) $value) ?? '';
+
+        return $value === '' ? null : $value;
     }
 
     /** @return BelongsTo<User, $this> */
@@ -72,12 +91,15 @@ class Note extends Model
         return '';
     }
 
-    /** Text after the title line, flattened to one line for lists. */
+    /**
+     * Text after the title line, flattened to one line for lists. With an own
+     * title the text starts at its first line.
+     */
     public function excerpt(int $length = 140): string
     {
         $lines = preg_split('/\R/u', $this->body) ?: [];
         $rest = [];
-        $titleSeen = false;
+        $titleSeen = $this->custom_title !== null;
 
         foreach ($lines as $line) {
             $line = trim($line);

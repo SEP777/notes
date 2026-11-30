@@ -27,6 +27,8 @@ export type NoteListItem = {
 export type NoteDetail = {
     id: number;
     body: string;
+    /** Own title; null = the first line is shown as title. */
+    title: string | null;
     pinned: boolean;
     folder_id: number | null;
     created_at: string | null;

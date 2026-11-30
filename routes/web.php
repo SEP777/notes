@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Http\Controllers\HelpController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -12,6 +13,11 @@ Route::get('/', fn (Request $request) => $request->user()
 
 // Fortify sends users to /dashboard after login; the notes list is the home screen.
 Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('notes.index'))->name('dashboard');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('anleitung', [HelpController::class, 'index'])->name('help.index');
+    Route::get('anleitung/{chapter}', [HelpController::class, 'show'])->where('chapter', '[a-z-]+')->name('help.show');
+});
 
 require __DIR__.'/settings.php';
 require __DIR__.'/notes.php';

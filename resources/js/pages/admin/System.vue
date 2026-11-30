@@ -91,6 +91,7 @@ const fmt = (iso?: string) =>
     <div class="mx-auto grid w-full max-w-3xl gap-6 p-4">
         <Heading
             title="System & Updates"
+            help="administration"
             description="Holt den aktuellen Stand von main aus GitHub, baut das Frontend neu und migriert die Datenbank."
         />
 

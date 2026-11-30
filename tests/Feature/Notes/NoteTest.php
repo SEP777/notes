@@ -133,3 +133,38 @@ it('removes an empty note in the background', function () {
 
     expect(Note::find($note->id))->toBeNull();
 });
+
+it('stores an optional own title, trimmed', function () {
+    $note = Note::factory()->create(['body' => "Erste Zeile\nZweite Zeile"]);
+
+    $this->actingAs($note->user)
+        ->patchJson(route('notes.update', $note), ['title' => "  Mein Titel \u{00A0} "])
+        ->assertOk()
+        ->assertJson(['title' => 'Mein Titel', 'custom_title' => 'Mein Titel']);
+
+    $note->refresh();
+    expect($note->custom_title)->toBe('Mein Titel')
+        ->and($note->title)->toBe('Mein Titel')
+        ->and($note->excerpt())->toBe('Erste Zeile Zweite Zeile');
+
+    $this->actingAs($note->user)->get(route('notes.show', $note))
+        ->assertInertia(fn ($page) => $page->where('note.title', 'Mein Titel'));
+});
+
+it('treats a title of only spaces as no title', function (?string $input) {
+    $note = Note::factory()->create(['body' => "Erste Zeile\nRest", 'custom_title' => 'Alt']);
+
+    $this->actingAs($note->user)
+        ->patchJson(route('notes.update', $note), ['title' => $input])
+        ->assertOk()
+        ->assertJson(['title' => 'Erste Zeile', 'custom_title' => null]);
+
+    expect($note->fresh()->custom_title)->toBeNull();
+})->with(['spaces' => '     ', 'tabs and nbsp' => "\t\u{00A0} ", 'empty' => '', 'null' => null]);
+
+it('finds notes by their own title', function () {
+    $note = Note::factory()->create(['body' => 'Inhalt', 'custom_title' => 'Urlaubsplanung']);
+
+    $this->actingAs($note->user)->get(route('notes.index', ['q' => 'urlaub']))
+        ->assertInertia(fn ($page) => $page->has('notes', 1));
+});

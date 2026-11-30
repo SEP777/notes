@@ -28,7 +28,9 @@ class NoteController extends Controller
         $notes = $user->notes()
             ->when($search !== '', function ($query) use ($search) {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search)).'%';
-                $query->whereRaw('LOWER(body) LIKE ?', [$like]);
+                $query->where(fn ($q) => $q
+                    ->whereRaw('LOWER(body) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(title) LIKE ?', [$like]));
             }, fn ($query) => $query->whereNull('folder_id'))
             ->orderByDesc('pinned')
             ->orderByDesc('updated_at')
@@ -67,6 +69,7 @@ class NoteController extends Controller
             'note' => [
                 'id' => $note->id,
                 'body' => $note->body,
+                'title' => $note->custom_title,
                 'pinned' => $note->pinned,
                 'folder_id' => $note->folder_id,
                 'created_at' => $note->created_at?->toIso8601String(),
@@ -89,6 +92,10 @@ class NoteController extends Controller
         if (array_key_exists('body', $data)) {
             $data['body'] = (string) ($data['body'] ?? '');
         }
+        if (array_key_exists('title', $data)) {
+            $data['custom_title'] = $data['title'];
+            unset($data['title']);
+        }
 
         $note->fill($data)->save();
 
@@ -96,6 +103,7 @@ class NoteController extends Controller
             return response()->json([
                 'id' => $note->id,
                 'title' => $note->title,
+                'custom_title' => $note->custom_title,
                 'folder_id' => $note->folder_id,
                 'pinned' => $note->pinned,
                 'updated_at' => $note->updated_at?->toIso8601String(),
@@ -110,7 +118,7 @@ class NoteController extends Controller
         Gate::authorize('delete', $note);
 
         $folderId = $note->folder_id;
-        $wasEmpty = trim($note->body) === '';
+        $wasEmpty = trim($note->body) === '' && $note->custom_title === null;
         $note->delete();
 
         // The editor removes notes that were left empty in the background.

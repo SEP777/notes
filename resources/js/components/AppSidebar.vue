@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { FolderPlus, NotebookText, Settings2 } from '@lucide/vue';
+import { BookOpen, FolderPlus, NotebookText, Settings2 } from '@lucide/vue';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -22,10 +22,11 @@ import {
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { buildFolderTree } from '@/lib/folders';
 import { system } from '@/routes/admin';
+import { index as helpIndex } from '@/routes/help';
 import { index as notesIndex } from '@/routes/notes';
 
 const page = usePage();
-const { isCurrentUrl } = useCurrentUrl();
+const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 const { setOpenMobile } = useSidebar();
 
 const tree = computed(() => buildFolderTree(page.props.folders ?? []));
@@ -121,9 +122,21 @@ onBeforeUnmount(stop);
                 </p>
             </SidebarGroup>
 
-            <SidebarGroup v-if="isAdmin" class="mt-auto px-2 py-0">
+            <SidebarGroup class="mt-auto px-2 py-0">
                 <SidebarMenu>
                     <SidebarMenuItem>
+                        <SidebarMenuButton
+                            as-child
+                            :is-active="isCurrentOrParentUrl(helpIndex())"
+                            tooltip="Anleitung"
+                        >
+                            <Link :href="helpIndex()">
+                                <BookOpen />
+                                <span>Anleitung</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem v-if="isAdmin">
                         <SidebarMenuButton
                             as-child
                             :is-active="isCurrentUrl(system())"

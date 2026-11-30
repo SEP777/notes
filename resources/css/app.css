@@ -202,3 +202,55 @@ body.is-dragging * {
     ) !important;
     box-shadow: inset 0 0 0 2px var(--color-amber-500);
 }
+
+/* Anleitung (resources/handbook/*.md) */
+@layer components {
+    .handbook {
+        @apply max-w-prose text-[0.95rem] leading-relaxed;
+    }
+    .handbook > * + * {
+        @apply mt-4;
+    }
+    .handbook h2 {
+        @apply mt-8 scroll-mt-20 text-lg font-semibold tracking-tight;
+    }
+    .handbook h3 {
+        @apply mt-6 font-semibold;
+    }
+    .handbook p,
+    .handbook li {
+        @apply text-foreground/90;
+    }
+    .handbook ul {
+        @apply list-disc space-y-1.5 pl-5;
+    }
+    .handbook ol {
+        @apply list-decimal space-y-1.5 pl-5;
+    }
+    .handbook li > ul,
+    .handbook li > ol {
+        @apply mt-1.5;
+    }
+    .handbook strong {
+        @apply font-semibold text-foreground;
+    }
+    .handbook a {
+        @apply underline underline-offset-4;
+    }
+    .handbook code {
+        @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em];
+    }
+    .handbook table {
+        @apply block w-full border-collapse overflow-x-auto text-sm;
+    }
+    .handbook td code {
+        @apply whitespace-nowrap;
+    }
+    .handbook th,
+    .handbook td {
+        @apply border-b px-2 py-1.5 text-left align-top;
+    }
+    .handbook th {
+        @apply font-medium text-muted-foreground;
+    }
+}

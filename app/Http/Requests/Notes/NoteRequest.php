@@ -19,6 +19,7 @@ class NoteRequest extends FormRequest
         return [
             // Roughly 100k characters – plenty for text notes, keeps rows small.
             'body' => ['sometimes', 'nullable', 'string', 'max:100000'],
+            'title' => ['sometimes', 'nullable', 'string', 'max:200'],
             'folder_id' => [
                 'sometimes',
                 'nullable',
@@ -32,6 +33,6 @@ class NoteRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['body' => 'Text', 'folder_id' => 'Ordner'];
+        return ['body' => 'Text', 'title' => 'Titel', 'folder_id' => 'Ordner'];
     }
 }
