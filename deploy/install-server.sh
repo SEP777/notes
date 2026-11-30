@@ -41,11 +41,24 @@ SRC_DIR=$APP_DIR/deploy
 
 # --------------------------------------------------------------------------
 say "Pakete"
-# A changed label (e.g. the PHP PPA marked "deprecated") must not stop the install.
-apt-get update -qq --allow-releaseinfo-change-label
-DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git unzip curl acl \
-    $PHP-cli $PHP-fpm $PHP-pgsql $PHP-mbstring $PHP-xml $PHP-curl $PHP-zip \
-    $PHP-bcmath $PHP-intl $PHP-gd >/dev/null
+# On this server FinSight already installed everything; only touch apt when a
+# package is really missing. apt runs visibly, never asks (keeps existing
+# config files) and waits at most 5 minutes for a lock (e.g. unattended-upgrades).
+PACKAGES="git unzip curl acl $PHP-cli $PHP-fpm $PHP-pgsql $PHP-mbstring $PHP-xml $PHP-curl $PHP-zip $PHP-bcmath $PHP-intl $PHP-gd"
+MISSING=""
+for pkg in $PACKAGES; do
+    dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q "install ok installed" || MISSING="$MISSING $pkg"
+done
+if [ -z "$MISSING" ]; then
+    echo "Alle Pakete sind schon installiert."
+else
+    echo "Fehlt:$MISSING"
+    APT_OPTS=(-o DPkg::Lock::Timeout=300 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+    # A changed label (e.g. the PHP PPA marked "deprecated") must not stop the install.
+    apt-get "${APT_OPTS[@]}" update --allow-releaseinfo-change-label
+    # shellcheck disable=SC2086
+    DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTS[@]}" install -y --no-upgrade $MISSING
+fi
 
 if ! command -v composer >/dev/null; then
     say "Composer installieren"
