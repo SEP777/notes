@@ -10,8 +10,19 @@ export type UseAppearanceReturn = {
     updateAppearance: (value: Appearance) => void;
 };
 
+/** Themes that only exist in light (keep in sync with lib/themes.ts). */
+const LIGHT_ONLY_THEMES = ['xp'];
+
 export function updateTheme(value: Appearance): void {
     if (typeof window === 'undefined') {
+        return;
+    }
+
+    if (
+        LIGHT_ONLY_THEMES.includes(document.documentElement.dataset.theme ?? '')
+    ) {
+        document.documentElement.classList.remove('dark');
+
         return;
     }
 

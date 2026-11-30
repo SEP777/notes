@@ -490,7 +490,7 @@ const isEmpty = computed(
     <button
         v-if="!isEmpty || search"
         type="button"
-        class="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 flex h-14 items-center gap-2 rounded-full bg-amber-500 px-5 font-medium text-zinc-950 shadow-lg shadow-amber-900/20 transition hover:bg-amber-400 focus-visible:ring-4 focus-visible:ring-amber-500/40 focus-visible:outline-none active:scale-95 disabled:opacity-70 md:right-8 md:bottom-8"
+        class="new-note-fab fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 flex h-14 items-center gap-2 rounded-full bg-amber-500 px-5 font-medium text-zinc-950 shadow-lg shadow-amber-900/20 transition hover:bg-amber-400 focus-visible:ring-4 focus-visible:ring-amber-500/40 focus-visible:outline-none active:scale-95 disabled:opacity-70 md:right-8 md:bottom-8"
         :disabled="creating"
         @click="newNote"
     >

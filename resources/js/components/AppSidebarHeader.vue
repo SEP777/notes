@@ -15,6 +15,7 @@ withDefaults(
 
 <template>
     <header
+        data-app-titlebar
         class="flex h-14 shrink-0 items-center gap-2 border-b border-sidebar-border/70 px-3 pt-[env(safe-area-inset-top)] transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:h-16 md:px-4 md:px-6"
     >
         <div class="flex min-w-0 items-center gap-2">
@@ -27,6 +28,12 @@ withDefaults(
             >
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />
             </div>
+        </div>
+        <!-- Window buttons, only shown by the Windows XP theme (decoration) -->
+        <div class="xp-window-buttons ml-auto hidden" aria-hidden="true">
+            <span class="xp-min" />
+            <span class="xp-max" />
+            <span class="xp-close" />
         </div>
     </header>
 </template>

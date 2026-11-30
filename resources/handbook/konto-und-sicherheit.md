@@ -16,7 +16,14 @@ Für diese Seite fragt Notes dein Passwort noch einmal ab.
 
 ## Darstellung
 
-Hell, Dunkel oder wie das System eingestellt ist.
+**Theme** – das Aussehen von Notes. Es gilt für dein Konto, also auf allen Geräten, auf denen du angemeldet bist. Ein Tipp auf die Vorschau schaltet sofort um.
+
+- **Standard:** schlicht mit Bernstein-Akzenten, hell und dunkel.
+- **Windows XP:** Notes im Stil von 2001 – die Seite ist ein blaues Fenster mit Titelleiste, die Seitenleiste ein blauer Aufgabenbereich, Flächen in Beige, Knöpfe mit Verlauf (orange umrandet, wenn die Maus darüber ist), Dialoge als kleine Fenster und „Neue Notiz“ als grüner Start-Knopf. Ordner ohne eigene Farbe sind gelb. Dieses Theme gibt es nur hell.
+
+**Hell oder dunkel** – gilt nur für das Gerät, auf dem du es einstellst: Hell, Dunkel oder wie das System. Beim Theme „Windows XP“ ist diese Wahl ausgeblendet.
+
+Die Anmeldeseite zeigt immer das Standard-Theme; dein Theme greift, sobald du angemeldet bist.
 
 ## Claude verbinden
 

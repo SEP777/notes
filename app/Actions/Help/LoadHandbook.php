@@ -29,7 +29,7 @@ class LoadHandbook
         'suche' => ['Suchen', 'In allen Notizen nach Wörtern suchen', false],
         'import-export' => ['Import & Export', 'Notizen als Datei sichern und übernehmen', false],
         'claude-connector' => ['Claude verbinden', 'Claude die Notizen lesen lassen, Verbindung trennen', false],
-        'konto-und-sicherheit' => ['Konto und Sicherheit', 'Profil, Passwort, Passkeys, 2FA, Darstellung', false],
+        'konto-und-sicherheit' => ['Konto und Sicherheit', 'Profil, Passwort, Passkeys, 2FA, Theme und Darstellung', false],
         'administration' => ['Administration', 'Updates per Knopfdruck, Admin-Rechte, Backups', true],
     ];
 

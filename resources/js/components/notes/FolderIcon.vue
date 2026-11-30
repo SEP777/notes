@@ -22,9 +22,7 @@ const style = computed(() =>
     <component
         :is="open ? FolderOpen : Folder"
         :style="style"
-        :class="
-            color ? '' : 'fill-amber-400/30 text-amber-600 dark:text-amber-400'
-        "
+        :class="color ? '' : 'folder-icon-default'"
         aria-hidden="true"
     />
 </template>

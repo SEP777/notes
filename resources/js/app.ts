@@ -8,6 +8,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import { initializeThemes } from '@/lib/themes';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -44,3 +45,6 @@ initializeTheme();
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();
+
+// Follow the account's theme across logins without a page reload.
+initializeThemes();

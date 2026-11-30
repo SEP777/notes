@@ -391,3 +391,361 @@ body.is-dragging * {
     pointer-events: none;
     user-select: none;
 }
+
+/* Default folder icon (FolderIcon without own colour) */
+.folder-icon-default {
+    color: var(--color-amber-600);
+    fill: color-mix(in oklab, var(--color-amber-400) 30%, transparent);
+}
+.dark .folder-icon-default {
+    color: var(--color-amber-400);
+}
+
+/* ==========================================================================
+   Theme „Windows XP“ (data-theme="xp" on <html>, light only).
+   Built from CSS only – Luna blue, Tahoma, beige window faces.
+   ========================================================================== */
+:root[data-theme='xp'] {
+    color-scheme: light;
+    --radius: 0.2rem;
+    --background: #ece9d8;
+    --foreground: #000;
+    --card: #fff;
+    --card-foreground: #000;
+    --popover: #fff;
+    --popover-foreground: #000;
+    --primary: #0a246a;
+    --primary-foreground: #fff;
+    --secondary: #f1efe2;
+    --secondary-foreground: #000;
+    --muted: #f1efe2;
+    --muted-foreground: #4d4d4d;
+    --accent: #c1d2ee;
+    --accent-foreground: #000;
+    --destructive: #c00;
+    --border: #aca899;
+    --input: #7f9db9;
+    --ring: #316ac5;
+    --sidebar: #6375d6;
+    --sidebar-foreground: #fff;
+    --sidebar-primary: #fff;
+    --sidebar-primary-foreground: #0a246a;
+    --sidebar-accent: rgb(255 255 255 / 0.18);
+    --sidebar-accent-foreground: #fff;
+    --sidebar-border: rgb(255 255 255 / 0.3);
+    --sidebar-ring: #fff;
+
+    /* The app's amber accents become Luna blue (links, highlights) … */
+    --color-amber-50: #eef3fd;
+    --color-amber-100: #d6dff7;
+    --color-amber-200: #b5c8f0;
+    --color-amber-300: #8aa9e6;
+    --color-amber-400: #4f7fdf;
+    --color-amber-500: #2a63d4;
+    --color-amber-600: #0b4fbf;
+    --color-amber-700: #0b3fa8;
+    --color-amber-800: #0a3182;
+    --color-amber-900: #0a246a;
+    --color-amber-950: #061642;
+}
+
+html[data-theme='xp'] {
+    /* desktop: sky and meadow */
+    background: linear-gradient(
+            #245edb 0%,
+            #5f97ee 30%,
+            #a9cdf6 52%,
+            #9ccf5d 58%,
+            #5e9d2c 78%,
+            #3f7a1c 100%
+        )
+        fixed;
+}
+
+[data-theme='xp'] body,
+[data-theme='xp'] .font-sans {
+    font-family: Tahoma, Verdana, 'Segoe UI', sans-serif;
+}
+[data-theme='xp'] body {
+    background: transparent;
+}
+[data-theme='xp'] .font-display,
+[data-theme='xp'] h1,
+[data-theme='xp'] h2 {
+    font-family: 'Trebuchet MS', Tahoma, sans-serif;
+    letter-spacing: 0;
+}
+
+/* The page is a window: blue frame, title bar on top */
+[data-theme='xp'] [data-slot='sidebar-inset'] {
+    background: var(--background);
+    border: 3px solid #0831d9;
+    border-top: 0;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+    box-shadow: 2px 4px 12px rgb(0 0 0 / 0.35);
+}
+[data-theme='xp'] [data-app-titlebar] {
+    background: linear-gradient(
+        #0997ff,
+        #0053ee 8%,
+        #0050ee 40%,
+        #06f 88%,
+        #06f 93%,
+        #005bff 95%,
+        #003dd7 96%,
+        #003dd7
+    );
+    color: #fff;
+    border-bottom: 0;
+    font-family: 'Trebuchet MS', Tahoma, sans-serif;
+    font-weight: 700;
+    text-shadow: 1px 1px #0f1089;
+}
+[data-theme='xp'] [data-app-titlebar] a,
+[data-theme='xp'] [data-app-titlebar] [aria-current='page'],
+[data-theme='xp'] [data-app-titlebar] li,
+[data-theme='xp'] [data-app-titlebar] span {
+    color: #fff;
+}
+[data-theme='xp'] [data-app-titlebar] [data-slot='sidebar-trigger'] {
+    color: #fff;
+}
+[data-theme='xp'] .xp-window-buttons {
+    display: flex;
+    gap: 2px;
+}
+[data-theme='xp'] .xp-window-buttons span {
+    position: relative;
+    width: 21px;
+    height: 21px;
+    border: 1px solid #fff;
+    border-radius: 3px;
+    background: radial-gradient(
+        circle at 70% 70%,
+        #0054e3,
+        #2a63f2 60%,
+        #6d97f7
+    );
+}
+[data-theme='xp'] .xp-window-buttons .xp-close {
+    background: radial-gradient(
+        circle at 70% 70%,
+        #b42f1c,
+        #e2482c 60%,
+        #f08a6e
+    );
+}
+[data-theme='xp'] .xp-window-buttons .xp-min::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    bottom: 4px;
+    width: 8px;
+    height: 3px;
+    background: #fff;
+}
+[data-theme='xp'] .xp-window-buttons .xp-max::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid #fff;
+    border-top-width: 3px;
+}
+[data-theme='xp'] .xp-window-buttons .xp-close::before,
+[data-theme='xp'] .xp-window-buttons .xp-close::after {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 3px;
+    width: 2px;
+    height: 13px;
+    background: #fff;
+    transform: rotate(45deg);
+}
+[data-theme='xp'] .xp-window-buttons .xp-close::after {
+    transform: rotate(-45deg);
+}
+
+/* Sidebar: the blue task pane */
+[data-theme='xp'] [data-sidebar='sidebar'] {
+    background: linear-gradient(#7ba2e7, #6375d6);
+}
+[data-theme='xp'] [data-slot='sidebar-wrapper'] {
+    background: transparent;
+}
+[data-theme='xp'] [data-slot='sidebar-group-label'] {
+    color: #fff;
+    font-weight: 700;
+}
+[data-theme='xp'] [data-slot='sidebar-menu-button'][data-active='true'],
+[data-theme='xp'] [data-slot='sidebar-menu-sub-button'][data-active='true'] {
+    background: rgb(255 255 255 / 0.3);
+    color: #fff;
+}
+[data-theme='xp'] [data-sidebar='sidebar'] .text-muted-foreground {
+    color: rgb(255 255 255 / 0.85);
+}
+
+/* Buttons with a face (not the flat toolbar/icon ones) */
+[data-theme='xp']
+    [data-slot='button']:not([data-variant='ghost']):not(
+        [data-variant='link']
+    ) {
+    background: linear-gradient(#fff, #ecebe6 86%, #d6d0c5);
+    color: #000;
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    box-shadow: none;
+    text-shadow: none;
+}
+[data-theme='xp']
+    [data-slot='button']:not([data-variant='ghost']):not(
+        [data-variant='link']
+    ):hover {
+    box-shadow:
+        inset -1px 1px #fff0cf,
+        inset 1px 2px #fdd889,
+        inset -2px 2px #fbc761,
+        inset 2px -2px #e5a01a;
+}
+[data-theme='xp'] [data-slot='button']:not([data-variant]):focus-visible,
+[data-theme='xp'] [data-slot='button'][data-variant='default']:focus-visible {
+    box-shadow:
+        inset -1px 1px #cee7ff,
+        inset 1px 2px #98b8ea,
+        inset -2px 2px #bcd4f6,
+        inset 1px -1px #89ade4,
+        inset 2px -2px #89ade4;
+}
+[data-theme='xp'] [data-slot='button'][data-variant='destructive'] {
+    color: #a00;
+}
+[data-theme='xp'] [data-slot='button'][data-variant='ghost']:hover {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #aca899;
+}
+
+/* The "new note" button: the green Start button */
+[data-theme='xp'] .new-note-fab {
+    background: radial-gradient(
+        circle at 15% 50%,
+        #5eac56 0%,
+        #3c9a3c 35%,
+        #2e8b2e 70%,
+        #1f7a1f
+    );
+    color: #fff;
+    border: 1px solid #1b5e1b;
+    border-radius: 0 14px 14px 0;
+    font-family: 'Trebuchet MS', Tahoma, sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-shadow: 1px 1px 2px rgb(0 0 0 / 0.6);
+    box-shadow: 2px 2px 6px rgb(0 0 0 / 0.35);
+}
+[data-theme='xp'] .new-note-fab:hover {
+    filter: brightness(1.1);
+}
+
+/* Inputs: thin blue-grey border, square */
+[data-theme='xp'] [data-slot='input'],
+[data-theme='xp'] input[type='search'],
+[data-theme='xp'] select,
+[data-theme='xp'] input[type='text'],
+[data-theme='xp'] input[type='email'],
+[data-theme='xp'] input[type='password'] {
+    background: #fff;
+    border: 1px solid #7f9db9;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Cards and lists: panels with a thin frame */
+[data-theme='xp'] .rounded-xl {
+    border-radius: 4px;
+}
+[data-theme='xp'] .bg-card {
+    background: #fff;
+}
+[data-theme='xp'] ul.divide-y > li > a:hover {
+    background: #316ac5;
+    color: #fff;
+}
+[data-theme='xp'] ul.divide-y > li > a:hover .text-muted-foreground {
+    color: #dfe8f8;
+}
+
+/* Dialogs are windows too */
+[data-theme='xp'] [data-slot='dialog-content'] {
+    background: #ece9d8;
+    border: 3px solid #0831d9;
+    border-radius: 8px 8px 0 0;
+    padding-top: 2.75rem;
+    overflow: hidden;
+}
+[data-theme='xp'] [data-slot='dialog-content']::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1.75rem;
+    background: linear-gradient(
+        #0997ff,
+        #0053ee 8%,
+        #0050ee 40%,
+        #06f 88%,
+        #003dd7
+    );
+}
+[data-theme='xp'] [data-slot='dialog-close'] {
+    top: 0.25rem;
+    right: 0.35rem;
+    width: 21px;
+    height: 21px;
+    border: 1px solid #fff;
+    border-radius: 3px;
+    background: radial-gradient(
+        circle at 70% 70%,
+        #b42f1c,
+        #e2482c 60%,
+        #f08a6e
+    );
+    color: #fff;
+    opacity: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Menus: white, selection in Luna blue */
+[data-theme='xp'] [data-slot='dropdown-menu-content'] {
+    border: 1px solid #aca899;
+    border-radius: 0;
+    box-shadow: 2px 2px 4px rgb(0 0 0 / 0.3);
+}
+[data-theme='xp'] [data-slot='dropdown-menu-item'] {
+    border-radius: 0;
+}
+[data-theme='xp'] [data-slot='dropdown-menu-item'][data-highlighted] {
+    background: #316ac5;
+    color: #fff;
+}
+
+/* Folders stay yellow, like on the desktop of 2001 */
+[data-theme='xp'] .folder-icon-default {
+    color: #c99b1b;
+    fill: #f7d774;
+}
+
+/* Note editor: the page as a white sheet */
+[data-theme='xp'] .tiptap {
+    background: #fff;
+    border: 1px solid #7f9db9;
+    padding: 0.5rem 0.75rem;
+}
+
+/* Logo in the blue task pane */
+[data-theme='xp'] [data-sidebar='sidebar'] .bg-sidebar-primary svg {
+    color: #245edb;
+}
