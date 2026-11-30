@@ -29,6 +29,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('settings/appearance/theme', [ThemeController::class, 'update'])->name('appearance.theme');
 
     Route::get('settings/claude', [ConnectorController::class, 'show'])->name('connector.show');
+    Route::patch('settings/claude/rechte', [ConnectorController::class, 'permissions'])->name('connector.permissions');
     Route::delete('settings/claude/{client}', [ConnectorController::class, 'destroy'])->name('connector.destroy');
 });
 

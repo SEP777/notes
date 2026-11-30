@@ -52,7 +52,7 @@ sudo -u notes php8.4 /var/www/notes/artisan notes:make-admin andere@mail.de
 
 ## Claude-Connector
 
-Notes bietet unter `https://notes.sep-7.de/mcp` einen Connector für Claude an (MCP mit OAuth über Laravel Passport, nur lesend). Einrichten: in Notes **Einstellungen → Claude verbinden**, die Adresse in claude.ai unter _Connectors_ eintragen, dann in Notes **Erlauben**.
+Notes bietet unter `https://notes.sep-7.de/mcp` einen Connector für Claude an (MCP mit OAuth über Laravel Passport; lesen, in der App zeigen und – nur nach Freigabe durch den Nutzer – ändern/löschen). Einrichten: in Notes **Einstellungen → Claude verbinden**, die Adresse in claude.ai unter _Connectors_ eintragen, dann in Notes **Erlauben**.
 
 Auf dem Server ist dafür nichts von Hand zu tun:
 
@@ -68,6 +68,20 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST https://notes.sep-7.de/mcp
 ```
 
 Die erste Zeile zeigt JSON mit `authorization_endpoint`, die zweite `401` (ohne Anmeldung richtig so).
+
+## Mikrofon für Sprachbefehle
+
+Die Sprachbefehle brauchen das Mikrofon im Browser. Der vHost erlaubt es mit `Permissions-Policy: … microphone=(self) …`. Installationen vor Step 11 hatten `microphone=()` (gesperrt); das Update ändert den vHost bewusst nicht. Einmalig auf dem Server:
+
+```bash
+sudo sed -i 's/microphone=()/microphone=(self)/' /etc/apache2/sites-available/notes*.conf
+```
+
+```bash
+sudo apache2ctl configtest && sudo systemctl reload apache2
+```
+
+(`install-server.sh` erneut auszuführen erledigt das ebenfalls.)
 
 ## Updates
 

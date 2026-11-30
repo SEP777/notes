@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\Remote\ParseVoiceCommand;
+use App\Actions\Remote\RemoteControl;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Remote control of the open app windows: they poll for commands (sent by
+ * Claude), and they send spoken commands here to have them understood.
+ */
+class RemoteController extends Controller
+{
+    public function poll(Request $request, RemoteControl $remote): JsonResponse
+    {
+        $data = $request->validate(['after' => ['nullable', 'integer', 'min:0']]);
+
+        return response()->json($remote->poll(
+            $request->user(),
+            isset($data['after']) ? (int) $data['after'] : null,
+        ));
+    }
+
+    public function voice(Request $request, ParseVoiceCommand $parser): JsonResponse
+    {
+        $data = $request->validate(['text' => ['required', 'string', 'max:300']], [], ['text' => 'Befehl']);
+
+        return response()->json($parser->handle($request->user(), $data['text']));
+    }
+}

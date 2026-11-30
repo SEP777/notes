@@ -58,3 +58,25 @@ it('cannot disconnect another account\'s app', function () {
 
     expect(Token::query()->where('user_id', $owner->id)->value('revoked'))->toBeFalse();
 });
+
+it('lets the user allow writing and deleting for Claude', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('connector.show'))
+        ->assertInertia(fn ($page) => $page->where('permissions', ['write' => false, 'delete' => false]));
+
+    $this->actingAs($user)->patch(route('connector.permissions'), ['write' => true, 'delete' => true])
+        ->assertRedirect(route('connector.show'));
+    expect($user->fresh()->only(['claude_can_write', 'claude_can_delete']))->toBe(['claude_can_write' => true, 'claude_can_delete' => true]);
+
+    // Deleting only together with writing.
+    $this->actingAs($user)->patch(route('connector.permissions'), ['write' => false, 'delete' => true]);
+    expect($user->fresh()->only(['claude_can_write', 'claude_can_delete']))->toBe(['claude_can_write' => false, 'claude_can_delete' => false]);
+});
+
+it('never makes the Claude permissions mass assignable', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->patch(route('profile.update'), ['name' => 'X', 'email' => $user->email, 'claude_can_write' => true]);
+
+    expect($user->fresh()->claude_can_write)->toBeFalse();
+});

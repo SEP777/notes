@@ -234,6 +234,8 @@ if [ ! -f /etc/apache2/sites-available/notes-le-ssl.conf ]; then
     sed -e "s/__DOMAIN__/$DOMAIN/g" "$SRC_DIR/apache/notes.conf" > "$VHOST"
     a2ensite -q notes >/dev/null
 fi
+# Sprachbefehle brauchen das Mikrofon (ältere Installationen hatten es gesperrt).
+sed -i 's/microphone=()/microphone=(self)/' /etc/apache2/sites-available/notes*.conf
 apache2ctl configtest
 systemctl reload apache2
 

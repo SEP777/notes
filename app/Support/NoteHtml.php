@@ -134,6 +134,28 @@ class NoteHtml
         ));
     }
 
+    /**
+     * Text from Claude: one line per line, with the Markdown that toMarkdown()
+     * produces (**fett**, *kursiv*, ~~durchgestrichen~~) plus <u>unterstrichen</u>.
+     * Headings ("# Titel") become bold lines. Everything else stays plain text.
+     */
+    public static function fromMarkdown(string $text): string
+    {
+        $lines = preg_split('/\R/u', $text) ?: [];
+
+        return self::sanitize(implode('', array_map(function (string $line): string {
+            $line = (string) preg_replace('/^\s{0,3}#{1,6}\s+(.+)$/u', '**$1**', $line);
+            $html = htmlspecialchars($line, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $html = (string) preg_replace(
+                ['/\*\*(?=\S)(.+?)(?<=\S)\*\*/u', '/~~(?=\S)(.+?)(?<=\S)~~/u', '/(?<![\*\w])\*(?=[^\s\*])(.+?)(?<=[^\s\*])\*(?![\*\w])/u', '/&lt;u&gt;(.+?)&lt;\/u&gt;/u'],
+                ['<strong>$1</strong>', '<s>$1</s>', '<em>$1</em>', '<u>$1</u>'],
+                $html,
+            );
+
+            return '<p>'.$html.'</p>';
+        }, $lines)));
+    }
+
     /** Plain text for titles, excerpts and search: one line per paragraph. */
     public static function toPlainText(string $html): string
     {

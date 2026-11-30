@@ -25,6 +25,8 @@ use Laravel\Passport\HasApiTokens;
  * @property string $password
  * @property bool $is_admin
  * @property string $theme
+ * @property bool $claude_can_write
+ * @property bool $claude_can_delete
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -51,6 +53,8 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'is_admin' => 'boolean',
+            'claude_can_write' => 'boolean',
+            'claude_can_delete' => 'boolean',
         ];
     }
 
@@ -64,6 +68,12 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
     public function boards(): HasMany
     {
         return $this->hasMany(Board::class);
+    }
+
+    /** @return HasMany<RemoteCommand, $this> */
+    public function remoteCommands(): HasMany
+    {
+        return $this->hasMany(RemoteCommand::class);
     }
 
     /** @return HasMany<Note, $this> */

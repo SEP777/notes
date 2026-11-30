@@ -3,6 +3,7 @@
 use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\GalaxyController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\RemoteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -17,6 +18,8 @@ Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('not
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('galaxie', GalaxyController::class)->name('galaxy');
+    Route::get('fernsteuerung', [RemoteController::class, 'poll'])->middleware('throttle:90,1')->name('remote.poll');
+    Route::post('sprachbefehl', [RemoteController::class, 'voice'])->middleware('throttle:30,1')->name('remote.voice');
     Route::get('anleitung', [HelpController::class, 'index'])->name('help.index');
     Route::get('anleitung/{chapter}', [HelpController::class, 'show'])->where('chapter', '[a-z-]+')->name('help.show');
 });

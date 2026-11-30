@@ -14,6 +14,7 @@ import {
 import type { JSONContent } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { toast } from 'vue-sonner';
 import BoardController from '@/actions/App/Http/Controllers/Boards/BoardController';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EditorToolbar from '@/components/notes/EditorToolbar.vue';
@@ -33,6 +34,7 @@ import { formatLongDate } from '@/lib/date';
 import { sendJson } from '@/lib/http';
 import { editorText, noteExtensions } from '@/lib/noteEditor';
 import { cleanTitle, firstLine } from '@/lib/noteTitle';
+import { onAppCommand } from '@/lib/remoteCommands';
 import { show as showFolder } from '@/routes/folders';
 import { destroy, index as notesIndex, update } from '@/routes/notes';
 import type { FolderRef, NoteDetail } from '@/types';
@@ -236,6 +238,52 @@ const editor = useEditor({
 });
 
 onBeforeUnmount(() => editor.value?.destroy());
+
+// Claude changed or deleted this note through the connector.
+const stopCommands = onAppCommand((command) => {
+    if (
+        command.action !== 'changed' ||
+        command.type !== 'note' ||
+        command.target_id !== props.note.id
+    ) {
+        return false;
+    }
+    if (command.text === 'deleted') {
+        lastSaved = { body: body.value, title: cleanTitle(title.value) };
+        clearTimeout(timer);
+        toast.info('Claude hat diese Notiz gelöscht.');
+        router.visit(
+            props.note.folder_id
+                ? showFolder(props.note.folder_id)
+                : notesIndex(),
+        );
+    } else if (dirty() || inFlight) {
+        toast.warning(
+            'Claude hat diese Notiz gerade geändert. Deine Eingabe wird gespeichert und überschreibt die Änderung.',
+        );
+    } else {
+        router.reload({
+            only: ['note'],
+            onSuccess: () => {
+                const note = props.note;
+                lastSaved = { body: note.body, title: cleanTitle(note.title) };
+                body.value = note.body;
+                title.value = note.title ?? '';
+                updatedAt.value = note.updated_at;
+                editor.value?.commands.setContent(note.body, {
+                    emitUpdate: false,
+                });
+                if (editor.value) {
+                    plainText.value = editorText(editor.value);
+                }
+                toast.info('Claude hat diese Notiz geändert.');
+            },
+        });
+    }
+
+    return true;
+});
+onBeforeUnmount(stopCommands);
 
 function focusText() {
     editor.value?.commands.focus('start');

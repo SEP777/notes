@@ -28,6 +28,7 @@ import type {
     NoteNode,
 } from '@/lib/galaxyLayout';
 import type { GalaxyScene, Pick } from '@/lib/galaxyScene';
+import { onAppCommand } from '@/lib/remoteCommands';
 import { formatListDate } from '@/lib/date';
 import { galaxy } from '@/routes';
 import { show as showFolder } from '@/routes/folders';
@@ -246,6 +247,38 @@ function overview() {
     scene.value?.select(null);
     scene.value?.flyTo({ x: 0, y: 0, z: 0 }, layout.radius * 1.42);
 }
+
+// Voice and Claude: "show" flies to the star instead of opening the page.
+const stopCommands = onAppCommand((command) => {
+    if (command.action === 'search') {
+        query.value = command.text ?? '';
+        listOpen.value = true;
+
+        return true;
+    }
+    if (command.action !== 'show') {
+        return false;
+    }
+    if (command.type === 'galaxy' || command.type === 'home') {
+        overview();
+
+        return true;
+    }
+    const id = command.target_id;
+    if (command.type === 'folder' && id !== null && folderById.has(id)) {
+        choose({ type: 'folder', id }, true);
+
+        return true;
+    }
+    if (command.type === 'note' && id !== null && noteById.has(id)) {
+        choose({ type: 'note', id }, true);
+
+        return true;
+    }
+
+    return false;
+});
+onBeforeUnmount(stopCommands);
 
 const empty = props.folders.length === 0 && props.notes.length === 0;
 

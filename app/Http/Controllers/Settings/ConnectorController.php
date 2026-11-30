@@ -38,7 +38,30 @@ class ConnectorController extends Controller
         return Inertia::render('settings/Connector', [
             'mcpUrl' => url('/mcp'),
             'apps' => $apps,
+            'permissions' => [
+                'write' => (bool) $request->user()->claude_can_write,
+                'delete' => (bool) $request->user()->claude_can_delete,
+            ],
         ]);
+    }
+
+    /** What Claude may change: writing, and deleting on top of that. */
+    public function permissions(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'write' => ['required', 'boolean'],
+            'delete' => ['required', 'boolean'],
+        ]);
+        $write = (bool) $data['write'];
+
+        $request->user()->forceFill([
+            'claude_can_write' => $write,
+            'claude_can_delete' => $write && (bool) $data['delete'],
+        ])->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Rechte für Claude gespeichert.']);
+
+        return to_route('connector.show');
     }
 
     public function destroy(Request $request, string $client): RedirectResponse

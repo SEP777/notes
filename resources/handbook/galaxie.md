@@ -42,3 +42,7 @@ Mit dem **×** schließt du die Karte.
 Das Suchfeld oben durchsucht Ordnernamen sowie Titel und Anfang der Notizen. Ab zwei Buchstaben leuchten die Treffer in der Galaxie auf, alles andere wird dunkler. Tippe auf einen Treffer in der Liste, und die Kamera fliegt hin. **Enter** fliegt zum ersten Treffer.
 
 Die Galaxie braucht WebGL. Kann dein Browser das nicht, siehst du stattdessen einen Hinweis.
+
+## Per Sprache oder über Claude
+
+Mit dem **Mikrofon** oben rechts (siehe **Sprachbefehle**) oder über Claude steuerst du die Galaxie auch mit Worten: „Zeig mir den Ordner Technik“ oder „Zeige Cluster Audi“ fliegt zu dem Ordner, „Zeig mir Notiz Motor“ zur Notiz, „Suche Ölwechsel“ füllt das Suchfeld. „Öffne …“ öffnet dagegen die Seite.

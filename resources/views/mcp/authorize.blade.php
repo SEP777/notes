@@ -43,7 +43,12 @@
 
         <ul class="mt-5 grid gap-2 rounded-xl border bg-muted/40 p-4 text-sm">
             <li class="flex gap-2"><span aria-hidden="true">✓</span> Ordner, Notizen und Pinwände durchsuchen und lesen</li>
-            <li class="flex gap-2"><span aria-hidden="true">✕</span> Nichts ändern, anlegen oder löschen</li>
+            <li class="flex gap-2"><span aria-hidden="true">✓</span> In deiner geöffneten Notes-App etwas öffnen oder zeigen</li>
+            @if ($user->claude_can_write)
+                <li class="flex gap-2"><span aria-hidden="true">✓</span> Notizen und Ordner anlegen und ändern{{ $user->claude_can_delete ? ', auch löschen' : ' (nicht löschen)' }} – so hast du es unter „Claude verbinden“ eingestellt</li>
+            @else
+                <li class="flex gap-2"><span aria-hidden="true">✕</span> Nichts ändern, anlegen oder löschen – das kannst du später unter „Claude verbinden“ erlauben</li>
+            @endif
             <li class="flex gap-2"><span aria-hidden="true">✕</span> Kein Zugriff auf Passwort oder Kontoeinstellungen</li>
         </ul>
 

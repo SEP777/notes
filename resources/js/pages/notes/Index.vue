@@ -16,7 +16,7 @@ import {
     Trash2,
     X,
 } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import BoardDialog from '@/components/boards/BoardDialog.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import FolderDialog from '@/components/notes/FolderDialog.vue';
@@ -36,6 +36,7 @@ import TransferController from '@/actions/App/Http/Controllers/Transfer/Transfer
 import { Spinner } from '@/components/ui/spinner';
 import { vDragMove } from '@/lib/dragMove';
 import { folderDropBlockers } from '@/lib/folders';
+import { onAppCommand } from '@/lib/remoteCommands';
 import { destroy as destroyFolder, show as showFolder } from '@/routes/folders';
 import { index as notesIndex, store as storeNote } from '@/routes/notes';
 import type {
@@ -53,6 +54,18 @@ const props = defineProps<{
     boards: Array<{ id: number; name: string; notes_count: number }>;
     search: string | null;
 }>();
+
+// Claude changed notes or folders: show the new state.
+onBeforeUnmount(
+    onAppCommand((command) => {
+        if (command.action !== 'changed') {
+            return false;
+        }
+        router.reload({ preserveScroll: true } as never);
+
+        return true;
+    }),
+);
 
 const boardDialog = ref(false);
 

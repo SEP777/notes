@@ -1,0 +1,136 @@
+import { router } from '@inertiajs/vue3';
+import { galaxy } from '@/routes';
+import { poll as remotePoll } from '@/routes/remote';
+import { show as showBoard } from '@/routes/boards';
+import { show as showFolder } from '@/routes/folders';
+import { index as notesIndex, show as showNote } from '@/routes/notes';
+
+/**
+ * Commands for the open app window – from Claude (polled from the server) or
+ * from a spoken command. Pages can take a command over (the galaxy flies to a
+ * star instead of opening it); otherwise the window navigates there.
+ */
+export type AppCommand = {
+    id?: number;
+    action: 'open' | 'show' | 'search' | 'changed';
+    type: 'note' | 'folder' | 'board' | 'galaxy' | 'home' | null;
+    target_id: number | null;
+    text: string | null;
+};
+
+type Handler = (command: AppCommand) => boolean;
+
+const handlers: Handler[] = [];
+
+/** Lets the current page handle commands first. Returns the unregister function. */
+export function onAppCommand(handler: Handler): () => void {
+    handlers.push(handler);
+
+    return () => {
+        const index = handlers.indexOf(handler);
+        if (index >= 0) {
+            handlers.splice(index, 1);
+        }
+    };
+}
+
+export function runCommand(command: AppCommand): void {
+    for (const handler of [...handlers].reverse()) {
+        if (handler(command)) {
+            return;
+        }
+    }
+
+    const id = command.target_id;
+    if (command.action === 'changed') {
+        // Only pages that registered a handler react (lists reload, the editor asks).
+        return;
+    }
+    if (command.action === 'search') {
+        router.visit(notesIndex({ query: { q: command.text ?? '' } }));
+
+        return;
+    }
+    switch (command.type) {
+        case 'note':
+            if (id !== null) {
+                router.visit(showNote(id));
+            }
+            break;
+        case 'folder':
+            if (id !== null) {
+                router.visit(showFolder(id));
+            }
+            break;
+        case 'board':
+            if (id !== null) {
+                router.visit(showBoard(id));
+            }
+            break;
+        case 'galaxy':
+            router.visit(galaxy());
+            break;
+        case 'home':
+            router.visit(notesIndex());
+            break;
+    }
+}
+
+const INTERVAL = 3000;
+
+/** Polls for commands while the window is visible. Returns a stop function. */
+export function startRemotePolling(): () => void {
+    let after: number | null = null;
+    let timer: number | undefined;
+    let stopped = false;
+    let busy = false;
+
+    async function poll() {
+        window.clearTimeout(timer);
+        if (stopped || busy || document.visibilityState !== 'visible') {
+            return;
+        }
+        busy = true;
+        try {
+            const url = remotePoll.url(
+                after === null ? {} : { query: { after } },
+            );
+            const response = await fetch(url, {
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+            if (response.ok) {
+                const data = (await response.json()) as {
+                    last_id: number;
+                    commands: AppCommand[];
+                };
+                after = data.last_id;
+                data.commands.forEach(runCommand);
+            }
+        } catch {
+            // Offline for a moment – try again next round.
+        } finally {
+            busy = false;
+            if (!stopped) {
+                timer = window.setTimeout(poll, INTERVAL);
+            }
+        }
+    }
+
+    const onVisibility = () => {
+        if (document.visibilityState === 'visible') {
+            void poll();
+        }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    void poll();
+
+    return () => {
+        stopped = true;
+        window.clearTimeout(timer);
+        document.removeEventListener('visibilitychange', onVisibility);
+    };
+}

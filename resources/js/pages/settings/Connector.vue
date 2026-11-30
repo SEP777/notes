@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { Check, Copy, PlugZap, Unplug } from '@lucide/vue';
+import { Checkbox } from '@/components/ui/checkbox';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
 import ConnectorController from '@/actions/App/Http/Controllers/Settings/ConnectorController';
@@ -18,7 +19,25 @@ type App = {
     last_used_at: string | null;
 };
 
-defineProps<{ mcpUrl: string; apps: App[] }>();
+const props = defineProps<{
+    mcpUrl: string;
+    apps: App[];
+    permissions: { write: boolean; delete: boolean };
+}>();
+
+const savingRights = ref(false);
+
+function setRights(write: boolean, remove: boolean) {
+    router.patch(
+        ConnectorController.permissions.url(),
+        { write, delete: write && remove },
+        {
+            preserveScroll: true,
+            onStart: () => (savingRights.value = true),
+            onFinish: () => (savingRights.value = false),
+        },
+    );
+}
 
 defineOptions({
     layout: {
@@ -61,7 +80,7 @@ function disconnect() {
         <Heading
             variant="small"
             title="Claude verbinden"
-            description="Claude kann deine Notizen lesen und beim Antworten nutzen – nur lesen, nichts ändern."
+            description="Claude kann deine Notizen lesen, auf Wunsch in deiner offenen App etwas zeigen und – wenn du es erlaubst – Notizen und Ordner anlegen, ändern und löschen."
             help="claude-connector"
         />
 
@@ -116,6 +135,69 @@ function disconnect() {
                     Ölwechsel?“
                 </li>
             </ol>
+        </section>
+
+        <section class="grid gap-3">
+            <h3 class="text-sm font-medium">Was Claude darf</h3>
+            <p class="text-sm text-muted-foreground">
+                Lesen und in deiner offenen App etwas öffnen oder zeigen darf
+                Claude immer. Ändern und Löschen schaltest du hier frei; Claude
+                fragt außerdem vor jeder Änderung nach.
+            </p>
+            <div class="divide-y overflow-hidden rounded-xl border">
+                <label
+                    class="flex min-h-14 cursor-pointer items-start gap-3 px-4 py-3"
+                >
+                    <Checkbox
+                        class="mt-0.5 size-5"
+                        :model-value="props.permissions.write"
+                        :disabled="savingRights"
+                        @update:model-value="
+                            (value) =>
+                                setRights(
+                                    value === true,
+                                    props.permissions.delete,
+                                )
+                        "
+                    />
+                    <span class="grid gap-0.5">
+                        <span class="text-sm font-medium"
+                            >Claude darf ändern</span
+                        >
+                        <span class="text-xs text-muted-foreground"
+                            >Notizen und Ordner anlegen, Text ändern oder
+                            ergänzen, umbenennen, verschieben, anheften.</span
+                        >
+                    </span>
+                </label>
+                <label
+                    class="flex min-h-14 items-start gap-3 px-4 py-3"
+                    :class="
+                        props.permissions.write
+                            ? 'cursor-pointer'
+                            : 'opacity-50'
+                    "
+                >
+                    <Checkbox
+                        class="mt-0.5 size-5"
+                        :model-value="props.permissions.delete"
+                        :disabled="savingRights || !props.permissions.write"
+                        @update:model-value="
+                            (value) => setRights(true, value === true)
+                        "
+                    />
+                    <span class="grid gap-0.5">
+                        <span class="text-sm font-medium"
+                            >Claude darf löschen</span
+                        >
+                        <span class="text-xs text-muted-foreground"
+                            >Notizen endgültig löschen und Ordner löschen (deren
+                            Inhalt wandert eine Ebene nach oben). Nur zusammen
+                            mit „ändern“.</span
+                        >
+                    </span>
+                </label>
+            </div>
         </section>
 
         <section class="grid gap-3">

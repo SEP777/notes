@@ -2,21 +2,28 @@
 
 namespace App\Mcp\Servers;
 
+use App\Mcp\Tools\CreateFolder;
+use App\Mcp\Tools\CreateNote;
+use App\Mcp\Tools\DeleteFolder;
+use App\Mcp\Tools\DeleteNote;
 use App\Mcp\Tools\GetBoard;
 use App\Mcp\Tools\GetNote;
 use App\Mcp\Tools\ListBoards;
 use App\Mcp\Tools\ListFolders;
 use App\Mcp\Tools\ListNotes;
 use App\Mcp\Tools\SearchNotes;
+use App\Mcp\Tools\ShowInApp;
+use App\Mcp\Tools\UpdateFolder;
+use App\Mcp\Tools\UpdateNote;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
 
 #[Name('Notes')]
-#[Version('1.0.0')]
+#[Version('1.1.0')]
 #[Instructions(<<<'TXT'
-    Zugriff auf die persönlichen Notizen der Person aus der App „Notes“ (nur lesen).
+    Zugriff auf die persönlichen Notizen der Person aus der App „Notes“.
     Die Notizen sind auf Deutsch, in Ordnern und Unterordnern sortiert; Pinwände
     verbinden Notizen mit Fäden (Zusammenhänge).
 
@@ -28,6 +35,16 @@ use Laravel\Mcp\Server\Attributes\Version;
 
     Antworte auf Grundlage der Notizen und sage dazu, aus welcher Notiz eine Angabe
     stammt. Steht etwas nicht in den Notizen, sag das, statt es zu erfinden.
+
+    Ändern (`create-note`, `update-note`, `create-folder`, `update-folder`) und
+    Löschen (`delete-note`, `delete-folder`) gehen nur, wenn die Person es in Notes
+    eingeschaltet hat – sonst kommt eine Fehlermeldung mit dem Weg dorthin. Ändere
+    nur, worum die Person gebeten hat; vor dem Ersetzen eines Textes die Notiz lesen,
+    vor dem Löschen nachfragen.
+
+    Mit `show-in-app` öffnest oder zeigst du etwas in der gerade geöffneten
+    Notes-App der Person (z. B. „Zeig mir den Ordner Technik“ – in der Galaxie
+    fliegt die Ansicht dorthin). Die nötige ID vorher per Suche oder Liste holen.
     TXT)]
 class NotesServer extends Server
 {
@@ -39,5 +56,12 @@ class NotesServer extends Server
         ListNotes::class,
         ListBoards::class,
         GetBoard::class,
+        ShowInApp::class,
+        CreateNote::class,
+        UpdateNote::class,
+        DeleteNote::class,
+        CreateFolder::class,
+        UpdateFolder::class,
+        DeleteFolder::class,
     ];
 }

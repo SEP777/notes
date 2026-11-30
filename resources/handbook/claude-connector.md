@@ -1,25 +1,50 @@
 # Claude verbinden
 
-Mit dem **Claude-Connector** kann Claude deine Notizen lesen und beim Antworten nutzen, zum Beispiel: „Was steht in meinen Audi-Notizen zum Hubraum?“ Claude sucht dann selbst in Notes, liest die passenden Notizen und sagt dir, woher die Angabe stammt.
+Mit dem **Claude-Connector** kann Claude deine Notizen lesen und beim Antworten nutzen, zum Beispiel: „Was steht in meinen Audi-Notizen zum Hubraum?“ Claude sucht dann selbst in Notes, liest die passenden Notizen und sagt dir, woher die Angabe stammt. Wenn du es erlaubst, legt Claude auch Notizen und Ordner an, ändert oder löscht sie. Außerdem kann Claude in deiner gerade geöffneten Notes-App etwas öffnen oder zeigen.
 
 ## Was Claude darf
 
-- **Nur lesen:** Ordner, Notizen (mit Titel, Text und Formatierung) und Pinwände samt ihren Verbindungen durchsuchen und lesen.
-- **Nichts ändern:** Claude kann keine Notiz anlegen, ändern, verschieben oder löschen.
+- **Lesen (immer):** Ordner, Notizen (mit Titel, Text und Formatierung) und Pinwände samt ihren Verbindungen durchsuchen und lesen.
+- **In der App zeigen (immer):** In deinem offenen Notes-Fenster eine Notiz, einen Ordner, eine Pinwand, die Galaxie oder eine Suche öffnen (siehe unten). Dabei ändert sich nichts an deinen Daten.
+- **Ändern (nur wenn du es einschaltest):** Notizen anlegen, Text ersetzen oder unten ergänzen, Titel setzen, anheften, in einen anderen Ordner verschieben; Ordner anlegen, umbenennen, verschieben und einfärben.
+- **Löschen (nur wenn du es zusätzlich einschaltest):** Notizen endgültig löschen und Ordner löschen. Beim Ordnerlöschen gehen keine Notizen verloren, der Inhalt wandert wie sonst auch eine Ebene nach oben.
 - **Nur dein Konto:** Claude sieht ausschließlich die Notizen des Kontos, mit dem du den Zugriff erlaubt hast. Kein Zugriff auf Passwort oder Einstellungen.
 
 Was Claude aus deinen Notizen liest, wird Teil des jeweiligen Chats in Claude.
+
+## Ändern und Löschen erlauben
+
+Unter **Einstellungen** → **Claude verbinden** → **Was Claude darf** gibt es zwei Häkchen:
+
+- **Claude darf ändern** – schaltet Anlegen und Ändern frei.
+- **Claude darf löschen** – geht nur zusammen mit „ändern“.
+
+Beides ist am Anfang aus. Solange es aus ist, bekommt Claude eine Fehlermeldung und sagt dir, wo du es einschalten kannst. Zusätzlich fragt Claude in der Regel vor jeder Änderung nach, bevor das Werkzeug läuft (das stellst du in Claude bei den Connector-Werkzeugen ein).
+
+Formatierung schreibt Claude so wie beim Lesen: `**fett**`, `*kursiv*`, `~~durchgestrichen~~` und `<u>unterstrichen</u>`. Jede Zeile wird eine Zeile in der Notiz, eine Leerzeile trennt Absätze.
+
+Hast du die Notiz gerade offen, während Claude sie ändert, lädt Notes sie neu. Tippst du in dem Moment selbst, gewinnt deine Eingabe; Notes weist dich darauf hin. Löscht Claude die offene Notiz, springst du zurück in ihren Ordner.
+
+## In der offenen App zeigen
+
+Sag Claude zum Beispiel „Zeig mir in Notes den Ordner Technik“ oder „Öffne meine Notiz zum Ölwechsel“. Claude sucht die passende Notiz und schickt den Befehl an jedes Notes-Fenster, das gerade auf deinem Handy oder Rechner offen und sichtbar ist:
+
+- **Öffnen** öffnet die Notiz, den Ordner oder die Pinwand.
+- **Zeigen** fliegt in der **Galaxie** zu dem Stern, wenn sie gerade offen ist; sonst wird geöffnet.
+- **Suchen** startet die Suche (in der Galaxie das Suchfeld der Galaxie).
+
+Ist Notes gerade nirgends offen, sagt Claude dir das. Ein Befehl gilt nur 30 Sekunden, damit ein später geöffnetes Fenster nicht plötzlich irgendwohin springt. Dasselbe geht auch direkt in Notes mit dem Mikrofon, siehe **Sprachbefehle**.
 
 ## Einrichten
 
 1. In Notes **Einstellungen** → **Claude verbinden** öffnen und die **Connector-Adresse** kopieren (`https://notes.sep-7.de/mcp`).
 2. In Claude die Connector-Einstellungen öffnen: `claude.ai/customize/connectors`.
 3. Einen eigenen (benutzerdefinierten) Connector hinzufügen: Name z. B. **Notes**, als URL die kopierte Adresse.
-4. **Verbinden** wählen. Es öffnet sich Notes: anmelden, falls nötig, und auf der Seite „Claude“ Zugriff erlauben? auf **Erlauben** tippen.
+4. **Verbinden** wählen. Es öffnet sich Notes: anmelden, falls nötig, und auf der Freigabe-Seite auf **Erlauben** tippen.
 
 Danach steht Notes in Claude als Connector bereit, im Browser, in der App und in Claude Code. Bei Cloud-Sitzungen von Claude Code gilt ein neu verbundener Connector ab der nächsten neuen Sitzung.
 
-## Was Claude in Notes nachschlagen kann
+## Die Werkzeuge im Überblick
 
 | Werkzeug          | Wozu                                                                                |
 | ----------------- | ----------------------------------------------------------------------------------- |
@@ -29,14 +54,22 @@ Danach steht Notes in Claude als Connector bereit, im Browser, in der App und in
 | Notizen auflisten | die Notizen eines Ordners, auf Wunsch mit Unterordnern                              |
 | Pinwände anzeigen | alle Pinwände                                                                       |
 | Pinwand lesen     | welche Notizen auf einer Pinwand liegen und wie sie verbunden sind                  |
+| In der App zeigen | etwas in deinem offenen Notes-Fenster öffnen, zeigen oder suchen                    |
+| Notiz anlegen     | neue Notiz, auf Wunsch mit Titel, in einem Ordner, angeheftet (nur mit „ändern“)    |
+| Notiz ändern      | Text ersetzen oder ergänzen, Titel, Ordner, anheften (nur mit „ändern“)             |
+| Ordner anlegen    | neuer Ordner oder Unterordner mit Farbe (nur mit „ändern“)                          |
+| Ordner ändern     | umbenennen, verschieben, Farbe (nur mit „ändern“)                                   |
+| Notiz löschen     | endgültig löschen (nur mit „löschen“)                                               |
+| Ordner löschen    | Ordner weg, Inhalt eine Ebene nach oben (nur mit „löschen“)                         |
 
 ## Verbindung trennen
 
-Unter **Einstellungen** → **Claude verbinden** stehen alle **verbundenen Anwendungen** mit Datum. **Trennen** entzieht den Zugriff sofort. Claude kann danach nichts mehr lesen, bis du wieder verbindest.
+Unter **Einstellungen** → **Claude verbinden** stehen alle **verbundenen Anwendungen** mit Datum. **Trennen** entzieht den Zugriff sofort. Claude kann danach nichts mehr lesen oder ändern, bis du wieder verbindest.
 
 Ein Zugang gilt jeweils einen Tag und wird von Claude automatisch erneuert. Wird er 90 Tage nicht genutzt, läuft er ab, und du musst in Claude neu verbinden.
 
 ## Sicherheit
 
+- Ändern und Löschen sind aus, bis du sie selbst einschaltest, und du kannst sie jederzeit wieder ausschalten. Gelöschte Notizen lassen sich nicht wiederherstellen – sichere wichtige Notizen über **Import & Export**.
 - Anmelden kann sich nur Claude: Notes akzeptiert als Rücksprung-Adresse nur `claude.ai`, `claude.com` und den eigenen Rechner (für Claude Code und Claude Desktop). Andere Anwendungen werden abgewiesen.
 - Die Freigabe-Seite zeigt immer, für welches Konto du den Zugriff erlaubst. Erlaube nur, wenn du die Verbindung gerade selbst in Claude gestartet hast.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import VoiceCommand from '@/components/VoiceCommand.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem } from '@/types';
 
@@ -29,11 +30,14 @@ withDefaults(
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />
             </div>
         </div>
-        <!-- Window buttons, only shown by the Windows XP theme (decoration) -->
-        <div class="xp-window-buttons ml-auto hidden" aria-hidden="true">
-            <span class="xp-min" />
-            <span class="xp-max" />
-            <span class="xp-close" />
+        <div class="ml-auto flex shrink-0 items-center gap-2">
+            <VoiceCommand />
+            <!-- Window buttons, only shown by the Windows XP theme (decoration) -->
+            <div class="xp-window-buttons hidden" aria-hidden="true">
+                <span class="xp-min" />
+                <span class="xp-max" />
+                <span class="xp-close" />
+            </div>
         </div>
     </header>
 </template>
