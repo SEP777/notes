@@ -458,6 +458,17 @@ export class GalaxyScene {
     }
 
     /** Smooth flight to a point, keeping the current viewing direction. */
+    /** Zoom towards (factor < 1) or away from (factor > 1) the current centre. */
+    zoom(factor: number): void {
+        const target = this.controls.target;
+        const distance = this.camera.position.distanceTo(target);
+        const next = Math.min(
+            this.controls.maxDistance,
+            Math.max(this.controls.minDistance, distance * factor),
+        );
+        this.flyTo({ x: target.x, y: target.y, z: target.z }, next);
+    }
+
     flyTo(position: Vec3, distance: number): void {
         const target = new THREE.Vector3(position.x, position.y, position.z);
         const direction = this.camera.position

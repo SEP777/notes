@@ -508,8 +508,18 @@ html[data-theme='xp'] {
 [data-theme='xp'] [data-app-titlebar] span {
     color: #fff;
 }
-[data-theme='xp'] [data-app-titlebar] [data-slot='sidebar-trigger'] {
+[data-theme='xp'] [data-app-titlebar] [data-slot='sidebar-trigger'],
+[data-theme='xp'] [data-app-titlebar] [data-slot='button'] {
     color: #fff;
+}
+[data-theme='xp']
+    [data-app-titlebar]
+    [data-slot='button'][data-variant='ghost']:hover,
+[data-theme='xp']
+    [data-app-titlebar]
+    [data-slot='button'][aria-expanded='true'] {
+    background: rgb(255 255 255 / 0.2);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
 }
 [data-theme='xp'] .xp-window-buttons {
     display: flex;

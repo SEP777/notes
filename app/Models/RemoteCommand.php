@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $user_id
- * @property string $action open|show|search|changed
+ * @property string $action open|show|search|view|back|changed
  * @property string|null $target_type note|folder|board|galaxy|home
  * @property int|null $target_id
  * @property string|null $text
@@ -24,7 +24,10 @@ class RemoteCommand extends Model
 {
     public const UPDATED_AT = null;
 
-    public const ACTIONS = ['open', 'show', 'search', 'changed'];
+    public const ACTIONS = ['open', 'show', 'search', 'view', 'back', 'changed'];
+
+    /** What a "view" command does in the current view (mainly the galaxy). */
+    public const VIEW_ACTIONS = ['zoom-in', 'zoom-out', 'overview', 'rotate-on', 'rotate-off', 'links-on', 'links-off', 'close'];
 
     public const TYPES = ['note', 'folder', 'board', 'galaxy', 'home'];
 

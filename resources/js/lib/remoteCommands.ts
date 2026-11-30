@@ -12,7 +12,7 @@ import { index as notesIndex, show as showNote } from '@/routes/notes';
  */
 export type AppCommand = {
     id?: number;
-    action: 'open' | 'show' | 'search' | 'changed';
+    action: 'open' | 'show' | 'search' | 'view' | 'back' | 'stop' | 'changed';
     type: 'note' | 'folder' | 'board' | 'galaxy' | 'home' | null;
     target_id: number | null;
     text: string | null;
@@ -34,22 +34,31 @@ export function onAppCommand(handler: Handler): () => void {
     };
 }
 
-export function runCommand(command: AppCommand): void {
+/** Runs a command; false if nothing could handle it (e.g. zooming outside the galaxy). */
+export function runCommand(command: AppCommand): boolean {
     for (const handler of [...handlers].reverse()) {
         if (handler(command)) {
-            return;
+            return true;
         }
     }
 
     const id = command.target_id;
     if (command.action === 'changed') {
         // Only pages that registered a handler react (lists reload, the editor asks).
-        return;
+        return true;
+    }
+    if (command.action === 'view' || command.action === 'stop') {
+        return false;
+    }
+    if (command.action === 'back') {
+        window.history.back();
+
+        return true;
     }
     if (command.action === 'search') {
         router.visit(notesIndex({ query: { q: command.text ?? '' } }));
 
-        return;
+        return true;
     }
     switch (command.type) {
         case 'note':
@@ -73,7 +82,11 @@ export function runCommand(command: AppCommand): void {
         case 'home':
             router.visit(notesIndex());
             break;
+        default:
+            return false;
     }
+
+    return true;
 }
 
 const INTERVAL = 3000;
@@ -108,7 +121,7 @@ export function startRemotePolling(): () => void {
                     commands: AppCommand[];
                 };
                 after = data.last_id;
-                data.commands.forEach(runCommand);
+                data.commands.forEach((command) => runCommand(command));
             }
         } catch {
             // Offline for a moment – try again next round.

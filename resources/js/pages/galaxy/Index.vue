@@ -256,6 +256,34 @@ const stopCommands = onAppCommand((command) => {
 
         return true;
     }
+    if (command.action === 'view') {
+        switch (command.text) {
+            case 'zoom-in':
+                scene.value?.zoom(0.5);
+                break;
+            case 'zoom-out':
+                scene.value?.zoom(2);
+                break;
+            case 'overview':
+                overview();
+                break;
+            case 'rotate-on':
+            case 'rotate-off':
+                autoRotate.value = command.text === 'rotate-on';
+                break;
+            case 'links-on':
+            case 'links-off':
+                showLinks.value = command.text === 'links-on';
+                break;
+            case 'close':
+                choose(null, false);
+                break;
+            default:
+                return false;
+        }
+
+        return true;
+    }
     if (command.action !== 'show') {
         return false;
     }

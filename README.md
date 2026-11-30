@@ -12,7 +12,7 @@ Intuitive Notiz-App, fürs Handy optimiert. Geplante Adresse: `https://notes.sep
 - **Ordnerfarben** aus einer Palette oder frei per Farbauswahl.
 - **Themes**: Standard (hell/dunkel) und Windows XP, pro Konto unter Einstellungen → Darstellung.
 - **Claude-Connector**: Claude kann die Notizen lesen, in der offenen App etwas öffnen/zeigen und – nur nach Freigabe unter Einstellungen → Claude verbinden – Notizen und Ordner anlegen, ändern und löschen (MCP mit OAuth).
-- **Sprachbefehle**: Mikrofon in der Kopfzeile – „Öffne Notiz …“, „Zeig mir Ordner …“ (in der Galaxie fliegt die Ansicht hin), „Suche …“.
+- **Sprachbefehle**: Mikrofon in der Kopfzeile – „Öffne Notiz …“, „Zeig mir Ordner …“ (in der Galaxie fliegt die Ansicht hin), „Zoom rein/raus“, „Zurück“, „Suche …“; sucht auch im Notiztext, Auswahl bei mehreren Treffern, auf Wunsch dauerhaft zuhören.
 - **Import & Export**: alles oder einzelne Ordner als JSON-Datei sichern und wieder einspielen (legt immer neu an).
 - **Pinwände**: alle Notizen eines Ordners (samt Unterordnern) als Karten auf einer Korkwand – verschieben, Größe ändern, mit roten Fäden verbinden, die um andere Notizen herumlaufen.
 - **Galaxie**: alle Ordner und Notizen als drehbare 3D-Sternenkarte – Hauptordner im inneren Ring, jede Ordnerebene ein weiterer Ring, Notizen als Punkte; zoomen, suchen, antippen.

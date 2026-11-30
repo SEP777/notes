@@ -60,7 +60,7 @@ it('understands spoken commands', function (string $said, array $expected) {
     $user = User::factory()->create();
     $audi = Folder::factory()->for($user)->create(['name' => 'Audi 80 Coupé']);
     $technik = Folder::factory()->in($audi)->create(['name' => 'Technik']);
-    $motor = Note::factory()->in($technik)->create(['custom_title' => 'Motor DS']);
+    $motor = Note::factory()->in($technik)->create(['custom_title' => 'Motor DS', 'body' => '<p>Vergaser Pierburg 2E2</p>']);
     Note::factory()->in($technik)->create(['custom_title' => 'Technik-Daten']);
     $board = Board::factory()->for($user)->create(['name' => 'Ermittlung']);
     $ids = ['audi' => $audi->id, 'technik' => $technik->id, 'motor' => $motor->id, 'board' => $board->id];
@@ -91,6 +91,16 @@ it('understands spoken commands', function (string $said, array $expected) {
     'home' => ['Geh zur Startseite', ['open', 'home']],
     'search' => ['Suche nach Ölwechsel', ['search', null, null, 'ölwechsel']],
     'polite' => ['Hey Claude, kannst du mir bitte Notiz Motor DS zeigen', ['show', 'note', 'motor']],
+    'zoom in' => ['Zoom rein', ['view', null, null, 'zoom-in']],
+    'zoom out' => ['bitte rauszoomen', ['view', null, null, 'zoom-out']],
+    'overview' => ['Zeig mir alles', ['view', null, null, 'overview']],
+    'rotate off' => ['Drehen aus', ['view', null, null, 'rotate-off']],
+    'rotate on' => ['Drehen an', ['view', null, null, 'rotate-on']],
+    'links off' => ['Fäden ausblenden', ['view', null, null, 'links-off']],
+    'close card' => ['Schließen', ['view', null, null, 'close']],
+    'back' => ['Geh zurück', ['back', null]],
+    'stop listening' => ['Stopp', ['stop', null]],
+    'note by its text' => ['Öffne die Notiz über den Vergaser', ['open', 'note', 'motor']],
     'nothing found' => ['Öffne Notiz Fahrradschloss', []],
     'no name' => ['Zeige Ordner', []],
 ]);
@@ -101,4 +111,35 @@ it('never finds another account\'s notes by voice', function () {
 
     $this->actingAs($user)->postJson(route('remote.voice'), ['text' => 'öffne notiz geheimplan'])
         ->assertJsonPath('ok', false);
+});
+
+it('offers choices when several names fit equally well', function () {
+    $user = User::factory()->create();
+    $a = Folder::factory()->for($user)->create(['name' => 'Audi']);
+    $b = Folder::factory()->for($user)->create(['name' => 'BMW']);
+    Note::factory()->in($a)->create(['custom_title' => 'Ölwechsel']);
+    Note::factory()->in($b)->create(['custom_title' => 'Ölwechsel']);
+
+    $response = $this->actingAs($user)->postJson(route('remote.voice'), ['text' => 'öffne notiz ölwechsel'])
+        ->assertJsonPath('ok', false)
+        ->assertJsonCount(2, 'choices')
+        ->assertJsonPath('choices.0.label', 'Ölwechsel')
+        ->assertJsonPath('choices.0.command.action', 'open')
+        ->assertJsonPath('choices.0.command.type', 'note');
+
+    expect(collect($response->json('choices'))->pluck('detail')->sort()->values()->all())
+        ->toBe(['Notiz · Audi', 'Notiz · BMW']);
+});
+
+it('lets Claude zoom the galaxy and go back', function () {
+    $user = User::factory()->create();
+
+    NotesServer::actingAs($user)->tool(ShowInApp::class, ['action' => 'view', 'text' => 'zoom-in'])->assertOk();
+    NotesServer::actingAs($user)->tool(ShowInApp::class, ['action' => 'back'])->assertOk();
+    NotesServer::actingAs($user)->tool(ShowInApp::class, ['action' => 'view', 'text' => 'explode'])->assertHasErrors();
+
+    expect($user->remoteCommands()->get(['action', 'text'])->toArray())->toBe([
+        ['action' => 'view', 'text' => 'zoom-in'],
+        ['action' => 'back', 'text' => null],
+    ]);
 });

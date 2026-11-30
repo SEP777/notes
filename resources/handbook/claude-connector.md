@@ -32,6 +32,8 @@ Sag Claude zum Beispiel „Zeig mir in Notes den Ordner Technik“ oder „Öffn
 - **Öffnen** öffnet die Notiz, den Ordner oder die Pinwand.
 - **Zeigen** fliegt in der **Galaxie** zu dem Stern, wenn sie gerade offen ist; sonst wird geöffnet.
 - **Suchen** startet die Suche (in der Galaxie das Suchfeld der Galaxie).
+- **Galaxie bedienen:** näher heran- oder wegzoomen, alles zeigen, Drehen und Fäden an/aus.
+- **Zurück** geht eine Seite zurück.
 
 Ist Notes gerade nirgends offen, sagt Claude dir das. Ein Befehl gilt nur 30 Sekunden, damit ein später geöffnetes Fenster nicht plötzlich irgendwohin springt. Dasselbe geht auch direkt in Notes mit dem Mikrofon, siehe **Sprachbefehle**.
 
@@ -54,7 +56,7 @@ Danach steht Notes in Claude als Connector bereit, im Browser, in der App und in
 | Notizen auflisten | die Notizen eines Ordners, auf Wunsch mit Unterordnern                              |
 | Pinwände anzeigen | alle Pinwände                                                                       |
 | Pinwand lesen     | welche Notizen auf einer Pinwand liegen und wie sie verbunden sind                  |
-| In der App zeigen | etwas in deinem offenen Notes-Fenster öffnen, zeigen oder suchen                    |
+| In der App zeigen | im offenen Notes-Fenster öffnen, zeigen, suchen, zurück, Galaxie zoomen/drehen      |
 | Notiz anlegen     | neue Notiz, auf Wunsch mit Titel, in einem Ordner, angeheftet (nur mit „ändern“)    |
 | Notiz ändern      | Text ersetzen oder ergänzen, Titel, Ordner, anheften (nur mit „ändern“)             |
 | Ordner anlegen    | neuer Ordner oder Unterordner mit Farbe (nur mit „ändern“)                          |
