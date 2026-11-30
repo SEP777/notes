@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\Folder;
+use App\Models\Note;
+use App\Models\User;
+
+it('creates top-level and nested folders', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('folders.store'), ['name' => '  Arbeit  '])
+        ->assertRedirect();
+    $parent = $user->folders()->sole();
+    expect($parent->name)->toBe('Arbeit');
+
+    $this->actingAs($user)->post(route('folders.store'), ['name' => 'Projekte', 'parent_id' => $parent->id])
+        ->assertRedirect();
+    expect($user->folders()->where('parent_id', $parent->id)->value('name'))->toBe('Projekte');
+});
+
+it('shows a folder with subfolders, notes and breadcrumb trail', function () {
+    $parent = Folder::factory()->create(['name' => 'Privat']);
+    $child = Folder::factory()->in($parent)->create(['name' => 'Rezepte']);
+    Folder::factory()->in($child)->create(['name' => 'Kuchen']);
+    Note::factory()->in($child)->create(['body' => "Pizzateig\n500 g Mehl"]);
+
+    $this->actingAs($parent->user)->get(route('folders.show', $child))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('notes/Index')
+            ->where('folder.name', 'Rezepte')
+            ->where('trail.0.name', 'Privat')
+            ->where('trail.1.name', 'Rezepte')
+            ->where('subfolders.0.name', 'Kuchen')
+            ->where('notes.0.title', 'Pizzateig')
+            ->where('notes.0.excerpt', '500 g Mehl'));
+});
+
+it('renames a folder', function () {
+    $folder = Folder::factory()->create(['name' => 'Alt']);
+
+    $this->actingAs($folder->user)->patch(route('folders.update', $folder), ['name' => 'Neu'])->assertRedirect();
+
+    expect($folder->fresh()->name)->toBe('Neu');
+});
+
+it('does not move a folder into itself or below itself', function () {
+    $parent = Folder::factory()->create();
+    $child = Folder::factory()->in($parent)->create();
+
+    $this->actingAs($parent->user)
+        ->patch(route('folders.update', $parent), ['name' => $parent->name, 'parent_id' => $child->id])
+        ->assertSessionHasErrors('parent_id');
+
+    $this->actingAs($parent->user)
+        ->patch(route('folders.update', $parent), ['name' => $parent->name, 'parent_id' => $parent->id])
+        ->assertSessionHasErrors('parent_id');
+
+    expect($parent->fresh()->parent_id)->toBeNull();
+});
+
+it('keeps notes and subfolders when a folder is deleted', function () {
+    $parent = Folder::factory()->create();
+    $folder = Folder::factory()->in($parent)->create();
+    $sub = Folder::factory()->in($folder)->create();
+    $note = Note::factory()->in($folder)->create();
+
+    $this->actingAs($parent->user)->delete(route('folders.destroy', $folder))
+        ->assertRedirect(route('folders.show', $parent));
+
+    expect(Folder::find($folder->id))->toBeNull()
+        ->and($note->fresh()->folder_id)->toBe($parent->id)
+        ->and($sub->fresh()->parent_id)->toBe($parent->id);
+});
+
+it('keeps folders private', function () {
+    $folder = Folder::factory()->create();
+    $other = User::factory()->create();
+
+    $this->actingAs($other)->get(route('folders.show', $folder))->assertForbidden();
+    $this->actingAs($other)->patch(route('folders.update', $folder), ['name' => 'x'])->assertForbidden();
+    $this->actingAs($other)->delete(route('folders.destroy', $folder))->assertForbidden();
+    $this->actingAs($other)->post(route('folders.store'), ['name' => 'x', 'parent_id' => $folder->id])
+        ->assertSessionHasErrors('parent_id');
+});
+
+it('shares the folder list with every page', function () {
+    $folder = Folder::factory()->create(['name' => 'Ideen']);
+    Note::factory()->in($folder)->count(2)->create();
+
+    $this->actingAs($folder->user)->get(route('notes.index'))
+        ->assertInertia(fn ($page) => $page
+            ->where('folders.0.name', 'Ideen')
+            ->where('folders.0.notes_count', 2));
+});

@@ -1,0 +1,88 @@
+# Notes auf den Server bringen
+
+Notes läuft neben FinSight, Hexaria und BuildLog auf demselben IONOS-Server (Ubuntu 24.04, Apache, PHP 8.4, Postgres 16). Es gilt dasselbe Muster wie bei FinSight: eigener Systemnutzer `notes`, eigener PHP-FPM-Pool, eigene Datenbank, eigener vHost, eigenes Zertifikat. Die anderen Apps werden nicht angefasst.
+
+## Einmalig: Installation
+
+### 1. DNS
+
+Bei IONOS einen **A-Record** `notes` → IP des Servers anlegen, so wie bei `finsight`, `hexaria` und `buildlog`. Das Skript prüft das vor dem Zertifikat.
+
+### 2. Installationsskript auf den Server kopieren und starten
+
+Das Skript braucht nur sich selbst; den Rest holt es aus dem Repository.
+
+```bash
+sudo nano /root/install-notes.sh        # Inhalt von deploy/install-server.sh einfügen
+sudo bash /root/install-notes.sh
+```
+
+Beim ersten Lauf erzeugt das Skript einen **Deploy-Key** und bricht ab:
+
+1. GitHub → `SEP777/notes` → _Settings_ → _Deploy keys_ → _Add deploy key_
+2. Den ausgegebenen Schlüssel einfügen, _Allow write access_ **nicht** anhaken
+3. Skript erneut starten
+
+Danach erledigt das Skript automatisch:
+
+- Pakete und Composer prüfen, Node (nvm) für den Nutzer `notes` installieren
+- Code nach `/var/www/notes` klonen (Branch `main`)
+- Postgres-Rolle und -Datenbank `notes` mit zufälligem Passwort anlegen
+- `/etc/notes/notes.env` erzeugen. Die Mail-Einstellungen (SMTP) kann es von FinSight übernehmen, dafür fragt es nach.
+- Composer, Frontend-Build, Migrationen
+- PHP-FPM-Pool, Apache-vHost
+- systemd: Queue-Worker, Scheduler, Update-Auftragsdienst, tägliches Backup (Datenbank, später auch Anhänge)
+- HTTPS-Zertifikat per certbot
+
+### 3. Konto anlegen
+
+Auf `https://notes.sep-7.de` registrieren. **Das erste Konto wird automatisch Admin**, danach ist die Registrierung geschlossen. Wieder öffnen lässt sie sich mit `NOTES_OPEN_REGISTRATION=true` in `/etc/notes/notes.env`.
+
+Wenn kein SMTP eingerichtet ist, die E-Mail-Adresse von Hand bestätigen:
+
+```bash
+sudo -u notes php8.4 /var/www/notes/artisan notes:verify-email deine@mail.de
+```
+
+Admin-Rechte für ein weiteres Konto vergeben:
+
+```bash
+sudo -u notes php8.4 /var/www/notes/artisan notes:make-admin andere@mail.de
+```
+
+## Updates
+
+**Per Button:** Menü _System_ → _Jetzt aktualisieren_ (nur für Admins, mit erneuter Passwortabfrage).
+
+**Per Hand:**
+
+```bash
+sudo notes-update
+```
+
+Ablauf: Wartungsmodus → `git reset --hard origin/main` → `composer install` → `npm ci && npm run build` → Migrationen → Caches → Queue neu starten → Wartungsmodus aus. Das Log steht danach in der Admin-Seite und in `/var/lib/notes/status/update.log`.
+
+Schlägt ein Schritt fehl, wird der Wartungsmodus trotzdem beendet und der Status auf „fehlgeschlagen“ gesetzt. Dann den Fehler in `main` beheben und das Update erneut auslösen.
+
+### Wie der Button sicher bleibt
+
+Die Web-App läuft als `notes` und kann **keine** Befehle ausführen. Sie legt nur eine Datei `/var/lib/notes/requests/update.request` ab. Die systemd-Path-Unit `notes-tasks.path` startet daraufhin `/usr/local/bin/notes-run-tasks` als root. Dieses Programm kennt nur den Auftrag `update`, alles andere wird ignoriert.
+
+Die root-Programme in `/usr/local/bin` werden bewusst **nicht** automatisch aus dem Repository erneuert. Nur ein erneuter Lauf von `install-server.sh` aktualisiert sie. So führt root nie Dateien aus, die die Web-App verändert haben könnte.
+
+## Wo liegt was
+
+| Was                         | Wo                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| Code                        | `/var/www/notes`                                                                |
+| Konfiguration               | `/etc/notes/notes.env` (verlinkt als `.env`)                                    |
+| Update-Status, Version, Log | `/var/lib/notes/status/`                                                        |
+| Backups (14 Tage)           | `/var/backups/notes/` (Datenbank-Dump und `files-*.tar.gz` für spätere Anhänge) |
+| Anhänge (später)            | `/var/www/notes/storage/app/private/`                                           |
+| Laravel-Logs                | `/var/www/notes/storage/logs/`                                                  |
+| Apache-Logs                 | `/var/log/apache2/notes-*.log`                                                  |
+
+```bash
+systemctl status notes-queue notes-tasks.path
+journalctl -u notes-tasks.service -n 50
+```

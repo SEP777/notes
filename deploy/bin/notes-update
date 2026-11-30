@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Notes – update to the latest origin/main. Runs as root (via the update
+# button or by hand); all repository code runs as the unprivileged user
+# "notes". Installed to /usr/local/bin by install-server.sh — it is NOT
+# refreshed automatically from the repository, on purpose: root never runs
+# files the web app could have modified.
+set -Eeuo pipefail
+
+APP_USER=notes
+APP_DIR=/var/www/notes
+BRANCH=main
+STATE=/var/lib/notes
+STATUS_DIR=$STATE/status
+LOG=$STATUS_DIR/update.log
+STATUS=$STATUS_DIR/update.json
+LOCK=/run/notes-update.lock
+
+mkdir -p "$STATUS_DIR"
+exec 9>"$LOCK"
+if ! flock -n 9; then
+    echo "Ein Update läuft bereits." >&2
+    exit 1
+fi
+
+now() { date --iso-8601=seconds; }
+STARTED=$(now)
+FROM=""
+
+status() { # state message [to]
+    printf '{"state":"%s","started_at":"%s","finished_at":%s,"from":"%s","to":"%s","message":"%s"}\n' \
+        "$1" "$STARTED" "$( [ "$1" = running ] && echo null || echo "\"$(now)\"")" \
+        "$FROM" "${3:-}" "${2//\"/\'}" > "$STATUS.tmp"
+    mv "$STATUS.tmp" "$STATUS"
+    chmod 644 "$STATUS"
+}
+
+# Run a command as the app user inside the app directory, with PHP 8.4 and
+# the user's nvm Node first in PATH.
+as_app() {
+    runuser -u "$APP_USER" -- bash -c '
+        export HOME=/home/'"$APP_USER"'
+        export PATH="$HOME/.local/bin:$PATH"
+        export NVM_DIR="$HOME/.nvm"
+        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" >/dev/null
+        cd '"$APP_DIR"'
+        '"$1"
+}
+
+: > "$LOG"
+chmod 644 "$LOG"
+exec > >(tee -a "$LOG") 2>&1
+
+on_error() {
+    echo "!! Fehler (Zeile $1): $2"
+    echo "!! Update abgebrochen."
+    as_app 'php8.4 artisan up' || true
+    status failed "Fehlgeschlagen, Details im Log." ""
+}
+trap 'on_error $LINENO "$BASH_COMMAND"' ERR
+
+echo "== Notes-Update gestartet $(now)"
+FROM=$(as_app 'git rev-parse --short HEAD')
+status running "Update läuft"
+
+echo "== Wartungsmodus an"
+as_app 'php8.4 artisan down --retry=10 --refresh=10' || true
+
+echo "== Code holen ($BRANCH)"
+as_app "git fetch --prune origin $BRANCH && git reset --hard origin/$BRANCH"
+TO=$(as_app 'git rev-parse --short HEAD')
+echo "   $FROM -> $TO"
+
+echo "== Composer"
+as_app 'php8.4 "$(command -v composer)" install --no-dev --no-interaction --prefer-dist --optimize-autoloader'
+
+echo "== Caches leeren"
+# The frontend build generates route helpers from "php artisan route:list";
+# a route cache from the previous update would hide new routes.
+as_app 'php8.4 artisan optimize:clear'
+
+echo "== Frontend bauen"
+as_app 'npm ci --no-audit --no-fund && npm run build'
+
+echo "== Datenbank migrieren"
+as_app 'php8.4 artisan migrate --force'
+
+echo "== Caches"
+as_app 'php8.4 artisan optimize:clear && php8.4 artisan optimize'
+
+echo "== Dienste neu starten"
+as_app 'php8.4 artisan queue:restart' || true
+systemctl restart notes-queue.service
+
+echo "== Wartungsmodus aus"
+as_app 'php8.4 artisan up'
+
+COMMIT=$(as_app 'git rev-parse HEAD')
+SUBJECT=$(as_app 'git log -1 --pretty=%s' | sed 's/"/\\"/g')
+DATE=$(as_app 'git log -1 --pretty=%cI')
+printf '{"commit":"%s","subject":"%s","date":"%s","branch":"%s"}\n' "$COMMIT" "$SUBJECT" "$DATE" "$BRANCH" > "$STATUS_DIR/version.json"
+chmod 644 "$STATUS_DIR/version.json"
+
+status success "Aktualisiert auf $TO" "$TO"
+echo "== Fertig $(now)"

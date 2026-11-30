@@ -1,0 +1,43 @@
+# Notes
+
+Intuitive Notiz-App, fürs Handy optimiert. Geplante Adresse: `https://notes.sep-7.de`
+
+## Stand (Schritt 1)
+
+- **Ordner** anlegen, umbenennen, löschen, beliebig verschachteln. Löschen verliert nie Notizen: Inhalt und Unterordner wandern eine Ebene nach oben.
+- **Notizen** als Text: Die erste Zeile ist der Titel, gespeichert wird automatisch beim Tippen (auch beim App-Wechsel am Handy). Leer verlassene Notizen verschwinden von selbst.
+- Notizen **anheften**, in einen anderen Ordner **verschieben**, **löschen**.
+- **Suche** über alle Notizen.
+- Mobile: großer „Neue Notiz“-Knopf in Daumenreichweite, Ordnerbaum in der Seitenleiste, zum Home-Bildschirm hinzufügbar (Web-App-Manifest).
+
+## Stack
+
+Derselbe Stack wie FinSight, Hexaria und BuildLog:
+
+- PHP 8.4, Laravel 13, Fortify, Inertia 3, Wayfinder
+- Vue 3.5 mit TypeScript, Tailwind 4, shadcn-vue (reka-ui), Vite (vite-plus)
+- PostgreSQL 16 in Produktion, SQLite lokal und in Tests
+- Pest, Pint, Larastan (Level 7)
+
+Deployment und Update-Button (Menü _System_, nur Admins): siehe [deploy/README.md](deploy/README.md).
+
+## Lokal starten
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+npm install
+composer run dev
+```
+
+Das erste registrierte Konto wird Admin. Danach ist die Registrierung geschlossen (`NOTES_OPEN_REGISTRATION=true` öffnet sie wieder).
+
+## Prüfen
+
+```bash
+php artisan test          # Pest
+vendor/bin/pint --test    # Code-Stil
+vendor/bin/phpstan analyse
+```

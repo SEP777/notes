@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Actions\Fortify;
+
+use App\Concerns\PasswordValidationRules;
+use App\Concerns\ProfileValidationRules;
+use App\Models\User;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use Laravel\Fortify\Contracts\CreatesNewUsers;
+
+class CreateNewUser implements CreatesNewUsers
+{
+    use PasswordValidationRules, ProfileValidationRules;
+
+    /**
+     * Validate and create a newly registered user. The very first account
+     * owns the installation and becomes admin; afterwards registration is
+     * closed unless `notes.open_registration` is enabled.
+     *
+     * @param  array<string, string>  $input
+     */
+    public function create(array $input): User
+    {
+        if (! self::registrationOpen()) {
+            throw ValidationException::withMessages([
+                'email' => 'Die Registrierung ist geschlossen.',
+            ]);
+        }
+
+        Validator::make($input, [
+            ...$this->profileRules(),
+            'password' => $this->passwordRules(),
+        ])->validate();
+
+        $isFirstUser = ! User::query()->exists();
+
+        $user = User::create([
+            'name' => $input['name'],
+            'email' => $input['email'],
+            'password' => $input['password'],
+        ]);
+
+        if ($isFirstUser) {
+            $user->forceFill(['is_admin' => true])->save();
+        }
+
+        return $user;
+    }
+
+    public static function registrationOpen(): bool
+    {
+        return config('notes.open_registration') || ! User::query()->exists();
+    }
+}

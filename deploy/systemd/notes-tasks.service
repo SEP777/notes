@@ -1,0 +1,7 @@
+[Unit]
+Description=Run requested Notes server tasks (allow-listed)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/notes-run-tasks
+TimeoutStartSec=1800

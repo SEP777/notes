@@ -1,0 +1,18 @@
+<?php
+
+use App\Http\Controllers\Notes\FolderController;
+use App\Http\Controllers\Notes\NoteController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('notes', [NoteController::class, 'index'])->name('notes.index');
+    Route::post('notes', [NoteController::class, 'store'])->name('notes.store');
+    Route::get('notes/{note}', [NoteController::class, 'show'])->name('notes.show');
+    Route::patch('notes/{note}', [NoteController::class, 'update'])->name('notes.update');
+    Route::delete('notes/{note}', [NoteController::class, 'destroy'])->name('notes.destroy');
+
+    Route::post('folders', [FolderController::class, 'store'])->name('folders.store');
+    Route::get('folders/{folder}', [FolderController::class, 'show'])->name('folders.show');
+    Route::patch('folders/{folder}', [FolderController::class, 'update'])->name('folders.update');
+    Route::delete('folders/{folder}', [FolderController::class, 'destroy'])->name('folders.destroy');
+});

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Executes task requests the web app dropped into /var/lib/notes/requests.
+# Only allow-listed task names do anything; the file content is ignored.
+set -uo pipefail
+
+REQUESTS=/var/lib/notes/requests
+
+shopt -s nullglob
+for file in "$REQUESTS"/*.request; do
+    task=$(basename "$file" .request)
+    rm -f -- "$file"
+    case "$task" in
+        update) /usr/local/bin/notes-update || true ;;
+        *) echo "Unbekannter Auftrag ignoriert: $task" ;;
+    esac
+done

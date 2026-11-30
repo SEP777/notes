@@ -1,0 +1,174 @@
+<script setup lang="ts">
+import { Form, Head } from '@inertiajs/vue3';
+import { RefreshCw } from '@lucide/vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import SystemController from '@/actions/App/Http/Controllers/Admin/SystemController';
+import Heading from '@/components/Heading.vue';
+import { Button } from '@/components/ui/button';
+import { system } from '@/routes/admin';
+import { status as systemStatus } from '@/routes/admin/system';
+
+interface UpdateStatus {
+    state?: 'queued' | 'running' | 'success' | 'failed';
+    started_at?: string;
+    finished_at?: string;
+    from?: string;
+    to?: string;
+    message?: string;
+}
+
+interface Payload {
+    version: {
+        commit?: string;
+        date?: string;
+        subject?: string;
+        branch?: string;
+    };
+    update: { pending: boolean; status: UpdateStatus; log: string };
+    environment: string;
+    php: string;
+    laravel: string;
+}
+
+const props = defineProps<Payload>();
+
+defineOptions({
+    layout: { breadcrumbs: [{ title: 'System', href: system() }] },
+});
+
+const data = ref<Payload>({ ...props });
+// Fresh props arrive after the update request redirects back here.
+watch(
+    () => props.update,
+    () => (data.value = { ...props }),
+);
+const busy = computed(
+    () =>
+        data.value.update.pending ||
+        data.value.update.status.state === 'running',
+);
+
+let timer: ReturnType<typeof setInterval> | undefined;
+
+async function poll() {
+    const res = await fetch(systemStatus().url, {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+    });
+    if (res.ok) {
+        data.value = (await res.json()) as Payload;
+    }
+}
+
+onMounted(() => {
+    timer = setInterval(() => {
+        if (busy.value) {
+            void poll();
+        }
+    }, 3000);
+});
+onBeforeUnmount(() => clearInterval(timer));
+
+const stateLabel: Record<string, string> = {
+    queued: 'wartet',
+    running: 'läuft …',
+    success: 'erfolgreich',
+    failed: 'fehlgeschlagen',
+};
+
+const fmt = (iso?: string) =>
+    iso
+        ? new Date(iso).toLocaleString('de-DE', {
+              dateStyle: 'short',
+              timeStyle: 'medium',
+          })
+        : '–';
+</script>
+
+<template>
+    <Head title="System" />
+
+    <div class="mx-auto grid w-full max-w-3xl gap-6 p-4">
+        <Heading
+            title="System & Updates"
+            description="Holt den aktuellen Stand von main aus GitHub, baut das Frontend neu und migriert die Datenbank."
+        />
+
+        <section class="grid gap-2 rounded-xl border p-4 text-sm">
+            <h2 class="font-semibold">Installierte Version</h2>
+            <p v-if="data.version.commit">
+                <code class="rounded bg-muted px-1.5 py-0.5">{{
+                    data.version.commit.slice(0, 10)
+                }}</code>
+                {{ data.version.subject }}
+                <span class="text-muted-foreground"
+                    >· {{ fmt(data.version.date) }}</span
+                >
+            </p>
+            <p v-else class="text-muted-foreground">
+                Unbekannt (noch kein Update über den Server gelaufen).
+            </p>
+            <p class="text-muted-foreground">
+                PHP {{ data.php }} · Laravel {{ data.laravel }} ·
+                {{ data.environment }}
+            </p>
+        </section>
+
+        <section class="grid gap-3 rounded-xl border p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="text-sm">
+                    <p class="font-semibold">Letztes Update</p>
+                    <p v-if="data.update.pending" class="text-muted-foreground">
+                        Angefordert, startet gleich …
+                    </p>
+                    <p v-else-if="data.update.status.state">
+                        <span
+                            :class="{
+                                'text-green-600':
+                                    data.update.status.state === 'success',
+                                'text-red-600':
+                                    data.update.status.state === 'failed',
+                            }"
+                            >{{ stateLabel[data.update.status.state] }}</span
+                        >
+                        <span class="text-muted-foreground">
+                            · gestartet {{ fmt(data.update.status.started_at) }}
+                            <template v-if="data.update.status.finished_at">
+                                · fertig
+                                {{ fmt(data.update.status.finished_at) }}
+                            </template>
+                        </span>
+                    </p>
+                    <p v-else class="text-muted-foreground">Noch keins.</p>
+                    <p
+                        v-if="data.update.status.message"
+                        class="text-muted-foreground"
+                    >
+                        {{ data.update.status.message }}
+                    </p>
+                </div>
+                <Form
+                    v-bind="SystemController.update.form()"
+                    v-slot="{ processing }"
+                >
+                    <Button
+                        type="submit"
+                        :disabled="processing || busy"
+                        data-action="update"
+                    >
+                        <RefreshCw :class="busy ? 'animate-spin' : ''" />
+                        {{ busy ? 'Update läuft …' : 'Jetzt aktualisieren' }}
+                    </Button>
+                </Form>
+            </div>
+            <p class="text-xs text-muted-foreground">
+                Während des Updates ist Notes kurz im Wartungsmodus (meist unter
+                einer Minute). Deine Notizen bleiben erhalten.
+            </p>
+            <pre
+                v-if="data.update.log"
+                class="max-h-96 overflow-auto rounded-lg bg-slate-950 p-3 text-xs text-slate-100"
+                >{{ data.update.log }}</pre>
+        </section>
+    </div>
+</template>

@@ -1,0 +1,9 @@
+[Unit]
+Description=Notes scheduler run
+
+[Service]
+Type=oneshot
+User=notes
+Group=notes
+WorkingDirectory=/var/www/notes
+ExecStart=/usr/bin/php8.4 artisan schedule:run

@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\User;
+use App\System\ServerTasks;
+use Illuminate\Support\Facades\File;
+
+beforeEach(function () {
+    $this->dir = sys_get_temp_dir().'/notes-tasks-'.uniqid();
+    config(['notes.tasks_dir' => $this->dir]);
+    app()->forgetInstance(ServerTasks::class);
+});
+
+afterEach(function () {
+    File::deleteDirectory($this->dir);
+});
+
+it('is only reachable for admins', function () {
+    $this->actingAs(User::factory()->create())->get(route('admin.system'))->assertForbidden();
+    $this->actingAs(User::factory()->create())->post(route('admin.system.update'))->assertForbidden();
+});
+
+it('asks admins to confirm their password first', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)->get(route('admin.system'))->assertRedirect(route('password.confirm'));
+});
+
+it('shows version and update status', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    File::ensureDirectoryExists($this->dir.'/status');
+    File::put($this->dir.'/status/version.json', json_encode(['commit' => 'abc1234def', 'subject' => 'Test']));
+    File::put($this->dir.'/status/update.json', json_encode(['state' => 'success']));
+    File::put($this->dir.'/status/update.log', "line 1\nline 2");
+
+    $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => time()])
+        ->get(route('admin.system'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/System')
+            ->where('version.commit', 'abc1234def')
+            ->where('update.status.state', 'success')
+            ->where('update.log', "line 1\nline 2"));
+});
+
+it('writes an update request file and does not queue it twice', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)->post(route('admin.system.update'))->assertRedirect(route('admin.system'));
+    expect(File::exists($this->dir.'/requests/update.request'))->toBeTrue();
+
+    $request = json_decode(File::get($this->dir.'/requests/update.request'), true);
+    expect($request['task'])->toBe('update')->and($request['requested_by'])->toBe($admin->email);
+
+    expect(app(ServerTasks::class)->request('update', 'x'))->toBeFalse();
+});
+
+it('refuses tasks that are not allow-listed', function () {
+    app(ServerTasks::class)->request('rm -rf /', 'x');
+})->throws(InvalidArgumentException::class);
+
+it('grants admin rights from the console', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->artisan('notes:make-admin', ['email' => $user->email])->assertSuccessful();
+
+    expect($user->fresh()->is_admin)->toBeTrue()
+        ->and($user->fresh()->email_verified_at)->not->toBeNull();
+});

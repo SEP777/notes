@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Daily Postgres dump of the notes database plus uploaded files; keeps 14 days.
+set -euo pipefail
+DIR=/var/backups/notes
+mkdir -p "$DIR"
+chmod 700 "$DIR"
+runuser -u postgres -- pg_dump -Fc notes > "$DIR/notes-$(date +%F).dump"
+# Anhänge (Verzeichnis kann noch leer sein)
+tar -C /var/www/notes/storage/app -czf "$DIR/notes-files-$(date +%F).tar.gz" private
+find "$DIR" -name 'notes-*.dump' -mtime +14 -delete
+find "$DIR" -name 'notes-files-*.tar.gz' -mtime +14 -delete

@@ -1,0 +1,6 @@
+[Unit]
+Description=Notes database backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/notes-backup
