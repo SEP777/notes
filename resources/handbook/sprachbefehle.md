@@ -4,15 +4,20 @@ Mit dem **Mikrofon** oben rechts in der Kopfzeile bewegst du dich per Sprache du
 
 ## So geht's
 
-1. Oben rechts auf das **Mikrofon** tippen. Oben öffnet sich ein kleines Feld, die Seite darunter bleibt sichtbar.
+1. Oben rechts in der Kopfzeile das **Mikrofon** antippen.
 2. Beim ersten Mal fragt der Browser, ob Notes das Mikrofon benutzen darf – **Erlauben** wählen.
 3. Den Befehl sprechen. Sobald der Browser ihn verstanden hat, führt Notes ihn aus.
 
-Solange Notes zuhört, leuchtet am Mikrofon oben ein roter Punkt. Mit dem **×**, der **Esc**-Taste oder einem zweiten Tipp aufs Mikrofon schließt du das Feld.
+Damit die Seite frei bleibt, zeigt Notes nur das Nötigste:
 
-**Weiter zuhören:** Hakst du das unten im Feld an, hört Notes nach jedem Befehl gleich wieder zu. **„Stopp“** oder **„Fertig“** beendet das Zuhören. Die Einstellung merkt sich dein Browser.
+- **Das Mikrofon oben zeigt den Zustand:** rot mit pulsierendem Punkt = Notes hört zu. Noch einmal antippen beendet das Zuhören.
+- **Eine schmale Zeile** unter der Kopfzeile zeigt, was gerade erkannt wird, und danach kurz das Ergebnis („Zeige Ordner „Technik““). Dann verschwindet sie wieder.
+- **Das große Sprachfeld** klappt nur auf, wenn Notes etwas wissen muss – eine Rückfrage beim Löschen oder eine Auswahl bei mehreren Treffern. Danach klappt es von selbst wieder ein.
+- **Wieder aufklappen:** Mit dem **Pfeil** neben dem Mikrofon (oder dem Pfeil in der schmalen Zeile) öffnest du das Sprachfeld jederzeit: Dort siehst du die erledigten Schritte, kannst einen Befehl eintippen, mit **⌃** einklappen oder mit **×** ganz beenden.
 
-Statt zu sprechen, kannst du den Befehl auch ins Feld **eintippen** (oder mit dem Mikrofon deiner Handy-Tastatur diktieren) und mit **Enter** bestätigen.
+**Dauerhaft zuhören:** Halte das Mikrofon oben **lange gedrückt**. Dann hört Notes nach jedem Befehl gleich wieder zu – erkennbar am **roten Ring** und dem kleinen **∞** am Mikrofon. Nochmal lange drücken, **„Stopp“** sagen oder das Sprachfeld mit **×** beenden schaltet es aus. Im aufgeklappten Sprachfeld gibt es dafür auch einen Schalter. Die Einstellung merkt sich dein Browser.
+
+Statt zu sprechen, kannst du den Befehl auch im aufgeklappten Sprachfeld **eintippen** (oder mit dem Mikrofon deiner Handy-Tastatur diktieren) und mit **Enter** bestätigen.
 
 ## Mehrere Befehle in einem Satz
 
@@ -25,7 +30,7 @@ Hänge Befehle mit **„und“**, **„dann“** oder einer Pause (Komma) aneina
 3. Legt dort die Notizen Öl, Motor und Kosten an.
 4. Öffnet die Galaxie und fliegt zu „Motor“.
 
-Im Sprachfeld siehst du mit Häkchen, was schon erledigt ist. Ein „und“ innerhalb eines Namens oder Textes stört nicht: Ein neuer Schritt beginnt nur, wenn nach dem „und“ ein Befehl kommt („öffne“, „lösche“, „erstelle“ …).
+Die schmale Zeile zeigt jeden Schritt kurz an; im aufgeklappten Sprachfeld siehst du alle erledigten Schritte mit Häkchen. Ein „und“ innerhalb eines Namens oder Textes stört nicht: Ein neuer Schritt beginnt nur, wenn nach dem „und“ ein Befehl kommt („öffne“, „lösche“, „erstelle“ …).
 
 **„Ihn“, „sie“, „dahin“** meinen das Letzte, worum es ging: „Erstelle Ordner Reifen und öffne ihn“, „Erstelle Ordner Reifen und verschiebe Notiz Öl dahin“.
 
@@ -98,7 +103,7 @@ In jeder Notiz gibt es in der Werkzeugleiste ein **Mikrofon** („Diktieren“).
 ## Welcher Browser?
 
 - **Chrome** (Android, Rechner), **Edge** und **Safari** (iPhone, Mac) erkennen Sprache.
-- **Brave** und **Firefox** können das nicht. Notes sagt dir das und öffnet gleich das Eingabefeld: Tippe dort aufs **Mikrofon deiner Tastatur** (z. B. Gboard oder Samsung-Tastatur) und diktiere den Befehl – das geht in jedem Browser. Auch ganze Sätze mit mehreren Befehlen funktionieren so.
+- **Brave** und **Firefox** können das nicht. Notes sagt dir das und klappt gleich das Sprachfeld mit Eingabefeld auf: Tippe dort aufs **Mikrofon deiner Tastatur** (z. B. Gboard oder Samsung-Tastatur) und diktiere den Befehl – das geht in jedem Browser. Auch ganze Sätze mit mehreren Befehlen funktionieren so.
 
 ## Datenschutz
 

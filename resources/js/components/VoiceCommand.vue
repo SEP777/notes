@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { Check, Loader2, Mic, Send, X } from '@lucide/vue';
+import {
+    Check,
+    ChevronDown,
+    ChevronUp,
+    Loader2,
+    Mic,
+    Send,
+    X,
+} from '@lucide/vue';
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { sendJson } from '@/lib/http';
 import { runCommand, settle, viewContext } from '@/lib/remoteCommands';
@@ -57,7 +64,13 @@ function readStay(): boolean {
     }
 }
 
+/** A voice session is running (listening, or results to look at). */
 const open = ref(false);
+/** The big panel (input, questions, list of steps) – otherwise only a slim line. */
+const expanded = ref(false);
+/** Short result line under the header, fades by itself. */
+const flash = ref<{ ok: boolean; text: string } | null>(null);
+let flashTimer: number | undefined;
 const listening = ref(false);
 const busy = ref(false);
 const text = ref('');
@@ -91,20 +104,75 @@ function focusInput() {
     );
 }
 
-function toggle() {
-    if (open.value) {
-        close();
+function showFlash(line: { ok: boolean; text: string }, ms = 2600) {
+    window.clearTimeout(flashTimer);
+    flash.value = line;
+    flashTimer = window.setTimeout(() => (flash.value = null), ms);
+}
+
+/** Tap on the header microphone: start or stop listening. */
+function onMicClick() {
+    if (suppressClick) {
+        suppressClick = false;
 
         return;
     }
-    open.value = true;
-    reset();
-    text.value = '';
+    if (listening.value) {
+        stopListening();
+
+        return;
+    }
+    startSession();
+}
+
+function startSession() {
+    if (!open.value) {
+        open.value = true;
+        reset();
+        text.value = '';
+    }
     if (canListen.value) {
         listen();
     } else {
+        // Brave & co.: typing (or the keyboard microphone) is the only way.
+        expanded.value = true;
         message.value = { ok: false, text: noSpeechHint };
         focusInput();
+    }
+}
+
+// --- Long press on the microphone: „weiter zuhören“ on/off -------------------
+let pressTimer: number | undefined;
+let suppressClick = false;
+
+function onMicPointerDown(event: PointerEvent) {
+    if (event.button !== 0) {
+        return;
+    }
+    window.clearTimeout(pressTimer);
+    pressTimer = window.setTimeout(() => {
+        suppressClick = true;
+        toggleStay();
+    }, 550);
+}
+
+function onMicPointerUp() {
+    window.clearTimeout(pressTimer);
+}
+
+function toggleStay() {
+    stayOn.value = !stayOn.value;
+    navigator.vibrate?.(30);
+    showFlash({
+        ok: true,
+        text: stayOn.value
+            ? 'Dauerhaft zuhören an – „Stopp“ oder Antippen beendet'
+            : 'Dauerhaft zuhören aus',
+    });
+    if (stayOn.value) {
+        startSession();
+    } else {
+        stopListening();
     }
 }
 
@@ -118,8 +186,25 @@ function reset() {
 
 function close() {
     open.value = false;
+    expanded.value = false;
     stopListening();
     reset();
+}
+
+/** After a finished command: fold the panel away, show the result briefly. */
+function collapse() {
+    expanded.value = false;
+    if (message.value) {
+        showFlash(message.value);
+    }
+    if (!stayOn.value && !listening.value) {
+        // Nothing left to do; the arrow next to the microphone reopens the list.
+        window.setTimeout(() => {
+            if (!expanded.value && !listening.value && !busy.value) {
+                open.value = log.value.length > 0 || message.value !== null;
+            }
+        }, 0);
+    }
 }
 
 function listen() {
@@ -158,6 +243,7 @@ function listen() {
             event.error === 'service-not-allowed'
         ) {
             wantListening = false;
+            expanded.value = true;
             message.value = {
                 ok: false,
                 text: 'Kein Zugriff aufs Mikrofon. Erlaube es in den Browser-Einstellungen oder tippe den Befehl ein.',
@@ -166,6 +252,7 @@ function listen() {
             // No speech service behind the API (e.g. some Chromium browsers).
             wantListening = false;
             canListen.value = false;
+            expanded.value = true;
             message.value = { ok: false, text: noSpeechHint };
             focusInput();
         } else if (
@@ -175,10 +262,9 @@ function listen() {
             choices.value.length === 0
         ) {
             wantListening = false;
-            message.value = {
-                ok: false,
-                text: 'Ich habe nichts gehört. Tippe aufs Mikrofon und sprich noch einmal.',
-            };
+            failed(
+                'Nichts gehört – tippe aufs Mikrofon und sprich noch einmal.',
+            );
         }
     };
     current.onend = () => {
@@ -275,6 +361,9 @@ function done(line: string) {
 
 function failed(line: string) {
     message.value = { ok: false, text: line };
+    if (!expanded.value) {
+        showFlash(message.value, 4500);
+    }
 }
 
 /** Remember what the step was about, for „ihn“ / „sie“ / „dahin“. */
@@ -387,12 +476,14 @@ async function run(sentence: string): Promise<void> {
                     question: result.confirm,
                 };
                 message.value = null;
+                expanded.value = true;
                 listenForAnswer();
 
                 return;
             }
             if (choices.value.length > 0) {
                 queued = remaining;
+                expanded.value = true;
                 failed(result.message);
                 listenForAnswer();
 
@@ -410,21 +501,10 @@ async function run(sentence: string): Promise<void> {
                 return;
             }
         }
-        // All done.
+        // All done – fold away.
         text.value = '';
-        if (!stayOn.value && open.value) {
-            window.setTimeout(
-                () => {
-                    if (
-                        !busy.value &&
-                        !pending.value &&
-                        choices.value.length === 0
-                    ) {
-                        close();
-                    }
-                },
-                log.value.length > 1 ? 1800 : 600,
-            );
+        if (open.value) {
+            collapse();
         }
     } catch {
         failed('Das hat nicht geklappt. Bitte noch einmal versuchen.');
@@ -439,8 +519,8 @@ async function resume() {
     queued = null;
     if (rest) {
         await run(rest);
-    } else if (!stayOn.value) {
-        window.setTimeout(close, 900);
+    } else {
+        collapse();
     }
 }
 
@@ -490,6 +570,10 @@ async function submit(spoken?: string) {
     const said = (spoken ?? text.value).trim();
     if (said === '' || busy.value) {
         return;
+    }
+    if (spoken !== undefined) {
+        // Heard and handled – the line shows the result next, not the words.
+        text.value = '';
     }
     if (!stayOn.value && !pending.value && choices.value.length === 0) {
         stopListening();
@@ -548,77 +632,115 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Button
-        variant="ghost"
-        size="icon"
-        class="relative size-10 md:size-9"
-        :aria-label="open ? 'Sprachbefehl schließen' : 'Sprachbefehl'"
-        :aria-expanded="open"
-        title="Sprachbefehl"
-        @click="toggle"
-    >
-        <Mic class="size-5" />
-        <span
-            v-if="listening"
-            class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-red-500 motion-safe:animate-pulse"
-        />
-    </Button>
+    <!-- Header: microphone (tap = listen, long press = keep listening) and the
+         arrow that unfolds the voice panel again. -->
+    <div class="flex items-center">
+        <Button
+            v-if="open && !expanded && (log.length > 0 || message || pending)"
+            variant="ghost"
+            size="icon"
+            class="size-10 md:size-9"
+            aria-label="Sprachfeld aufklappen"
+            title="Sprachfeld aufklappen"
+            @click="expanded = true"
+        >
+            <ChevronDown class="size-5" />
+        </Button>
+        <Button
+            variant="ghost"
+            size="icon"
+            class="relative size-10 touch-manipulation select-none [-webkit-touch-callout:none] md:size-9"
+            :class="stayOn ? 'ring-2 ring-red-500/70 ring-inset' : ''"
+            :aria-label="
+                listening
+                    ? 'Zuhören beenden'
+                    : 'Sprachbefehl (lange drücken: dauerhaft zuhören)'
+            "
+            :aria-pressed="listening"
+            :title="
+                listening
+                    ? 'Zuhören beenden'
+                    : 'Sprachbefehl – lange drücken: dauerhaft zuhören'
+            "
+            @pointerdown="onMicPointerDown"
+            @pointerup="onMicPointerUp"
+            @pointerleave="onMicPointerUp"
+            @pointercancel="onMicPointerUp"
+            @contextmenu.prevent
+            @click="onMicClick"
+        >
+            <Mic
+                class="size-5 transition-colors"
+                :class="listening ? 'text-red-500' : ''"
+            />
+            <span
+                v-if="listening"
+                class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-red-500 motion-safe:animate-pulse"
+            />
+            <span
+                v-if="stayOn"
+                class="absolute right-0.5 bottom-0.5 rounded bg-red-500 px-0.5 text-[9px] leading-tight font-bold text-white"
+                aria-hidden="true"
+                >∞</span
+            >
+        </Button>
+    </div>
 
     <Teleport to="body">
+        <!-- Slim line: what is being heard, or the result of the last command -->
         <div
-            v-if="open"
+            v-if="!expanded && ((listening && text) || busy || flash)"
+            class="fixed inset-x-3 top-[calc(3.75rem+env(safe-area-inset-top))] z-50 mx-auto flex max-w-md items-center gap-2 rounded-full border bg-popover/95 py-1.5 pr-1.5 pl-4 text-sm text-popover-foreground shadow-lg backdrop-blur md:top-[4.5rem]"
+            role="status"
+            aria-live="polite"
+            data-slot="voice-line"
+        >
+            <Loader2
+                v-if="busy"
+                class="size-4 shrink-0 animate-spin text-muted-foreground"
+            />
+            <Check
+                v-else-if="flash?.ok && !(listening && text)"
+                class="size-4 shrink-0 text-amber-600"
+            />
+            <span
+                class="min-w-0 flex-1 truncate"
+                :class="
+                    !(listening && text) && flash && !flash.ok
+                        ? 'text-destructive'
+                        : ''
+                "
+            >
+                <template v-if="listening && text">„{{ text }}“</template>
+                <template v-else-if="flash">{{ flash.text }}</template>
+                <template v-else>…</template>
+            </span>
+            <button
+                type="button"
+                class="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+                aria-label="Sprachfeld aufklappen"
+                @click="expanded = true"
+            >
+                <ChevronDown class="size-4" />
+            </button>
+        </div>
+
+        <!-- Full panel: typing, questions, choices, steps -->
+        <div
+            v-if="open && expanded"
             role="dialog"
             aria-label="Sprachbefehl"
             data-slot="voice-panel"
-            class="fixed inset-x-3 top-[calc(3.75rem+env(safe-area-inset-top))] z-50 mx-auto max-w-md rounded-2xl border bg-popover p-3 text-popover-foreground shadow-xl md:top-[4.5rem]"
+            class="fixed inset-x-3 top-[calc(3.75rem+env(safe-area-inset-top))] z-50 mx-auto max-h-[70dvh] max-w-md overflow-y-auto rounded-2xl border bg-popover p-2.5 text-popover-foreground shadow-xl md:top-[4.5rem]"
         >
-            <div class="flex items-center gap-3">
-                <button
-                    v-if="canListen"
-                    type="button"
-                    class="relative flex size-12 shrink-0 items-center justify-center rounded-full text-white transition focus-visible:ring-4 focus-visible:ring-amber-300 focus-visible:outline-none"
-                    :class="
-                        listening
-                            ? 'bg-red-500 ring-4 ring-red-500/30 motion-safe:animate-pulse'
-                            : 'bg-amber-500 hover:bg-amber-600'
-                    "
-                    :aria-label="listening ? 'Zuhören beenden' : 'Zuhören'"
-                    @click="listening ? stopListening() : listen()"
-                >
-                    <Mic class="relative size-6" />
-                </button>
-                <p
-                    class="min-w-0 flex-1 text-sm"
-                    :class="text ? '' : 'text-muted-foreground'"
-                    aria-live="polite"
-                >
-                    <template v-if="busy">…</template>
-                    <template v-else-if="listening && text"
-                        >„{{ text }}“</template
-                    >
-                    <template v-else-if="listening">Ich höre zu …</template>
-                    <template v-else-if="canListen"
-                        >Mikrofon antippen und sprechen</template
-                    >
-                    <template v-else>Befehl eintippen oder diktieren</template>
-                </p>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    class="size-10 shrink-0"
-                    aria-label="Schließen"
-                    @click="close"
-                >
-                    <X />
-                </Button>
-            </div>
-
-            <form class="mt-3 flex gap-2" @submit.prevent="submit()">
+            <form class="flex items-center gap-1.5" @submit.prevent="submit()">
                 <Input
                     ref="input"
                     v-model="text"
-                    class="h-11 text-base"
-                    placeholder="z. B. Zeig mir Ordner Technik"
+                    class="h-11 min-w-0 flex-1 text-base"
+                    :placeholder="
+                        listening ? 'Ich höre zu …' : 'Befehl sagen oder tippen'
+                    "
                     aria-label="Befehl"
                     autocomplete="off"
                     enterkeyhint="go"
@@ -634,11 +756,33 @@ onBeforeUnmount(() => {
                     <Loader2 v-if="busy" class="animate-spin" />
                     <Send v-else />
                 </Button>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    class="size-11 shrink-0"
+                    aria-label="Einklappen"
+                    title="Einklappen"
+                    @click="expanded = false"
+                >
+                    <ChevronUp />
+                </Button>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    class="size-11 shrink-0"
+                    aria-label="Beenden"
+                    title="Beenden"
+                    @click="close"
+                >
+                    <X />
+                </Button>
             </form>
 
             <ol
                 v-if="log.length > 1"
-                class="mt-2 grid gap-0.5 text-xs text-muted-foreground"
+                class="mt-2 grid gap-0.5 px-1 text-xs text-muted-foreground"
                 aria-label="Erledigt"
             >
                 <li
@@ -652,7 +796,7 @@ onBeforeUnmount(() => {
             </ol>
 
             <p
-                v-if="message"
+                v-if="message && !pending"
                 class="mt-2 rounded-lg px-3 py-2 text-sm"
                 :class="
                     message.ok
@@ -718,16 +862,25 @@ onBeforeUnmount(() => {
                 </li>
             </ol>
 
-            <label
+            <button
                 v-if="canListen"
-                class="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted-foreground"
+                type="button"
+                class="mt-1.5 flex min-h-9 w-full items-center gap-2 rounded-lg px-1 text-left text-xs text-muted-foreground hover:text-foreground"
+                :aria-pressed="stayOn"
+                @click="toggleStay"
             >
-                <Checkbox
-                    :model-value="stayOn"
-                    @update:model-value="(value) => (stayOn = value === true)"
-                />
-                Weiter zuhören (mehrere Befehle, „Stopp“ beendet)
-            </label>
+                <span
+                    class="flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors"
+                    :class="stayOn ? 'bg-red-500' : 'bg-muted-foreground/30'"
+                    aria-hidden="true"
+                >
+                    <span
+                        class="size-3 rounded-full bg-white transition-transform"
+                        :class="stayOn ? 'translate-x-3' : ''"
+                    />
+                </span>
+                Dauerhaft zuhören (auch: Mikrofon oben lange drücken)
+            </button>
         </div>
     </Teleport>
 </template>
