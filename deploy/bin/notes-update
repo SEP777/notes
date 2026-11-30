@@ -88,6 +88,9 @@ echo "== Caches"
 as_app 'php8.4 artisan optimize:clear && php8.4 artisan optimize'
 
 echo "== Dienste neu starten"
+# PHP-FPM keeps compiled code in OPcache; without a reload the old PHP code
+# can keep running next to the new frontend. Reload is graceful (no aborts).
+systemctl reload php8.4-fpm
 as_app 'php8.4 artisan queue:restart' || true
 systemctl restart notes-queue.service
 

@@ -69,6 +69,20 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST https://notes.sep-7.de/mcp
 
 Die erste Zeile zeigt JSON mit `authorization_endpoint`, die zweite `401` (ohne Anmeldung richtig so).
 
+## PHP nach dem Update neu laden (einmalig nachziehen)
+
+Seit Step 15 lädt `notes-update` am Ende PHP-FPM neu (`systemctl reload php8.4-fpm`), damit der PHP-Zwischenspeicher (OPcache) keinen alten Code weiterlaufen lässt. Das Update-Programm in `/usr/local/bin` wird absichtlich nicht automatisch aus dem Repository erneuert – einmalig von Hand:
+
+```bash
+sudo install -m 755 -o root -g root /var/www/notes/deploy/bin/notes-update /usr/local/bin/notes-update
+```
+
+```bash
+sudo systemctl reload php8.4-fpm
+```
+
+(`install-server.sh` erneut auszuführen erledigt das ebenfalls.)
+
 ## Mikrofon für Sprachbefehle
 
 Die Sprachbefehle brauchen das Mikrofon im Browser. Der vHost erlaubt es mit `Permissions-Policy: … microphone=(self) …`. Installationen vor Step 11 hatten `microphone=()` (gesperrt); das Update ändert den vHost bewusst nicht. Einmalig auf dem Server:
@@ -93,7 +107,7 @@ sudo apache2ctl configtest && sudo systemctl reload apache2
 sudo notes-update
 ```
 
-Ablauf: Wartungsmodus → `git reset --hard origin/main` → `composer install` → `npm ci && npm run build` → Migrationen → Caches → Queue neu starten → Wartungsmodus aus. Das Log steht danach in der Admin-Seite und in `/var/lib/notes/status/update.log`.
+Ablauf: Wartungsmodus → `git reset --hard origin/main` → `composer install` → `npm ci && npm run build` → Migrationen → Caches → PHP-FPM neu laden, Queue neu starten → Wartungsmodus aus. Das Log steht danach in der Admin-Seite und in `/var/lib/notes/status/update.log`.
 
 Schlägt ein Schritt fehl, wird der Wartungsmodus trotzdem beendet und der Status auf „fehlgeschlagen“ gesetzt. Dann den Fehler in `main` beheben und das Update erneut auslösen.
 

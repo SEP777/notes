@@ -8,6 +8,8 @@ Unter **System** (Seitenleiste) siehst du die installierte Version. Mit **Jetzt 
 
 Während das Update läuft, aktualisiert sich die Seite von selbst. Danach stehen Status und Protokoll darunter. Schlägt ein Schritt fehl, wird der Wartungsmodus trotzdem beendet und der Status zeigt „fehlgeschlagen“.
 
+Am Ende lädt das Update PHP neu, damit sofort der neue Code läuft. Wirkt eine neue Funktion nach dem Update trotzdem wie die alte, prüfe unter **System**, ob die angezeigte Version die neueste ist, und lade PHP auf dem Server einmal von Hand neu: `sudo systemctl reload php8.4-fpm`.
+
 Die Seite fragt beim Öffnen dein Passwort erneut ab.
 
 ## Admin-Rechte und Registrierung
