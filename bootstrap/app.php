@@ -7,6 +7,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Note text is stored exactly as typed (leading blank lines, trailing spaces).
         $middleware->trimStrings(except: ['body']);
 
+        // During an update the maintenance page and the System page keep showing progress.
+        $middleware->preventRequestsDuringMaintenance(except: ['update-status', 'admin/system/status']);
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
@@ -30,4 +35,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Inertia would show the maintenance page in a modal; a full page load
+        // shows it properly. Only for GET: other requests keep the page (and
+        // unsaved input) as it is.
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+            if ($response->getStatusCode() === 503 && $request->isMethod('GET') && $request->header('X-Inertia')) {
+                return Inertia::location($request->fullUrl());
+            }
+
+            return $response;
+        });
     })->create();

@@ -47,6 +47,7 @@ class SystemController extends Controller
                 'pending' => $this->tasks->isPending('update'),
                 'status' => $this->tasks->status('update'),
                 'log' => $this->tasks->log('update'),
+                'progress' => $this->tasks->progress(),
             ],
             'environment' => app()->environment(),
             'php' => PHP_VERSION,

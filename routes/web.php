@@ -4,6 +4,7 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\GalaxyController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\RemoteController;
+use App\System\ServerTasks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -12,6 +13,13 @@ Route::get('/', fn (Request $request) => $request->user()
     ? to_route('notes.index')
     : Inertia::render('Welcome', ['canRegister' => CreateNewUser::registrationOpen()])
 )->name('home');
+
+// Read by the maintenance page while an update runs (allowed in maintenance
+// mode, see bootstrap/app.php). Public: only step names, nothing personal.
+Route::get('update-status', fn (ServerTasks $tasks) => response()->json([
+    'down' => app()->isDownForMaintenance(),
+    ...$tasks->progress(),
+]))->middleware('throttle:60,1')->name('update.status');
 
 // Fortify sends users to /dashboard after login; the notes list is the home screen.
 Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('notes.index'))->name('dashboard');

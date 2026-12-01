@@ -33,6 +33,7 @@ Intuitive Notiz-App, mobil optimiert. Läuft neben FinSight, Hexaria und BuildLo
 - UI-Texte nur auf Deutsch, auch in Fehlermeldungen (`lang/de/*.php`, `lang/de.json`) und E-Mails.
 - Ordnerfarben: `folders.color` ist `#rrggbb` oder `null` (Standard Bernstein); Palette in `lib/folderColors.ts`, Darstellung über `FolderIcon`.
 - Server-Aufgaben aus dem Admin-Bereich nur über `App\System\ServerTasks` (Auftragsdatei, feste Allowlist) – die Web-App führt nie selbst Shell-Befehle aus.
+- Wartungsmodus beim Update: `resources/views/errors/503.blade.php` ist eigenständig (kein Vite, das Frontend wird gerade gebaut) und fragt `/update-status` ab; der Fortschritt zählt die `== …`-Zeilen aus `deploy/bin/notes-update` (`ServerTasks::progress()`, `UPDATE_STEPS` mitpflegen, wenn sich die Schritte ändern). `update-status` und `admin/system/status` sind vom Wartungsmodus ausgenommen; Inertia-GETs im Wartungsmodus laden die ganze Seite neu.
 - UI auf Deutsch, Datum im Format de-DE. Mobil zuerst: große Tippflächen (min. 44 px), Eingaben mit 16 px Schrift (kein Zoom auf iOS), Listen statt Tabellen, tastaturbedienbar, ausreichende Kontraste, Hell- und Dunkelmodus.
 - Keine Passwörter oder Notizinhalte in Logs. Geheimnisse nur in `.env` (nie committen).
 

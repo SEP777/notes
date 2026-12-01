@@ -13,6 +13,9 @@ class ServerTasks
 {
     public const ALLOWED = ['update'];
 
+    /** Number of "== …" lines a complete run of deploy/bin/notes-update logs. */
+    public const UPDATE_STEPS = 11;
+
     public function __construct(private readonly string $dir) {}
 
     public function request(string $task, string $requestedBy): bool
@@ -50,6 +53,27 @@ class ServerTasks
     public function version(): array
     {
         return $this->readJson($this->dir.'/status/version.json');
+    }
+
+    /**
+     * Progress of a running update, read from the "== …" step lines that
+     * deploy/bin/notes-update writes to its log. Only step names, no details.
+     *
+     * @return array{running: bool, step: int, total: int, label: string}
+     */
+    public function progress(): array
+    {
+        $running = ($this->status('update')['state'] ?? null) === 'running';
+        preg_match_all('/^== (.+)$/m', $this->log('update', 500), $m);
+        $steps = $running ? $m[1] : [];
+        $label = (string) preg_replace('/ \d{4}-\d{2}-\d{2}T\S+$/', '', (string) end($steps));
+
+        return [
+            'running' => $running,
+            'step' => count($steps),
+            'total' => self::UPDATE_STEPS,
+            'label' => $label,
+        ];
     }
 
     public function log(string $task, int $lines = 150): string

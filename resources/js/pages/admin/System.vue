@@ -24,7 +24,17 @@ interface Payload {
         subject?: string;
         branch?: string;
     };
-    update: { pending: boolean; status: UpdateStatus; log: string };
+    update: {
+        pending: boolean;
+        status: UpdateStatus;
+        log: string;
+        progress: {
+            running: boolean;
+            step: number;
+            total: number;
+            label: string;
+        };
+    };
     environment: string;
     php: string;
     laravel: string;
@@ -47,6 +57,12 @@ const busy = computed(
         data.value.update.pending ||
         data.value.update.status.state === 'running',
 );
+
+const percent = computed(() => {
+    const { step, total } = data.value.update.progress;
+
+    return Math.min(100, Math.round((step / total) * 100));
+});
 
 let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -161,6 +177,28 @@ const fmt = (iso?: string) =>
                         {{ busy ? 'Update läuft …' : 'Jetzt aktualisieren' }}
                     </Button>
                 </Form>
+            </div>
+            <div v-if="data.update.progress.running" class="grid gap-1.5">
+                <div
+                    class="h-2.5 overflow-hidden rounded-full bg-muted"
+                    role="progressbar"
+                    aria-label="Fortschritt des Updates"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    :aria-valuenow="percent"
+                >
+                    <div
+                        class="h-full rounded-full bg-amber-500 transition-[width] duration-500 motion-reduce:transition-none"
+                        :style="{ width: `${percent}%` }"
+                    />
+                </div>
+                <p class="text-sm text-muted-foreground" aria-live="polite">
+                    Schritt {{ data.update.progress.step }} von
+                    {{ data.update.progress.total
+                    }}<template v-if="data.update.progress.label"
+                        >: {{ data.update.progress.label }}</template
+                    >
+                </p>
             </div>
             <p class="text-xs text-muted-foreground">
                 Während des Updates ist Notes kurz im Wartungsmodus (meist unter

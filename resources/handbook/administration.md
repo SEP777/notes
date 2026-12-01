@@ -6,7 +6,7 @@ Dieses Kapitel sehen nur Admins.
 
 Unter **System** (Seitenleiste) siehst du die installierte Version. Mit **Jetzt aktualisieren** holt der Server den aktuellen Stand von `main` aus GitHub, baut das Frontend neu und migriert die Datenbank. Notes ist dabei kurz im Wartungsmodus, meist unter einer Minute. Notizen bleiben erhalten.
 
-Während das Update läuft, aktualisiert sich die Seite von selbst. Danach stehen Status und Protokoll darunter. Schlägt ein Schritt fehl, wird der Wartungsmodus trotzdem beendet und der Status zeigt „fehlgeschlagen“.
+Während das Update läuft, aktualisiert sich die Seite von selbst und zeigt einen **Fortschrittsbalken** mit dem aktuellen Schritt (z. B. „Schritt 6 von 11: Frontend bauen“). Wer Notes in dieser Zeit öffnet oder darin weiterklickt – auch auf anderen Geräten –, sieht statt einer Fehlermeldung die Seite **„Notes wird gerade aktualisiert“** mit demselben Balken; sie lädt nach dem Update von selbst neu. Danach stehen Status und Protokoll darunter. Schlägt ein Schritt fehl, wird der Wartungsmodus trotzdem beendet und der Status zeigt „fehlgeschlagen“.
 
 Am Ende lädt das Update PHP neu, damit sofort der neue Code läuft. Wirkt eine neue Funktion nach dem Update trotzdem wie die alte, prüfe unter **System**, ob die angezeigte Version die neueste ist, und lade PHP auf dem Server einmal von Hand neu: `sudo systemctl reload php8.4-fpm`.
 
