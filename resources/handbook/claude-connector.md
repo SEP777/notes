@@ -6,7 +6,7 @@ Mit dem **Claude-Connector** kann Claude deine Notizen lesen und beim Antworten 
 
 - **Lesen (immer):** Ordner, Notizen (mit Titel, Text und Formatierung) und Pinwände samt ihren Verbindungen durchsuchen und lesen.
 - **In der App zeigen (immer):** In deinem offenen Notes-Fenster eine Notiz, einen Ordner, eine Pinwand, die Galaxie oder eine Suche öffnen (siehe unten). Dabei ändert sich nichts an deinen Daten.
-- **Ändern (nur wenn du es einschaltest):** Notizen anlegen, Text ersetzen oder unten ergänzen, Titel setzen, anheften, in einen anderen Ordner verschieben; Ordner anlegen, umbenennen, verschieben und einfärben.
+- **Ändern (nur wenn du es einschaltest):** Notizen anlegen, Text ersetzen oder unten ergänzen, Titel setzen, anheften, in einen anderen Ordner verschieben; Ordner anlegen, umbenennen, verschieben und einfärben; **Notizen mit einem Faden verbinden**.
 - **Löschen (nur wenn du es zusätzlich einschaltest):** Notizen endgültig löschen und Ordner löschen. Beim Ordnerlöschen gehen keine Notizen verloren, der Inhalt wandert wie sonst auch eine Ebene nach oben.
 - **Nur dein Konto:** Claude sieht ausschließlich die Notizen des Kontos, mit dem du den Zugriff erlaubt hast. Kein Zugriff auf Passwort oder Einstellungen.
 
@@ -24,6 +24,16 @@ Beides ist am Anfang aus. Solange es aus ist, bekommt Claude eine Fehlermeldung 
 Formatierung schreibt Claude so wie beim Lesen: `**fett**`, `*kursiv*`, `~~durchgestrichen~~` und `<u>unterstrichen</u>`. Jede Zeile wird eine Zeile in der Notiz, eine Leerzeile trennt Absätze.
 
 Hast du die Notiz gerade offen, während Claude sie ändert, lädt Notes sie neu. Tippst du in dem Moment selbst, gewinnt deine Eingabe; Notes weist dich darauf hin. Löscht Claude die offene Notiz, springst du zurück in ihren Ordner.
+
+### Notizen verbinden lassen
+
+Sag Claude z. B. „Verbinde meine Notiz Ölwechsel mit Werkstatt“. Claude legt den Faden so an:
+
+- Sagst du ausdrücklich **„in der Galaxie“** oder **„auf der Galaxie-Pinwand“**, kommt er immer auf die **Galaxie-Pinwand** (violett).
+- Nennst du eine **bestimmte Pinwand** („auf der Pinwand Ermittlung“), kommt er dorthin – sofern beide Notizen auf ihr liegen, sonst sagt Claude Bescheid.
+- Sonst wählt Notes selbst: die **nächstliegende Pinwand in einem Ordner**, auf der beide Notizen liegen (bei mehreren die im tiefsten Ordner, rot). Gibt es keine, kommt der Faden auf die **Galaxie-Pinwand**. Eigene Pinwände ganz oben zählen dabei nur, wenn du sie nennst – sie zeigen ja alle Notizen.
+
+Claude schreibt dir dazu, wo der Faden gelandet ist. Fäden löst du wie gewohnt auf der Pinwand.
 
 ## In der offenen App zeigen
 
@@ -48,21 +58,22 @@ Danach steht Notes in Claude als Connector bereit, im Browser, in der App und in
 
 ## Die Werkzeuge im Überblick
 
-| Werkzeug          | Wozu                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------ |
-| Notizen suchen    | Titel und Text aller Notizen nach Stichworten durchsuchen, auch nur in einem Ordner                    |
-| Notiz lesen       | eine Notiz vollständig mit Ordner und Datum                                                            |
-| Ordner anzeigen   | den Ordnerbaum mit der Zahl der Notizen                                                                |
-| Notizen auflisten | die Notizen eines Ordners, auf Wunsch mit Unterordnern                                                 |
-| Pinwände anzeigen | alle Pinwände                                                                                          |
-| Pinwand lesen     | welche Notizen auf einer Pinwand liegen und wie sie verbunden sind; Claude erkennt die Galaxie-Pinwand |
-| In der App zeigen | im offenen Notes-Fenster öffnen, zeigen, suchen, zurück, Galaxie zoomen/drehen                         |
-| Notiz anlegen     | neue Notiz, auf Wunsch mit Titel, in einem Ordner, angeheftet (nur mit „ändern“)                       |
-| Notiz ändern      | Text ersetzen oder ergänzen, Titel, Ordner, anheften (nur mit „ändern“)                                |
-| Ordner anlegen    | neuer Ordner oder Unterordner mit Farbe (nur mit „ändern“)                                             |
-| Ordner ändern     | umbenennen, verschieben, Farbe (nur mit „ändern“)                                                      |
-| Notiz löschen     | endgültig löschen (nur mit „löschen“)                                                                  |
-| Ordner löschen    | Ordner weg, Inhalt eine Ebene nach oben (nur mit „löschen“)                                            |
+| Werkzeug          | Wozu                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| Notizen suchen    | Titel und Text aller Notizen nach Stichworten durchsuchen, auch nur in einem Ordner                     |
+| Notiz lesen       | eine Notiz vollständig mit Ordner und Datum                                                             |
+| Ordner anzeigen   | den Ordnerbaum mit der Zahl der Notizen                                                                 |
+| Notizen auflisten | die Notizen eines Ordners, auf Wunsch mit Unterordnern                                                  |
+| Pinwände anzeigen | alle Pinwände                                                                                           |
+| Pinwand lesen     | welche Notizen auf einer Pinwand liegen und wie sie verbunden sind; Claude erkennt die Galaxie-Pinwand  |
+| In der App zeigen | im offenen Notes-Fenster öffnen, zeigen, suchen, zurück, Galaxie zoomen/drehen                          |
+| Notiz anlegen     | neue Notiz, auf Wunsch mit Titel, in einem Ordner, angeheftet (nur mit „ändern“)                        |
+| Notiz ändern      | Text ersetzen oder ergänzen, Titel, Ordner, anheften (nur mit „ändern“)                                 |
+| Ordner anlegen    | neuer Ordner oder Unterordner mit Farbe (nur mit „ändern“)                                              |
+| Ordner ändern     | umbenennen, verschieben, Farbe (nur mit „ändern“)                                                       |
+| Notizen verbinden | Faden zwischen zwei Notizen: Galaxie-Pinwand, eine genannte Pinwand oder automatisch (nur mit „ändern“) |
+| Notiz löschen     | endgültig löschen (nur mit „löschen“)                                                                   |
+| Ordner löschen    | Ordner weg, Inhalt eine Ebene nach oben (nur mit „löschen“)                                             |
 
 ## Verbindung trennen
 

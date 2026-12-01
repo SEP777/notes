@@ -17,7 +17,7 @@ Ganz oben in der Liste der Pinwände steht immer die **Galaxie-Pinwand** (Symbol
 
 Ihre Fäden sind **violett** – und genau diese Fäden sind die Verbindungen, die du in der **Galaxie** siehst. Fäden aller anderen Pinwände sind **rot** und erscheinen in der Galaxie ebenfalls, aber rot. So kannst du bewusst entscheiden: Was über alle Ordner hinweg zusammengehört, verbindest du auf der Galaxie-Pinwand; was nur für eine Ermittlung oder ein Projekt wichtig ist, auf einer eigenen Pinwand.
 
-Öffnen kannst du sie auch per Sprache („Öffne die Galaxie-Pinwand“). Claude erkennt sie über den Connector als Galaxie-Pinwand.
+Öffnen kannst du sie auch per Sprache („Öffne die Galaxie-Pinwand“). Claude erkennt sie über den Connector als Galaxie-Pinwand und kann Notizen für dich verbinden (siehe **Claude verbinden**).
 
 ## Welche Notizen erscheinen
 

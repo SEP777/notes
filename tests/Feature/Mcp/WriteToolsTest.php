@@ -7,8 +7,11 @@ use App\Mcp\Tools\CreateFolder;
 use App\Mcp\Tools\CreateNote;
 use App\Mcp\Tools\DeleteFolder;
 use App\Mcp\Tools\DeleteNote;
+use App\Mcp\Tools\LinkNotes;
 use App\Mcp\Tools\UpdateFolder;
 use App\Mcp\Tools\UpdateNote;
+use App\Models\Board;
+use App\Models\BoardLink;
 use App\Models\Folder;
 use App\Models\Note;
 use App\Models\RemoteCommand;
@@ -133,4 +136,61 @@ it('deletes notes and folders when allowed, folder content moves up', function (
         ->and($folder->fresh())->toBeNull()
         ->and($inside->fresh()->folder_id)->toBe($top->id)
         ->and(RemoteCommand::where('text', 'deleted')->count())->toBe(2);
+});
+
+it('links notes on the nearest folder board, otherwise on the galaxy board', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['claude_can_write' => true])->save();
+    $top = Folder::factory()->for($user)->create(['name' => 'Auto']);
+    $motor = Folder::factory()->in($top)->create(['name' => 'Motor']);
+    [$a, $b] = Note::factory()->in($motor)->count(2)->create()->all();
+    $elsewhere = Note::factory()->for($user)->create();
+    $outer = Board::factory()->in($top)->create(['name' => 'Auto-Wand']);
+    $inner = Board::factory()->in($motor)->create(['name' => 'Motor-Wand']);
+    $topBoard = Board::factory()->for($user)->create(['name' => 'Oben']);
+
+    NotesServer::actingAs($user)->tool(LinkNotes::class, ['from_id' => $a->id, 'to_id' => $b->id])
+        ->assertSee('Motor-Wand');
+    expect($inner->links()->count())->toBe(1)->and($outer->links()->count())->toBe(0)
+        ->and($topBoard->links()->count())->toBe(0);
+
+    // No folder board shows both: the galaxy board.
+    NotesServer::actingAs($user)->tool(LinkNotes::class, ['from_id' => $a->id, 'to_id' => $elsewhere->id])
+        ->assertSee('Galaxie-Pinwand');
+    expect($user->galaxyBoard()->links()->count())->toBe(1);
+});
+
+it('follows an explicit board choice and checks it', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['claude_can_write' => true])->save();
+    $folder = Folder::factory()->for($user)->create();
+    [$a, $b] = Note::factory()->in($folder)->count(2)->create()->all();
+    $outside = Note::factory()->for($user)->create();
+    $board = Board::factory()->in($folder)->create();
+
+    // „In der Galaxie verbinden“ wins over the folder board.
+    NotesServer::actingAs($user)->tool(LinkNotes::class, ['from_id' => $a->id, 'to_id' => $b->id, 'board' => 'galaxy']);
+    expect($user->galaxyBoard()->links()->count())->toBe(1)->and($board->links()->count())->toBe(0);
+
+    NotesServer::actingAs($user)->tool(LinkNotes::class, ['from_id' => $a->id, 'to_id' => $outside->id, 'board' => (string) $board->id])
+        ->assertHasErrors();
+    expect($board->links()->count())->toBe(0);
+});
+
+it('never links foreign notes or without permission', function () {
+    $user = User::factory()->create();
+    $mine = Note::factory()->for($user)->create();
+    $foreign = Note::factory()->create();
+    $mine2 = Note::factory()->for($user)->create();
+
+    NotesServer::actingAs($user)->tool(LinkNotes::class, ['from_id' => $mine->id, 'to_id' => $mine2->id])
+        ->assertHasErrors();
+
+    $user->forceFill(['claude_can_write' => true])->save();
+    NotesServer::actingAs($user)->tool(LinkNotes::class, ['from_id' => $mine->id, 'to_id' => $foreign->id])
+        ->assertHasErrors();
+    $foreignBoard = Board::factory()->for($foreign->user)->create();
+    NotesServer::actingAs($user)->tool(LinkNotes::class, ['from_id' => $mine->id, 'to_id' => $mine2->id, 'board' => (string) $foreignBoard->id])
+        ->assertHasErrors();
+    expect(BoardLink::count())->toBe(0);
 });
