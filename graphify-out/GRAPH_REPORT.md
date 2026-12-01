@@ -1,7 +1,7 @@
 # Graph Report - notes  (2026-12-01)
 
 ## Corpus Check
-- 443 files · ~112,645 words
+- 443 files · ~112,942 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 31 file(s) not represented in the graph (top: (none) 17, .service 4, .conf 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7a1fb3db`
+- Built from commit: `068db3c7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -180,14 +180,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Komfort` --references--> `NoteHtml`  [INFERRED]
   ROADMAP.md → app/Support/NoteHtml.php
-- `Regeln` --references--> `wedges()`  [INFERRED]
-  CLAUDE.md → resources/js/lib/galaxyLayout.ts
-- `Regeln` --references--> `ageGlow()`  [INFERRED]
-  CLAUDE.md → resources/js/lib/galaxyLayout.ts
 - `Regeln` --references--> `glowTexture()`  [INFERRED]
   CLAUDE.md → resources/js/lib/galaxyScene.ts
 - `Regeln` --references--> `SaveFolder`  [INFERRED]
   CLAUDE.md → app/Actions/Folders/SaveFolder.php
+- `Regeln` --references--> `ParseVoiceCommand`  [INFERRED]
+  CLAUDE.md → app/Actions/Remote/ParseVoiceCommand.php
+- `Regeln` --references--> `PerformVoiceAction`  [INFERRED]
+  CLAUDE.md → app/Actions/Remote/PerformVoiceAction.php
 
 ## Import Cycles
 - 2-file cycle: `resources/js/components/ui/badge/Badge.vue -> resources/js/components/ui/badge/index.ts -> resources/js/components/ui/badge/Badge.vue`
@@ -636,15 +636,15 @@ Nodes (3): {closure#4}(), {closure#1}(), {closure#2}()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Regeln` connect `Regeln` to `Folder`, `ParseVoiceCommand`, `Board`, `SystemTest.php`, `VoiceCommand.vue`, `NoteHtml`, `NotesKnowledge`, `noteEditor.ts`, `Note`, `User`, `Illuminate\Http\Request`, `TransferTest.php`, `web.php`, `WriteTool`, `GalaxyScene`, `ParagraphReorder.vue`, `galaxyScene.ts`, `PerformVoiceAction`, `Inertia\Response`, `galaxyLayout.ts`?**
-  _High betweenness centrality (0.419) - this node is a cross-community bridge._
+  _High betweenness centrality (0.410) - this node is a cross-community bridge._
 - **Should `Folder` be split into smaller, more focused modules?**
   _Cohesion score 0.112375533428165 - nodes in this community are weakly interconnected._
 - **Why does `vue` connect `vue` to `reka-ui`, `button/index.ts`, `Alert.vue`, `@vueuse/core`, `GalaxyView.vue`, `Edit.vue`, `EditorToolbar.vue`, `VoiceCommand.vue`, `useAppearance.ts`, `dialog/index.ts`, `boards/Show.vue`, `@inertiajs/vue3`, `FolderDialog.vue`, `SelectContent.vue`, `@lucide/vue`, `Sidebar.vue`, `notes/Index.vue`, `TwoFactorRecoveryCodes.vue`, `dependencies`, `useCurrentUrl.ts`, `QuickNote.vue`, `package.json`, `InputOTPSlot.vue`, `transfer/Index.vue`, `SheetContent.vue`, `types/index.ts`, `@inertiajs/vue3`, `SidebarProvider.vue`, `AppSidebar.vue`, `ParagraphReorder.vue`, `dragMove.ts`, `AvatarFallback.vue`, `CommandPalette.vue`, `TooltipContent.vue`, `UserInfo.vue`, `Connector.vue`, `FolderTree.vue`, `galaxyLayout.ts`, `@inertiajs/vue3`, `global.d.ts`?**
-  _High betweenness centrality (0.203) - this node is a cross-community bridge._
+  _High betweenness centrality (0.197) - this node is a cross-community bridge._
 - **Should `reka-ui` be split into smaller, more focused modules?**
   _Cohesion score 0.04716981132075472 - nodes in this community are weakly interconnected._
 - **Why does `onAppCommand()` connect `galaxyLayout.ts` to `GalaxyView.vue`, `Edit.vue`, `VoiceCommand.vue`, `Regeln`, `notes/Index.vue`?**
-  _High betweenness centrality (0.155) - this node is a cross-community bridge._
+  _High betweenness centrality (0.145) - this node is a cross-community bridge._
 - **Should `Illuminate\Foundation\Http\FormRequest` be split into smaller, more focused modules?**
   _Cohesion score 0.06825396825396825 - nodes in this community are weakly interconnected._
 - **Should `button/index.ts` be split into smaller, more focused modules?**

@@ -390,37 +390,75 @@ export class GalaxyScene {
         );
         const scale = Math.min(1, 20000 / Math.max(1, totalWanted));
         for (const folder of layout.folders) {
+            // Every system its own character (fixed by the folder id):
+            // number of arms (0 = elliptical cloud), winding, thickness,
+            // density and a related second colour next to the folder colour.
+            const feel = seeded(folder.id * 4421 + 9);
+            const arms = feel() < 0.15 ? 0 : 2 + Math.floor(feel() * 5);
+            const winding = 2 + feel() * 5;
+            const looseness = 0.5 + feel() * 1.1;
+            const flatness = 0.04 + feel() * 0.1;
+            const density = 0.6 + feel() * 1;
             const count = Math.round(
                 Math.min(
                     1600,
                     320 + folder.noteCount * 20 + folder.childCount * 100,
-                ) * scale,
+                ) *
+                    scale *
+                    density,
             );
             const disc =
                 folder.childCount > 0 ? folder.extent : folder.extent * 1.8;
             const rnd = seeded(folder.id * 977 + 5);
-            const tint = (
-                folderColor.get(folder.id) ?? new THREE.Color(1, 1, 1)
-            )
-                .clone()
-                .lerp(new THREE.Color(1, 1, 1), 0.65);
+            const base = folderColor.get(folder.id) ?? new THREE.Color(1, 1, 1);
+            const tint = base.clone().lerp(new THREE.Color(1, 1, 1), 0.6);
+            // Companion colour: the folder hue shifted a little (still clearly
+            // that folder), plus a warm white core like real galaxies.
+            const hsl = { h: 0, s: 0, l: 0 };
+            base.getHSL(hsl);
+            const companion = new THREE.Color()
+                .setHSL(
+                    (hsl.h +
+                        (feel() < 0.5 ? 1 : -1) * (0.06 + feel() * 0.08) +
+                        1) %
+                        1,
+                    Math.min(1, hsl.s * 0.9 + 0.1),
+                    0.68,
+                )
+                .lerp(new THREE.Color(1, 1, 1), 0.3);
+            const core = new THREE.Color(1, 0.93, 0.8);
+            const companionShare = 0.15 + feel() * 0.25;
             const pts: number[] = [],
                 cols: number[] = [],
                 sizes: number[] = [],
                 phases: number[] = [];
             for (let i = 0; i < count; i++) {
-                // Two loose arms, denser inside.
                 const rr = Math.pow(rnd(), 1.6) * disc;
-                const angle =
-                    (i % 2) * Math.PI + (rr / disc) * 4 + (rnd() - 0.5) * 1.1;
-                pts.push(
-                    Math.cos(angle) * rr,
-                    (rnd() - 0.5) * (2 + rr * 0.08),
-                    Math.sin(angle) * rr,
-                );
-                const light = 0.8 + rnd() * 0.2;
-                cols.push(tint.r * light, tint.g * light, tint.b * light);
-                sizes.push(1.4 + rnd() * 2.6);
+                const t = rr / disc;
+                let x: number, z: number;
+                if (arms === 0) {
+                    // Elliptical: a soft, stretched cloud without arms.
+                    const a = rnd() * Math.PI * 2;
+                    x = Math.cos(a) * rr;
+                    z = Math.sin(a) * rr * 0.6;
+                } else {
+                    const angle =
+                        ((i % arms) / arms) * Math.PI * 2 +
+                        t * winding +
+                        (rnd() - 0.5) * looseness;
+                    x = Math.cos(angle) * rr;
+                    z = Math.sin(angle) * rr;
+                }
+                pts.push(x, (rnd() - 0.5) * (2 + rr * flatness), z);
+                const c =
+                    t < 0.18 && rnd() < 0.7
+                        ? core
+                        : rnd() < companionShare
+                          ? companion
+                          : tint;
+                const light = 0.75 + rnd() * 0.25;
+                cols.push(c.r * light, c.g * light, c.b * light);
+                sizes.push(1.2 + rnd() * 2.8);
                 phases.push(rnd() * 10);
             }
             const { points } = this.pointsOf(
