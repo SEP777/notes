@@ -670,7 +670,7 @@ const iconButton =
 <template>
     <div
         ref="root"
-        class="overflow-hidden bg-[#05060b] text-white"
+        class="overflow-hidden bg-[#05060b] bg-[radial-gradient(ellipse_at_50%_35%,#1a1440_0%,#0b0b24_38%,#05060b_75%)] text-white"
         :class="
             fullscreen
                 ? 'fixed inset-0 z-50 h-dvh'

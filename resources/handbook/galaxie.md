@@ -10,6 +10,8 @@ Die **Galaxie** zeigt alle deine Ordner und Notizen auf einmal – als 3D-Sterne
 - **Die kleinen Punkte sind Notizen.** Sie schweben als Wolke um ihren Ordner. Angeheftete Notizen sind etwas größer. Notizen ohne Ordner kreisen direkt um die Sonne.
 - **Je frischer, desto heller:** Notizen, die du in letzter Zeit bearbeitet hast, leuchten hell und etwas größer. Je länger eine Notiz nicht geändert wurde, desto mehr verblasst sie – nach etwa einem halben Jahr ist sie ein schwacher, aber noch sichtbarer Punkt. So siehst du auf einen Blick, wo gerade Leben ist.
 - **Linien zwischen Notizen** sind die Fäden deiner Pinwände – so siehst du Zusammenhänge über Ordner hinweg. **Violett** sind die Fäden der **Galaxie-Pinwand** (siehe **Pinwände**), **rot** die Fäden aller anderen Pinwände. Liegt eine Verbindung auf beiden, ist sie violett. Auch jeder **[[Verweis]]** im Text einer Notiz (siehe **Notizen**) wird automatisch ein violetter Faden.
+- **Nebel:** Jeder Ordner liegt in einem weichen Nebel in seiner Ordnerfarbe – je mehr Inhalt, desto größer. Die Sonne in der Mitte glüht und atmet langsam.
+- **Lichtimpulse** wandern an den Fäden entlang (violett bzw. rot wie der Faden), und ab und zu zieht eine **Sternschnuppe** vorbei. Ist „Bewegung reduzieren“ eingestellt, bleibt beides aus.
 - Die Namen der Hauptordner stehen immer dabei; Namen tieferer Ordner erscheinen, wenn du näher heranfliegst.
 
 ## Bewegen und zoomen

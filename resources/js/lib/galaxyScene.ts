@@ -49,6 +49,27 @@ const STAR_FRAGMENT = /* glsl */ `
     }
 `;
 
+/** A soft round glow (drawn once), used for nebulae, the core and pulses. */
+let glowCache: THREE.CanvasTexture | null = null;
+function glowTexture(): THREE.CanvasTexture {
+    if (glowCache) {
+        return glowCache;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+    g.addColorStop(0.6, 'rgba(255,255,255,0.12)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    glowCache = new THREE.CanvasTexture(canvas);
+
+    return glowCache;
+}
+
 /** Strings of the galaxy board are violet, those of other boards red. */
 const GALAXY_STRING = new THREE.Color('#a78bfa');
 const BOARD_STRING = new THREE.Color('#f87171');
@@ -79,6 +100,22 @@ export class GalaxyScene {
     private activeLinks: THREE.LineSegments | null = null;
     private notePositions = new Map<number, Vec3>();
     private links: Array<[number, number, boolean?]> = [];
+    /** Soft coloured clouds around folders (hidden with the folder). */
+    private nebulae = new Map<number, THREE.Sprite[]>();
+    private corona: THREE.Sprite | null = null;
+    /** Light pulses travelling along the strings. */
+    private pulses: {
+        points: THREE.Points;
+        paths: Array<{ a: number; b: number; offset: number; speed: number }>;
+    } | null = null;
+    private shootingStar: {
+        line: THREE.Line;
+        from: THREE.Vector3;
+        dir: THREE.Vector3;
+        start: number;
+    } | null = null;
+    private nextShootingStar = 6;
+    private radius = 300;
     private hiddenNotes = new Set<number>();
     private hiddenFolders = new Set<number>();
     /** Height of a panel covering the bottom of the view (phone card). */
@@ -107,10 +144,11 @@ export class GalaxyScene {
         ).matches;
         this.renderer = new THREE.WebGLRenderer({
             antialias: true,
-            alpha: false,
+            alpha: true,
         });
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        this.renderer.setClearColor(0x05060b, 1);
+        // Transparent: the deep-space gradient behind comes from CSS.
+        this.renderer.setClearColor(0x000000, 0);
         container.appendChild(this.renderer.domElement);
         this.renderer.domElement.style.display = 'block';
         this.renderer.domElement.style.touchAction = 'none';
@@ -431,6 +469,89 @@ export class GalaxyScene {
         );
         this.scene.add(points);
         this.stars = { points, picks, highlight, sizes: size };
+        this.radius = r;
+
+        // --- Atmosphere: nebula per folder, glowing core ------------------------
+        const glow = glowTexture();
+        for (const folder of layout.folders) {
+            const c = folderColor.get(folder.id)!;
+            const size =
+                (34 + Math.sqrt(folder.noteCount + folder.childCount) * 14) /
+                Math.max(1, folder.depth * 0.7);
+            const rnd = seeded(folder.id * 7 + 3);
+            const sprites: THREE.Sprite[] = [];
+            // Two overlapping clouds, slightly apart: looks less like a disc.
+            for (let i = 0; i < 2; i++) {
+                const sprite = new THREE.Sprite(
+                    new THREE.SpriteMaterial({
+                        map: glow,
+                        color: c,
+                        transparent: true,
+                        opacity: i === 0 ? 0.2 : 0.12,
+                        depthWrite: false,
+                        blending: THREE.AdditiveBlending,
+                    }),
+                );
+                sprite.position.set(
+                    folder.position.x + (rnd() - 0.5) * size * 0.35,
+                    folder.position.y + (rnd() - 0.5) * size * 0.15,
+                    folder.position.z + (rnd() - 0.5) * size * 0.35,
+                );
+                sprite.scale.setScalar(size * (i === 0 ? 1 : 1.6));
+                this.scene.add(sprite);
+                sprites.push(sprite);
+            }
+            this.nebulae.set(folder.id, sprites);
+        }
+        const coreGlow = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+                map: glow,
+                color: new THREE.Color(1, 0.78, 0.45),
+                transparent: true,
+                opacity: 0.55,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+            }),
+        );
+        coreGlow.scale.setScalar(r * 0.32);
+        this.scene.add(coreGlow);
+        this.corona = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+                map: glow,
+                color: new THREE.Color(1, 0.55, 0.3),
+                transparent: true,
+                opacity: 0.18,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+            }),
+        );
+        this.corona.scale.setScalar(r * 0.7);
+        this.scene.add(this.corona);
+
+        // --- Light pulses along the strings (not with reduced motion) ---------
+        if (!this.reducedMotion) {
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute(
+                'position',
+                new THREE.Float32BufferAttribute([], 3),
+            );
+            this.pulses = {
+                points: new THREE.Points(
+                    geometry,
+                    new THREE.PointsMaterial({
+                        map: glow,
+                        size: 5,
+                        vertexColors: true,
+                        transparent: true,
+                        depthWrite: false,
+                        blending: THREE.AdditiveBlending,
+                    }),
+                ),
+                paths: [],
+            };
+            this.scene.add(this.pulses.points);
+            this.buildPulses();
+        }
 
         // --- Camera: tilted view on the whole galaxy, like a telescope ----------
         this.camera.position.set(0, r * 0.75, r * 1.2);
@@ -458,6 +579,9 @@ export class GalaxyScene {
         if (this.linkLines) {
             this.linkLines.visible = visible;
         }
+        if (this.pulses) {
+            this.pulses.points.visible = visible;
+        }
     }
 
     /**
@@ -482,6 +606,10 @@ export class GalaxyScene {
     hide(notes: Set<number>, folders: Set<number> = new Set()): void {
         this.hiddenNotes = notes;
         this.hiddenFolders = folders;
+        for (const [id, sprites] of this.nebulae) {
+            sprites.forEach((s) => (s.visible = !folders.has(id)));
+        }
+        this.buildPulses();
         if (this.stars) {
             const { picks, sizes, points } = this.stars;
             const size = points.geometry.getAttribute('size');
@@ -500,6 +628,142 @@ export class GalaxyScene {
         return (
             (pick?.type === 'note' && this.hiddenNotes.has(pick.id)) ||
             (pick?.type === 'folder' && this.hiddenFolders.has(pick.id))
+        );
+    }
+
+    /** One travelling pulse per visible string (at most 400). */
+    private buildPulses(): void {
+        if (!this.pulses) {
+            return;
+        }
+        const paths: Array<{
+            a: number;
+            b: number;
+            offset: number;
+            speed: number;
+        }> = [];
+        const colors: number[] = [];
+        for (const [a, b, galaxy] of this.links) {
+            if (
+                paths.length >= 400 ||
+                this.hiddenNotes.has(a) ||
+                this.hiddenNotes.has(b)
+            ) {
+                continue;
+            }
+            if (!this.notePositions.has(a) || !this.notePositions.has(b)) {
+                continue;
+            }
+            const rnd = seeded(a * 31 + b);
+            paths.push({ a, b, offset: rnd(), speed: 0.12 + rnd() * 0.12 });
+            const c = (galaxy ? GALAXY_STRING : BOARD_STRING)
+                .clone()
+                .lerp(new THREE.Color(1, 1, 1), 0.35);
+            colors.push(c.r, c.g, c.b);
+        }
+        const geometry = this.pulses.points.geometry;
+        geometry.setAttribute(
+            'position',
+            new THREE.Float32BufferAttribute(
+                new Array(paths.length * 3).fill(0),
+                3,
+            ),
+        );
+        geometry.setAttribute(
+            'color',
+            new THREE.Float32BufferAttribute(colors, 3),
+        );
+        this.pulses.paths = paths;
+    }
+
+    /** Pulses move, the core breathes, now and then a shooting star. */
+    private animate(time: number): void {
+        if (this.reducedMotion) {
+            return;
+        }
+        if (this.corona) {
+            this.corona.scale.setScalar(
+                this.radius * (0.7 + Math.sin(time * 0.8) * 0.05),
+            );
+        }
+        if (this.pulses && this.pulses.points.visible) {
+            const position =
+                this.pulses.points.geometry.getAttribute('position');
+            this.pulses.paths.forEach((path, i) => {
+                const pa = this.notePositions.get(path.a)!;
+                const pb = this.notePositions.get(path.b)!;
+                const t = (time * path.speed + path.offset) % 1;
+                position.setXYZ(
+                    i,
+                    pa.x + (pb.x - pa.x) * t,
+                    pa.y + (pb.y - pa.y) * t,
+                    pa.z + (pb.z - pa.z) * t,
+                );
+            });
+            position.needsUpdate = true;
+        }
+        this.updateShootingStar(time);
+    }
+
+    private updateShootingStar(time: number): void {
+        if (!this.shootingStar && time > this.nextShootingStar) {
+            const rnd = Math.random;
+            const angle = rnd() * Math.PI * 2;
+            const from = new THREE.Vector3(
+                Math.cos(angle) * this.radius * (1.6 + rnd()),
+                this.radius * (0.4 + rnd() * 0.8),
+                Math.sin(angle) * this.radius * (1.6 + rnd()),
+            );
+            const dir = new THREE.Vector3(
+                rnd() - 0.5,
+                -0.35 - rnd() * 0.3,
+                rnd() - 0.5,
+            ).normalize();
+            const geometry = new THREE.BufferGeometry().setFromPoints([
+                from.clone(),
+                from.clone(),
+            ]);
+            geometry.setAttribute(
+                'color',
+                new THREE.Float32BufferAttribute([1, 1, 1, 0, 0, 0], 3),
+            );
+            const line = new THREE.Line(
+                geometry,
+                new THREE.LineBasicMaterial({
+                    vertexColors: true,
+                    transparent: true,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                }),
+            );
+            this.scene.add(line);
+            this.shootingStar = { line, from, dir, start: time };
+        }
+        const star = this.shootingStar;
+        if (!star) {
+            return;
+        }
+        const t = (time - star.start) / 1.1;
+        if (t >= 1) {
+            this.scene.remove(star.line);
+            star.line.geometry.dispose();
+            (star.line.material as THREE.Material).dispose();
+            this.shootingStar = null;
+            this.nextShootingStar = time + 7 + Math.random() * 12;
+
+            return;
+        }
+        const travel = this.radius * 1.4;
+        const head = star.from.clone().addScaledVector(star.dir, travel * t);
+        const tail = star.from
+            .clone()
+            .addScaledVector(star.dir, travel * Math.max(0, t - 0.18));
+        const position = star.line.geometry.getAttribute('position');
+        position.setXYZ(0, head.x, head.y, head.z);
+        position.setXYZ(1, tail.x, tail.y, tail.z);
+        position.needsUpdate = true;
+        (star.line.material as THREE.LineBasicMaterial).opacity = Math.sin(
+            t * Math.PI,
         );
     }
 
@@ -727,6 +991,7 @@ export class GalaxyScene {
             }
         }
 
+        this.animate(time);
         this.controls.update();
         this.selection.lookAt(this.camera.position);
         this.renderer.render(this.scene, this.camera);
