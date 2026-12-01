@@ -8,6 +8,7 @@ use App\Http\Requests\Notes\NoteRequest;
 use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,9 @@ use Inertia\Response;
 
 class NoteController extends Controller
 {
+    /** Name of the folder quick notes land in. */
+    public const INBOX = 'Eingang';
+
     /**
      * Start page: top-level folders and notes without folder. With ?q= it
      * searches all of the user's notes instead.
@@ -55,13 +59,36 @@ class NoteController extends Controller
     {
         $data = $request->validate([
             'folder_id' => ['nullable', 'integer', Rule::exists('folders', 'id')->where('user_id', $request->user()->id)],
+            'inbox' => ['sometimes', 'boolean'],
         ]);
 
-        $note = new Note(['folder_id' => $data['folder_id'] ?? null]);
+        // Quick note: always into the top-level folder "Eingang" (created on demand).
+        $folderId = $request->boolean('inbox')
+            ? $this->inbox($request->user())->id
+            : ($data['folder_id'] ?? null);
+
+        $note = new Note(['folder_id' => $folderId]);
         $note->user_id = $request->user()->id;
         $note->save();
 
         return to_route('notes.show', $note);
+    }
+
+    private function inbox(User $user): Folder
+    {
+        $inbox = $user->folders()->whereNull('parent_id')
+            ->whereRaw('lower(name) = ?', [mb_strtolower(self::INBOX)])
+            ->orderBy('id')
+            ->first();
+        if ($inbox instanceof Folder) {
+            return $inbox;
+        }
+
+        $inbox = new Folder(['name' => self::INBOX]);
+        $inbox->user_id = $user->id;
+        $inbox->save();
+
+        return $inbox;
     }
 
     public function show(Request $request, Note $note): Response

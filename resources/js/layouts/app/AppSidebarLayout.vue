@@ -4,6 +4,7 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import QuickNote from '@/components/QuickNote.vue';
 import { Toaster } from '@/components/ui/sonner';
 import { startRemotePolling } from '@/lib/remoteCommands';
 import type { BreadcrumbItem } from '@/types';
@@ -28,6 +29,7 @@ onBeforeUnmount(() => stopPolling?.());
         <AppContent variant="sidebar" class="min-w-0 overflow-x-clip">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <slot />
+            <QuickNote />
         </AppContent>
         <Toaster position="top-center" :duration="2500" />
     </AppShell>

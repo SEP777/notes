@@ -189,3 +189,22 @@ it('finds notes by their own title', function () {
     $this->actingAs($note->user)->get(route('notes.index', ['q' => 'urlaub']))
         ->assertInertia(fn ($page) => $page->has('notes', 1));
 });
+
+it('puts quick notes into the top-level folder "Eingang", created once', function () {
+    $user = User::factory()->create();
+    // A subfolder with the same name is not the inbox.
+    Folder::factory()->in(Folder::factory()->for($user)->create())->create(['name' => 'Eingang']);
+
+    $this->actingAs($user)->post(route('notes.store'), ['inbox' => true]);
+    $this->actingAs($user)->post(route('notes.store'), ['inbox' => true]);
+
+    $inbox = $user->folders()->whereNull('parent_id')->where('name', 'Eingang')->sole();
+    expect($inbox->notes()->count())->toBe(2);
+
+    // A renamed-by-case existing inbox is reused, other accounts are not touched.
+    $other = User::factory()->create();
+    $theirs = Folder::factory()->for($other)->create(['name' => 'eingang']);
+    $this->actingAs($other)->post(route('notes.store'), ['inbox' => true]);
+    expect($theirs->notes()->count())->toBe(1)
+        ->and($user->folders()->whereNull('parent_id')->count())->toBe(2);
+});
