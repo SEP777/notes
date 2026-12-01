@@ -102,6 +102,18 @@ export class GalaxyScene {
     private links: Array<[number, number, boolean?]> = [];
     /** Soft coloured clouds around folders (hidden with the folder). */
     private nebulae = new Map<number, THREE.Sprite[]>();
+    /** Spiral-arm dust around the core (turns slowly). */
+    private galaxyDust: THREE.Points | null = null;
+    /** Dust disc per folder, circling it. */
+    private folderDust = new Map<
+        number,
+        {
+            group: THREE.Group;
+            material: THREE.ShaderMaterial;
+            extent: number;
+            speed: number;
+        }
+    >();
     private corona: THREE.Sprite | null = null;
     /** Light pulses travelling along the strings. */
     private pulses: {
@@ -283,46 +295,132 @@ export class GalaxyScene {
             bgS.push(random() * 3 + 1.5);
             bgP.push(random() * 10);
         }
-        // Spiral-arm dust: warm near the core, cool blue and violet outside.
+        this.scene.add(
+            this.pointsOf(bg, bgC, bgS, bgP, this.starMaterial()).points,
+        );
+
+        // --- Galaxy dust: spiral arms and bulge, slowly turning around the core.
+        // Grows with the galaxy (more notes, more dust).
         const warm = new THREE.Color(1, 0.78, 0.5);
         const cool = new THREE.Color(0.45, 0.6, 1);
         const violet = new THREE.Color(0.85, 0.5, 1);
-        for (let i = 0; i < 9000; i++) {
+        const dust: number[] = [],
+            dustC: number[] = [],
+            dustS: number[] = [],
+            dustP: number[] = [];
+        const armCount = Math.min(
+            22000,
+            9000 + layout.notes.length * 15 + Math.round(r * 12),
+        );
+        for (let i = 0; i < armCount; i++) {
             const arm = i % 3;
-            const rr = Math.pow(random(), 0.85) * (r + 80);
+            const rr = Math.pow(random(), 1.15) * (r + 80);
             const spread = (random() - 0.5) * (0.35 + 0.9 * random());
-            const angle = (arm / 3) * Math.PI * 2 + rr / 85 + spread;
-            bg.push(
+            const angle =
+                (arm / 3) * Math.PI * 2 + (rr / (r + 80)) * 3.4 + spread;
+            dust.push(
                 Math.cos(angle) * rr,
                 (random() - 0.5) * (6 + rr * 0.05) * (random() + 0.3),
                 Math.sin(angle) * rr,
             );
             const t = Math.min(1, rr / (r + 80));
+            // Mostly white-ish stars, tinted warm inside, cool/violet outside.
             const c = warm
                 .clone()
-                .lerp(random() < 0.25 ? violet : cool, Math.pow(t, 0.7));
-            const light = (0.35 + random() * 0.45) * (1 - t * 0.35);
-            bgC.push(c.r * light, c.g * light, c.b * light);
-            bgS.push(0.8 + random() * 1.8);
-            bgP.push(random() * 10);
+                .lerp(random() < 0.25 ? violet : cool, Math.pow(t, 0.7))
+                .lerp(new THREE.Color(1, 1, 1), 0.45);
+            const light = (0.55 + random() * 0.45) * (1 - t * 0.3);
+            dustC.push(c.r * light, c.g * light, c.b * light);
+            dustS.push(1.1 + random() * 2.4);
+            dustP.push(random() * 10);
         }
         // Soft halo of the bulge around the core.
-        for (let i = 0; i < 1400; i++) {
-            const rr = Math.pow(random(), 2.2) * r * 0.45;
+        for (let i = 0; i < 1600; i++) {
+            const rr = Math.pow(random(), 2.2) * r * 0.35;
             const a = random() * Math.PI * 2;
-            bg.push(
+            dust.push(
                 Math.cos(a) * rr,
-                (random() - 0.5) * 18 * (1 - rr / (r * 0.45)),
+                (random() - 0.5) * 18 * (1 - rr / (r * 0.35)),
                 Math.sin(a) * rr,
             );
-            const light = 0.35 + random() * 0.35;
-            bgC.push(light, light * 0.82, light * 0.6);
-            bgS.push(1 + random() * 2);
-            bgP.push(random() * 10);
+            const light = 0.4 + random() * 0.35;
+            dustC.push(light, light * 0.85, light * 0.65);
+            dustS.push(1 + random() * 2);
+            dustP.push(random() * 10);
         }
-        this.scene.add(
-            this.pointsOf(bg, bgC, bgS, bgP, this.starMaterial()).points,
+        this.galaxyDust = this.pointsOf(
+            dust,
+            dustC,
+            dustS,
+            dustP,
+            this.starMaterial(),
+        ).points;
+        this.scene.add(this.galaxyDust);
+
+        // --- Folder dust: every system has its own little disc of stars
+        // circling its folder – seen when you come closer.
+        const totalWanted = layout.folders.reduce(
+            (sum, f) =>
+                sum + Math.min(900, 160 + f.noteCount * 12 + f.childCount * 60),
+            0,
         );
+        const scale = Math.min(1, 12000 / Math.max(1, totalWanted));
+        for (const folder of layout.folders) {
+            const count = Math.round(
+                Math.min(
+                    900,
+                    160 + folder.noteCount * 12 + folder.childCount * 60,
+                ) * scale,
+            );
+            const disc =
+                folder.childCount > 0 ? folder.extent : folder.extent * 1.8;
+            const rnd = seeded(folder.id * 977 + 5);
+            const tint = (
+                folderColor.get(folder.id) ?? new THREE.Color(1, 1, 1)
+            )
+                .clone()
+                .lerp(new THREE.Color(1, 1, 1), 0.65);
+            const pts: number[] = [],
+                cols: number[] = [],
+                sizes: number[] = [],
+                phases: number[] = [];
+            for (let i = 0; i < count; i++) {
+                // Two loose arms, denser inside.
+                const rr = Math.pow(rnd(), 1.6) * disc;
+                const angle =
+                    (i % 2) * Math.PI + (rr / disc) * 4 + (rnd() - 0.5) * 1.1;
+                pts.push(
+                    Math.cos(angle) * rr,
+                    (rnd() - 0.5) * (2 + rr * 0.08),
+                    Math.sin(angle) * rr,
+                );
+                const light = 0.6 + rnd() * 0.4;
+                cols.push(tint.r * light, tint.g * light, tint.b * light);
+                sizes.push(1 + rnd() * 2);
+                phases.push(rnd() * 10);
+            }
+            const { points } = this.pointsOf(
+                pts,
+                cols,
+                sizes,
+                phases,
+                this.starMaterial(),
+            );
+            const group = new THREE.Group();
+            group.position.set(
+                folder.position.x,
+                folder.position.y,
+                folder.position.z,
+            );
+            group.add(points);
+            this.scene.add(group);
+            this.folderDust.set(folder.id, {
+                group,
+                material: points.material as THREE.ShaderMaterial,
+                extent: Math.max(8, folder.extent),
+                speed: 0.06 / Math.max(1, folder.depth * 0.8),
+            });
+        }
 
         // --- Orbits: every system has its own, around its folder ---------------
         for (const orbit of layout.orbits) {
@@ -617,6 +715,9 @@ export class GalaxyScene {
         for (const [id, sprites] of this.nebulae) {
             sprites.forEach((s) => (s.visible = !folders.has(id)));
         }
+        for (const [id, dust] of this.folderDust) {
+            dust.group.visible = !folders.has(id);
+        }
         this.buildPulses();
         if (this.stars) {
             const { picks, sizes, points } = this.stars;
@@ -686,8 +787,16 @@ export class GalaxyScene {
 
     /** Pulses move, the core breathes, now and then a shooting star. */
     private animate(time: number): void {
+        this.fadeDust();
         if (this.reducedMotion) {
             return;
+        }
+        // The galaxy turns slowly; every system turns around its folder.
+        if (this.galaxyDust) {
+            this.galaxyDust.rotation.y = -time * 0.012;
+        }
+        for (const dust of this.folderDust.values()) {
+            dust.group.rotation.y = -time * dust.speed;
         }
         if (this.corona) {
             this.corona.scale.setScalar(
@@ -711,6 +820,38 @@ export class GalaxyScene {
             position.needsUpdate = true;
         }
         this.updateShootingStar(time);
+    }
+
+    /**
+     * Seen from far, the spiral arms around the core; coming closer to a
+     * folder, its own dust disc; very close to a star, less dust.
+     */
+    private fadeDust(): void {
+        const near = this.camera.position.distanceTo(this.controls.target);
+        if (this.galaxyDust) {
+            const material = this.galaxyDust.material as THREE.ShaderMaterial;
+            material.uniforms.dim.value = THREE.MathUtils.clamp(
+                (near - 12) / 140,
+                0.12,
+                1,
+            );
+        }
+        const camera = this.camera.position;
+        for (const dust of this.folderDust.values()) {
+            const d = camera.distanceTo(dust.group.position);
+            const e = dust.extent;
+            // Fade in from far away, fade out when (almost) at the folder.
+            const comeCloser = 1 - THREE.MathUtils.smoothstep(d, e * 4, e * 12);
+            const notTooClose = THREE.MathUtils.smoothstep(
+                d,
+                e * 0.12,
+                e * 0.55,
+            );
+            // Very close to a single star (e.g. a note): thin the dust out.
+            const zoomedIn = THREE.MathUtils.clamp((near - 10) / 50, 0.2, 1);
+            dust.material.uniforms.dim.value =
+                comeCloser * notTooClose * zoomedIn;
+        }
     }
 
     private updateShootingStar(time: number): void {

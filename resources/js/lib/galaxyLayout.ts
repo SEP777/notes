@@ -28,6 +28,8 @@ export type Vec3 = { x: number; y: number; z: number };
 
 export type FolderNode = GalaxyFolder & {
     depth: number;
+    /** Radius of the folder's whole system (notes, subfolders, theirs …). */
+    extent: number;
     position: Vec3;
     noteCount: number;
     childCount: number;
@@ -172,6 +174,7 @@ export function buildLayout(
                 ...folder,
                 depth,
                 position,
+                extent: systemR.get(folder.id) ?? 10,
                 noteCount: notesIn.get(folder.id)?.length ?? 0,
                 childCount: children.get(folder.id)?.length ?? 0,
             });
