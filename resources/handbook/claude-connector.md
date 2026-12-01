@@ -32,7 +32,7 @@ Sag Claude zum Beispiel „Zeig mir in Notes den Ordner Technik“ oder „Öffn
 - **Öffnen** öffnet die Notiz, den Ordner oder die Pinwand.
 - **Zeigen** fliegt in der **Galaxie** zu dem Stern, wenn sie gerade offen ist; sonst wird geöffnet.
 - **Suchen** startet die Suche (in der Galaxie das Suchfeld der Galaxie).
-- **Galaxie bedienen:** näher heran- oder wegzoomen, alles zeigen, Drehen und Fäden an/aus.
+- **Galaxie bedienen:** näher heran- oder wegzoomen, alles zeigen, Drehen und Fäden an/aus, **Vollbild** an („Zeig mir die Galaxie im Vollbild“ – öffnet sie bei Bedarf) und wieder **normale Ansicht**.
 - **Zurück** geht eine Seite zurück.
 
 Ist Notes gerade nirgends offen, sagt Claude dir das. Ein Befehl gilt nur 30 Sekunden, damit ein später geöffnetes Fenster nicht plötzlich irgendwohin springt. Dasselbe geht auch direkt in Notes mit dem Mikrofon, siehe **Sprachbefehle**.

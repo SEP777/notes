@@ -25,7 +25,7 @@ Oben rechts gibt es vier Knöpfe:
 - **Pause/Abspielen** – die Galaxie dreht sich langsam von selbst; hier hältst du das an.
 - **Linien-Symbol** – Fäden der Pinwände ein- oder ausblenden.
 - **Rahmen-Symbol** – zurück zur Gesamtansicht.
-- **Pfeile nach außen** – **Vollbild**: Seitenleiste und Kopfzeile verschwinden, die Galaxie füllt den ganzen Bildschirm (wo der Browser es kann, auch ohne seine eigene Leiste). Suche und Knöpfe bleiben oben. Zum Verlassen tippst du auf die **Pfeile nach innen** an derselben Stelle, drückst **Esc** oder nutzt am Handy die Zurück-Geste.
+- **Pfeile nach außen** – **Vollbild**: Seitenleiste und Kopfzeile verschwinden, die Galaxie füllt den ganzen Bildschirm (wo der Browser es kann, auch ohne seine eigene Leiste). Suche und Knöpfe bleiben oben. Zum Verlassen tippst du auf die **Pfeile nach innen** an derselben Stelle, drückst **Esc** oder nutzt am Handy die Zurück-Geste. Per Sprache oder über Claude geht es auch: „Vollbild“ bzw. „Normale Ansicht“.
 
 Ist auf deinem Gerät „Bewegung reduzieren“ eingestellt, dreht und funkelt die Galaxie nicht und Sprünge passieren ohne Flug.
 
@@ -69,4 +69,4 @@ Die Galaxie braucht WebGL. Kann dein Browser das nicht, siehst du stattdessen ei
 
 ## Per Sprache oder über Claude
 
-Mit dem **Mikrofon** oben rechts (siehe **Sprachbefehle**) oder über Claude steuerst du die Galaxie auch mit Worten: „Zeig mir den Ordner Technik“ oder „Zeige Cluster Audi“ fliegt zu dem Ordner, „Zeig mir Notiz Motor“ zur Notiz, „Suche Ölwechsel“ füllt das Suchfeld, „Zoom rein“, „Zoom raus“, „Zeig alles“, „Drehen aus“ und „Fäden aus“ bedienen die Ansicht. „Öffne …“ öffnet dagegen die Seite. Hältst du das Mikrofon lange gedrückt (dauerhaft zuhören), geht das ohne erneutes Antippen hintereinander. Auch Anlegen, Umbenennen, Verschieben und Löschen gehen per Sprache; „dieser Ordner“ und „diese Notiz“ meinen dann den angetippten Stern.
+Mit dem **Mikrofon** oben rechts (siehe **Sprachbefehle**) oder über Claude steuerst du die Galaxie auch mit Worten: „Zeig mir den Ordner Technik“ oder „Zeige Cluster Audi“ fliegt zu dem Ordner, „Zeig mir Notiz Motor“ zur Notiz, „Suche Ölwechsel“ füllt das Suchfeld, „Zoom rein“, „Zoom raus“, „Zeig alles“, „Drehen aus“, „Fäden aus“, „Vollbild“ und „Normale Ansicht“ bedienen die Ansicht. „Vollbild“ öffnet die Galaxie auch von jeder anderen Seite aus direkt im Vollbild. „Öffne …“ öffnet dagegen die Seite. Hältst du das Mikrofon lange gedrückt (dauerhaft zuhören), geht das ohne erneutes Antippen hintereinander. Auch Anlegen, Umbenennen, Verschieben und Löschen gehen per Sprache; „dieser Ordner“ und „diese Notiz“ meinen dann den angetippten Stern.

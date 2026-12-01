@@ -27,7 +27,7 @@ class RemoteCommand extends Model
     public const ACTIONS = ['open', 'show', 'search', 'view', 'back', 'changed'];
 
     /** What a "view" command does in the current view (mainly the galaxy). */
-    public const VIEW_ACTIONS = ['zoom-in', 'zoom-out', 'overview', 'rotate-on', 'rotate-off', 'links-on', 'links-off', 'close'];
+    public const VIEW_ACTIONS = ['zoom-in', 'zoom-out', 'overview', 'rotate-on', 'rotate-off', 'links-on', 'links-off', 'close', 'fullscreen-on', 'fullscreen-off'];
 
     public const TYPES = ['note', 'folder', 'board', 'galaxy', 'home'];
 

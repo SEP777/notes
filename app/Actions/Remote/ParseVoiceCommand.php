@@ -49,6 +49,8 @@ class ParseVoiceCommand
     private const VIEW = [
         '/^(?:zoom(?:e)?\s*(?:rein|hinein|ran|heran|näher|in)|(?:rein|hinein|heran|ran)\s*zoomen|reinzoomen|heranzoomen|ranzoomen|näher(?:\s+ran)?|vergrößer(?:n|e)?|größer)$/u' => ['view', 'zoom-in', 'Zoome rein'],
         '/^(?:zoom(?:e)?\s*(?:raus|heraus|hinaus|weg|out)|(?:raus|heraus)\s*zoomen|rauszoomen|herauszoomen|weiter\s+weg|verkleiner(?:n|e)?|kleiner)$/u' => ['view', 'zoom-out', 'Zoome raus'],
+        '/^(?:vollbild(?:modus)?\s+(?:aus|beenden|verlassen|schließen|weg)|(?:beende|verlasse|schließe)\s+(?:das\s+)?vollbild(?:modus)?|normale\s+ansicht|kein\s+vollbild)$/u' => ['view', 'fullscreen-off', 'Normale Ansicht'],
+        '/^(?:vollbild(?:modus)?(?:\s+(?:an|ein|bitte))?|(?:mach|starte?|öffne)\s+(?:das\s+)?vollbild(?:modus)?(?:\s+(?:an|auf))?|(?:ganzer|voller)\s+bildschirm|galaxie\s+(?:im\s+)?vollbild)$/u' => ['view', 'fullscreen-on', 'Vollbild'],
         '/^(?:alles(?:\s+zeigen)?|zeig(?:e)?\s+(?:mir\s+)?alles|gesamtansicht|ganze\s+galaxie|(?:die\s+)?ganze\s+ansicht|zentrieren|mitte)$/u' => ['view', 'overview', 'Zeige alles'],
         '/^(?:(?:drehen|drehung|rotation)\s+(?:aus|stopp|stop|anhalten|beenden)|(?:stopp|stop|halt)\s+(?:drehen|drehung|rotation)|nicht\s+(?:mehr\s+)?drehen|anhalten|pause)$/u' => ['view', 'rotate-off', 'Drehen aus'],
         '/^(?:dreh(?:en|e)?(?:\s+ein)?|drehung|rotation|(?:weiter|wieder)\s+drehen|starte?\s+(?:das\s+)?drehen)$/u' => ['view', 'rotate-on', 'Drehen an'],

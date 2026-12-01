@@ -75,14 +75,16 @@ Die schmale Zeile zeigt jeden Schritt kurz an; im aufgeklappten Sprachfeld siehs
 
 ## Nur in der Galaxie
 
-| Du sagst                                | Notes …                                |
-| --------------------------------------- | -------------------------------------- |
-| „Zoom rein“ / „Näher“                   | fliegt näher heran                     |
-| „Zoom raus“ / „Weiter weg“              | fliegt weiter weg                      |
-| „Zeig alles“ / „Gesamtansicht“          | zeigt die ganze Galaxie                |
-| „Drehen an“ / „Drehen aus“ / „Anhalten“ | schaltet das langsame Drehen           |
-| „Fäden an“ / „Fäden aus“                | zeigt oder versteckt die Pinwand-Fäden |
-| „Schließen“                             | schließt die Karte unten               |
+| Du sagst                                | Notes …                                                  |
+| --------------------------------------- | -------------------------------------------------------- |
+| „Zoom rein“ / „Näher“                   | fliegt näher heran                                       |
+| „Zoom raus“ / „Weiter weg“              | fliegt weiter weg                                        |
+| „Zeig alles“ / „Gesamtansicht“          | zeigt die ganze Galaxie                                  |
+| „Drehen an“ / „Drehen aus“ / „Anhalten“ | schaltet das langsame Drehen                             |
+| „Fäden an“ / „Fäden aus“                | zeigt oder versteckt die Pinwand-Fäden                   |
+| „Schließen“                             | schließt die Karte unten                                 |
+| „Vollbild“ / „Galaxie im Vollbild“      | Galaxie im Vollbild (öffnet sie auch von anderen Seiten) |
+| „Vollbild beenden“ / „Normale Ansicht“  | zurück zur normalen Ansicht                              |
 
 ## Gut zu wissen
 

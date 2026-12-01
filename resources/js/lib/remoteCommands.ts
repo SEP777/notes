@@ -75,6 +75,12 @@ export function runCommand(command: AppCommand): boolean {
         // Only pages that registered a handler react (lists reload, the editor asks).
         return true;
     }
+    // „Vollbild“ from another page: open the galaxy in full screen.
+    if (command.action === 'view' && command.text === 'fullscreen-on') {
+        router.visit(galaxy({ query: { vollbild: '1' } }));
+
+        return true;
+    }
     if (
         command.action === 'view' ||
         command.action === 'stop' ||

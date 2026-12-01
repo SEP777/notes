@@ -99,7 +99,7 @@ class ShowInApp extends Tool
             'action' => $schema->string()->enum(['open', 'show', 'search', 'view', 'back'])->description('open = öffnen, show = zeigen (Galaxie fliegt hin), search = suchen, view = Galaxie bedienen, back = eine Seite zurück.')->required(),
             'type' => $schema->string()->enum(['note', 'folder', 'board', 'galaxy', 'home'])->description('Art des Ziels (nur bei open und show).'),
             'id' => $schema->integer()->description('ID von Notiz, Ordner oder Pinwand.'),
-            'text' => $schema->string()->description('Suchbegriff bei search; bei view: zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off oder close.'),
+            'text' => $schema->string()->description('Suchbegriff bei search; bei view: zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close, fullscreen-on (Galaxie im Vollbild, öffnet sie bei Bedarf) oder fullscreen-off (normale Ansicht).'),
         ];
     }
 }

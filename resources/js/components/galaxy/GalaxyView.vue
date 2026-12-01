@@ -280,8 +280,19 @@ onMounted(async () => {
         s.onFrame = updateLabels;
         scene.value = s;
 
+        // „Vollbild“ from another page: ?vollbild=1
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('vollbild') === '1') {
+            void setFullscreen(true);
+            window.history.replaceState(
+                window.history.state,
+                '',
+                window.location.pathname,
+            );
+        }
+
         // „Öffne Motor auf der Karte“ from another page: ?zeige=note-12
-        const wanted = new URLSearchParams(window.location.search).get('zeige');
+        const wanted = params.get('zeige');
         const match = wanted?.match(/^(note|folder)-(\d+)$/);
         if (match) {
             const id = Number(match[2]);
@@ -611,6 +622,10 @@ const stopCommands = onAppCommand((command) => {
                 break;
             case 'close':
                 choose(null, false);
+                break;
+            case 'fullscreen-on':
+            case 'fullscreen-off':
+                void setFullscreen(command.text === 'fullscreen-on');
                 break;
             default:
                 return false;
