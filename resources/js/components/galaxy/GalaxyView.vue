@@ -179,13 +179,17 @@ function onPointerUp(event: PointerEvent) {
     const rect = container.value.getBoundingClientRect();
     choose(
         scene.value.pick(event.clientX - rect.left, event.clientY - rect.top),
-        false,
+        true,
     );
 }
 
 /** A flight asked for before the 3D scene was ready. */
 let pendingFly: Pick | null = null;
 
+/**
+ * Select a star. With fly the camera flies there and the star becomes the
+ * pivot: dragging circles around it until it is deselected.
+ */
 function choose(pick: Pick | null, fly: boolean) {
     const s = scene.value;
     if (!s && pick && fly) {
@@ -194,6 +198,7 @@ function choose(pick: Pick | null, fly: boolean) {
     if (!pick) {
         selected.value = null;
         s?.select(null);
+        s?.focus(null);
 
         return;
     }
@@ -201,7 +206,7 @@ function choose(pick: Pick | null, fly: boolean) {
         selected.value = { type: 'core' };
         s?.select({ x: 0, y: 0, z: 0 }, 9);
         if (fly) {
-            s?.flyTo({ x: 0, y: 0, z: 0 }, layout.radius * 1.2);
+            s?.focus({ x: 0, y: 0, z: 0 }, layout.radius * 1.2);
         }
     } else if (pick.type === 'folder') {
         const folder = folderById.get(pick.id);
@@ -211,7 +216,7 @@ function choose(pick: Pick | null, fly: boolean) {
         selected.value = { type: 'folder', folder };
         s?.select(folder.position, 6);
         if (fly) {
-            s?.flyTo(folder.position, 70);
+            s?.focus(folder.position, 70);
         }
     } else {
         const note = noteById.get(pick.id);
@@ -221,7 +226,7 @@ function choose(pick: Pick | null, fly: boolean) {
         selected.value = { type: 'note', note };
         s?.select(note.position, 2.6);
         if (fly) {
-            s?.flyTo(note.position, 28);
+            s?.focus(note.position, 28);
         }
     }
     if (fly) {
@@ -290,6 +295,7 @@ watch(showLinks, (on) => scene.value?.setLinksVisible(on));
 function overview() {
     selected.value = null;
     scene.value?.select(null);
+    scene.value?.focus(null);
     scene.value?.flyTo({ x: 0, y: 0, z: 0 }, layout.radius * 1.42);
 }
 

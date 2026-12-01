@@ -65,6 +65,8 @@ export class GalaxyScene {
     private linkLines: THREE.LineSegments | null = null;
     private selection: THREE.Mesh;
     private frame = 0;
+    /** The selected star the camera circles, if any. */
+    private anchor: THREE.Vector3 | null = null;
     private flight: {
         from: THREE.Vector3;
         to: THREE.Vector3;
@@ -105,8 +107,14 @@ export class GalaxyScene {
             ONE: THREE.TOUCH.ROTATE,
             TWO: THREE.TOUCH.DOLLY_PAN,
         };
-        // Any user interaction stops a running camera flight.
-        this.controls.addEventListener('start', () => (this.flight = null));
+        // Any user interaction stops a running camera flight – but the pivot
+        // stays on the anchored star, so dragging still circles it.
+        this.controls.addEventListener('start', () => {
+            if (this.flight && this.anchor) {
+                this.controls.target.copy(this.anchor);
+            }
+            this.flight = null;
+        });
 
         this.selection = new THREE.Mesh(
             new THREE.RingGeometry(1, 1.07, 64),
@@ -457,7 +465,46 @@ export class GalaxyScene {
         this.selection.scale.setScalar(radius);
     }
 
-    /** Smooth flight to a point, keeping the current viewing direction. */
+    /**
+     * Make a star the anchor: fly there and orbit around it while it stays
+     * selected. Panning is off and zooming goes towards the star (not the
+     * cursor), so dragging always circles the star. null releases the anchor:
+     * the centre of the galaxy becomes the pivot again.
+     */
+    focus(position: Vec3 | null, distance = 40): void {
+        this.anchor = position
+            ? new THREE.Vector3(position.x, position.y, position.z)
+            : null;
+        if (position) {
+            const current = this.camera.position.distanceTo(
+                this.controls.target,
+            );
+            this.controls.enablePan = false;
+            this.controls.zoomToCursor = false;
+            this.controls.minDistance = 3;
+            // Already closer? Stay that close.
+            this.flyTo(position, Math.min(current, distance));
+
+            return;
+        }
+        this.controls.enablePan = true;
+        this.controls.zoomToCursor = true;
+        this.controls.minDistance = 8;
+        const centre = new THREE.Vector3(0, 0, 0);
+        if (this.controls.target.distanceTo(centre) < 0.01) {
+            return;
+        }
+        // Keep the camera where it is, turn the pivot back to the centre.
+        this.flight = {
+            from: this.camera.position.clone(),
+            to: this.camera.position.clone(),
+            fromTarget: this.controls.target.clone(),
+            toTarget: centre,
+            start: performance.now(),
+            duration: this.reducedMotion ? 1 : 700,
+        };
+    }
+
     /** Zoom towards (factor < 1) or away from (factor > 1) the current centre. */
     zoom(factor: number): void {
         const target = this.controls.target;
@@ -469,6 +516,7 @@ export class GalaxyScene {
         this.flyTo({ x: target.x, y: target.y, z: target.z }, next);
     }
 
+    /** Smooth flight to a point, keeping the current viewing direction. */
     flyTo(position: Vec3, distance: number): void {
         const target = new THREE.Vector3(position.x, position.y, position.z);
         const direction = this.camera.position

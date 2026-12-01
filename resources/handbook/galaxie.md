@@ -13,11 +13,11 @@ Die **Galaxie** zeigt alle deine Ordner und Notizen auf einmal – als 3D-Sterne
 
 ## Bewegen und zoomen
 
-| Was         | Handy                            | Computer                                         |
-| ----------- | -------------------------------- | ------------------------------------------------ |
-| Drehen      | mit einem Finger ziehen          | mit der Maus ziehen                              |
-| Zoomen      | zwei Finger auseinander/zusammen | Mausrad (zoomt dorthin, wo der Mauszeiger steht) |
-| Verschieben | mit zwei Fingern ziehen          | rechte Maustaste ziehen                          |
+| Was         | Handy                            | Computer                                                        |
+| ----------- | -------------------------------- | --------------------------------------------------------------- |
+| Drehen      | mit einem Finger ziehen          | mit der Maus ziehen                                             |
+| Zoomen      | zwei Finger auseinander/zusammen | Mausrad (zoomt dorthin, wo der Mauszeiger steht)                |
+| Verschieben | mit zwei Fingern ziehen          | rechte Maustaste ziehen (nicht, solange ein Stern markiert ist) |
 
 Oben rechts gibt es drei Knöpfe:
 
@@ -29,7 +29,11 @@ Ist auf deinem Gerät „Bewegung reduzieren“ eingestellt, dreht und funkelt d
 
 ## Antippen
 
-Tippe auf einen Stern (oder klicke ihn an), und unten erscheint eine Karte:
+Tippe auf einen Stern (oder klicke ihn an): Die Kamera **fliegt zu ihm** und unten erscheint eine Karte.
+
+Solange der Stern markiert ist (weißer Ring), ist er der **Drehpunkt**: Ziehst du mit dem Finger oder der Maus, kreist die Kamera um ihn herum, und Zoomen geht auf ihn zu bzw. von ihm weg. Verschieben ist dann aus, damit der Stern in der Mitte bleibt. Bist du schon näher dran, bleibt die Entfernung so. Tippst du auf eine leere Stelle oder schließt die Karte, wird wieder die Mitte der Galaxie zum Drehpunkt.
+
+Die Karte zeigt:
 
 - **Ordner:** Name, wo er liegt, Anzahl der Notizen und Unterordner, Knopf **Ordner öffnen**.
 - **Notiz:** Titel, Ordner, Anfang des Textes, letzte Änderung, Knopf **Notiz öffnen**.

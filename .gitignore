@@ -48,3 +48,4 @@ yarn-error.log
 /graphify-out/.graphify_*
 /graphify-out/graph.html
 /graphify-out/wiki
+/graphify-out/20*/
