@@ -39,6 +39,9 @@ it('shows only the own folders, notes and strings', function () {
             ->has('notes', 2)
             ->where('notes.0.title', 'Zündung')
             ->where('notes.0.folder_id', $child->id)
+            // Creation dates drive the time-travel slider.
+            ->where('notes.0.created_at', $a->created_at->toIso8601String())
+            ->where('folders.0.created_at', $folder->created_at->toIso8601String())
             ->where('links', [[$a->id, $b->id]]));
 });
 

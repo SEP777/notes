@@ -14,7 +14,7 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 - [x] **Step 23 – Zeit-Leuchten:** Kürzlich bearbeitete Notizen leuchten heller, alte verblassen (`updated_at`).
 - [x] **Step 24 – Ordner zuklappen:** Notizwolke eines Ordners ein-/ausblenden.
 - [x] **Step 25 – Vollbildmodus:** Sidebar und Kopfzeile ausgeblendet, Werkzeuge schweben über der Galaxie, Knopf zum Verlassen.
-- [ ] **Step 26 – Zeitreise-Regler:** Galaxie zu einem früheren Datum (nach `created_at`; gelöschte Notizen nicht darstellbar).
+- [x] **Step 26 – Zeitreise-Regler:** Galaxie zu einem früheren Datum (nach `created_at`; gelöschte Notizen nicht darstellbar).
 
 ## Wissen schnell reinbekommen
 

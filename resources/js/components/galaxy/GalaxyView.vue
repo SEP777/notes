@@ -5,6 +5,7 @@ import {
     ChevronsUpDown,
     FileText,
     Folder,
+    History,
     Maximize2,
     Minimize2,
     Pause,
@@ -199,23 +200,28 @@ onBeforeUnmount(() => {
 
 // On phones the card covers the lower part of the view: keep the selected
 // star (and its threads) above it.
+const timeBar = ref<HTMLElement | null>(null);
 let cardObserver: ResizeObserver | null = null;
-watch([card, scene], ([el, s]) => {
+watch([card, timeBar, scene], ([cardEl, barEl, s]) => {
     cardObserver?.disconnect();
     cardObserver = null;
     if (!s) {
         return;
     }
-    if (!el) {
+    const panels = [cardEl, barEl].filter((el) => el !== null);
+    if (panels.length === 0) {
         s.setBottomInset(0);
 
         return;
     }
-    cardObserver = new ResizeObserver(() => {
+    const update = () => {
         const narrow = window.matchMedia('(max-width: 767px)').matches;
-        s.setBottomInset(narrow ? el.offsetHeight + 12 : 0);
-    });
-    cardObserver.observe(el);
+        const height = root.value?.clientHeight ?? 0;
+        const top = Math.min(...panels.map((el) => el.offsetTop));
+        s.setBottomInset(narrow && height ? height - top + 12 : 0);
+    };
+    cardObserver = new ResizeObserver(update);
+    panels.forEach((el) => cardObserver?.observe(el));
 });
 onBeforeUnmount(() => cardObserver?.disconnect());
 const labelFolders = layout.folders
@@ -239,7 +245,11 @@ function updateLabels() {
             folder.depth === 1
                 ? layout.radius * 4
                 : (layout.radius * 2.2) / folder.depth;
-        if (!p || p.distance > visibleUntil) {
+        if (
+            !p ||
+            p.distance > visibleUntil ||
+            timeHidden.value.folders.has(folder.id)
+        ) {
             el.style.opacity = '0';
 
             return;
@@ -378,6 +388,10 @@ function choose(pick: Pick | null, fly: boolean) {
         if (hiddenNotes.value.has(note.id)) {
             expandTo(note.folder_id);
         }
+        // Not created yet on the day shown: back to today.
+        if (timeHidden.value.notes.has(note.id)) {
+            travelDay.value = null;
+        }
         selected.value = { type: 'note', note };
         s?.select(note.position, 2.6);
         if (fly) {
@@ -455,7 +469,51 @@ const neighbours = computed(() => {
         .sort((x, y) => (x.title || '').localeCompare(y.title || '', 'de-DE'));
 });
 
-watch([hiddenNotes, scene], ([ids, s]) => s?.hideNotes(ids));
+// --- Time travel: the galaxy as it was on a past day (by creation date) ---------
+const DAY = 86_400_000;
+const today = Math.floor(Date.now() / DAY) * DAY;
+const firstDay = Math.min(
+    today,
+    ...[...layout.notes, ...layout.folders]
+        .map((item) => Date.parse(item.created_at ?? ''))
+        .filter((t) => !Number.isNaN(t))
+        .map((t) => Math.floor(t / DAY) * DAY),
+);
+/** The day shown, or null when time travel is off. */
+const travelDay = ref<number | null>(null);
+const bornAfter = (createdAt: string | null) =>
+    travelDay.value !== null &&
+    Date.parse(createdAt ?? '') >= travelDay.value + DAY;
+const timeHidden = computed(() => ({
+    notes: new Set(
+        layout.notes.filter((n) => bornAfter(n.created_at)).map((n) => n.id),
+    ),
+    folders: new Set(
+        layout.folders.filter((f) => bornAfter(f.created_at)).map((f) => f.id),
+    ),
+}));
+const travelCount = computed(
+    () => layout.notes.length - timeHidden.value.notes.size,
+);
+const dayLabel = (day: number) =>
+    new Date(day).toLocaleDateString('de-DE', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+    });
+const travelLabel = computed(() =>
+    travelDay.value === null ? '' : dayLabel(travelDay.value),
+);
+function toggleTimeTravel() {
+    travelDay.value = travelDay.value === null ? today : null;
+    if (travelDay.value !== null) {
+        choose(null, false);
+    }
+}
+
+watch([hiddenNotes, timeHidden, scene], ([collapsedIds, time, s]) =>
+    s?.hide(new Set([...collapsedIds, ...time.notes]), time.folders),
+);
 
 // A selected note with threads shows its neighbourhood; otherwise the search
 // results light up.
@@ -698,51 +756,113 @@ const iconButton =
                     </li>
                 </ul>
             </div>
-            <div class="flex shrink-0 gap-2">
+            <div class="flex shrink-0 flex-col items-end gap-2">
+                <div class="flex shrink-0 gap-2">
+                    <button
+                        type="button"
+                        :class="iconButton"
+                        :aria-pressed="autoRotate"
+                        :aria-label="
+                            autoRotate ? 'Drehen anhalten' : 'Langsam drehen'
+                        "
+                        :title="
+                            autoRotate ? 'Drehen anhalten' : 'Langsam drehen'
+                        "
+                        @click="autoRotate = !autoRotate"
+                    >
+                        <Pause v-if="autoRotate" class="size-5" />
+                        <Play v-else class="size-5" />
+                    </button>
+                    <button
+                        type="button"
+                        :class="[iconButton, showLinks ? '' : 'opacity-50']"
+                        :aria-pressed="showLinks"
+                        aria-label="Verbindungen der Pinwände zeigen"
+                        title="Verbindungen der Pinwände zeigen"
+                        @click="showLinks = !showLinks"
+                    >
+                        <Spline class="size-5" />
+                    </button>
+                    <button
+                        type="button"
+                        :class="iconButton"
+                        aria-label="Ganze Galaxie zeigen"
+                        title="Ganze Galaxie zeigen"
+                        @click="overview"
+                    >
+                        <Scan class="size-5" />
+                    </button>
+                    <button
+                        type="button"
+                        data-galaxy-fullscreen
+                        :class="iconButton"
+                        :aria-pressed="fullscreen"
+                        :aria-label="
+                            fullscreen ? 'Vollbild beenden' : 'Vollbild'
+                        "
+                        :title="fullscreen ? 'Vollbild beenden' : 'Vollbild'"
+                        @click="setFullscreen(!fullscreen)"
+                    >
+                        <Minimize2 v-if="fullscreen" class="size-5" />
+                        <Maximize2 v-else class="size-5" />
+                    </button>
+                </div>
                 <button
                     type="button"
-                    :class="iconButton"
-                    :aria-pressed="autoRotate"
-                    :aria-label="
-                        autoRotate ? 'Drehen anhalten' : 'Langsam drehen'
-                    "
-                    :title="autoRotate ? 'Drehen anhalten' : 'Langsam drehen'"
-                    @click="autoRotate = !autoRotate"
+                    data-galaxy-timetravel
+                    :class="[
+                        iconButton,
+                        travelDay !== null
+                            ? 'border-amber-400/70 text-amber-300'
+                            : '',
+                    ]"
+                    :aria-pressed="travelDay !== null"
+                    aria-label="Zeitreise"
+                    title="Zeitreise: die Galaxie an einem früheren Tag"
+                    @click="toggleTimeTravel"
                 >
-                    <Pause v-if="autoRotate" class="size-5" />
-                    <Play v-else class="size-5" />
+                    <History class="size-5" />
                 </button>
+            </div>
+        </div>
+
+        <!-- Time travel -->
+        <div
+            v-if="travelDay !== null"
+            ref="timeBar"
+            class="absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] mx-auto max-w-md rounded-2xl border border-white/15 bg-black/70 px-4 py-3 backdrop-blur md:right-4 md:left-auto md:mx-0 md:w-96"
+        >
+            <div class="flex items-center gap-3">
+                <label for="galaxy-time" class="min-w-0 flex-1 text-sm">
+                    <span class="font-semibold">Stand {{ travelLabel }}</span>
+                    <span class="text-white/60">
+                        · {{ travelCount }}
+                        {{ travelCount === 1 ? 'Notiz' : 'Notizen' }}</span
+                    >
+                </label>
                 <button
                     type="button"
-                    :class="[iconButton, showLinks ? '' : 'opacity-50']"
-                    :aria-pressed="showLinks"
-                    aria-label="Verbindungen der Pinwände zeigen"
-                    title="Verbindungen der Pinwände zeigen"
-                    @click="showLinks = !showLinks"
+                    class="flex size-11 shrink-0 items-center justify-center rounded-full text-white/60 hover:bg-white/10"
+                    aria-label="Zeitreise beenden"
+                    @click="travelDay = null"
                 >
-                    <Spline class="size-5" />
+                    <X class="size-4" />
                 </button>
-                <button
-                    type="button"
-                    :class="iconButton"
-                    aria-label="Ganze Galaxie zeigen"
-                    title="Ganze Galaxie zeigen"
-                    @click="overview"
-                >
-                    <Scan class="size-5" />
-                </button>
-                <button
-                    type="button"
-                    data-galaxy-fullscreen
-                    :class="iconButton"
-                    :aria-pressed="fullscreen"
-                    :aria-label="fullscreen ? 'Vollbild beenden' : 'Vollbild'"
-                    :title="fullscreen ? 'Vollbild beenden' : 'Vollbild'"
-                    @click="setFullscreen(!fullscreen)"
-                >
-                    <Minimize2 v-if="fullscreen" class="size-5" />
-                    <Maximize2 v-else class="size-5" />
-                </button>
+            </div>
+            <input
+                id="galaxy-time"
+                v-model.number="travelDay"
+                data-galaxy-time
+                type="range"
+                class="h-11 w-full accent-amber-500"
+                :min="firstDay"
+                :max="today"
+                :step="DAY"
+                :aria-valuetext="`Stand ${travelLabel}, ${travelCount} Notizen`"
+            />
+            <div class="flex justify-between text-[11px] text-white/45">
+                <span>{{ dayLabel(firstDay) }}</span>
+                <span>heute</span>
             </div>
         </div>
 
@@ -750,7 +870,12 @@ const iconButton =
         <div
             v-if="selected"
             ref="card"
-            class="absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] mx-auto max-w-md rounded-2xl border border-white/15 bg-black/70 p-4 backdrop-blur md:inset-x-auto md:right-4 md:bottom-4"
+            :class="
+                travelDay !== null
+                    ? 'bottom-[calc(8.5rem+env(safe-area-inset-bottom))]'
+                    : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
+            "
+            class="absolute inset-x-3 mx-auto max-w-md rounded-2xl border border-white/15 bg-black/70 p-4 backdrop-blur md:inset-x-auto md:right-4 md:bottom-4"
         >
             <button
                 type="button"
@@ -884,7 +1009,7 @@ const iconButton =
         </div>
 
         <p
-            v-else-if="!empty && !failed"
+            v-else-if="!empty && !failed && travelDay === null"
             class="pointer-events-none absolute inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] px-4 text-center text-[11px] tracking-wide text-white/45 uppercase"
         >
             Ziehen: drehen · Zwei Finger / Mausrad: zoomen · Antippen: Details

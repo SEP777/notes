@@ -11,6 +11,7 @@ export type GalaxyFolder = {
     name: string;
     parent_id: number | null;
     color: string | null;
+    created_at: string | null;
 };
 
 export type GalaxyNote = {
@@ -19,6 +20,7 @@ export type GalaxyNote = {
     folder_id: number | null;
     excerpt: string;
     pinned: boolean;
+    created_at: string | null;
     updated_at: string | null;
 };
 

@@ -76,6 +76,7 @@ export class GalaxyScene {
     private notePositions = new Map<number, Vec3>();
     private links: Array<[number, number]> = [];
     private hiddenNotes = new Set<number>();
+    private hiddenFolders = new Set<number>();
     /** Height of a panel covering the bottom of the view (phone card). */
     private bottomInset = 0;
     private selection: THREE.Mesh;
@@ -467,18 +468,18 @@ export class GalaxyScene {
             shown > 0 ? 0.1 : 0.35;
     }
 
-    /** Hide these notes and their threads (collapsed folders). */
-    hideNotes(ids: Set<number>): void {
-        this.hiddenNotes = ids;
+    /**
+     * Hide these notes and folders, and the threads of hidden notes
+     * (collapsed folders, time travel).
+     */
+    hide(notes: Set<number>, folders: Set<number> = new Set()): void {
+        this.hiddenNotes = notes;
+        this.hiddenFolders = folders;
         if (this.stars) {
             const { picks, sizes, points } = this.stars;
             const size = points.geometry.getAttribute('size');
             for (let i = 0; i < picks.length; i++) {
-                const pick = picks[i];
-                size.setX(
-                    i,
-                    pick.type === 'note' && ids.has(pick.id) ? 0 : sizes[i],
-                );
+                size.setX(i, this.isHidden(picks[i]) ? 0 : sizes[i]);
             }
             size.needsUpdate = true;
         }
@@ -486,6 +487,13 @@ export class GalaxyScene {
             this.linkLines.geometry.dispose();
             this.linkLines.geometry = this.linkGeometry(this.links);
         }
+    }
+
+    private isHidden(pick: Pick | undefined): boolean {
+        return (
+            (pick?.type === 'note' && this.hiddenNotes.has(pick.id)) ||
+            (pick?.type === 'folder' && this.hiddenFolders.has(pick.id))
+        );
     }
 
     /** Line segments between notes, leaving out hidden ones. */
@@ -537,9 +545,7 @@ export class GalaxyScene {
             .filter((hit) => {
                 const pick = picks[hit.index ?? 0];
 
-                return !(
-                    pick?.type === 'note' && this.hiddenNotes.has(pick.id)
-                );
+                return !this.isHidden(pick);
             });
         if (hits.length === 0) {
             return null;

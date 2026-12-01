@@ -55,6 +55,12 @@ Wird es dir zu voll, tippe einen Ordner an und wähle in der Karte **Zuklappen**
 
 Zugeklappte Ordner merkt sich dein Browser auf diesem Gerät. Fliegst du zu einer ausgeblendeten Notiz (über die Suche, eine Verbindung oder einen Sprachbefehl), klappt ihr Ordner von selbst wieder auf.
 
+## Zeitreise
+
+Mit dem **Uhr-Symbol** unter den Knöpfen oben rechts startest du die **Zeitreise**: Unten erscheint ein Schieberegler vom Tag deiner ersten Notiz bis heute. Ziehst du ihn zurück, zeigt die Galaxie nur, was es an diesem Tag schon gab – Ordner und Notizen erscheinen in der Reihenfolge, in der du sie angelegt hast, Fäden zwischen sichtbaren Notizen bleiben. Über dem Regler stehen das Datum und die Zahl der Notizen an diesem Tag.
+
+Gezählt wird das **Anlegedatum**. Notizen, die du inzwischen gelöscht hast, tauchen nicht auf, und Fäden werden nicht nach Datum gefiltert. Mit **×** oder dem Uhr-Symbol beendest du die Zeitreise; fliegst du zu einer Notiz, die es am gewählten Tag noch nicht gab, endet sie von selbst.
+
 ## Suchen
 
 Das Suchfeld oben durchsucht Ordnernamen sowie Titel und Anfang der Notizen. Ab zwei Buchstaben leuchten die Treffer in der Galaxie auf, alles andere wird dunkler. Tippe auf einen Treffer in der Liste, und die Kamera fliegt hin. **Enter** fliegt zum ersten Treffer.
