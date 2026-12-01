@@ -25,7 +25,7 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 ## Verknüpfen
 
 - [x] **Step 30 – Galaxie-Pinwand:** Jedes Konto hat auf oberster Ebene eine feste, unlöschbare Pinwand mit allen Notizen; ihre Fäden sind die Galaxie-Verbindungen (keine neue Verbindungsart). Weitere eigene Pinwände auf oberster Ebene bleiben möglich. Export/Import beachten. Farben überall (Galaxie, Pinwände): Fäden der Galaxie-Pinwand immer **violett**, Fäden normaler Pinwände in einem dazu passenden **Rot**.
-- [ ] **Step 31 – Pinwand-Hintergrund:** kein Muster mehr, sondern eine je nach Theme ansprechend gefärbte Fläche (in allen Themes prüfen).
+- [x] **Step 31 – Pinwand-Hintergrund:** kein Muster mehr, sondern eine je nach Theme ansprechend gefärbte Fläche (in allen Themes prüfen).
 - [ ] **Step 32 – `[[Notiz]]`-Verweise** im Editor: legt einen Faden auf der Galaxie-Pinwand an; Rückverweise („Hier verwiesen von …“).
 - [ ] **Step 33 – Claude verbindet Notizen:** Liegen beide Notizen auf einer gemeinsamen eigenen Pinwand → Faden dort, sonst auf der Galaxie-Pinwand. Sagt man ausdrücklich „in der Galaxie“ / „auf der Galaxie-Pinwand“ (oder nennt eine bestimmte Pinwand), gilt das immer vor der Automatik.
 

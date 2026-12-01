@@ -1,6 +1,6 @@
 # Pinwände
 
-Eine Pinwand zeigt deine Notizen als Karten auf einer Korkwand, wie die Pinwand bei einer Ermittlung: frei anordnen, Größe anpassen und mit roten Fäden verbinden.
+Eine Pinwand zeigt deine Notizen als Karten auf einer ruhigen, einfarbigen Wand, wie die Pinwand bei einer Ermittlung: frei anordnen, Größe anpassen und mit roten Fäden verbinden. Die Farbe der Wand passt sich deinem Theme und dem Hell-/Dunkelmodus an; die Galaxie-Pinwand hat einen leichten violetten Schimmer.
 
 ## Anlegen
 

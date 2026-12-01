@@ -657,15 +657,11 @@ const draggingCard = computed(() => {
             </DropdownMenu>
         </div>
 
-        <!-- The cork board -->
+        <!-- The board surface (plain colour per theme, see app.css) -->
         <div
             ref="viewport"
             class="board-cork relative flex-1 touch-none overflow-hidden select-none"
             :class="board.is_galaxy ? 'board-galaxy' : ''"
-            :style="{
-                backgroundPosition: `${view.x}px ${view.y}px`,
-                backgroundSize: `${28 * view.scale}px ${28 * view.scale}px`,
-            }"
             @pointerdown="onPointerDown"
             @pointermove="onPointerMove"
             @pointerup="onPointerUp"

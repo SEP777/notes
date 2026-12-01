@@ -293,33 +293,52 @@ body.is-dragging * {
 }
 
 /* Pinboard (resources/js/pages/boards/Show.vue) */
+/* Pinboard surface: calm colour per theme, no pattern. */
 .board-cork {
-    background-color: #c9a06b;
-    background-image:
-        radial-gradient(
-            circle at 30% 30%,
-            rgb(120 72 28 / 0.28) 1.4px,
-            transparent 1.6px
-        ),
-        radial-gradient(
-            circle at 75% 65%,
-            rgb(255 236 200 / 0.25) 1.2px,
-            transparent 1.4px
-        );
+    background-color: #efe4d0;
+    background-image: radial-gradient(
+        ellipse at 30% 20%,
+        #f8f1e4 0%,
+        #efe4d0 55%,
+        #e4d3b6 100%
+    );
 }
 .dark .board-cork {
-    background-color: #3a2b1d;
-    background-image:
-        radial-gradient(
-            circle at 30% 30%,
-            rgb(0 0 0 / 0.35) 1.4px,
-            transparent 1.6px
-        ),
-        radial-gradient(
-            circle at 75% 65%,
-            rgb(255 220 170 / 0.08) 1.2px,
-            transparent 1.4px
-        );
+    background-color: #1d1916;
+    background-image: radial-gradient(
+        ellipse at 30% 20%,
+        #29231e 0%,
+        #1d1916 60%,
+        #151210 100%
+    );
+}
+/* The galaxy board gets a hint of violet, like its strings. */
+.board-cork.board-galaxy {
+    background-color: #ebe6f6;
+    background-image: radial-gradient(
+        ellipse at 30% 20%,
+        #f6f3fc 0%,
+        #ebe6f6 55%,
+        #ddd3f0 100%
+    );
+}
+.dark .board-cork.board-galaxy {
+    background-color: #1a1726;
+    background-image: radial-gradient(
+        ellipse at 30% 20%,
+        #262139 0%,
+        #1a1726 60%,
+        #12101b 100%
+    );
+}
+[data-theme='xp'] .board-cork {
+    background-color: #3a6ea5;
+    background-image: linear-gradient(180deg, #5a8fd6 0%, #3a6ea5 100%);
+}
+[data-theme='xp'] .board-cork.board-galaxy {
+    /* Light enough for the violet strings to stand out. */
+    background-color: #b3bfee;
+    background-image: linear-gradient(180deg, #d3dbf8 0%, #b3bfee 100%);
 }
 .board-tab {
     background: #fffdf7;
