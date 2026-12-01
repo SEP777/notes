@@ -4,6 +4,7 @@ namespace App\Mcp\Tools;
 
 use App\Actions\Folders\SaveFolder;
 use App\Mcp\NotesKnowledge;
+use App\Support\NoteHtml;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
@@ -14,7 +15,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('update-folder')]
-#[Description('Benennt einen Ordner um, verschiebt ihn (parent_id, 0 = oberste Ebene) oder ändert die Farbe (#rrggbb, "" = Standard). Nur wenn die Person Ändern in Notes erlaubt hat.')]
+#[Description('Benennt einen Ordner um, verschiebt ihn (parent_id, 0 = oberste Ebene), ändert die Farbe (#rrggbb, "" = Standard) oder setzt die Vorlage für neue Notizen darin (template als Markdown wie bei Notizen, "" = keine Vorlage). Nur wenn die Person Ändern in Notes erlaubt hat.')]
 #[IsReadOnly(false)]
 #[IsDestructive(false)]
 class UpdateFolder extends WriteTool
@@ -31,6 +32,7 @@ class UpdateFolder extends WriteTool
             'name' => ['nullable', 'string', 'max:120'],
             'parent_id' => ['nullable', 'integer', 'min:0'],
             'color' => ['nullable', 'string', 'regex:/^(#[0-9a-fA-F]{6})?$/'],
+            'template' => ['nullable', 'string', 'max:50000'],
         ]);
 
         $knowledge = new NotesKnowledge($user);
@@ -61,6 +63,10 @@ class UpdateFolder extends WriteTool
         } catch (ValidationException $exception) {
             return Response::error(collect($exception->errors())->flatten()->first() ?? 'Ungültige Angaben.');
         }
+        if (array_key_exists('template', $data)) {
+            $folder->template = trim((string) $data['template']) === '' ? null : NoteHtml::fromMarkdown((string) $data['template']);
+            $folder->save();
+        }
         $this->announce($user, 'folder', $folder->id);
 
         return Response::text("Ordner geändert: [Ordner {$folder->id}] ".(new NotesKnowledge($user))->path($folder->id));
@@ -73,6 +79,7 @@ class UpdateFolder extends WriteTool
             'name' => $schema->string()->description('Neuer Name.'),
             'parent_id' => $schema->integer()->description('Neuer Überordner; 0 = oberste Ebene.'),
             'color' => $schema->string()->description('Farbe #rrggbb; leer = Standardfarbe.'),
+            'template' => $schema->string()->description('Vorlage für neue Notizen in diesem Ordner (Markdown, z. B. "**Zutaten**\n- [ ] \n\n**Zubereitung**"); leer = keine Vorlage.'),
         ];
     }
 }

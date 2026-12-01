@@ -268,6 +268,11 @@ export const NoteLink = Node.create({
  */
 
 const isBlankNode = (node: PMNode | JSONContent): boolean => {
+    // An empty checklist item is an item, not an empty line.
+    const check = (node.attrs as { check?: boolean | null } | undefined)?.check;
+    if (check !== null && check !== undefined) {
+        return false;
+    }
     if ('textContent' in node && typeof node.textContent === 'string') {
         return node.textContent.trim() === '';
     }

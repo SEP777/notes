@@ -31,3 +31,13 @@ Im Ordner über **…** → **Ordner löschen**. Dabei geht **nichts verloren**:
 ## Zählung
 
 Die Zahl hinter einem Ordner zählt die Notizen, die **direkt** in diesem Ordner liegen. Notizen in seinen Unterordnern zählen nicht mit.
+
+## Vorlage für neue Notizen
+
+Ein Ordner kann eine **Vorlage** haben: Jede neue Notiz in diesem Ordner beginnt dann mit ihrem Inhalt – z. B. in „Rezepte“ mit **Zutaten** (als Checkliste) und **Zubereitung**.
+
+- **Vorlage festlegen:** Schreib eine Notiz im Ordner so, wie neue Notizen aussehen sollen (Fett, Checklisten, Leerzeilen – alles geht). Dann im Editor über **…** → **Als Vorlage für „Ordnername“**. Der Text wird kopiert; die Notiz selbst bleibt eine normale Notiz.
+- **Ändern:** einfach erneut eine (geänderte) Notiz als Vorlage festlegen.
+- **Entfernen:** im Ordner über **…** → **Vorlage entfernen**.
+- Die Vorlage gilt nur für diesen Ordner, nicht für Unterordner. Schnellnotizen in den **Eingang** nutzen die Vorlage des Eingangs, falls er eine hat.
+- Claude kann Vorlagen ebenfalls setzen („Leg für Rezepte eine Vorlage mit Zutaten und Zubereitung an“). Vorlagen werden mit exportiert und importiert.

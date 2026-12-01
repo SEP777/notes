@@ -29,7 +29,7 @@ class ListFolders extends Tool
         $lines = [];
         $walk = function (?int $parent, int $depth) use (&$walk, &$lines, $folders, $counts): void {
             foreach ($folders->filter(fn (Folder $f) => $f->parent_id === $parent) as $folder) {
-                $lines[] = str_repeat('  ', $depth)."- {$folder->name} (Ordner {$folder->id}, ".((int) ($counts[$folder->id] ?? 0)).' Notizen)';
+                $lines[] = str_repeat('  ', $depth)."- {$folder->name} (Ordner {$folder->id}, ".((int) ($counts[$folder->id] ?? 0)).' Notizen'.($folder->template !== null ? ', mit Vorlage' : '').')';
                 $walk($folder->id, $depth + 1);
             }
         };

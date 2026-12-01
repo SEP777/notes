@@ -21,6 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('folders', [FolderController::class, 'store'])->name('folders.store');
     Route::post('folders/wrap', [FolderController::class, 'wrap'])->name('folders.wrap');
     Route::post('folders/{folder}/move', [FolderController::class, 'move'])->name('folders.move');
+    Route::post('folders/{folder}/vorlage', [FolderController::class, 'template'])->name('folders.template');
     Route::get('folders/{folder}', [FolderController::class, 'show'])->name('folders.show');
     Route::patch('folders/{folder}', [FolderController::class, 'update'])->name('folders.update');
     Route::delete('folders/{folder}', [FolderController::class, 'destroy'])->name('folders.destroy');

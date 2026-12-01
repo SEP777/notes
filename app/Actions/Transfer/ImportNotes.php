@@ -6,6 +6,7 @@ use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
+use App\Support\NoteHtml;
 use App\Support\NoteLinks;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +45,7 @@ class ImportNotes
     {
         $this->validate($data);
 
-        /** @var list<array{id: string, parent: string|null, name: string, color: string|null}> $folders */
+        /** @var list<array{id: string, parent: string|null, name: string, color: string|null, template?: string|null}> $folders */
         $folders = array_values($data['folders'] ?? []);
         /** @var list<array<string, mixed>> $notes */
         $notes = array_values($data['notes'] ?? []);
@@ -64,6 +65,7 @@ class ImportNotes
                     'parent_id' => $row['parent'] !== null ? $folderMap[$row['parent']]->id : $target?->id,
                 ]);
                 $folder->user_id = $user->id;
+                $folder->template = isset($row['template']) && $row['template'] !== '' ? NoteHtml::sanitize((string) $row['template']) : null;
                 $folder->save();
                 $folderMap[$row['id']] = $folder;
             }
@@ -170,6 +172,7 @@ class ImportNotes
             'folders.*.parent' => ['present', 'nullable', 'string', 'max:64'],
             'folders.*.name' => ['required', 'string', 'max:120'],
             'folders.*.color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'folders.*.template' => ['nullable', 'string', 'max:100000'],
             'notes' => ['sometimes', 'array', 'max:10000'],
             'notes.*' => ['array'],
             'notes.*.id' => ['nullable', 'string', 'max:64', 'distinct'],

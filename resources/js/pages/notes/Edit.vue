@@ -7,6 +7,7 @@ import {
     Ellipsis,
     FolderInput,
     FolderUp,
+    LayoutTemplate,
     Pin,
     PinOff,
     Trash2,
@@ -16,6 +17,7 @@ import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import BoardController from '@/actions/App/Http/Controllers/Boards/BoardController';
+import FolderController from '@/actions/App/Http/Controllers/Notes/FolderController';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EditorToolbar from '@/components/notes/EditorToolbar.vue';
 import FolderIcon from '@/components/notes/FolderIcon.vue';
@@ -521,6 +523,19 @@ function applyReorder(blocks: JSONContent[]) {
 }
 
 // --- Pin, move, delete ------------------------------------------------------
+/** This note's text becomes the start of every new note in its folder. */
+async function makeTemplate() {
+    if (!folder.value) {
+        return;
+    }
+    await save();
+    router.post(
+        FolderController.template.url(folder.value.id),
+        { note_id: props.note.id },
+        { preserveScroll: true, preserveState: true },
+    );
+}
+
 async function togglePin() {
     await save();
     router.patch(
@@ -695,6 +710,17 @@ const headTitle = computed(
                         <PinOff v-if="note.pinned" />
                         <Pin v-else />
                         {{ note.pinned ? 'Nicht mehr anheften' : 'Anheften' }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                        v-if="folder"
+                        class="py-2.5"
+                        data-action="make-template"
+                        @select="makeTemplate"
+                    >
+                        <LayoutTemplate />
+                        <span class="truncate"
+                            >Als Vorlage für „{{ folder.name }}“</span
+                        >
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem

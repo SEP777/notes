@@ -11,6 +11,7 @@ use App\Http\Requests\Notes\FolderRequest;
 use App\Http\Requests\Notes\WrapFolderRequest;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Support\NoteHtml;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -36,6 +37,7 @@ class FolderController extends Controller
                 'name' => $folder->name,
                 'color' => $folder->color,
                 'parent_id' => $folder->parent_id,
+                'has_template' => $folder->template !== null,
             ],
             'trail' => collect($folder->ancestry())
                 ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name])
@@ -120,5 +122,27 @@ class FolderController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Ordner gelöscht. Die Notizen sind noch da.']);
 
         return $parentId ? to_route('folders.show', $parentId) : to_route('notes.index');
+    }
+
+    /**
+     * Make a note the template of a folder (its text is copied), or remove
+     * the template (no note_id).
+     */
+    public function template(Request $request, Folder $folder): RedirectResponse
+    {
+        Gate::authorize('update', $folder);
+        $data = $request->validate([
+            'note_id' => ['nullable', 'integer', Rule::exists('notes', 'id')->where('user_id', $request->user()->id)],
+        ]);
+
+        $note = isset($data['note_id']) ? $request->user()->notes()->findOrFail((int) $data['note_id']) : null;
+        $folder->template = $note !== null && $note->body !== '' ? NoteHtml::sanitize($note->body) : null;
+        $folder->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $folder->template !== null
+            ? "Vorlage für „{$folder->name}“ gespeichert. Neue Notizen dort starten damit."
+            : "Vorlage für „{$folder->name}“ entfernt."]);
+
+        return back();
     }
 }

@@ -15,6 +15,8 @@ export type SharedFolder = FolderSummary & {
 export type CurrentFolder = FolderRef & {
     color: string | null;
     parent_id: number | null;
+    /** New notes in this folder start with its template. */
+    has_template?: boolean;
 };
 
 export type NoteListItem = {

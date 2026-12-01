@@ -7,6 +7,7 @@ import {
     Ellipsis,
     FolderPlus,
     FolderUp,
+    LayoutTemplate,
     NotebookPen,
     Orbit,
     Pencil,
@@ -32,6 +33,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import FolderController from '@/actions/App/Http/Controllers/Notes/FolderController';
 import BoardController from '@/actions/App/Http/Controllers/Boards/BoardController';
 import TransferController from '@/actions/App/Http/Controllers/Transfer/TransferController';
 import { Spinner } from '@/components/ui/spinner';
@@ -164,6 +166,16 @@ function clearSearch() {
 
 // --- New note / folders -------------------------------------------------
 const creating = ref(false);
+
+function removeTemplate() {
+    if (props.folder) {
+        router.post(
+            FolderController.template.url(props.folder.id),
+            {},
+            { preserveScroll: true },
+        );
+    }
+}
 
 function newNote() {
     router.post(
@@ -340,6 +352,16 @@ const isEmpty = computed(
                                 <Upload /> Hierher importieren
                             </Link>
                         </DropdownMenuItem>
+                        <template v-if="folder.has_template">
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                                class="py-2.5"
+                                data-action="remove-template"
+                                @select="removeTemplate"
+                            >
+                                <LayoutTemplate /> Vorlage entfernen
+                            </DropdownMenuItem>
+                        </template>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                             class="py-2.5 text-destructive focus:text-destructive"

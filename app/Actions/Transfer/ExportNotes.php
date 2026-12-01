@@ -54,6 +54,7 @@ class ExportNotes
                 'parent' => $root !== null && $folder->id === $root->id ? null : $folderRef($folder->parent_id),
                 'name' => $folder->name,
                 'color' => $folder->color,
+                'template' => $folder->template,
             ])->values()->all(),
             'notes' => $notes->map(fn (Note $note) => [
                 'id' => "n{$note->id}",

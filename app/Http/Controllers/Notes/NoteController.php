@@ -64,7 +64,9 @@ class NoteController extends Controller
             ? $request->user()->inbox()->id
             : ($data['folder_id'] ?? null);
 
-        $note = new Note(['folder_id' => $folderId]);
+        // A folder template is where a new note starts.
+        $template = $folderId !== null ? $request->user()->folders()->whereKey($folderId)->value('template') : null;
+        $note = new Note(['folder_id' => $folderId, 'body' => (string) ($template ?? '')]);
         $note->user_id = $request->user()->id;
         $note->save();
 
