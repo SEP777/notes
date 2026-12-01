@@ -9,7 +9,8 @@ use DOMText;
 
 /**
  * Note text is stored as a small, fixed subset of HTML: paragraphs, line
- * breaks, the marks bold, italic, underline, strike, and links to other
+ * breaks, checklist lines (`<p data-check="0|1">`), the marks bold, italic,
+ * underline, strike, and links to other
  * notes (`<a data-note="ID">Titel</a>`, nothing else on them – see
  * NoteLinks). Everything else is dropped (tags unwrapped, attributes
  * removed), so stored HTML is always safe to render.
@@ -68,6 +69,9 @@ class NoteHtml
     /** Whether a paragraph is open (also when it is still empty). */
     private bool $open = false;
 
+    /** Checklist state of the open paragraph: "0", "1" or null. */
+    private ?string $check = null;
+
     /** @param  list<string>  $marks  Marks around the current node. */
     private function walk(DOMNode $node, array $marks): void
     {
@@ -104,6 +108,8 @@ class NoteHtml
             if (in_array($tag, self::BLOCKS, true)) {
                 $this->flush();
                 $this->open = true;
+                $check = $child->getAttribute('data-check');
+                $this->check = $tag === 'p' && in_array($check, ['0', '1'], true) ? $check : null;
                 $this->walk($child, $marks);
                 $this->flush();
 
@@ -132,10 +138,11 @@ class NoteHtml
     private function flush(): void
     {
         if ($this->open) {
-            $this->paragraphs[] = '<p>'.$this->current.'</p>';
+            $this->paragraphs[] = ($this->check !== null ? '<p data-check="'.$this->check.'">' : '<p>').$this->current.'</p>';
         }
         $this->current = '';
         $this->open = false;
+        $this->check = null;
     }
 
     /** Plain text (e.g. notes from before formatting existed) as paragraphs. */
@@ -159,6 +166,12 @@ class NoteHtml
         $lines = preg_split('/\R/u', $text) ?: [];
 
         return self::sanitize(implode('', array_map(function (string $line): string {
+            // "- [ ] …" / "- [x] …": checklist lines.
+            $check = null;
+            if (preg_match('/^\s*[-*]\s+\[([ xX])\]\s?(.*)$/u', $line, $m) === 1) {
+                $check = $m[1] === ' ' ? '0' : '1';
+                $line = $m[2];
+            }
             $line = (string) preg_replace('/^\s{0,3}#{1,6}\s+(.+)$/u', '**$1**', $line);
             $html = htmlspecialchars($line, ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $html = (string) preg_replace(
@@ -167,7 +180,7 @@ class NoteHtml
                 $html,
             );
 
-            return '<p>'.$html.'</p>';
+            return ($check !== null ? '<p data-check="'.$check.'">' : '<p>').$html.'</p>';
         }, $lines)));
     }
 
@@ -194,8 +207,8 @@ class NoteHtml
         }
 
         $text = preg_replace(
-            ['#<a data-note="\d+">(.*?)</a>#s', '#<br\s*/?>#i', '#</p>\s*<p[^>]*>#i', '#</?strong>#i', '#</?em>#i', '#</?s>#i'],
-            ['[[$1]]', "  \n", "\n", '**', '*', '~~'],
+            ['#<a data-note="\d+">(.*?)</a>#s', '#<p data-check="0">#', '#<p data-check="1">#', '#<br\s*/?>#i', '#</p>\s*<p[^>]*>#i', '#</?strong>#i', '#</?em>#i', '#</?s>#i'],
+            ['[[$1]]', '<p>- [ ] ', '<p>- [x] ', "  \n", "\n", '**', '*', '~~'],
             $html,
         ) ?? $html;
 

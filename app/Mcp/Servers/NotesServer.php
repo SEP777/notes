@@ -34,6 +34,7 @@ use Laravel\Mcp\Server\Attributes\Version;
     Im Notiztext steht `[[Titel]]` für einen Verweis auf eine andere Notiz; schreibst
     du selbst `[[Titel]]` (exakter Titel einer vorhandenen Notiz), wird daraus ein
     Verweis und ein violetter Faden in der Galaxie. Verweise beim Ändern erhalten.
+    Checklisten: Zeilen `- [ ] offen` und `- [x] erledigt` (lesen und schreiben).
     Notizen verbinden: `link-notes`. Ohne Angabe wählt Notes die nächstliegende
     Pinwand in einem Ordner, auf der beide liegen, sonst die Galaxie-Pinwand.
     Sagt die Person „in der Galaxie“ / „auf der Galaxie-Pinwand“, immer

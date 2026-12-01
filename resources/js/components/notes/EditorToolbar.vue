@@ -5,6 +5,7 @@ import {
     ClipboardCheck,
     Copy,
     Italic,
+    ListChecks,
     Mic,
     Pilcrow,
     RemoveFormatting,
@@ -61,6 +62,8 @@ const marks = ref({
     underline: false,
     strike: false,
 });
+/** The line at the cursor is a checklist item. */
+const checklist = ref(false);
 /** Word/sentence/paragraph only show once the cursor was placed in the text. */
 const cursorPlaced = ref(false);
 const justCopied = ref(false);
@@ -77,6 +80,16 @@ function refresh() {
         underline: editor.isActive('underline'),
         strike: editor.isActive('strike'),
     };
+    const line = editor.state.selection.$from.parent;
+    checklist.value =
+        line.type.name === 'paragraph' &&
+        line.attrs.check !== null &&
+        line.attrs.check !== undefined;
+}
+
+function toggleChecklist() {
+    props.editor?.chain().focus().toggleChecklist().run();
+    refresh();
 }
 
 function onFocus() {
@@ -485,6 +498,25 @@ const iconButton =
                     class="size-5"
                 />
                 <Strikethrough v-else class="size-5" />
+            </button>
+            <span class="mx-1 h-6 w-px shrink-0 bg-border" aria-hidden="true" />
+            <button
+                type="button"
+                data-action="checklist"
+                :class="[
+                    iconButton,
+                    checklist
+                        ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
+                        : '',
+                ]"
+                title="Checkliste (Strg+Umschalt+9; abhaken: Strg+Enter)"
+                aria-label="Checkliste"
+                :aria-pressed="checklist"
+                @pointerdown.prevent
+                @mousedown.prevent
+                @click="toggleChecklist"
+            >
+                <ListChecks class="size-5" />
             </button>
             <span class="mx-1 h-6 w-px shrink-0 bg-border" aria-hidden="true" />
             <button

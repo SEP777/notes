@@ -65,6 +65,7 @@ Der **Pfeil nach unten** ganz links öffnet unter der Werkzeugleiste eine zweite
 - **Kursiv** (Strg + I)
 - **Unterstrichen** (Strg + U)
 - **Durchgestrichen** (Strg + Umschalt + S)
+- **Checkliste** (Strg + Umschalt + 9): macht die Zeile (oder alle markierten Zeilen) zu Punkten zum Abhaken – siehe unten
 - **Formatierung entfernen**: nimmt alle vier Formatierungen von der Auswahl
 
 Es gilt die übliche Regel:
@@ -74,7 +75,18 @@ Es gilt die übliche Regel:
 
 Was gerade aktiv ist, ist in der Leiste farbig hinterlegt. Formatierungen lassen sich kombinieren, z. B. fett und durchgestrichen.
 
-Fügst du Text aus anderen Programmen ein, bleiben Fett, Kursiv, Unterstrichen und Durchgestrichen erhalten. Überschriften, Listen, Links, Bilder und Farben werden zu normalem Text.
+Fügst du Text aus anderen Programmen ein, bleiben Fett, Kursiv, Unterstrichen und Durchgestrichen erhalten (Checklisten aus Notes ebenfalls). Überschriften, Listen, Links, Bilder und Farben werden zu normalem Text.
+
+### Checklisten
+
+Tippe in der zweiten Leiste auf **Checkliste** (Symbol mit Häkchen und Linien): Vor der Zeile erscheint ein Kästchen.
+
+- **Enter** beginnt den nächsten Punkt. **Enter auf einem leeren Punkt** beendet die Liste, du schreibst normal weiter.
+- **Abhaken:** auf das Kästchen tippen (oder Strg + Enter). Erledigte Punkte werden durchgestrichen; nochmal tippen hakt wieder ab.
+- **Rücktaste** am Anfang eines Punkts nimmt nur das Kästchen weg.
+- Jeder Punkt ist eine normale Zeile – Umsortieren, Kopieren und Absätze funktionieren wie gewohnt. Auf Pinwänden siehst du die Kästchen auch.
+
+Claude sieht Checklisten als `- [ ]` (offen) und `- [x]` (erledigt) und kann sie genauso schreiben – z. B. „Leg mir eine Einkaufsliste an“.
 
 ## Absätze umsortieren
 

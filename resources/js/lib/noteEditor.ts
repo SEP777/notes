@@ -29,8 +29,197 @@ export function noteExtensions(placeholder: () => string): Extensions {
         Placeholder.configure({ placeholder }),
         ParagraphMarks,
         NoteLink,
+        Checklist,
     ];
 }
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
+        checklist: {
+            /** Lines in the selection become checklist items (or plain again). */
+            toggleChecklist: () => ReturnType;
+            /** Tick or untick the checklist item at the cursor. */
+            toggleChecked: () => ReturnType;
+        };
+    }
+}
+
+/**
+ * Checklists: a line stays a paragraph, with data-check="0" (open) or "1"
+ * (done) – so lines, paragraphs and reordering keep working. The box is
+ * drawn by CSS; tapping it (left edge of the line) ticks it.
+ */
+export const Checklist = Extension.create({
+    name: 'checklist',
+    priority: 1000,
+    addGlobalAttributes() {
+        return [
+            {
+                types: ['paragraph'],
+                attributes: {
+                    check: {
+                        default: null,
+                        keepOnSplit: false,
+                        parseHTML: (el: HTMLElement) => {
+                            const value = el.getAttribute('data-check');
+
+                            return value === '1'
+                                ? true
+                                : value === '0'
+                                  ? false
+                                  : null;
+                        },
+                        renderHTML: (attrs: { check?: boolean | null }) =>
+                            attrs.check === null || attrs.check === undefined
+                                ? {}
+                                : {
+                                      'data-check': attrs.check ? '1' : '0',
+                                      role: 'checkbox',
+                                      'aria-checked': attrs.check
+                                          ? 'true'
+                                          : 'false',
+                                  },
+                    },
+                },
+            },
+        ];
+    },
+    addCommands() {
+        return {
+            toggleChecklist:
+                () =>
+                ({ state, tr, dispatch }) => {
+                    const { from, to } = state.selection;
+                    const lines: Array<{ pos: number; node: PMNode }> = [];
+                    state.doc.nodesBetween(from, to, (node, pos) => {
+                        if (node.type.name === 'paragraph') {
+                            lines.push({ pos, node });
+                        }
+                    });
+                    const allChecklist = lines.every(
+                        (l) => l.node.attrs.check !== null,
+                    );
+                    if (dispatch) {
+                        for (const { pos, node } of lines) {
+                            tr.setNodeMarkup(pos, undefined, {
+                                ...node.attrs,
+                                check: allChecklist
+                                    ? null
+                                    : (node.attrs.check ?? false),
+                            });
+                        }
+                    }
+
+                    return lines.length > 0;
+                },
+            toggleChecked:
+                () =>
+                ({ state, tr, dispatch }) => {
+                    const { $from } = state.selection;
+                    const node = $from.parent;
+                    if (
+                        node.type.name !== 'paragraph' ||
+                        node.attrs.check === null
+                    ) {
+                        return false;
+                    }
+                    if (dispatch) {
+                        tr.setNodeMarkup($from.before(), undefined, {
+                            ...node.attrs,
+                            check: !node.attrs.check,
+                        });
+                    }
+
+                    return true;
+                },
+        };
+    },
+    addKeyboardShortcuts() {
+        return {
+            // Next item; Enter on an empty item ends the list.
+            Enter: ({ editor }) => {
+                const node = editor.state.selection.$from.parent;
+                if (
+                    node.type.name !== 'paragraph' ||
+                    node.attrs.check === null
+                ) {
+                    return false;
+                }
+                if (node.textContent === '') {
+                    return editor.commands.updateAttributes('paragraph', {
+                        check: null,
+                    });
+                }
+
+                return editor
+                    .chain()
+                    .splitBlock()
+                    .updateAttributes('paragraph', { check: false })
+                    .run();
+            },
+            // Backspace at the start of an item removes the box first.
+            Backspace: ({ editor }) => {
+                const { $from, empty } = editor.state.selection;
+                const node = $from.parent;
+                if (
+                    !empty ||
+                    $from.parentOffset !== 0 ||
+                    node.attrs.check === null ||
+                    node.attrs.check === undefined
+                ) {
+                    return false;
+                }
+
+                return editor.commands.updateAttributes('paragraph', {
+                    check: null,
+                });
+            },
+            'Mod-Enter': ({ editor }) => editor.commands.toggleChecked(),
+            'Mod-Shift-9': ({ editor }) => editor.commands.toggleChecklist(),
+        };
+    },
+    addProseMirrorPlugins() {
+        return [
+            new Plugin({
+                props: {
+                    // Tapping the box (left edge of the line) ticks it.
+                    handleClickOn: (
+                        view,
+                        _pos,
+                        node,
+                        nodePos,
+                        event,
+                        direct,
+                    ) => {
+                        if (
+                            !direct ||
+                            node.type.name !== 'paragraph' ||
+                            node.attrs.check === null
+                        ) {
+                            return false;
+                        }
+                        const dom = view.nodeDOM(nodePos) as HTMLElement | null;
+                        if (
+                            !dom ||
+                            event.clientX - dom.getBoundingClientRect().left >
+                                32
+                        ) {
+                            return false;
+                        }
+                        view.dispatch(
+                            view.state.tr.setNodeMarkup(nodePos, undefined, {
+                                ...node.attrs,
+                                check: !node.attrs.check,
+                            }),
+                        );
+
+                        return true;
+                    },
+                },
+            }),
+        ];
+    },
+});
 
 /**
  * Link to another own note, typed as [[Titel]]: `<a data-note="ID">Titel</a>`
