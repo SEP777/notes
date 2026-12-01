@@ -1,7 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { DEFAULT_FOLDER_COLOR } from '@/lib/folderColors';
-import { advance, ageGlow, CORE_HOLE, seeded } from '@/lib/galaxyLayout';
+import {
+    advance,
+    ageGlow,
+    CORE_HOLE,
+    G_NOTES,
+    seeded,
+} from '@/lib/galaxyLayout';
 import type { GalaxyLayout, Vec3 } from '@/lib/galaxyLayout';
 
 export type Pick =
@@ -48,6 +54,79 @@ const STAR_FRAGMENT = /* glsl */ `
         gl_FragColor = vec4(vColor * (0.55 + glow) + core * 0.6, glow * vAlpha);
     }
 `;
+
+/**
+ * Star dust of a galaxy disc. Every star circles the centre on its own:
+ * inner stars faster than outer ones (flat rotation curve, like real
+ * galaxies). Old stars (orbit.w = 0) just circle. Young stars (orbit.w = 1)
+ * are born in a spiral arm, drift out of it and fade – the arm pattern turns
+ * slower and stays (density wave), so the arms never wind up.
+ */
+const DUST_VERTEX = /* glsl */ `
+    attribute float size;
+    attribute vec3 color;
+    attribute float phase;
+    attribute vec4 orbit; // radius, start angle, height, young
+    uniform float time;
+    uniform float spin;
+    uniform float pixelRatio;
+    uniform float dim;
+    uniform float twinkle;
+    uniform float speed;
+    uniform float softCore;
+    uniform float pattern;
+    uniform float squash;
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+        float r = orbit.x;
+        float w = speed / sqrt(r * r + softCore * softCore);
+        float a;
+        float life = 1.0;
+        if (orbit.w > 0.5) {
+            float rel = w - pattern;
+            float span = clamp(0.4 / max(abs(rel), 0.0001), 10.0, 600.0);
+            float age = mod(spin + fract(phase * 0.618) * span, span);
+            a = orbit.y - pattern * spin - rel * age;
+            float k = age / span;
+            life = smoothstep(0.0, 0.1, k) * (1.0 - k * 0.85);
+        } else {
+            a = orbit.y - w * spin;
+        }
+        vec3 p = vec3(cos(a) * r, orbit.z, sin(a) * r * squash);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float tw = mix(1.0, 0.72 + 0.28 * sin(time * 1.6 + phase), twinkle);
+        gl_PointSize = clamp(size * pixelRatio * (320.0 / -mv.z), 1.0, 60.0);
+        gl_Position = projectionMatrix * mv;
+        vColor = color;
+        vAlpha = tw * dim * life;
+    }
+`;
+
+/**
+ * Soft blobs without a bright centre: glowing haze of the arms (added) and
+ * dark dust lanes (drawn normally, so they hide the light behind them).
+ */
+const SOFT_FRAGMENT = /* glsl */ `
+    uniform float strength;
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        float soft = smoothstep(0.5, 0.0, d);
+        gl_FragColor = vec4(vColor * soft, soft * vAlpha * strength);
+    }
+`;
+
+type DiscStar = {
+    r: number;
+    angle: number;
+    y: number;
+    young: boolean;
+    color: THREE.Color;
+    size: number;
+};
 
 /** A soft round glow (drawn once), used for nebulae, the core and pulses. */
 let glowCache: THREE.CanvasTexture | null = null;
@@ -120,16 +199,19 @@ export class GalaxyScene {
     private links: Array<[number, number, boolean?]> = [];
     /** Soft coloured clouds around folders (hidden with the folder). */
     private nebulae = new Map<number, THREE.Sprite[]>();
-    /** Spiral-arm dust around the core (turns slowly). */
+    /** Spiral-arm dust around the core and its dark lanes. */
     private galaxyDust: THREE.Points | null = null;
+    /** Haze and dark lanes of the galaxy (fade like its dust). */
+    private galaxyExtras: THREE.ShaderMaterial[] = [];
+    /** Materials whose stars circle (time of the orbits, stops with pause). */
+    private readonly discMaterials: THREE.ShaderMaterial[] = [];
     /** Dust disc per folder, circling it. */
     private folderDust = new Map<
         number,
         {
             group: THREE.Group;
-            material: THREE.ShaderMaterial;
+            materials: THREE.ShaderMaterial[];
             extent: number;
-            speed: number;
         }
     >();
     private corona: THREE.Sprite | null = null;
@@ -304,6 +386,91 @@ export class GalaxyScene {
         return { points: new THREE.Points(geometry, material), highlight };
     }
 
+    /**
+     * A galaxy disc of single stars that circle on their own (see
+     * DUST_VERTEX). speed = orbital velocity of the flat rotation curve,
+     * pattern = turning speed of the spiral arms.
+     */
+    private discOf(
+        stars: DiscStar[],
+        o: {
+            speed: number;
+            softCore: number;
+            pattern: number;
+            squash?: number;
+            /** Soft blobs: added glow (haze) or dark dust (lanes). */
+            look?: 'haze' | 'lanes';
+        },
+    ): THREE.Points {
+        const geometry = new THREE.BufferGeometry();
+        const position: number[] = [],
+            orbit: number[] = [],
+            color: number[] = [],
+            size: number[] = [],
+            phase: number[] = [];
+        stars.forEach((s, i) => {
+            position.push(
+                Math.cos(s.angle) * s.r,
+                s.y,
+                Math.sin(s.angle) * s.r,
+            );
+            orbit.push(s.r, s.angle, s.y, s.young ? 1 : 0);
+            color.push(s.color.r, s.color.g, s.color.b);
+            size.push(s.size);
+            phase.push((i * 7.31) % 10);
+        });
+        geometry.setAttribute(
+            'position',
+            new THREE.Float32BufferAttribute(position, 3),
+        );
+        geometry.setAttribute(
+            'orbit',
+            new THREE.Float32BufferAttribute(orbit, 4),
+        );
+        geometry.setAttribute(
+            'color',
+            new THREE.Float32BufferAttribute(color, 3),
+        );
+        geometry.setAttribute(
+            'size',
+            new THREE.Float32BufferAttribute(size, 1),
+        );
+        geometry.setAttribute(
+            'phase',
+            new THREE.Float32BufferAttribute(phase, 1),
+        );
+        const material = new THREE.ShaderMaterial({
+            uniforms: {
+                time: { value: 0 },
+                spin: { value: this.orbitTime },
+                pixelRatio: { value: this.renderer.getPixelRatio() },
+                dim: { value: 1 },
+                twinkle: { value: this.reducedMotion || o.look ? 0 : 1 },
+                speed: { value: o.speed },
+                softCore: { value: o.softCore },
+                pattern: { value: o.pattern },
+                squash: { value: o.squash ?? 1 },
+                strength: { value: o.look === 'lanes' ? 0.1 : 1 },
+            },
+            vertexShader: DUST_VERTEX,
+            fragmentShader: o.look ? SOFT_FRAGMENT : STAR_FRAGMENT,
+            transparent: true,
+            depthWrite: false,
+            blending:
+                o.look === 'lanes'
+                    ? THREE.NormalBlending
+                    : THREE.AdditiveBlending,
+        });
+        this.materials.push(material);
+        this.discMaterials.push(material);
+        const points = new THREE.Points(geometry, material);
+        // Positions are computed in the shader: never cull by the start ones.
+        points.frustumCulled = false;
+        points.renderOrder = o.look === 'lanes' ? 1 : 0;
+
+        return points;
+    }
+
     /** Builds everything from the layout (call once). */
     setLayout(
         layout: GalaxyLayout,
@@ -340,67 +507,158 @@ export class GalaxyScene {
             this.pointsOf(bg, bgC, bgS, bgP, this.starMaterial()).points,
         );
 
-        // --- Galaxy dust: spiral arms and bulge, slowly turning around the core.
-        // Grows with the galaxy (more notes, more dust).
-        const warm = new THREE.Color(1, 0.78, 0.5);
-        const cool = new THREE.Color(0.45, 0.6, 1);
-        const violet = new THREE.Color(0.85, 0.5, 1);
-        const dust: number[] = [],
-            dustC: number[] = [],
-            dustS: number[] = [],
-            dustP: number[] = [];
-        // Like the Milky Way: many stars, more with a bigger galaxy.
-        const armCount = Math.min(
-            34000,
-            15000 + layout.notes.length * 20 + Math.round(r * 16),
+        // --- Galaxy dust: like the Milky Way – a warm yellow bulge of old
+        // stars around the black hole, a smooth old disc, blue-white young
+        // stars and pink star-forming knots in the spiral arms, dark dust
+        // lanes on their inner edge. Grows with the galaxy.
+        const outer = r + 80;
+        const bulgeColor = new THREE.Color(1, 0.82, 0.52);
+        const oldColor = new THREE.Color(1, 0.9, 0.74);
+        const youngColor = new THREE.Color(0.62, 0.76, 1);
+        const knotColor = new THREE.Color(1, 0.42, 0.62);
+        const arms = 2;
+        const winding = 4.2;
+        const armAngle = (arm: number, rr: number) =>
+            (arm / arms) * Math.PI * 2 + Math.log(1 + rr / 30) * winding * 0.55;
+        const stars: DiscStar[] = [];
+        const total = Math.min(
+            36000,
+            16000 + layout.notes.length * 20 + Math.round(r * 16),
         );
-        for (let i = 0; i < armCount; i++) {
-            const arm = i % 3;
-            const rr = CORE_HOLE * 1.4 + Math.pow(random(), 1.15) * (r + 80);
-            const spread = (random() - 0.5) * (0.35 + 0.9 * random());
-            const angle =
-                (arm / 3) * Math.PI * 2 + (rr / (r + 80)) * 3.4 + spread;
-            dust.push(
-                Math.cos(angle) * rr,
-                (random() - 0.5) * (6 + rr * 0.05) * (random() + 0.3),
-                Math.sin(angle) * rr,
-            );
-            const t = Math.min(1, rr / (r + 80));
-            // Mostly white-ish stars, tinted warm inside, cool/violet outside.
-            const c = warm
-                .clone()
-                .lerp(random() < 0.25 ? violet : cool, Math.pow(t, 0.7))
-                .lerp(new THREE.Color(1, 1, 1), 0.45);
-            const light = (0.55 + random() * 0.45) * (1 - t * 0.3);
-            dustC.push(c.r * light, c.g * light, c.b * light);
-            dustS.push(1.1 + random() * 2.4);
-            dustP.push(random() * 10);
+        const thickness = (rr: number) =>
+            (random() - 0.5) * (4 + rr * 0.04) * (random() + 0.3);
+        // Bulge: dense, warm, round – the bright heart around the hole.
+        for (let i = 0; i < total * 0.2; i++) {
+            const rr = CORE_HOLE * 1.4 + Math.pow(random(), 2.4) * r * 0.32;
+            const light = 0.55 + random() * 0.45;
+            stars.push({
+                r: rr,
+                angle: random() * Math.PI * 2,
+                y: (random() - 0.5) * 22 * (1 - rr / (r * 0.34)),
+                young: false,
+                color: bulgeColor.clone().multiplyScalar(light),
+                size: 1 + random() * 2,
+            });
         }
-        // Soft halo of the bulge around the core.
-        for (let i = 0; i < 3200; i++) {
-            const rr = CORE_HOLE * 1.4 + Math.pow(random(), 2.2) * r * 0.35;
-            const a = random() * Math.PI * 2;
-            dust.push(
-                Math.cos(a) * rr,
-                (random() - 0.5) * 18 * (1 - rr / (r * 0.35)),
-                Math.sin(a) * rr,
-            );
-            const light = 0.4 + random() * 0.35;
-            dustC.push(light, light * 0.85, light * 0.65);
-            dustS.push(1 + random() * 2);
-            dustP.push(random() * 10);
+        // Old disc: smooth, thins out to the edge.
+        for (let i = 0; i < total * 0.35; i++) {
+            const rr = CORE_HOLE * 1.4 + Math.pow(random(), 1.5) * outer;
+            const t = rr / outer;
+            const light = (0.4 + random() * 0.4) * (1 - t * 0.4);
+            stars.push({
+                r: rr,
+                angle: random() * Math.PI * 2,
+                y: thickness(rr),
+                young: false,
+                color: oldColor
+                    .clone()
+                    .lerp(new THREE.Color(1, 1, 1), t)
+                    .multiplyScalar(light),
+                size: 1 + random() * 2,
+            });
         }
-        this.galaxyDust = this.pointsOf(
-            dust,
-            dustC,
-            dustS,
-            dustP,
-            this.starMaterial(),
-        ).points;
+        // Spiral arms: young stars, born in the arm and drifting out of it.
+        for (let i = 0; i < total * 0.45; i++) {
+            const arm = i % arms;
+            const rr = CORE_HOLE * 3 + Math.pow(random(), 1.05) * outer;
+            const t = rr / outer;
+            // Arm width in space (not angle): narrow inside, wider outside.
+            const spread =
+                ((random() + random() + random() - 1.5) * (14 + rr * 0.11)) /
+                rr;
+            const light = (0.65 + random() * 0.35) * (1 - t * 0.25);
+            stars.push({
+                r: rr,
+                angle: armAngle(arm, rr) + spread,
+                y: thickness(rr) * 0.6,
+                young: true,
+                color: youngColor
+                    .clone()
+                    .lerp(new THREE.Color(1, 1, 1), 0.35 + random() * 0.3)
+                    .multiplyScalar(light),
+                size: 1.2 + random() * 2.6,
+            });
+        }
+        // Star-forming knots: little pink clumps along the arms.
+        const knots = Math.round(18 + r / 12);
+        for (let k = 0; k < knots; k++) {
+            const arm = k % arms;
+            const rr = CORE_HOLE * 4 + random() * outer * 0.9;
+            const a = armAngle(arm, rr) + (random() - 0.5) * 0.15;
+            for (let i = 0; i < 26; i++) {
+                const dr = (random() - 0.5) * 6;
+                stars.push({
+                    r: rr + dr,
+                    angle: a + ((random() - 0.5) * 6) / rr,
+                    y: (random() - 0.5) * 2,
+                    young: true,
+                    color: (random() < 0.3 ? youngColor : knotColor)
+                        .clone()
+                        .multiplyScalar(0.8 + random() * 0.4),
+                    size: 1.4 + random() * 2.4,
+                });
+            }
+        }
+        // Rotation from the mass of everything: the flat rotation curve.
+        const galaxySpeed = Math.sqrt(layout.mass / outer) * G_NOTES * 1.3;
+        const galaxyMotion = {
+            speed: galaxySpeed,
+            softCore: CORE_HOLE * 2,
+            // The arm pattern turns with the stars at 60 % of the radius.
+            pattern: galaxySpeed / (outer * 0.6),
+        };
+        this.galaxyDust = this.discOf(stars, galaxyMotion);
         this.scene.add(this.galaxyDust);
+        // Dark dust lanes along the inner edge of the arms.
+        const lanes: DiscStar[] = [];
+        const laneColor = new THREE.Color(0.03, 0.02, 0.04);
+        for (let i = 0; i < Math.round(total * 0.2); i++) {
+            const arm = i % arms;
+            const rr = CORE_HOLE * 4 + Math.pow(random(), 0.9) * outer * 0.85;
+            lanes.push({
+                r: rr,
+                angle:
+                    armAngle(arm, rr) +
+                    (-(8 + rr * 0.04) + (random() - 0.5) * (6 + rr * 0.03)) /
+                        rr,
+                y: (random() - 0.5) * 2,
+                young: true,
+                color: laneColor,
+                size: 7 + random() * 8,
+            });
+        }
+        // Glowing haze along the arms: what makes them look like a galaxy
+        // from far away (single stars are just dots there). The bulge glow
+        // is the warm sprite around the core.
+        const haze: DiscStar[] = [];
+        for (let i = 0; i < 4600; i++) {
+            const arm = i % arms;
+            const rr = CORE_HOLE * 3 + Math.pow(random(), 1.1) * outer;
+            haze.push({
+                r: rr,
+                angle:
+                    armAngle(arm, rr) +
+                    ((random() + random() - 1) * (14 + rr * 0.08)) / rr,
+                y: (random() - 0.5) * 4,
+                young: true,
+                color: (random() < 0.12 ? knotColor : youngColor)
+                    .clone()
+                    .multiplyScalar(0.4),
+                size: 12 + random() * 14,
+            });
+        }
+        for (const [extra, look] of [
+            [haze, 'haze'],
+            [lanes, 'lanes'],
+        ] as const) {
+            const points = this.discOf(extra, { ...galaxyMotion, look });
+            this.galaxyExtras.push(points.material as THREE.ShaderMaterial);
+            this.scene.add(points);
+        }
 
-        // --- Folder dust: every system has its own little disc of stars
-        // circling its folder – seen when you come closer.
+        // --- Folder dust: every system is a small galaxy around its folder –
+        // seen when you come closer. Same physics: its stars circle the
+        // folder, the heavier the folder, the faster.
         const totalWanted = layout.folders.reduce(
             (sum, f) =>
                 sum +
@@ -445,62 +703,81 @@ export class GalaxyScene {
                     0.68,
                 )
                 .lerp(new THREE.Color(1, 1, 1), 0.3);
-            const core = new THREE.Color(1, 0.93, 0.8);
+            const core = new THREE.Color(1, 0.88, 0.66);
             const companionShare = 0.15 + feel() * 0.25;
-            const pts: number[] = [],
-                cols: number[] = [],
-                sizes: number[] = [],
-                phases: number[] = [];
+            const folderStars: DiscStar[] = [];
             for (let i = 0; i < count; i++) {
-                const rr = Math.pow(rnd(), 1.6) * disc;
+                const rr = 0.5 + Math.pow(rnd(), 1.6) * disc;
                 const t = rr / disc;
-                let x: number, z: number;
-                if (arms === 0) {
-                    // Elliptical: a soft, stretched cloud without arms.
-                    const a = rnd() * Math.PI * 2;
-                    x = Math.cos(a) * rr;
-                    z = Math.sin(a) * rr * 0.6;
-                } else {
-                    const angle =
-                        ((i % arms) / arms) * Math.PI * 2 +
-                        t * winding +
-                        (rnd() - 0.5) * looseness;
-                    x = Math.cos(angle) * rr;
-                    z = Math.sin(angle) * rr;
-                }
-                pts.push(x, (rnd() - 0.5) * (2 + rr * flatness), z);
-                const c =
-                    t < 0.18 && rnd() < 0.7
-                        ? core
-                        : rnd() < companionShare
-                          ? companion
-                          : tint;
-                const light = 0.75 + rnd() * 0.25;
-                cols.push(c.r * light, c.g * light, c.b * light);
-                sizes.push(1.2 + rnd() * 2.8);
-                phases.push(rnd() * 10);
+                // Inner fifth: warm bulge of old stars. Elliptical systems
+                // are all old. Otherwise young stars in the arms.
+                const inBulge = t < 0.18 && rnd() < 0.7;
+                const young = arms > 0 && !inBulge && rnd() < 0.75;
+                const angle = young
+                    ? ((i % arms) / arms) * Math.PI * 2 +
+                      t * winding +
+                      (rnd() - 0.5) * looseness
+                    : rnd() * Math.PI * 2;
+                const c = inBulge
+                    ? core
+                    : rnd() < companionShare
+                      ? companion
+                      : tint;
+                folderStars.push({
+                    r: rr,
+                    angle,
+                    y: (rnd() - 0.5) * (2 + rr * flatness),
+                    young,
+                    color: c.clone().multiplyScalar(0.75 + rnd() * 0.25),
+                    size: 1.2 + rnd() * 2.8,
+                });
             }
-            const { points } = this.pointsOf(
-                pts,
-                cols,
-                sizes,
-                phases,
-                this.starMaterial(),
-            );
+            // Mass of the folder (and all below) sets how fast it turns.
+            const speed = Math.sqrt(folder.mass / disc) * G_NOTES;
+            const motion = {
+                speed,
+                softCore: Math.max(2, disc * 0.08),
+                pattern: speed / (disc * 0.6),
+                squash: arms === 0 ? 0.6 : 1,
+            };
+            const points = this.discOf(folderStars, motion);
+            // A little haze in the folder colour: a small galaxy from afar.
+            const folderHaze: DiscStar[] = [];
+            for (let i = 0; i < 40 + Math.min(80, count / 10); i++) {
+                const rr = 0.5 + Math.pow(rnd(), 1.3) * disc * 0.8;
+                const young = arms > 0 && rr > disc * 0.15;
+                folderHaze.push({
+                    r: rr,
+                    angle: young
+                        ? ((i % arms) / arms) * Math.PI * 2 +
+                          (rr / disc) * winding +
+                          (rnd() - 0.5) * looseness * 0.6
+                        : rnd() * Math.PI * 2,
+                    y: (rnd() - 0.5) * (1 + rr * flatness),
+                    young,
+                    color: (young ? tint : core).clone().multiplyScalar(0.25),
+                    size: 8 + rnd() * 14,
+                });
+            }
+            const hazePoints = this.discOf(folderHaze, {
+                ...motion,
+                look: 'haze',
+            });
             const group = new THREE.Group();
             group.position.set(
                 folder.position.x,
                 folder.position.y,
                 folder.position.z,
             );
-            group.add(points);
+            group.add(points, hazePoints);
             this.scene.add(group);
             this.dustRefs.push({ group, at: folder.position });
             this.folderDust.set(folder.id, {
                 group,
-                material: points.material as THREE.ShaderMaterial,
+                materials: [points, hazePoints].map(
+                    (p) => p.material as THREE.ShaderMaterial,
+                ),
                 extent: Math.max(8, folder.extent),
-                speed: 0.06 / Math.max(1, folder.depth * 0.8),
             });
         }
 
@@ -660,6 +937,7 @@ export class GalaxyScene {
             phase,
             this.starMaterial(),
         );
+        points.renderOrder = 2;
         this.scene.add(points);
         this.stars = { points, picks, highlight, sizes: size };
         this.starRefs = [
@@ -721,8 +999,8 @@ export class GalaxyScene {
                 blending: THREE.AdditiveBlending,
             }),
         );
-        coreGlow.scale.setScalar(r * 0.26);
-        (coreGlow.material as THREE.SpriteMaterial).opacity = 0.35;
+        coreGlow.scale.setScalar(r * 0.34);
+        (coreGlow.material as THREE.SpriteMaterial).opacity = 0.45;
         this.scene.add(coreGlow);
         this.addBlackHole(CORE_HOLE, glow);
         this.corona = new THREE.Sprite(
@@ -982,13 +1260,6 @@ export class GalaxyScene {
         if (this.reducedMotion) {
             return;
         }
-        // The galaxy turns slowly; every system turns around its folder.
-        if (this.galaxyDust) {
-            this.galaxyDust.rotation.y = -time * 0.012;
-        }
-        for (const dust of this.folderDust.values()) {
-            dust.group.rotation.y = -time * dust.speed;
-        }
         if (this.corona) {
             this.corona.scale.setScalar(
                 this.radius * (0.7 + Math.sin(time * 0.8) * 0.05),
@@ -1026,6 +1297,14 @@ export class GalaxyScene {
                 0.12,
                 1,
             );
+            // Haze and lanes only from afar: close up they would be blurry discs.
+            for (const extra of this.galaxyExtras) {
+                extra.uniforms.dim.value = THREE.MathUtils.clamp(
+                    (near - 150) / 350,
+                    0,
+                    1,
+                );
+            }
         }
         const camera = this.camera.position;
         for (const dust of this.folderDust.values()) {
@@ -1040,8 +1319,12 @@ export class GalaxyScene {
             );
             // Very close to a single star (e.g. a note): thin the dust out.
             const zoomedIn = THREE.MathUtils.clamp((near - 10) / 50, 0.2, 1);
-            dust.material.uniforms.dim.value =
-                comeCloser * notTooClose * zoomedIn;
+            const [stars, haze] = dust.materials;
+            stars.uniforms.dim.value = comeCloser * notTooClose * zoomedIn;
+            // The haze only from afar (a small galaxy), gone close up.
+            haze.uniforms.dim.value =
+                Math.max(comeCloser, 0.5) *
+                THREE.MathUtils.smoothstep(d, e * 1.5, e * 5);
         }
     }
 
@@ -1159,6 +1442,9 @@ export class GalaxyScene {
         }
         this.orbitTime += Math.min(dt, 0.1);
         advance(this.layout, this.orbitTime);
+        for (const material of this.discMaterials) {
+            material.uniforms.spin.value = this.orbitTime;
+        }
 
         if (this.stars) {
             const position =

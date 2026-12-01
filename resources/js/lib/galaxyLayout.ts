@@ -40,11 +40,22 @@ export type FolderNode = GalaxyFolder & {
     position: Vec3;
     noteCount: number;
     childCount: number;
+    /** Mass of the whole system (notes, subfolders …): how strongly it pulls. */
+    mass: number;
 };
 export type NoteNode = GalaxyNote & {
     position: Vec3;
-    /** Place relative to its folder (or the core): moves along with it. */
-    offset: Vec3;
+    /**
+     * Its own little orbit around its folder (or the core), in a plane
+     * tilted by tilt: speed from the folder's mass (Kepler, inner = faster).
+     */
+    orbit: {
+        distance: number;
+        angle: number;
+        lift: number;
+        tilt: number;
+        speed: number;
+    };
 };
 
 export type GalaxyLayout = {
@@ -64,7 +75,19 @@ export type GalaxyLayout = {
         tilt: number;
     }>;
     radius: number;
+    /** Mass of everything (plus the black hole): pulls the loose notes. */
+    mass: number;
 };
+
+/**
+ * Gravity, tuned for calm motion: angular speed of a body at distance r
+ * around mass m is G·√m / r^1.5 (Kepler). Heavy systems pull harder, so
+ * whatever circles them runs faster.
+ */
+const G_SYSTEMS = 12;
+export const G_NOTES = 2;
+export const kepler = (g: number, mass: number, r: number) =>
+    (g * Math.sqrt(mass)) / Math.pow(Math.max(r, 1), 1.5);
 
 /** Space between neighbouring systems on an orbit. */
 export const SYSTEM_GAP = 14;
@@ -137,12 +160,19 @@ export function advance(layout: GalaxyLayout, t: number): void {
     for (const note of layout.notes) {
         const center =
             note.folder_id !== null ? folderPos.get(note.folder_id) : undefined;
-        const c = center ?? { x: 0, y: 0, z: 0 };
-        note.position.x = c.x + note.offset.x;
-        note.position.y = c.y + note.offset.y;
-        note.position.z = c.z + note.offset.z;
+        const o = note.orbit;
+        onOrbit(
+            note.position,
+            center ?? ORIGIN,
+            o.distance,
+            o.angle + o.speed * t,
+            o.tilt,
+            o.lift,
+        );
     }
 }
+
+const ORIGIN: Vec3 = { x: 0, y: 0, z: 0 };
 
 /** Radius of the note cloud around a folder (or the core). */
 const cloudRadius = (count: number, core = false) =>
@@ -190,9 +220,13 @@ export function buildLayout(
     // --- Measure: system radius and orbit radius per folder (null = core) ---
     const systemR = new Map<number | null, number>();
     const orbitR = new Map<number | null, number>();
+    const massOf = new Map<number | null, number>();
     const measure = (id: number | null, guard = 0): number => {
         const kids = guard > 40 ? [] : (children.get(id) ?? []);
         const cloud = cloudRadius(notesIn.get(id)?.length ?? 0, id === null);
+        // Mass: the folder itself, its notes and everything below it; the
+        // black hole in the middle weighs as much as a big folder.
+        massOf.set(id, (id === null ? 30 : 2) + (notesIn.get(id)?.length ?? 0));
         if (kids.length === 0) {
             const r = cloud + 4;
             systemR.set(id, r);
@@ -201,6 +235,11 @@ export function buildLayout(
         }
         const gap = id === null ? CORE_GAP : SYSTEM_GAP;
         const sizes = kids.map((k) => measure(k.id, guard + 1));
+        massOf.set(
+            id,
+            (massOf.get(id) ?? 0) +
+                kids.reduce((sum, k) => sum + (massOf.get(k.id) ?? 0), 0),
+        );
         const biggest = Math.max(...sizes);
         // Wide enough to clear the cloud, and so that the wedges the child
         // systems take (seen from the folder) fit around without overlap.
@@ -224,13 +263,18 @@ export function buildLayout(
             return;
         }
         const orbit = orbitR.get(id) ?? 0;
-        // Kepler: inner orbits run faster. Every system a little different.
+        // Kepler: the heavier the folder, the faster its children circle it;
+        // inner orbits run faster. Every system a little different, most turn
+        // the same way as the dust (a few the other way round).
         const feel = seeded((id ?? 0) * 6151 + 29);
-        const kepler = Math.min(
-            0.06,
-            Math.max(0.004, 54 / Math.pow(orbit, 1.5)),
+        const pull = Math.min(
+            0.08,
+            Math.max(
+                0.004,
+                kepler(G_SYSTEMS, massOf.get(id) ?? 1, orbit) / Math.sqrt(1.5),
+            ),
         );
-        const speed = kepler * (0.6 + feel() * 0.8) * (feel() < 0.12 ? -1 : 1);
+        const speed = -pull * (0.75 + feel() * 0.5) * (feel() < 0.12 ? -1 : 1);
         const tilt = id === null ? 0 : (feel() - 0.5) * 0.35;
         orbits.push({ id, center, radius: orbit, speed, tilt });
         const gap = id === null ? CORE_GAP : SYSTEM_GAP;
@@ -257,6 +301,7 @@ export function buildLayout(
                 orbit: { parent: id, radius: orbit, angle: a, lift },
                 noteCount: notesIn.get(folder.id)?.length ?? 0,
                 childCount: children.get(folder.id)?.length ?? 0,
+                mass: massOf.get(folder.id) ?? 1,
             });
             place(folder.id, position, depth + 1);
         });
@@ -272,6 +317,7 @@ export function buildLayout(
                 ? { x: 0, y: 0, z: 0 }
                 : positionOf.get(folderId)!;
         const cloud = cloudRadius(list.length, folderId === null);
+        const mass = massOf.get(folderId) ?? 1;
         for (const note of list) {
             const random = seeded(note.id * 104729 + 17);
             const angle = random() * Math.PI * 2;
@@ -279,20 +325,18 @@ export function buildLayout(
                 folderId === null
                     ? CORE_CLEAR + random() * (cloud - CORE_CLEAR)
                     : cloud * Math.sqrt(0.08 + random() * 0.92);
-            const offset = {
-                x: Math.cos(angle) * distance,
-                y: (random() - 0.5) * cloud * 0.45,
-                z: Math.sin(angle) * distance,
+            // Each note on its own slightly tilted orbit: inner notes run
+            // faster than outer ones, all pulled by the folder's mass.
+            const orbit = {
+                distance,
+                angle,
+                lift: (random() - 0.5) * cloud * 0.12,
+                tilt: (random() - 0.5) * 0.7,
+                speed: -Math.min(0.35, kepler(G_NOTES, mass, distance)),
             };
-            noteNodes.push({
-                ...note,
-                offset,
-                position: {
-                    x: center.x + offset.x,
-                    y: center.y + offset.y,
-                    z: center.z + offset.z,
-                },
-            });
+            const position = { x: 0, y: 0, z: 0 };
+            onOrbit(position, center, distance, angle, orbit.tilt, orbit.lift);
+            noteNodes.push({ ...note, orbit, position });
         }
     }
 
@@ -301,6 +345,7 @@ export function buildLayout(
         notes: noteNodes,
         orbits,
         radius: Math.max(105, systemR.get(null) ?? 0),
+        mass: massOf.get(null) ?? 30,
     };
 }
 
