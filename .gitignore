@@ -42,3 +42,9 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+# graphify: only graph.json and GRAPH_REPORT.md are committed
+/graphify-out/cache
+/graphify-out/manifest.json
+/graphify-out/.graphify_*
+/graphify-out/graph.html
+/graphify-out/wiki
