@@ -4,6 +4,7 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import CommandPalette from '@/components/CommandPalette.vue';
 import QuickNote from '@/components/QuickNote.vue';
 import { Toaster } from '@/components/ui/sonner';
 import { startRemotePolling } from '@/lib/remoteCommands';
@@ -31,6 +32,7 @@ onBeforeUnmount(() => stopPolling?.());
             <slot />
             <QuickNote />
         </AppContent>
+        <CommandPalette />
         <Toaster position="top-center" :duration="2500" />
     </AppShell>
 </template>

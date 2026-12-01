@@ -3,9 +3,10 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowDownUp,
     BookOpen,
-    Orbit,
+    Command,
     FolderPlus,
     NotebookText,
+    Orbit,
     Settings2,
 } from '@lucide/vue';
 import { computed, onBeforeUnmount, ref } from 'vue';
@@ -27,6 +28,7 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { paletteOpen } from '@/lib/commandPalette';
 import { buildFolderTree } from '@/lib/folders';
 import { galaxy } from '@/routes';
 import { system } from '@/routes/admin';
@@ -70,6 +72,12 @@ const showFolderDialog = ref(false);
 // On phones the sidebar is a sheet: close it once a link was tapped.
 const stop = router.on('navigate', () => setOpenMobile(false));
 onBeforeUnmount(stop);
+
+// On phones the sidebar is a sheet: close it so the palette is in front.
+function openPalette() {
+    setOpenMobile(false);
+    paletteOpen.value = true;
+}
 </script>
 
 <template>
@@ -146,6 +154,20 @@ onBeforeUnmount(stop);
 
             <SidebarGroup class="mt-auto px-2 py-0">
                 <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            tooltip="Suchen & Befehle (Strg + K)"
+                            data-action="open-palette"
+                            @click="openPalette"
+                        >
+                            <Command />
+                            <span>Suchen &amp; Befehle</span>
+                            <kbd
+                                class="ml-auto hidden rounded border px-1.5 text-[10px] text-muted-foreground md:inline"
+                                >Strg K</kbd
+                            >
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             as-child

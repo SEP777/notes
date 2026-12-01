@@ -3,6 +3,7 @@
 use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\GalaxyController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\PaletteController;
 use App\Http\Controllers\RemoteController;
 use App\System\ServerTasks;
 use Illuminate\Http\Request;
@@ -26,6 +27,8 @@ Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('not
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('galaxie', GalaxyController::class)->name('galaxy');
+    Route::get('galaxie-pinwand', fn (Request $request) => to_route('boards.show', $request->user()->galaxyBoard()))->name('galaxy-board');
+    Route::get('palette', PaletteController::class)->middleware('throttle:120,1,palette')->name('palette');
     Route::get('fernsteuerung', [RemoteController::class, 'poll'])->middleware('throttle:90,1,remote-poll')->name('remote.poll');
     Route::post('sprachbefehl', [RemoteController::class, 'voice'])->middleware('throttle:60,1,voice')->name('remote.voice');
     Route::post('sprachbefehl/ausfuehren', [RemoteController::class, 'perform'])->middleware('throttle:30,1,voice-perform')->name('remote.perform');

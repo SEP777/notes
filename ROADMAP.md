@@ -33,7 +33,7 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 
 - [x] **Step 34 – Checklisten** im Editor (Editor, `NoteHtml`, Anleitung).
 - [x] **Step 35 – Vorlagen pro Ordner** (z. B. Rezepte: Zutaten / Zubereitung).
-- [ ] **Step 36 – Befehlspalette (Strg+K)** am PC.
+- [x] **Step 36 – Befehlspalette (Strg+K)** am PC.
 
 ## Später
 
