@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-boards')]
-#[Description('Listet die Pinwände mit ID, Ordner, Anzahl Notizen und Verbindungen.')]
+#[Description('Listet die Pinwände mit ID, Ordner, Anzahl Notizen und Verbindungen. Die Galaxie-Pinwand (fest, alle Notizen) steht zuerst; ihre Fäden sind die Galaxie-Verbindungen.')]
 #[IsReadOnly]
 class ListBoards extends Tool
 {
@@ -23,16 +23,17 @@ class ListBoards extends Tool
         /** @var User $user */
         $user = $request->user();
         $knowledge = new NotesKnowledge($user);
-        $boards = $user->boards()->orderBy('name')->get();
+        $boards = $user->boards()->orderByDesc('is_galaxy')->orderBy('name')->get();
 
         if ($boards->isEmpty()) {
             return Response::text('Keine Pinwände.');
         }
 
         return Response::text($boards->map(fn (Board $board) => sprintf(
-            '- %s (Pinwand %d) · Ordner: %s · %d Notizen · %d Verbindungen',
+            '- %s (Pinwand %d%s) · Ordner: %s · %d Notizen · %d Verbindungen',
             $board->name,
             $board->id,
+            $board->is_galaxy ? ', Galaxie-Pinwand' : '',
             $board->folder_id ? $knowledge->path($board->folder_id) : 'ganz oben (alle Notizen)',
             $board->notesQuery()->count(),
             $board->links()->count(),

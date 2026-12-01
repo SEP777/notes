@@ -11,6 +11,14 @@ Eine Pinwand legst du neben Notizen an:
 
 Gib einen Namen ein, z. B. „Ermittlung“. Pinwände stehen in der Liste unter **Pinwände**, zwischen Ordnern und Notizen. Die Zahl dahinter sagt, wie viele Notizen die Pinwand zeigt.
 
+## Die Galaxie-Pinwand
+
+Ganz oben in der Liste der Pinwände steht immer die **Galaxie-Pinwand** (Symbol mit Umlaufbahn, violett). Jedes Konto hat genau eine; sie zeigt **alle** deine Notizen und lässt sich **nicht löschen** (umbenennen geht).
+
+Ihre Fäden sind **violett** – und genau diese Fäden sind die Verbindungen, die du in der **Galaxie** siehst. Fäden aller anderen Pinwände sind **rot** und erscheinen in der Galaxie ebenfalls, aber rot. So kannst du bewusst entscheiden: Was über alle Ordner hinweg zusammengehört, verbindest du auf der Galaxie-Pinwand; was nur für eine Ermittlung oder ein Projekt wichtig ist, auf einer eigenen Pinwand.
+
+Öffnen kannst du sie auch per Sprache („Öffne die Galaxie-Pinwand“). Claude erkennt sie über den Connector als Galaxie-Pinwand.
+
 ## Welche Notizen erscheinen
 
 Eine Pinwand zeigt **alle Notizen ihres Ordners und aller Unterordner**, auch die in Unterordnern von Unterordnern. Eine Pinwand ganz oben (ohne Ordner) zeigt alle deine Notizen.
@@ -60,6 +68,6 @@ Am Handy stehen dort nur die beiden Symbole. Gespeichert wird wie immer automati
 
 ## Umbenennen und löschen
 
-Über **…** oben rechts auf der Pinwand: **Umbenennen**, **Alles anzeigen** und **Pinwand löschen**. Beim Löschen bleiben alle Notizen erhalten; nur die Anordnung und die Fäden dieser Pinwand verschwinden.
+Über **…** oben rechts auf der Pinwand: **Umbenennen**, **Alles anzeigen** und **Pinwand löschen** (nicht bei der Galaxie-Pinwand). Beim Löschen bleiben alle Notizen erhalten; nur die Anordnung und die Fäden dieser Pinwand verschwinden.
 
 Wird der Ordner einer Pinwand gelöscht, wandert die Pinwand wie die Notizen eine Ebene nach oben und zeigt dann entsprechend mehr Notizen.

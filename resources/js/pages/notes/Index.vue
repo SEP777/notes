@@ -8,12 +8,13 @@ import {
     FolderPlus,
     FolderUp,
     NotebookPen,
+    Orbit,
     Pencil,
     Presentation,
     Search,
     SquarePen,
-    Upload,
     Trash2,
+    Upload,
     X,
 } from '@lucide/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
@@ -51,7 +52,12 @@ const props = defineProps<{
     trail: FolderRef[];
     subfolders: FolderSummary[];
     notes: NoteListItem[];
-    boards: Array<{ id: number; name: string; notes_count: number }>;
+    boards: Array<{
+        id: number;
+        name: string;
+        notes_count: number;
+        is_galaxy?: boolean;
+    }>;
     search: string | null;
 }>();
 
@@ -437,7 +443,12 @@ const isEmpty = computed(
                             :href="BoardController.show(b.id)"
                             class="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-accent/60 focus-visible:bg-accent focus-visible:outline-none active:bg-accent"
                         >
+                            <Orbit
+                                v-if="b.is_galaxy"
+                                class="size-5 shrink-0 text-violet-600 dark:text-violet-400"
+                            />
                             <Presentation
+                                v-else
                                 class="size-5 shrink-0 text-red-600 dark:text-red-400"
                             />
                             <span class="min-w-0 flex-1 truncate font-medium">{{

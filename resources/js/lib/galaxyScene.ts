@@ -49,6 +49,10 @@ const STAR_FRAGMENT = /* glsl */ `
     }
 `;
 
+/** Strings of the galaxy board are violet, those of other boards red. */
+const GALAXY_STRING = new THREE.Color('#a78bfa');
+const BOARD_STRING = new THREE.Color('#f87171');
+
 type StarLayer = {
     points: THREE.Points;
     picks: Pick[];
@@ -74,7 +78,7 @@ export class GalaxyScene {
     /** Brighter copies of the links of the selected note. */
     private activeLinks: THREE.LineSegments | null = null;
     private notePositions = new Map<number, Vec3>();
-    private links: Array<[number, number]> = [];
+    private links: Array<[number, number, boolean?]> = [];
     private hiddenNotes = new Set<number>();
     private hiddenFolders = new Set<number>();
     /** Height of a panel covering the bottom of the view (phone card). */
@@ -211,7 +215,10 @@ export class GalaxyScene {
     }
 
     /** Builds everything from the layout (call once). */
-    setLayout(layout: GalaxyLayout, links: Array<[number, number]>): void {
+    setLayout(
+        layout: GalaxyLayout,
+        links: Array<[number, number, boolean?]>,
+    ): void {
         const r = layout.radius;
         const folderColor = new Map<number, THREE.Color>();
         for (const folder of layout.folders) {
@@ -350,9 +357,9 @@ export class GalaxyScene {
         this.linkLines = new THREE.LineSegments(
             this.linkGeometry(links),
             new THREE.LineBasicMaterial({
-                color: 0xff8a7a,
+                vertexColors: true,
                 transparent: true,
-                opacity: 0.35,
+                opacity: 0.4,
                 depthWrite: false,
                 blending: THREE.AdditiveBlending,
             }),
@@ -361,9 +368,9 @@ export class GalaxyScene {
         this.activeLinks = new THREE.LineSegments(
             new THREE.BufferGeometry(),
             new THREE.LineBasicMaterial({
-                color: 0xffc2b8,
+                vertexColors: true,
                 transparent: true,
-                opacity: 0.95,
+                opacity: 1,
                 depthWrite: false,
                 blending: THREE.AdditiveBlending,
             }),
@@ -457,7 +464,7 @@ export class GalaxyScene {
      * Draw these links brightly (the selected note's threads) and fade the
      * others; empty = all links normal again.
      */
-    emphasizeLinks(links: Array<[number, number]>): void {
+    emphasizeLinks(links: Array<[number, number, boolean?]>): void {
         if (!this.activeLinks || !this.linkLines) {
             return;
         }
@@ -465,7 +472,7 @@ export class GalaxyScene {
         this.activeLinks.geometry = this.linkGeometry(links);
         const shown = this.activeLinks.geometry.getAttribute('position').count;
         (this.linkLines.material as THREE.LineBasicMaterial).opacity =
-            shown > 0 ? 0.1 : 0.35;
+            shown > 0 ? 0.12 : 0.4;
     }
 
     /**
@@ -497,9 +504,12 @@ export class GalaxyScene {
     }
 
     /** Line segments between notes, leaving out hidden ones. */
-    private linkGeometry(links: Array<[number, number]>): THREE.BufferGeometry {
+    private linkGeometry(
+        links: Array<[number, number, boolean?]>,
+    ): THREE.BufferGeometry {
         const pts: number[] = [];
-        for (const [a, b] of links) {
+        const colors: number[] = [];
+        for (const [a, b, galaxy] of links) {
             const pa = this.notePositions.get(a),
                 pb = this.notePositions.get(b);
             if (
@@ -509,12 +519,18 @@ export class GalaxyScene {
                 !this.hiddenNotes.has(b)
             ) {
                 pts.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
+                const c = galaxy ? GALAXY_STRING : BOARD_STRING;
+                colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
             }
         }
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute(
             'position',
             new THREE.Float32BufferAttribute(pts, 3),
+        );
+        geometry.setAttribute(
+            'color',
+            new THREE.Float32BufferAttribute(colors, 3),
         );
 
         return geometry;

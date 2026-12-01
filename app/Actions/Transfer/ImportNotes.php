@@ -88,12 +88,17 @@ class ImportNotes
             }
 
             foreach ($boards as $row) {
-                $board = new Board([
-                    'name' => trim((string) $row['name']),
-                    'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
-                ]);
-                $board->user_id = $user->id;
-                $board->save();
+                if (($row['galaxy'] ?? false) === true) {
+                    // Only one galaxy board per account: merge into it.
+                    $board = $user->galaxyBoard();
+                } else {
+                    $board = new Board([
+                        'name' => trim((string) $row['name']),
+                        'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
+                    ]);
+                    $board->user_id = $user->id;
+                    $board->save();
+                }
 
                 foreach ($row['cards'] ?? [] as $card) {
                     $note = $noteMap[$card['note']];
@@ -140,7 +145,7 @@ class ImportNotes
 
         $validator = Validator::make($data, [
             'format' => ['required', 'in:'.NotesFormat::NAME],
-            'version' => ['required', 'integer', 'in:'.NotesFormat::VERSION],
+            'version' => ['required', 'integer', 'in:'.implode(',', NotesFormat::READABLE)],
             'folders' => ['sometimes', 'array', 'max:2000'],
             'folders.*' => ['array'],
             'folders.*.id' => ['required', 'string', 'max:64', 'distinct'],
@@ -160,6 +165,7 @@ class ImportNotes
             'boards.*' => ['array'],
             'boards.*.folder' => ['nullable', 'string', 'max:64'],
             'boards.*.name' => ['required', 'string', 'max:120'],
+            'boards.*.galaxy' => ['sometimes', 'boolean'],
             'boards.*.cards' => ['sometimes', 'array', 'max:10000'],
             'boards.*.cards.*.note' => ['required', 'string', 'max:64'],
             'boards.*.cards.*.x' => ['required', 'integer', 'between:-100000,100000'],

@@ -7,21 +7,27 @@ namespace App\Actions\Transfer;
  * the old versions: files from earlier exports must stay importable.
  *
  * {
- *   "format": "sep7-notes", "version": 1, "exported_at": "…",
+ *   "format": "sep7-notes", "version": 2, "exported_at": "…",
  *   "folders": [{"id": "f1", "parent": null, "name": "…", "color": "#rrggbb"|null}],
  *   "notes":   [{"id": "n1", "folder": "f1"|null, "title": "…"|null, "body": "<p>…</p>" or plain text,
  *                "pinned": false, "created_at": "…", "updated_at": "…"}],
- *   "boards":  [{"id": "b1", "folder": "f1"|null, "name": "…",
+ *   "boards":  [{"id": "b1", "folder": "f1"|null, "name": "…", "galaxy": false,
  *                "cards": [{"note": "n1", "x": 0, "y": 0, "width": 280, "height": 220}],
  *                "links": [["n1", "n2"]]}]
  * }
  *
  * Ids are only references inside the file; importing always creates new
- * records.
+ * records – except for the galaxy board ("galaxy": true): every account has
+ * exactly one, so its cards and strings are added to the existing one.
+ *
+ * Versions: 1 = without "galaxy" (read as false), 2 = with "galaxy".
  */
 final class NotesFormat
 {
     public const NAME = 'sep7-notes';
 
-    public const VERSION = 1;
+    public const VERSION = 2;
+
+    /** Versions the importer can read. */
+    public const READABLE = [1, 2];
 }

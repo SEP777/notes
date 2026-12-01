@@ -156,3 +156,11 @@ it('keeps normal logins as Inertia redirects', function () {
     $this->post(route('login.store'), ['email' => 'b@example.com', 'password' => 'password'], ['X-Inertia' => 'true'])
         ->assertRedirect(route('dashboard', absolute: false));
 });
+
+it('tells Claude which board is the galaxy board', function () {
+    $user = User::factory()->create();
+    $galaxy = $user->galaxyBoard();
+
+    NotesServer::actingAs($user)->tool(ListBoards::class)->assertSee("Galaxie (Pinwand {$galaxy->id}, Galaxie-Pinwand)");
+    NotesServer::actingAs($user)->tool(GetBoard::class, ['id' => $galaxy->id])->assertSee('Art: Galaxie-Pinwand');
+});

@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property int|null $folder_id
  * @property string $name
+ * @property bool $is_galaxy
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Folder|null $folder
@@ -26,6 +27,14 @@ class Board extends Model
 {
     /** @use HasFactory<BoardFactory> */
     use HasFactory;
+
+    /** Name of the fixed board whose strings are the galaxy connections. */
+    public const GALAXY_NAME = 'Galaxie';
+
+    protected function casts(): array
+    {
+        return ['is_galaxy' => 'boolean'];
+    }
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

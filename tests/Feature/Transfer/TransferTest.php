@@ -43,15 +43,17 @@ it('exports everything with folders, notes and boards', function () {
     $data = exportOf($user);
 
     expect($data['format'])->toBe('sep7-notes')
-        ->and($data['version'])->toBe(1)
+        ->and($data['version'])->toBe(2)
         ->and($data['folders'])->toHaveCount(2)
         ->and($data['folders'][0])->toBe(['id' => "f{$top->id}", 'parent' => null, 'name' => 'Audi', 'color' => '#ef4444'])
         ->and($data['folders'][1]['parent'])->toBe("f{$top->id}")
         ->and($data['notes'])->toHaveCount(2)
         ->and($data['notes'][0])->toMatchArray(['folder' => "f{$child->id}", 'title' => 'Motor', 'body' => '<p><strong>DS</strong></p>', 'pinned' => true])
         ->and($data['notes'][1]['folder'])->toBeNull()
-        ->and($data['boards'][0])->toMatchArray(['folder' => "f{$top->id}", 'name' => 'Wand'])
-        ->and($data['boards'][0]['cards'][0])->toBe(['note' => "n{$a->id}", 'x' => 5, 'y' => 6, 'width' => 300, 'height' => 200]);
+        // The galaxy board comes first (created with the account).
+        ->and($data['boards'][0])->toMatchArray(['folder' => null, 'name' => 'Galaxie', 'galaxy' => true])
+        ->and($data['boards'][1])->toMatchArray(['folder' => "f{$top->id}", 'name' => 'Wand', 'galaxy' => false])
+        ->and($data['boards'][1]['cards'][0])->toBe(['note' => "n{$a->id}", 'x' => 5, 'y' => 6, 'width' => 300, 'height' => 200]);
 });
 
 it('exports one folder with its subfolders as a top-level tree', function () {
@@ -95,7 +97,7 @@ it('round-trips an export into another account', function () {
     $newTop = $other->folders()->where('name', 'Audi')->sole();
     $newChild = $other->folders()->where('name', 'Motor')->sole();
     $newA = $other->notes()->where('custom_title', 'Titel A')->sole();
-    $newBoard = $other->boards()->sole();
+    $newBoard = $other->boards()->where('is_galaxy', false)->sole();
 
     expect($newTop->color)->toBe('#ef4444')
         ->and($newChild->parent_id)->toBe($newTop->id)
@@ -190,4 +192,35 @@ it('requires a login', function () {
     $this->get(route('transfer.index'))->assertRedirect(route('login'));
     $this->get(route('transfer.export'))->assertRedirect(route('login'));
     $this->post(route('transfer.import'))->assertRedirect(route('login'));
+});
+
+it('adds the strings of an imported galaxy board to the own galaxy board', function () {
+    $user = User::factory()->create();
+    $folder = Folder::factory()->for($user)->create(['name' => 'Rezepte']);
+    [$a, $b] = Note::factory()->in($folder)->count(2)->create()->all();
+    $user->galaxyBoard()->links()->create(['from_note_id' => $a->id, 'to_note_id' => $b->id]);
+
+    // Even a single exported folder takes its galaxy strings along.
+    $data = exportOf($user, $folder);
+    expect(collect($data['boards'])->firstWhere('galaxy', true)['links'])->toBe([["n{$a->id}", "n{$b->id}"]]);
+
+    $other = User::factory()->create();
+    $this->actingAs($other)->post(route('transfer.import'), ['file' => importFile($data)])->assertSessionHasNoErrors();
+
+    expect($other->boards()->where('is_galaxy', true)->count())->toBe(1)
+        ->and($other->galaxyBoard()->links()->count())->toBe(1);
+});
+
+it('still reads files of format version 1', function () {
+    $user = User::factory()->create();
+    $file = importFile([
+        'format' => 'sep7-notes', 'version' => 1,
+        'folders' => [], 'notes' => [['id' => 'n1', 'body' => 'Alt'], ['id' => 'n2', 'body' => 'Auch alt']],
+        'boards' => [['id' => 'b1', 'folder' => null, 'name' => 'Alte Wand', 'links' => [['n1', 'n2']]]],
+    ]);
+
+    $this->actingAs($user)->post(route('transfer.import'), ['file' => $file])->assertSessionHasNoErrors();
+
+    expect($user->boards()->where('name', 'Alte Wand')->sole()->is_galaxy)->toBeFalse()
+        ->and($user->boards()->where('name', 'Alte Wand')->sole()->links()->count())->toBe(1);
 });

@@ -31,7 +31,10 @@ class ExportNotes
             }
             $folders = $allFolders->whereIn('id', $ids)->values();
             $notes = $user->notes()->whereIn('folder_id', $ids)->orderBy('id')->get();
-            $boards = $user->boards()->whereIn('folder_id', $ids)->orderBy('id')->get();
+            // The galaxy board sits at the top, but its strings between the
+            // exported notes belong to them: export it too.
+            $boards = $user->boards()->where(fn ($q) => $q->whereIn('folder_id', $ids)->orWhere('is_galaxy', true))
+                ->orderBy('id')->get();
         } else {
             $folders = $allFolders;
             $notes = $user->notes()->orderBy('id')->get();
@@ -65,6 +68,7 @@ class ExportNotes
                 'id' => "b{$board->id}",
                 'folder' => $root !== null && $board->folder_id === null ? null : $folderRef($board->folder_id),
                 'name' => $board->name,
+                'galaxy' => $board->is_galaxy,
                 'cards' => $board->items()->orderBy('id')->get()
                     ->filter(fn (BoardNote $item) => in_array($item->note_id, $noteIds, true))
                     ->map(fn (BoardNote $item) => [

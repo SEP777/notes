@@ -46,7 +46,7 @@ class NoteController extends Controller
             'subfolders' => $search !== '' ? [] : $user->folders()->whereNull('parent_id')->withCount('notes')->orderBy('name')->get()
                 ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name, 'color' => $f->color, 'notes_count' => $f->notes_count]),
             'notes' => $notes,
-            'boards' => $search !== '' ? [] : BoardList::for($user->boards()->whereNull('folder_id')->orderBy('name')->get()),
+            'boards' => $search !== '' ? [] : BoardList::for($user->boards()->whereNull('folder_id')->orderByDesc('is_galaxy')->orderBy('name')->get()),
             'search' => $search !== '' ? $search : null,
         ]);
     }

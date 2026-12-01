@@ -56,7 +56,12 @@ type Card = {
 type BoardLink = { id: number; from: number; to: number };
 
 const props = defineProps<{
-    board: { id: number; name: string; folder_id: number | null };
+    board: {
+        id: number;
+        name: string;
+        folder_id: number | null;
+        is_galaxy: boolean;
+    };
     trail: FolderRef[];
     notes: Card[];
     links: BoardLink[];
@@ -615,6 +620,11 @@ const draggingCard = computed(() => {
                 class="ml-1 min-w-0 flex-1 truncate font-display text-lg font-semibold tracking-tight"
             >
                 {{ board.name }}
+                <span
+                    v-if="board.is_galaxy"
+                    class="ml-1 align-middle text-xs font-normal text-violet-600 dark:text-violet-400"
+                    >· Fäden erscheinen in der Galaxie</span
+                >
             </h1>
             <DropdownMenu>
                 <DropdownMenuTrigger as-child>
@@ -634,13 +644,15 @@ const draggingCard = computed(() => {
                     <DropdownMenuItem class="py-2.5" @select="fit">
                         <Scan /> Alles anzeigen
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                        class="py-2.5 text-destructive focus:text-destructive"
-                        @select="confirmDelete = true"
-                    >
-                        <Trash2 class="text-destructive" /> Pinwand löschen
-                    </DropdownMenuItem>
+                    <template v-if="!board.is_galaxy">
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                            class="py-2.5 text-destructive focus:text-destructive"
+                            @select="confirmDelete = true"
+                        >
+                            <Trash2 class="text-destructive" /> Pinwand löschen
+                        </DropdownMenuItem>
+                    </template>
                 </DropdownMenuContent>
             </DropdownMenu>
         </div>
@@ -649,6 +661,7 @@ const draggingCard = computed(() => {
         <div
             ref="viewport"
             class="board-cork relative flex-1 touch-none overflow-hidden select-none"
+            :class="board.is_galaxy ? 'board-galaxy' : ''"
             :style="{
                 backgroundPosition: `${view.x}px ${view.y}px`,
                 backgroundSize: `${28 * view.scale}px ${28 * view.scale}px`,
@@ -677,11 +690,12 @@ const draggingCard = computed(() => {
                             <path
                                 :d="routes.get(link.id)!.d"
                                 class="board-string"
-                                :class="
+                                :class="[
                                     selectedLink === link.id
                                         ? 'is-selected'
-                                        : ''
-                                "
+                                        : '',
+                                    board.is_galaxy ? 'is-galaxy' : '',
+                                ]"
                             />
                             <!-- wide invisible line: easy to tap -->
                             <path
@@ -699,6 +713,7 @@ const draggingCard = computed(() => {
                         v-if="gesture?.kind === 'connect'"
                         :d="looseString(gesture.from, gesture.to)"
                         class="board-string is-loose"
+                        :class="board.is_galaxy ? 'is-galaxy' : ''"
                     />
                 </svg>
 

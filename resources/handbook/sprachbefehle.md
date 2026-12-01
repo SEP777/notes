@@ -42,6 +42,7 @@ Die schmale Zeile zeigt jeden Schritt kurz an; im aufgeklappten Sprachfeld siehs
 | „Öffne die Notiz über den Vergaser“              | findet die Notiz auch über ihren Text                            |
 | „Öffne Ordner Technik“ / „Geh zu Ordner Technik“ | öffnet den Ordner                                                |
 | „Öffne die Pinwand Ermittlung“                   | öffnet die Pinwand                                               |
+| „Öffne die Galaxie-Pinwand“                      | öffnet die feste Galaxie-Pinwand (nicht die 3D-Galaxie)          |
 | „Zeig mir den Ordner Technik“                    | in der **Galaxie**: fliegt zum Ordner; sonst: öffnet ihn         |
 | „Zeige Cluster Audi“                             | wie Ordner – ein Cluster ist ein Ordner mit seiner Notizen-Wolke |
 | „Öffne Motor auf der Karte“                      | öffnet die Galaxie (Karte) und fliegt zu Motor – von überall aus |

@@ -91,6 +91,27 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
         return $this->hasMany(Board::class);
     }
 
+    /** The fixed galaxy board (created with the account, or on demand). */
+    public function galaxyBoard(): Board
+    {
+        $board = $this->boards()->where('is_galaxy', true)->first();
+        if ($board instanceof Board) {
+            return $board;
+        }
+
+        $board = new Board(['name' => Board::GALAXY_NAME, 'folder_id' => null]);
+        $board->user_id = $this->id;
+        $board->is_galaxy = true;
+        $board->save();
+
+        return $board;
+    }
+
+    protected static function booted(): void
+    {
+        static::created(fn (User $user) => $user->galaxyBoard());
+    }
+
     /** @return HasMany<RemoteCommand, $this> */
     public function remoteCommands(): HasMany
     {

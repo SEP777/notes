@@ -92,6 +92,7 @@ class BoardController extends Controller
                 'id' => $board->id,
                 'name' => $board->name,
                 'folder_id' => $board->folder_id,
+                'is_galaxy' => $board->is_galaxy,
             ],
             'trail' => $folder
                 ? collect($folder->ancestry())->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name])->all()

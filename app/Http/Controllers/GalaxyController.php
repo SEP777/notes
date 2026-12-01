@@ -39,12 +39,18 @@ class GalaxyController extends Controller
                 'updated_at' => $note->updated_at?->toIso8601String(),
             ]);
 
-        // Every string of every pinboard, once per pair of notes.
+        // Every string of every pinboard, once per pair of notes; the third
+        // value says whether it is on the galaxy board (violet) or not (red).
+        $galaxyBoardId = $user->galaxyBoard()->id;
         $links = BoardLink::query()
             ->whereIn('board_id', $user->boards()->select('id'))
-            ->get(['from_note_id', 'to_note_id'])
-            ->map(fn (BoardLink $link) => [$link->from_note_id, $link->to_note_id])
-            ->unique(fn (array $pair) => $pair[0].'-'.$pair[1])
+            ->get(['board_id', 'from_note_id', 'to_note_id'])
+            ->groupBy(fn (BoardLink $link) => $link->from_note_id.'-'.$link->to_note_id)
+            ->map(fn ($pair) => [
+                $pair->first()->from_note_id,
+                $pair->first()->to_note_id,
+                $pair->contains('board_id', $galaxyBoardId),
+            ])
             ->values();
 
         return Inertia::render('galaxy/Index', [

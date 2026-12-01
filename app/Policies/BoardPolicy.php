@@ -20,8 +20,9 @@ class BoardPolicy
         return $board->user_id === $user->id;
     }
 
+    /** The galaxy board is fixed: it can never be deleted. */
     public function delete(User $user, Board $board): bool
     {
-        return $board->user_id === $user->id;
+        return $board->user_id === $user->id && ! $board->is_galaxy;
     }
 }

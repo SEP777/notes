@@ -356,6 +356,13 @@ body.is-dragging * {
     stroke: #ef4444;
     stroke-width: 4;
 }
+.board-string.is-galaxy {
+    /* Strings of the galaxy board: violet everywhere (also in the galaxy). */
+    stroke: #7c3aed;
+}
+.board-string.is-galaxy.is-selected {
+    stroke: #8b5cf6;
+}
 .board-string.is-loose {
     stroke-dasharray: 6 5;
 }
@@ -370,6 +377,13 @@ body.is-dragging * {
         0 0 0 3px #fffdf7,
         0 2px 6px rgb(0 0 0 / 0.35);
     cursor: crosshair;
+}
+.board-galaxy .board-knot {
+    background: #7c3aed;
+}
+.board-galaxy .board-pin {
+    fill: #7c3aed;
+    stroke: #4c1d95;
 }
 .dark .board-knot {
     box-shadow:

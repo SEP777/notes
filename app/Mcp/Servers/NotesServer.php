@@ -21,11 +21,15 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
 
 #[Name('Notes')]
-#[Version('1.1.0')]
+#[Version('1.2.0')]
 #[Instructions(<<<'TXT'
     Zugriff auf die persönlichen Notizen der Person aus der App „Notes“.
     Die Notizen sind auf Deutsch, in Ordnern und Unterordnern sortiert; Pinwände
-    verbinden Notizen mit Fäden (Zusammenhänge).
+    verbinden Notizen mit Fäden (Zusammenhänge). Jedes Konto hat genau eine feste
+    „Galaxie-Pinwand“ (ganz oben, enthält alle Notizen, nicht löschbar): ihre
+    Fäden sind die Verbindungen in der Galaxie-Ansicht (violett), Fäden anderer
+    Pinwände sind rot. Sagt die Person „in der Galaxie verbinden“ oder „auf der
+    Galaxie-Pinwand“, ist diese Pinwand gemeint.
 
     So gehst du vor:
     - Für eine Frage zuerst `search-notes` mit Stichworten, dann die passenden

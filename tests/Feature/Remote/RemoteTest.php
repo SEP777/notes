@@ -148,3 +148,14 @@ it('lets Claude zoom the galaxy and go back', function () {
         ['action' => 'back', 'text' => null],
     ]);
 });
+
+it('opens the galaxy board by its name, not the 3D view', function (string $said) {
+    $user = User::factory()->create();
+    Board::factory()->for($user)->create(['name' => 'Pinwand Ideen']);
+
+    $this->actingAs($user)->postJson(route('remote.voice'), ['text' => $said])
+        ->assertOk()
+        ->assertJsonPath('command.action', 'open')
+        ->assertJsonPath('command.type', 'board')
+        ->assertJsonPath('command.target_id', $user->galaxyBoard()->id);
+})->with(['Öffne die Galaxie-Pinwand', 'Öffne Galaxie Pinnwand', 'zeig mir die Galaxie Pinwand']);

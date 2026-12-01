@@ -42,10 +42,22 @@ it('shows only the own folders, notes and strings', function () {
             // Creation dates drive the time-travel slider.
             ->where('notes.0.created_at', $a->created_at->toIso8601String())
             ->where('folders.0.created_at', $folder->created_at->toIso8601String())
-            ->where('links', [[$a->id, $b->id]]));
+            ->where('links', [[$a->id, $b->id, false]]));
 });
 
 it('works for an empty account', function () {
     $this->actingAs(User::factory()->create())->get(route('galaxy'))
         ->assertInertia(fn ($page) => $page->has('folders', 0)->has('notes', 0)->has('links', 0));
+});
+
+it('marks the strings of the galaxy board', function () {
+    $user = User::factory()->create();
+    [$a, $b, $c] = Note::factory()->for($user)->count(3)->create()->all();
+    $user->galaxyBoard()->links()->create(['from_note_id' => $a->id, 'to_note_id' => $b->id]);
+    // The same pair also on a normal board: still a galaxy string.
+    Board::factory()->for($user)->create()->links()->create(['from_note_id' => $a->id, 'to_note_id' => $b->id]);
+    Board::factory()->for($user)->create()->links()->create(['from_note_id' => $b->id, 'to_note_id' => $c->id]);
+
+    $this->actingAs($user)->get(route('galaxy'))
+        ->assertInertia(fn ($page) => $page->where('links', [[$a->id, $b->id, true], [$b->id, $c->id, false]]));
 });

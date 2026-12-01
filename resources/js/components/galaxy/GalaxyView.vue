@@ -41,7 +41,7 @@ import { index as notesIndex, show as showNote } from '@/routes/notes';
 const props = defineProps<{
     folders: GalaxyFolder[];
     notes: GalaxyNote[];
-    links: Array<[number, number]>;
+    links: Array<[number, number, boolean?]>;
     /** Rebuilt after a change: keep camera and toggles. */
     keepView?: boolean;
 }>();
@@ -475,7 +475,11 @@ const neighbours = computed(() => {
     }
 
     return neighbourLinks.value
-        .map(([a, b]) => noteById.get(a === current.note.id ? b : a))
+        .map(([a, b, galaxy]) => {
+            const note = noteById.get(a === current.note.id ? b : a);
+
+            return note ? { ...note, galaxy: galaxy === true } : undefined;
+        })
         .filter((n) => n !== undefined)
         .sort((x, y) => (x.title || '').localeCompare(y.title || '', 'de-DE'));
 });
@@ -1000,8 +1004,17 @@ const iconButton =
                                 @click="jump({ type: 'note', id: n.id })"
                             >
                                 <span
-                                    class="size-1.5 shrink-0 rounded-full bg-[#ff8a7a]"
-                                    aria-hidden="true"
+                                    class="size-1.5 shrink-0 rounded-full"
+                                    :class="
+                                        n.galaxy
+                                            ? 'bg-violet-400'
+                                            : 'bg-red-400'
+                                    "
+                                    :title="
+                                        n.galaxy
+                                            ? 'Faden der Galaxie-Pinwand'
+                                            : 'Faden einer Pinwand'
+                                    "
                                 />
                                 <span class="truncate">{{
                                     n.title || 'Neue Notiz'

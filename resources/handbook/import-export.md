@@ -7,7 +7,7 @@ Unter **Import & Export** in der Seitenleiste sicherst du deine Notizen als Date
 - **Alles exportieren** lädt eine Datei mit allen Ordnern, Notizen und Pinwänden herunter.
 - **Einen Ordner exportieren:** im Ordner über **…** → **Ordner exportieren**. Die Datei enthält den Ordner mit allen Unterordnern, deren Notizen und Pinwänden.
 
-In der Datei steckt alles, was dazugehört: Ordnernamen und -farben, Titel, Text mit Formatierung, ob eine Notiz angeheftet ist, Erstell- und Änderungsdatum, auf Pinwänden die Anordnung, Größen und Fäden. Die Datei heißt z. B. `notizen-2026-11-30.json`.
+In der Datei steckt alles, was dazugehört: Ordnernamen und -farben, Titel, Text mit Formatierung, ob eine Notiz angeheftet ist, Erstell- und Änderungsdatum, auf Pinwänden die Anordnung, Größen und Fäden. Die **Galaxie-Pinwand** ist immer dabei (beim Ordner-Export mit den Fäden zwischen den exportierten Notizen). Beim Import entsteht keine zweite Galaxie-Pinwand: Ihre Fäden und Karten kommen in deine vorhandene. Ältere Exportdateien lassen sich weiter importieren. Die Datei heißt z. B. `notizen-2026-11-30.json`.
 
 ## Importieren
 

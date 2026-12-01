@@ -7,6 +7,7 @@ use App\Models\BoardLink;
 use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 
 it('creates a board in a folder and opens it', function () {
     $folder = Folder::factory()->create();
@@ -28,7 +29,10 @@ it('lists boards next to notes in folders and at the top', function () {
         ->assertInertia(fn ($page) => $page->has('boards', 1)->where('boards.0.name', 'Im Ordner')->where('boards.0.notes_count', 2));
 
     $this->actingAs($folder->user)->get(route('notes.index'))
-        ->assertInertia(fn ($page) => $page->has('boards', 1)->where('boards.0.name', 'Oben')->where('boards.0.notes_count', 2));
+        ->assertInertia(fn ($page) => $page->has('boards', 2)
+            // The galaxy board always comes first.
+            ->where('boards.0.name', 'Galaxie')->where('boards.0.is_galaxy', true)
+            ->where('boards.1.name', 'Oben')->where('boards.1.notes_count', 2)->where('boards.1.is_galaxy', false));
 });
 
 it('shows the notes of its folder and all subfolders, but not of sibling folders', function () {
@@ -210,4 +214,46 @@ it('offers the way back to the board in the editor', function () {
         $this->actingAs($folder->user)->get(route('notes.show', [$note, 'board' => $wrong->id]))
             ->assertInertia(fn ($page) => $page->where('board', null));
     }
+});
+
+it('gives every account exactly one galaxy board that shows all notes', function () {
+    $user = User::factory()->create();
+    $galaxy = $user->boards()->sole();
+    expect($galaxy->is_galaxy)->toBeTrue()
+        ->and($galaxy->name)->toBe('Galaxie')
+        ->and($galaxy->folder_id)->toBeNull()
+        ->and($user->galaxyBoard()->id)->toBe($galaxy->id);
+
+    $note = Note::factory()->in(Folder::factory()->in(Folder::factory()->for($user)->create())->create())->create();
+    expect($galaxy->shows($note))->toBeTrue();
+
+    // A second galaxy board for the same account is refused by the database.
+    $second = new Board(['name' => 'Noch eine']);
+    $second->user_id = $user->id;
+    $second->is_galaxy = true;
+    expect(fn () => $second->save())->toThrow(QueryException::class);
+});
+
+it('never deletes the galaxy board, but other boards', function () {
+    $user = User::factory()->create();
+    $galaxy = $user->galaxyBoard();
+
+    $this->actingAs($user)->delete(route('boards.destroy', $galaxy))->assertForbidden();
+    expect($galaxy->fresh())->not->toBeNull();
+
+    $this->actingAs($user)->get(route('boards.show', $galaxy))
+        ->assertInertia(fn ($page) => $page->where('board.is_galaxy', true));
+
+    $other = Board::factory()->for($user)->create();
+    $this->actingAs($user)->delete(route('boards.destroy', $other))->assertRedirect();
+    expect($other->fresh())->toBeNull();
+});
+
+it('keeps is_galaxy out of reach of requests', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('boards.store'), ['name' => 'Fake', 'is_galaxy' => true]);
+
+    expect($user->boards()->where('is_galaxy', true)->count())->toBe(1)
+        ->and($user->boards()->where('name', 'Fake')->sole()->is_galaxy)->toBeFalse();
 });

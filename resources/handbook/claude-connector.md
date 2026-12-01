@@ -48,21 +48,21 @@ Danach steht Notes in Claude als Connector bereit, im Browser, in der App und in
 
 ## Die Werkzeuge im Überblick
 
-| Werkzeug          | Wozu                                                                                |
-| ----------------- | ----------------------------------------------------------------------------------- |
-| Notizen suchen    | Titel und Text aller Notizen nach Stichworten durchsuchen, auch nur in einem Ordner |
-| Notiz lesen       | eine Notiz vollständig mit Ordner und Datum                                         |
-| Ordner anzeigen   | den Ordnerbaum mit der Zahl der Notizen                                             |
-| Notizen auflisten | die Notizen eines Ordners, auf Wunsch mit Unterordnern                              |
-| Pinwände anzeigen | alle Pinwände                                                                       |
-| Pinwand lesen     | welche Notizen auf einer Pinwand liegen und wie sie verbunden sind                  |
-| In der App zeigen | im offenen Notes-Fenster öffnen, zeigen, suchen, zurück, Galaxie zoomen/drehen      |
-| Notiz anlegen     | neue Notiz, auf Wunsch mit Titel, in einem Ordner, angeheftet (nur mit „ändern“)    |
-| Notiz ändern      | Text ersetzen oder ergänzen, Titel, Ordner, anheften (nur mit „ändern“)             |
-| Ordner anlegen    | neuer Ordner oder Unterordner mit Farbe (nur mit „ändern“)                          |
-| Ordner ändern     | umbenennen, verschieben, Farbe (nur mit „ändern“)                                   |
-| Notiz löschen     | endgültig löschen (nur mit „löschen“)                                               |
-| Ordner löschen    | Ordner weg, Inhalt eine Ebene nach oben (nur mit „löschen“)                         |
+| Werkzeug          | Wozu                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| Notizen suchen    | Titel und Text aller Notizen nach Stichworten durchsuchen, auch nur in einem Ordner                    |
+| Notiz lesen       | eine Notiz vollständig mit Ordner und Datum                                                            |
+| Ordner anzeigen   | den Ordnerbaum mit der Zahl der Notizen                                                                |
+| Notizen auflisten | die Notizen eines Ordners, auf Wunsch mit Unterordnern                                                 |
+| Pinwände anzeigen | alle Pinwände                                                                                          |
+| Pinwand lesen     | welche Notizen auf einer Pinwand liegen und wie sie verbunden sind; Claude erkennt die Galaxie-Pinwand |
+| In der App zeigen | im offenen Notes-Fenster öffnen, zeigen, suchen, zurück, Galaxie zoomen/drehen                         |
+| Notiz anlegen     | neue Notiz, auf Wunsch mit Titel, in einem Ordner, angeheftet (nur mit „ändern“)                       |
+| Notiz ändern      | Text ersetzen oder ergänzen, Titel, Ordner, anheften (nur mit „ändern“)                                |
+| Ordner anlegen    | neuer Ordner oder Unterordner mit Farbe (nur mit „ändern“)                                             |
+| Ordner ändern     | umbenennen, verschieben, Farbe (nur mit „ändern“)                                                      |
+| Notiz löschen     | endgültig löschen (nur mit „löschen“)                                                                  |
+| Ordner löschen    | Ordner weg, Inhalt eine Ebene nach oben (nur mit „löschen“)                                            |
 
 ## Verbindung trennen
 

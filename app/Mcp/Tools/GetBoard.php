@@ -40,6 +40,9 @@ class GetBoard extends Tool
 
         return Response::text(implode("\n", [
             "# Pinwand: {$board->name}",
+            ...($board->is_galaxy
+                ? ['Art: Galaxie-Pinwand (fest, nicht löschbar) – ihre Fäden sind die Verbindungen in der Galaxie (violett).']
+                : ['Art: normale Pinwand (Fäden rot)']),
             'Ordner: '.($board->folder_id ? $knowledge->path($board->folder_id).' (mit Unterordnern)' : 'ganz oben (alle Notizen)'),
             '',
             "## Notizen ({$notes->count()})",

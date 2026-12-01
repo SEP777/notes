@@ -164,6 +164,10 @@ class ParseVoiceCommand
         // Articles and fillers between verb and name.
         $said = trim((string) preg_replace('/^(?:(?:mir|mal|bitte|den|die|das|dem|der|zum|zur|meine?[nrm]?)\s+)+/u', '', $said));
 
+        // The fixed galaxy board („Galaxie-Pinwand“), not the 3D view.
+        if (preg_match('/^(?:galaxie|galaxy)[\s-]*(?:pinn?wand|board)$/u', $said)) {
+            return $this->ok('Öffne die Galaxie-Pinwand', 'open', 'board', $user->galaxyBoard()->id);
+        }
         if (preg_match('/^(?:galaxie|galaxy|karte|sternenkarte|3d[- ]?ansicht)$/u', $said)) {
             return $this->ok('Öffne die Galaxie', 'open', 'galaxy');
         }
