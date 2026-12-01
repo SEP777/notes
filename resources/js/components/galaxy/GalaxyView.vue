@@ -66,6 +66,29 @@ const container = ref<HTMLElement | null>(null);
 const scene = shallowRef<GalaxyScene | null>(null);
 const failed = ref(false);
 const labelEls = ref<HTMLElement[]>([]);
+const card = ref<HTMLElement | null>(null);
+
+// On phones the card covers the lower part of the view: keep the selected
+// star (and its threads) above it.
+let cardObserver: ResizeObserver | null = null;
+watch([card, scene], ([el, s]) => {
+    cardObserver?.disconnect();
+    cardObserver = null;
+    if (!s) {
+        return;
+    }
+    if (!el) {
+        s.setBottomInset(0);
+
+        return;
+    }
+    cardObserver = new ResizeObserver(() => {
+        const narrow = window.matchMedia('(max-width: 767px)').matches;
+        s.setBottomInset(narrow ? el.offsetHeight + 12 : 0);
+    });
+    cardObserver.observe(el);
+});
+onBeforeUnmount(() => cardObserver?.disconnect());
 const labelFolders = layout.folders
     .slice()
     .sort((a, b) => a.depth - b.depth)
@@ -226,7 +249,18 @@ function choose(pick: Pick | null, fly: boolean) {
         selected.value = { type: 'note', note };
         s?.select(note.position, 2.6);
         if (fly) {
-            s?.focus(note.position, 28);
+            // Back off far enough to see the neighbours as well.
+            const reach = Math.max(
+                0,
+                ...neighbours.value.map((n) =>
+                    Math.hypot(
+                        n.position.x - note.position.x,
+                        n.position.y - note.position.y,
+                        n.position.z - note.position.z,
+                    ),
+                ),
+            );
+            s?.focus(note.position, 28, reach * 2.4);
         }
     }
     if (fly) {
@@ -267,9 +301,48 @@ const results = computed(() => {
     return [...folders, ...notes];
 });
 
-watch([results, scene], () => {
+// --- Neighbours: notes connected to the selected note by a thread ----------------
+const neighbourLinks = computed(() => {
+    const current = selected.value;
+
+    return current?.type === 'note'
+        ? props.links.filter(
+              ([a, b]) => a === current.note.id || b === current.note.id,
+          )
+        : [];
+});
+const neighbours = computed(() => {
+    const current = selected.value;
+    if (current?.type !== 'note') {
+        return [];
+    }
+
+    return neighbourLinks.value
+        .map(([a, b]) => noteById.get(a === current.note.id ? b : a))
+        .filter((n) => n !== undefined)
+        .sort((x, y) => (x.title || '').localeCompare(y.title || '', 'de-DE'));
+});
+
+// A selected note with threads shows its neighbourhood; otherwise the search
+// results light up.
+watch([results, neighbours, scene], () => {
+    const s = scene.value;
+    if (!s) {
+        return;
+    }
+    const current = selected.value;
+    s.emphasizeLinks(neighbourLinks.value);
+    if (current?.type === 'note' && neighbours.value.length > 0) {
+        const ids = new Set([
+            current.note.id,
+            ...neighbours.value.map((n) => n.id),
+        ]);
+        s.highlight((pick) => pick.type === 'note' && ids.has(pick.id), true);
+
+        return;
+    }
     const keys = new Set(results.value.map((r) => r.key));
-    scene.value?.highlight(
+    s.highlight(
         (pick) =>
             pick.type !== 'core' &&
             keys.has(`${pick.type === 'folder' ? 'f' : 'n'}${pick.id}`),
@@ -518,6 +591,7 @@ const iconButton =
         <!-- Details of the selected star -->
         <div
             v-if="selected"
+            ref="card"
             class="absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] mx-auto max-w-md rounded-2xl border border-white/15 bg-black/70 p-4 backdrop-blur md:inset-x-auto md:right-4 md:bottom-4"
         >
             <button
@@ -576,6 +650,36 @@ const iconButton =
                 <p class="mt-1 text-xs text-white/40">
                     geändert {{ formatListDate(selected.note.updated_at) }}
                 </p>
+                <div v-if="neighbours.length" class="mt-3">
+                    <p class="text-xs tracking-wide text-white/50 uppercase">
+                        Verbunden mit {{ neighbours.length }}
+                        {{ neighbours.length === 1 ? 'Notiz' : 'Notizen' }}
+                    </p>
+                    <ul
+                        class="mt-1 max-h-36 overflow-y-auto"
+                        data-galaxy-neighbours
+                    >
+                        <li v-for="n in neighbours" :key="n.id">
+                            <button
+                                type="button"
+                                class="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none"
+                                @click="jump({ type: 'note', id: n.id })"
+                            >
+                                <span
+                                    class="size-1.5 shrink-0 rounded-full bg-[#ff8a7a]"
+                                    aria-hidden="true"
+                                />
+                                <span class="truncate">{{
+                                    n.title || 'Neue Notiz'
+                                }}</span>
+                                <span
+                                    class="ml-auto shrink-0 truncate text-xs text-white/40"
+                                    >{{ path(n.folder_id) }}</span
+                                >
+                            </button>
+                        </li>
+                    </ul>
+                </div>
                 <Link
                     :href="showNote(selected.note.id)"
                     class="mt-3 inline-flex h-10 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"

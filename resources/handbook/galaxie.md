@@ -41,6 +41,12 @@ Die Karte zeigt:
 
 Mit dem **×** schließt du die Karte.
 
+### Verbundene Notizen
+
+Ist eine angetippte Notiz über Fäden deiner Pinwände mit anderen Notizen verbunden, siehst du ihre **Nachbarschaft**: Ihre Fäden leuchten hell, die verbundenen Notizen leuchten auf, alles andere wird dunkler. Die Karte listet unter **Verbunden mit …** alle Nachbarn mit Ordner – tippe einen an, und die Kamera fliegt zu ihm weiter. So kannst du von Notiz zu Notiz durch deine Zusammenhänge wandern. Schließt du die Karte, ist wieder alles normal hell.
+
+Nach dem Abwählen wandert der Drehpunkt in einem kurzen Moment zurück zur Mitte; du kannst dabei schon weiterdrehen.
+
 ## Suchen
 
 Das Suchfeld oben durchsucht Ordnernamen sowie Titel und Anfang der Notizen. Ab zwei Buchstaben leuchten die Treffer in der Galaxie auf, alles andere wird dunkler. Tippe auf einen Treffer in der Liste, und die Kamera fliegt hin. **Enter** fliegt zum ersten Treffer.

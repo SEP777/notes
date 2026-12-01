@@ -10,7 +10,7 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 
 ## Galaxie
 
-- [ ] **Step 22 – Nachbarn zeigen:** Angetippte Notiz – Fäden und verbundene Notizen leuchten, Rest gedimmt, Nachbarn in der Karte zum Weiterspringen. Dazu Fix: Drehpunkt bleibt nicht im leeren Raum hängen, wenn man direkt nach dem Abwählen zieht.
+- [x] **Step 22 – Nachbarn zeigen:** Angetippte Notiz – Fäden und verbundene Notizen leuchten, Rest gedimmt, Nachbarn in der Karte zum Weiterspringen. Dazu Fix: Drehpunkt bleibt nicht im leeren Raum hängen, wenn man direkt nach dem Abwählen zieht.
 - [ ] **Step 23 – Zeit-Leuchten:** Kürzlich bearbeitete Notizen leuchten heller, alte verblassen (`updated_at`).
 - [ ] **Step 24 – Ordner zuklappen:** Notizwolke eines Ordners ein-/ausblenden.
 - [ ] **Step 25 – Vollbildmodus:** Sidebar und Kopfzeile ausgeblendet, Werkzeuge schweben über der Galaxie, Knopf zum Verlassen.

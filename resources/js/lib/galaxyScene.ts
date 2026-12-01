@@ -63,6 +63,11 @@ export class GalaxyScene {
     private readonly materials: THREE.ShaderMaterial[] = [];
     private stars: StarLayer | null = null;
     private linkLines: THREE.LineSegments | null = null;
+    /** Brighter copies of the links of the selected note. */
+    private activeLinks: THREE.LineSegments | null = null;
+    private notePositions = new Map<number, Vec3>();
+    /** Height of a panel covering the bottom of the view (phone card). */
+    private bottomInset = 0;
     private selection: THREE.Mesh;
     private frame = 0;
     /** The selected star the camera circles, if any. */
@@ -74,6 +79,8 @@ export class GalaxyScene {
         toTarget: THREE.Vector3;
         start: number;
         duration: number;
+        /** Only the pivot moves; the user may keep turning meanwhile. */
+        pivotOnly?: boolean;
     } | null = null;
     private readonly reducedMotion: boolean;
     private readonly resizeObserver: ResizeObserver;
@@ -110,6 +117,11 @@ export class GalaxyScene {
         // Any user interaction stops a running camera flight – but the pivot
         // stays on the anchored star, so dragging still circles it.
         this.controls.addEventListener('start', () => {
+            // The pivot gliding back to the centre must finish, or it would
+            // stay somewhere in empty space.
+            if (this.flight?.pivotOnly) {
+                return;
+            }
             if (this.flight && this.anchor) {
                 this.controls.target.copy(this.anchor);
             }
@@ -322,6 +334,7 @@ export class GalaxyScene {
 
         // --- Links of the pinboards -------------------------------------------
         const notePos = new Map(layout.notes.map((n) => [n.id, n.position]));
+        this.notePositions = notePos;
         const linkPts: number[] = [];
         for (const [a, b] of links) {
             const pa = notePos.get(a),
@@ -346,6 +359,17 @@ export class GalaxyScene {
             }),
         );
         this.scene.add(this.linkLines);
+        this.activeLinks = new THREE.LineSegments(
+            new THREE.BufferGeometry(),
+            new THREE.LineBasicMaterial({
+                color: 0xffc2b8,
+                transparent: true,
+                opacity: 0.95,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+            }),
+        );
+        this.scene.add(this.activeLinks);
 
         // --- Core, folders, notes (pickable) ------------------------------------
         const pos: number[] = [],
@@ -425,6 +449,32 @@ export class GalaxyScene {
         }
     }
 
+    /**
+     * Draw these links brightly (the selected note's threads) and fade the
+     * others; empty = all links normal again.
+     */
+    emphasizeLinks(links: Array<[number, number]>): void {
+        if (!this.activeLinks || !this.linkLines) {
+            return;
+        }
+        const pts: number[] = [];
+        for (const [a, b] of links) {
+            const pa = this.notePositions.get(a),
+                pb = this.notePositions.get(b);
+            if (pa && pb) {
+                pts.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
+            }
+        }
+        this.activeLinks.geometry.dispose();
+        this.activeLinks.geometry = new THREE.BufferGeometry();
+        this.activeLinks.geometry.setAttribute(
+            'position',
+            new THREE.Float32BufferAttribute(pts, 3),
+        );
+        (this.linkLines.material as THREE.LineBasicMaterial).opacity =
+            pts.length > 0 ? 0.1 : 0.35;
+    }
+
     setAutoRotate(on: boolean): void {
         this.controls.autoRotate = on;
     }
@@ -471,7 +521,7 @@ export class GalaxyScene {
      * cursor), so dragging always circles the star. null releases the anchor:
      * the centre of the galaxy becomes the pivot again.
      */
-    focus(position: Vec3 | null, distance = 40): void {
+    focus(position: Vec3 | null, distance = 40, atLeast = 0): void {
         this.anchor = position
             ? new THREE.Vector3(position.x, position.y, position.z)
             : null;
@@ -482,8 +532,11 @@ export class GalaxyScene {
             this.controls.enablePan = false;
             this.controls.zoomToCursor = false;
             this.controls.minDistance = 3;
-            // Already closer? Stay that close.
-            this.flyTo(position, Math.min(current, distance));
+            // Already closer? Stay that close – but keep atLeast in view.
+            this.flyTo(
+                position,
+                Math.max(Math.min(current, distance), atLeast),
+            );
 
             return;
         }
@@ -502,6 +555,7 @@ export class GalaxyScene {
             toTarget: centre,
             start: performance.now(),
             duration: this.reducedMotion ? 1 : 700,
+            pivotOnly: true,
         };
     }
 
@@ -559,7 +613,20 @@ export class GalaxyScene {
         this.renderer.domElement.style.width = '100%';
         this.renderer.domElement.style.height = '100%';
         this.camera.aspect = w / h;
+        // Shift the image up so the pivot sits in the middle of the part
+        // that is not covered by the card.
+        if (this.bottomInset > 0) {
+            this.camera.setViewOffset(w, h, 0, this.bottomInset / 2, w, h);
+        } else {
+            this.camera.clearViewOffset();
+        }
         this.camera.updateProjectionMatrix();
+    }
+
+    /** Keep the pivot visible above a panel of this height (0 = none). */
+    setBottomInset(px: number): void {
+        this.bottomInset = Math.max(0, Math.round(px));
+        this.resize();
     }
 
     private loop = (): void => {
@@ -575,11 +642,13 @@ export class GalaxyScene {
                 (performance.now() - this.flight.start) / this.flight.duration,
             );
             const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-            this.camera.position.lerpVectors(
-                this.flight.from,
-                this.flight.to,
-                e,
-            );
+            if (!this.flight.pivotOnly) {
+                this.camera.position.lerpVectors(
+                    this.flight.from,
+                    this.flight.to,
+                    e,
+                );
+            }
             this.controls.target.lerpVectors(
                 this.flight.fromTarget,
                 this.flight.toTarget,
