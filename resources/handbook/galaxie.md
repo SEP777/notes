@@ -6,6 +6,7 @@ Die **Galaxie** zeigt alle deine Ordner und Notizen auf einmal – als 3D-Sterne
 
 - **Die Sonne in der Mitte** ist die oberste Ebene, also die Startseite „Notizen“.
 - **Jeder Ordner ist ein eigenes kleines Sonnensystem:** Die Hauptordner kreisen auf einer Umlaufbahn um die Sonne. Jeder Ordner hat wiederum seine **eigene Umlaufbahn**, auf der seine Unterordner um ihn kreisen – und deren Unterordner um sie, immer weiter. Feine Linien verbinden jeden Ordner mit seinem Überordner. Je mehr ein System enthält, desto mehr Platz bekommt es und desto weiter rückt es nach außen, damit sich nichts überschneidet.
+- **Die Systeme kreisen wirklich:** Unterordner laufen samt ihren Notizen langsam um ihren Überordner – innen schneller, außen langsamer, wie Monde und Planeten. Jedes System hat sein eigenes Tempo und eine leicht geneigte Bahn, manche laufen andersherum. Alles auf einer Bahn läuft gemeinsam, so stoßen Systeme nie zusammen. Hast du einen Stern angetippt, fliegt die Kamera mit ihm mit.
 - **Größere Sterne sind Ordner.** Sie leuchten in ihrer Ordnerfarbe; je mehr Inhalt ein Ordner hat, desto größer ist er.
 - **Die kleinen Punkte sind Notizen.** Sie schweben als Wolke um ihren Ordner. Angeheftete Notizen sind etwas größer. Notizen ohne Ordner kreisen direkt um die Sonne.
 - **Je frischer, desto heller:** Notizen, die du in letzter Zeit bearbeitet hast, leuchten hell und etwas größer. Je länger eine Notiz nicht geändert wurde, desto mehr verblasst sie – nach etwa einem halben Jahr ist sie ein schwacher, aber noch sichtbarer Punkt. So siehst du auf einen Blick, wo gerade Leben ist.
@@ -25,7 +26,7 @@ Die **Galaxie** zeigt alle deine Ordner und Notizen auf einmal – als 3D-Sterne
 
 Oben rechts gibt es vier Knöpfe:
 
-- **Pause/Abspielen** – die Galaxie dreht sich langsam von selbst; hier hältst du das an.
+- **Pause/Abspielen** – hält alle Bewegung an (Drehen der Ansicht und das Kreisen der Systeme) bzw. startet sie wieder. Tippst du einen Stern an, hört nur die Ansicht auf sich zu drehen; die Systeme kreisen weiter.
 - **Linien-Symbol** – Fäden der Pinwände ein- oder ausblenden.
 - **Rahmen-Symbol** – zurück zur Gesamtansicht.
 - **Pfeile nach außen** – **Vollbild**: Seitenleiste und Kopfzeile verschwinden, die Galaxie füllt den ganzen Bildschirm (wo der Browser es kann, auch ohne seine eigene Leiste). Suche und Knöpfe bleiben oben. Zum Verlassen tippst du auf die **Pfeile nach innen** an derselben Stelle, drückst **Esc** oder nutzt am Handy die Zurück-Geste. Per Sprache oder über Claude geht es auch: „Vollbild“ bzw. „Normale Ansicht“.

@@ -30,17 +30,39 @@ export type FolderNode = GalaxyFolder & {
     depth: number;
     /** Radius of the folder's whole system (notes, subfolders, theirs …). */
     extent: number;
+    /** Where it circles: parent (null = core), orbit radius, start angle, height. */
+    orbit: {
+        parent: number | null;
+        radius: number;
+        angle: number;
+        lift: number;
+    };
     position: Vec3;
     noteCount: number;
     childCount: number;
 };
-export type NoteNode = GalaxyNote & { position: Vec3 };
+export type NoteNode = GalaxyNote & {
+    position: Vec3;
+    /** Place relative to its folder (or the core): moves along with it. */
+    offset: Vec3;
+};
 
 export type GalaxyLayout = {
     folders: FolderNode[];
     notes: NoteNode[];
-    /** Orbits to draw: every folder with subfolders (and the core) has one. */
-    orbits: Array<{ center: Vec3; radius: number }>;
+    /**
+     * Orbits: every folder with subfolders (and the core) has one. center is
+     * the live position of that folder. All children on an orbit turn
+     * together (speed in rad/s, negative = the other way round) in a plane
+     * tilted by tilt – so they never run into each other.
+     */
+    orbits: Array<{
+        id: number | null;
+        center: Vec3;
+        radius: number;
+        speed: number;
+        tilt: number;
+    }>;
     radius: number;
 };
 
@@ -74,6 +96,52 @@ export function wedges(radii: number[], gap: number, orbit: number): number {
 
         return sum + (w >= 1 ? Math.PI * 2 : 2 * Math.asin(w));
     }, 0);
+}
+
+/** Point on a (tilted) orbit around center, written into target. */
+function onOrbit(
+    target: Vec3,
+    center: Vec3,
+    radius: number,
+    angle: number,
+    tilt: number,
+    lift: number,
+): void {
+    target.x = center.x + Math.cos(angle) * radius;
+    target.y = center.y + lift + Math.sin(angle) * radius * Math.sin(tilt);
+    target.z = center.z + Math.sin(angle) * radius * Math.cos(tilt);
+}
+
+/**
+ * Let the systems circle their folders: positions at time t (seconds),
+ * updated in place – everything holding a position object sees it move.
+ * Folders are in placement order (parents first), so one pass is enough.
+ */
+export function advance(layout: GalaxyLayout, t: number): void {
+    const orbitOf = new Map(layout.orbits.map((o) => [o.id, o]));
+    const folderPos = new Map<number, Vec3>();
+    for (const folder of layout.folders) {
+        const o = orbitOf.get(folder.orbit.parent);
+        if (o) {
+            onOrbit(
+                folder.position,
+                o.center,
+                folder.orbit.radius,
+                folder.orbit.angle + o.speed * t,
+                o.tilt,
+                folder.orbit.lift,
+            );
+        }
+        folderPos.set(folder.id, folder.position);
+    }
+    for (const note of layout.notes) {
+        const center =
+            note.folder_id !== null ? folderPos.get(note.folder_id) : undefined;
+        const c = center ?? { x: 0, y: 0, z: 0 };
+        note.position.x = c.x + note.offset.x;
+        note.position.y = c.y + note.offset.y;
+        note.position.z = c.z + note.offset.z;
+    }
 }
 
 /** Radius of the note cloud around a folder (or the core). */
@@ -151,7 +219,15 @@ export function buildLayout(
             return;
         }
         const orbit = orbitR.get(id) ?? 0;
-        orbits.push({ center, radius: orbit });
+        // Kepler: inner orbits run faster. Every system a little different.
+        const feel = seeded((id ?? 0) * 6151 + 29);
+        const kepler = Math.min(
+            0.06,
+            Math.max(0.004, 54 / Math.pow(orbit, 1.5)),
+        );
+        const speed = kepler * (0.6 + feel() * 0.8) * (feel() < 0.12 ? -1 : 1);
+        const tilt = id === null ? 0 : (feel() - 0.5) * 0.35;
+        orbits.push({ id, center, radius: orbit, speed, tilt });
         const gap = id === null ? CORE_GAP : SYSTEM_GAP;
         // Each child gets its wedge, spare room is shared out evenly.
         const shares = kids.map((k) =>
@@ -165,16 +241,15 @@ export function buildLayout(
             const a = angle + share / 2;
             angle += share;
             const random = seeded(folder.id * 7919);
-            const position = {
-                x: center.x + Math.cos(a) * orbit,
-                y: center.y + (random() - 0.5) * 6,
-                z: center.z + Math.sin(a) * orbit,
-            };
+            const lift = (random() - 0.5) * 6;
+            const position = { x: 0, y: 0, z: 0 };
+            onOrbit(position, center, orbit, a, tilt, lift);
             folderNodes.push({
                 ...folder,
                 depth,
                 position,
                 extent: systemR.get(folder.id) ?? 10,
+                orbit: { parent: id, radius: orbit, angle: a, lift },
                 noteCount: notesIn.get(folder.id)?.length ?? 0,
                 childCount: children.get(folder.id)?.length ?? 0,
             });
@@ -199,12 +274,18 @@ export function buildLayout(
                 folderId === null
                     ? cloud * (0.55 + random() * 0.45)
                     : cloud * Math.sqrt(0.08 + random() * 0.92);
+            const offset = {
+                x: Math.cos(angle) * distance,
+                y: (random() - 0.5) * cloud * 0.45,
+                z: Math.sin(angle) * distance,
+            };
             noteNodes.push({
                 ...note,
+                offset,
                 position: {
-                    x: center.x + Math.cos(angle) * distance,
-                    y: center.y + (random() - 0.5) * cloud * 0.45,
-                    z: center.z + Math.sin(angle) * distance,
+                    x: center.x + offset.x,
+                    y: center.y + offset.y,
+                    z: center.z + offset.z,
                 },
             });
         }

@@ -276,6 +276,7 @@ onMounted(async () => {
             s.controls.update();
         }
         s.setAutoRotate(autoRotate.value);
+        s.setOrbits(motion.value);
         s.setLinksVisible(showLinks.value);
         s.onFrame = updateLabels;
         scene.value = s;
@@ -570,6 +571,13 @@ const autoRotate = ref(
 );
 const showLinks = ref(props.keepView ? savedGalaxyView.showLinks : true);
 watch(autoRotate, (on) => scene.value?.setAutoRotate(on));
+// The pause button stops all motion: camera turning and systems circling.
+// Tapping a star only stops the camera (it then follows the star).
+const motion = ref(autoRotate.value);
+watch(motion, (on) => {
+    autoRotate.value = on;
+    scene.value?.setOrbits(on);
+});
 watch(showLinks, (on) => scene.value?.setLinksVisible(on));
 
 function overview() {
@@ -618,7 +626,7 @@ const stopCommands = onAppCommand((command) => {
                 break;
             case 'rotate-on':
             case 'rotate-off':
-                autoRotate.value = command.text === 'rotate-on';
+                motion.value = command.text === 'rotate-on';
                 break;
             case 'links-on':
             case 'links-off':
@@ -780,16 +788,16 @@ const iconButton =
                     <button
                         type="button"
                         :class="iconButton"
-                        :aria-pressed="autoRotate"
+                        :aria-pressed="motion"
                         :aria-label="
-                            autoRotate ? 'Drehen anhalten' : 'Langsam drehen'
+                            motion ? 'Bewegung anhalten' : 'Bewegung starten'
                         "
                         :title="
-                            autoRotate ? 'Drehen anhalten' : 'Langsam drehen'
+                            motion ? 'Bewegung anhalten' : 'Bewegung starten'
                         "
-                        @click="autoRotate = !autoRotate"
+                        @click="motion = !motion"
                     >
-                        <Pause v-if="autoRotate" class="size-5" />
+                        <Pause v-if="motion" class="size-5" />
                         <Play v-else class="size-5" />
                     </button>
                     <button

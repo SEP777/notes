@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { DEFAULT_FOLDER_COLOR } from '@/lib/folderColors';
-import { ageGlow, seeded } from '@/lib/galaxyLayout';
+import { advance, ageGlow, seeded } from '@/lib/galaxyLayout';
 import type { GalaxyLayout, Vec3 } from '@/lib/galaxyLayout';
 
 export type Pick =
@@ -128,6 +128,27 @@ export class GalaxyScene {
     } | null = null;
     private nextShootingStar = 6;
     private radius = 300;
+    // --- Moving systems: everything that follows the folders ------------------
+    private layout: GalaxyLayout | null = null;
+    private orbitTime = 0;
+    private orbitsRunning = true;
+    private lastTime = 0;
+    private rings: Array<{ ring: THREE.Object3D; center: Vec3 }> = [];
+    private spokeLines: THREE.LineSegments | null = null;
+    private spokePairs: Array<[Vec3, Vec3]> = [];
+    /** Live positions in the order of the pickable stars. */
+    private starRefs: Vec3[] = [];
+    private nebulaRefs: Array<{
+        sprite: THREE.Sprite;
+        at: Vec3;
+        dx: number;
+        dy: number;
+        dz: number;
+    }> = [];
+    private dustRefs: Array<{ group: THREE.Group; at: Vec3 }> = [];
+    /** The selected star's live position (ring and pivot follow it). */
+    private selectedRef: Vec3 | null = null;
+    private anchorRef: Vec3 | null = null;
     private hiddenNotes = new Set<number>();
     private hiddenFolders = new Set<number>();
     /** Height of a panel covering the bottom of the view (phone card). */
@@ -154,6 +175,7 @@ export class GalaxyScene {
         this.reducedMotion = window.matchMedia(
             '(prefers-reduced-motion: reduce)',
         ).matches;
+        this.orbitsRunning = !this.reducedMotion;
         this.renderer = new THREE.WebGLRenderer({
             antialias: true,
             alpha: true,
@@ -270,6 +292,7 @@ export class GalaxyScene {
         links: Array<[number, number, boolean?]>,
     ): void {
         const r = layout.radius;
+        this.layout = layout;
         const folderColor = new Map<number, THREE.Color>();
         for (const folder of layout.folders) {
             folderColor.set(
@@ -415,6 +438,7 @@ export class GalaxyScene {
             );
             group.add(points);
             this.scene.add(group);
+            this.dustRefs.push({ group, at: folder.position });
             this.folderDust.set(folder.id, {
                 group,
                 material: points.material as THREE.ShaderMaterial,
@@ -433,14 +457,15 @@ export class GalaxyScene {
                 0,
                 Math.PI * 2,
             );
+            // Around the origin, in the orbit's tilted plane; moved with its folder.
             const pts = curve
                 .getPoints(Math.min(160, 48 + Math.round(orbit.radius)))
                 .map(
                     (p) =>
                         new THREE.Vector3(
-                            orbit.center.x + p.x,
-                            orbit.center.y,
-                            orbit.center.z + p.y,
+                            p.x,
+                            p.y * Math.sin(orbit.tilt),
+                            p.y * Math.cos(orbit.tilt),
                         ),
                 );
             const ring = new THREE.LineLoop(
@@ -453,7 +478,9 @@ export class GalaxyScene {
                     depthWrite: false,
                 }),
             );
+            ring.position.set(orbit.center.x, orbit.center.y, orbit.center.z);
             this.scene.add(ring);
+            this.rings.push({ ring, center: orbit.center });
         }
 
         // --- Structure: faint spokes from each folder to its parent ----------
@@ -461,12 +488,14 @@ export class GalaxyScene {
             layout.folders.map((f) => [f.id, f.position]),
         );
         const spokes: number[] = [];
+        const origin = { x: 0, y: 0, z: 0 };
         for (const folder of layout.folders) {
             const parent =
                 folder.parent_id !== null
                     ? positionOf.get(folder.parent_id)
-                    : { x: 0, y: 0, z: 0 };
+                    : origin;
             if (parent) {
+                this.spokePairs.push([parent, folder.position]);
                 spokes.push(
                     parent.x,
                     parent.y,
@@ -482,18 +511,17 @@ export class GalaxyScene {
             'position',
             new THREE.Float32BufferAttribute(spokes, 3),
         );
-        this.scene.add(
-            new THREE.LineSegments(
-                spokeGeometry,
-                new THREE.LineBasicMaterial({
-                    color: 0xffffff,
-                    transparent: true,
-                    opacity: 0.12,
-                    depthWrite: false,
-                    blending: THREE.AdditiveBlending,
-                }),
-            ),
+        this.spokeLines = new THREE.LineSegments(
+            spokeGeometry,
+            new THREE.LineBasicMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.12,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+            }),
         );
+        this.scene.add(this.spokeLines);
 
         // --- Links of the pinboards -------------------------------------------
         const notePos = new Map(layout.notes.map((n) => [n.id, n.position]));
@@ -576,6 +604,11 @@ export class GalaxyScene {
         );
         this.scene.add(points);
         this.stars = { points, picks, highlight, sizes: size };
+        this.starRefs = [
+            { x: 0, y: 0, z: 0 },
+            ...layout.folders.map((f) => f.position),
+            ...layout.notes.map((n) => n.position),
+        ];
         this.radius = r;
 
         // --- Atmosphere: nebula per folder, glowing core ------------------------
@@ -599,11 +632,21 @@ export class GalaxyScene {
                         blending: THREE.AdditiveBlending,
                     }),
                 );
+                const dx = (rnd() - 0.5) * size * 0.35;
+                const dy = (rnd() - 0.5) * size * 0.15;
+                const dz = (rnd() - 0.5) * size * 0.35;
                 sprite.position.set(
-                    folder.position.x + (rnd() - 0.5) * size * 0.35,
-                    folder.position.y + (rnd() - 0.5) * size * 0.15,
-                    folder.position.z + (rnd() - 0.5) * size * 0.35,
+                    folder.position.x + dx,
+                    folder.position.y + dy,
+                    folder.position.z + dz,
                 );
+                this.nebulaRefs.push({
+                    sprite,
+                    at: folder.position,
+                    dx,
+                    dy,
+                    dz,
+                });
                 sprite.scale.setScalar(size * (i === 0 ? 1 : 1.6));
                 this.scene.add(sprite);
                 sprites.push(sprite);
@@ -923,6 +966,7 @@ export class GalaxyScene {
     ): THREE.BufferGeometry {
         const pts: number[] = [];
         const colors: number[] = [];
+        const pairs: Array<[Vec3, Vec3]> = [];
         for (const [a, b, galaxy] of links) {
             const pa = this.notePositions.get(a),
                 pb = this.notePositions.get(b);
@@ -935,9 +979,11 @@ export class GalaxyScene {
                 pts.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
                 const c = galaxy ? GALAXY_STRING : BOARD_STRING;
                 colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+                pairs.push([pa, pb]);
             }
         }
         const geometry = new THREE.BufferGeometry();
+        geometry.userData.pairs = pairs;
         geometry.setAttribute(
             'position',
             new THREE.Float32BufferAttribute(pts, 3),
@@ -952,6 +998,82 @@ export class GalaxyScene {
 
     setAutoRotate(on: boolean): void {
         this.controls.autoRotate = on;
+    }
+
+    /** Let the systems circle their folders (off: everything stands still). */
+    setOrbits(on: boolean): void {
+        this.orbitsRunning = on && !this.reducedMotion;
+    }
+
+    /** Move every system along its orbit and let everything follow. */
+    private moveSystems(dt: number): void {
+        if (!this.layout || !this.orbitsRunning || dt <= 0) {
+            return;
+        }
+        this.orbitTime += Math.min(dt, 0.1);
+        advance(this.layout, this.orbitTime);
+
+        if (this.stars) {
+            const position =
+                this.stars.points.geometry.getAttribute('position');
+            this.starRefs.forEach((p, i) => position.setXYZ(i, p.x, p.y, p.z));
+            position.needsUpdate = true;
+            this.stars.points.geometry.computeBoundingSphere();
+        }
+        for (const { ring, center } of this.rings) {
+            ring.position.set(center.x, center.y, center.z);
+        }
+        for (const n of this.nebulaRefs) {
+            n.sprite.position.set(n.at.x + n.dx, n.at.y + n.dy, n.at.z + n.dz);
+        }
+        for (const d of this.dustRefs) {
+            d.group.position.set(d.at.x, d.at.y, d.at.z);
+        }
+        if (this.spokeLines) {
+            const position = this.spokeLines.geometry.getAttribute('position');
+            this.spokePairs.forEach(([a, b], i) => {
+                position.setXYZ(i * 2, a.x, a.y, a.z);
+                position.setXYZ(i * 2 + 1, b.x, b.y, b.z);
+            });
+            position.needsUpdate = true;
+        }
+        for (const lines of [this.linkLines, this.activeLinks]) {
+            const pairs = lines?.geometry.userData.pairs as
+                | Array<[Vec3, Vec3]>
+                | undefined;
+            if (!lines || !pairs?.length) {
+                continue;
+            }
+            const position = lines.geometry.getAttribute('position');
+            pairs.forEach(([a, b], i) => {
+                position.setXYZ(i * 2, a.x, a.y, a.z);
+                position.setXYZ(i * 2 + 1, b.x, b.y, b.z);
+            });
+            position.needsUpdate = true;
+        }
+        if (this.selectedRef) {
+            const p = this.selectedRef;
+            this.selection.position.set(p.x, p.y, p.z);
+        }
+        // The camera travels along with the selected star.
+        if (this.anchorRef && this.anchor) {
+            const delta = new THREE.Vector3(
+                this.anchorRef.x,
+                this.anchorRef.y,
+                this.anchorRef.z,
+            ).sub(this.anchor);
+            if (delta.lengthSq() > 0) {
+                this.anchor.add(delta);
+                this.camera.position.add(delta);
+                this.controls.target.add(delta);
+                if (this.flight) {
+                    this.flight.from.add(delta);
+                    this.flight.to.add(delta);
+                    this.flight.fromTarget.add(delta);
+                    this.flight.toTarget.add(delta);
+                }
+            }
+        }
     }
 
     /** The star under a screen point (CSS pixels relative to the canvas). */
@@ -989,10 +1111,12 @@ export class GalaxyScene {
     select(position: Vec3 | null, radius = 4): void {
         if (!position) {
             this.selection.visible = false;
+            this.selectedRef = null;
 
             return;
         }
         this.selection.visible = true;
+        this.selectedRef = position;
         this.selection.position.set(position.x, position.y, position.z);
         this.selection.scale.setScalar(radius);
     }
@@ -1007,6 +1131,7 @@ export class GalaxyScene {
         this.anchor = position
             ? new THREE.Vector3(position.x, position.y, position.z)
             : null;
+        this.anchorRef = position;
         if (position) {
             const current = this.camera.position.distanceTo(
                 this.controls.target,
@@ -1114,6 +1239,8 @@ export class GalaxyScene {
     private loop = (): void => {
         this.frame = requestAnimationFrame(this.loop);
         const time = this.clock.getElapsedTime();
+        this.moveSystems(time - this.lastTime);
+        this.lastTime = time;
         for (const material of this.materials) {
             material.uniforms.time.value = time;
         }
