@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `20d97eb9`
+- Built from commit: `6216e624`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -174,16 +174,16 @@
 10. `Regeln` - 41 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Regeln` --references--> `wedges()`  [INFERRED]
-  CLAUDE.md → resources/js/lib/galaxyLayout.ts
-- `Regeln` --references--> `ageGlow()`  [INFERRED]
-  CLAUDE.md → resources/js/lib/galaxyLayout.ts
 - `Regeln` --references--> `glowTexture()`  [INFERRED]
   CLAUDE.md → resources/js/lib/galaxyScene.ts
-- `Regeln` --references--> `SaveFolder`  [INFERRED]
-  CLAUDE.md → app/Actions/Folders/SaveFolder.php
+- `Regeln` --references--> `FolderPolicy`  [INFERRED]
+  CLAUDE.md → app/Policies/FolderPolicy.php
 - `Regeln` --references--> `ParseVoiceCommand`  [INFERRED]
   CLAUDE.md → app/Actions/Remote/ParseVoiceCommand.php
+- `Regeln` --references--> `NotePolicy`  [INFERRED]
+  CLAUDE.md → app/Policies/NotePolicy.php
+- `Regeln` --references--> `NoteHtml`  [INFERRED]
+  CLAUDE.md → app/Support/NoteHtml.php
 
 ## Import Cycles
 - 2-file cycle: `resources/js/components/ui/badge/Badge.vue -> resources/js/components/ui/badge/index.ts -> resources/js/components/ui/badge/Badge.vue`
@@ -652,15 +652,15 @@ Nodes (7): {closure#4}(), {closure#1}(), {closure#2}(), Note, NotePolicy, {closu
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Regeln` connect `Illuminate\Http\Request` to `NotesKnowledge`, `ParseVoiceCommand`, `Board`, `Folder`, `User`, `galaxyScene.ts`, `noteEditor.ts`, `PerformVoiceAction`, `galaxyLayout.ts`, `Regeln`, `ServerTasks`, `performStep`, `Note`, `GalaxyScene`, `NoteHtml`, `remoteCommands.ts`?**
-  _High betweenness centrality (0.411) - this node is a cross-community bridge._
+  _High betweenness centrality (0.424) - this node is a cross-community bridge._
 - **Should `Folder` be split into smaller, more focused modules?**
   _Cohesion score 0.1265597147950089 - nodes in this community are weakly interconnected._
 - **Why does `vue` connect `vue` to `reka-ui`, `button/index.ts`, `Alert.vue`, `Profile.vue`, `@vueuse/core`, `GalaxyView.vue`, `Edit.vue`, `EditorToolbar.vue`, `VoiceCommand.vue`, `useAppearance.ts`, `dialog/index.ts`, `boards/Show.vue`, `@inertiajs/vue3`, `FolderDialog.vue`, `SelectContent.vue`, `@lucide/vue`, `Sidebar.vue`, `SidebarMenuSkeleton.vue`, `notes/Index.vue`, `TwoFactorRecoveryCodes.vue`, `dependencies`, `useCurrentUrl.ts`, `QuickNote.vue`, `package.json`, `InputOTPSlot.vue`, `transfer/Index.vue`, `SheetContent.vue`, `types/index.ts`, `@inertiajs/vue3`, `SidebarProvider.vue`, `AppSidebar.vue`, `Appearance.vue`, `ParagraphReorder.vue`, `dragMove.ts`, `PasskeyRegister.vue`, `AvatarFallback.vue`, `CommandPalette.vue`, `TooltipContent.vue`, `UserInfo.vue`, `Connector.vue`, `FolderTree.vue`, `galaxyLayout.ts`, `@inertiajs/vue3`, `AppSidebar.vue`, `global.d.ts`?**
-  _High betweenness centrality (0.210) - this node is a cross-community bridge._
+  _High betweenness centrality (0.182) - this node is a cross-community bridge._
 - **Should `ParseVoiceCommand` be split into smaller, more focused modules?**
   _Cohesion score 0.07115384615384615 - nodes in this community are weakly interconnected._
-- **Why does `User` connect `User` to `Folder`, `ParseVoiceCommand`, `Board`, `Illuminate\Foundation\Http\FormRequest`, `PasswordResetTest.php`, `Illuminate\Contracts\JsonSchema\JsonSchema`, `VoiceWriteTest.php`, `BoardTest.php`, `SecurityTest.php`, `Illuminate\Support\Str`, `NotesKnowledge`, `NoteTest.php`, `App\Mcp\NotesKnowledge`, `FolderTest.php`, `App\Mcp\Tools\LinkNotes`, `Illuminate\Database\Eloquent\Factories\Factory`, `Note`, `now`, `TestCase`, `App\Mcp\Tools\ShowInApp`, `NoteController.php`, `App\Models\Folder`, `PerformVoiceAction`, `NotesServerTest.php`, `AuthenticationTest`, `HelpTest.php`, `ConnectorTest.php`, `DatabaseSeeder.php`?**
-  _High betweenness centrality (0.149) - this node is a cross-community bridge._
+- **Why does `onAppCommand()` connect `galaxyLayout.ts` to `Illuminate\Http\Request`, `GalaxyView.vue`, `Edit.vue`, `notes/Index.vue`, `remoteCommands.ts`?**
+  _High betweenness centrality (0.150) - this node is a cross-community bridge._
 - **Should `Board` be split into smaller, more focused modules?**
   _Cohesion score 0.09841269841269841 - nodes in this community are weakly interconnected._
 - **Should `reka-ui` be split into smaller, more focused modules?**

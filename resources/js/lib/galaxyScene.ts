@@ -361,15 +361,16 @@ export class GalaxyScene {
         // circling its folder – seen when you come closer.
         const totalWanted = layout.folders.reduce(
             (sum, f) =>
-                sum + Math.min(900, 160 + f.noteCount * 12 + f.childCount * 60),
+                sum +
+                Math.min(1600, 320 + f.noteCount * 20 + f.childCount * 100),
             0,
         );
-        const scale = Math.min(1, 12000 / Math.max(1, totalWanted));
+        const scale = Math.min(1, 20000 / Math.max(1, totalWanted));
         for (const folder of layout.folders) {
             const count = Math.round(
                 Math.min(
-                    900,
-                    160 + folder.noteCount * 12 + folder.childCount * 60,
+                    1600,
+                    320 + folder.noteCount * 20 + folder.childCount * 100,
                 ) * scale,
             );
             const disc =
@@ -394,9 +395,9 @@ export class GalaxyScene {
                     (rnd() - 0.5) * (2 + rr * 0.08),
                     Math.sin(angle) * rr,
                 );
-                const light = 0.6 + rnd() * 0.4;
+                const light = 0.8 + rnd() * 0.2;
                 cols.push(tint.r * light, tint.g * light, tint.b * light);
-                sizes.push(1 + rnd() * 2);
+                sizes.push(1.4 + rnd() * 2.6);
                 phases.push(rnd() * 10);
             }
             const { points } = this.pointsOf(
@@ -841,7 +842,7 @@ export class GalaxyScene {
             const d = camera.distanceTo(dust.group.position);
             const e = dust.extent;
             // Fade in from far away, fade out when (almost) at the folder.
-            const comeCloser = 1 - THREE.MathUtils.smoothstep(d, e * 4, e * 12);
+            const comeCloser = 1 - THREE.MathUtils.smoothstep(d, e * 6, e * 20);
             const notTooClose = THREE.MathUtils.smoothstep(
                 d,
                 e * 0.12,
