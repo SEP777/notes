@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, router } from '@inertiajs/vue3';
 import { RefreshCw } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SystemController from '@/actions/App/Http/Controllers/Admin/SystemController';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { system } from '@/routes/admin';
 import { status as systemStatus } from '@/routes/admin/system';
 
@@ -35,6 +36,7 @@ interface Payload {
             label: string;
         };
     };
+    registration: boolean;
     environment: string;
     php: string;
     laravel: string;
@@ -49,7 +51,7 @@ defineOptions({
 const data = ref<Payload>({ ...props });
 // Fresh props arrive after the update request redirects back here.
 watch(
-    () => props.update,
+    () => [props.update, props.registration],
     () => (data.value = { ...props }),
 );
 const busy = computed(
@@ -63,6 +65,20 @@ const percent = computed(() => {
 
     return Math.min(100, Math.round((step / total) * 100));
 });
+
+const savingRegistration = ref(false);
+
+function setRegistration(open: boolean) {
+    router.patch(
+        SystemController.registration.url(),
+        { open },
+        {
+            preserveScroll: true,
+            onStart: () => (savingRegistration.value = true),
+            onFinish: () => (savingRegistration.value = false),
+        },
+    );
+}
 
 let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -129,6 +145,30 @@ const fmt = (iso?: string) =>
                 PHP {{ data.php }} · Laravel {{ data.laravel }} ·
                 {{ data.environment }}
             </p>
+        </section>
+
+        <section class="grid gap-3 rounded-xl border p-4">
+            <h2 class="text-sm font-semibold">Registrierung</h2>
+            <label class="flex min-h-11 cursor-pointer items-start gap-3">
+                <Checkbox
+                    class="mt-0.5 size-5"
+                    data-action="registration"
+                    :model-value="data.registration"
+                    :disabled="savingRegistration"
+                    @update:model-value="
+                        (value) => setRegistration(value === true)
+                    "
+                />
+                <span class="grid gap-0.5">
+                    <span class="text-sm font-medium"
+                        >Neue Konten erlauben</span
+                    >
+                    <span class="text-xs text-muted-foreground"
+                        >Ist das aus, kann sich niemand neu registrieren.
+                        Bestehende Konten bleiben, wie sie sind.</span
+                    >
+                </span>
+            </label>
         </section>
 
         <section class="grid gap-3 rounded-xl border p-4">

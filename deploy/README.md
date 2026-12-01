@@ -36,7 +36,7 @@ Danach erledigt das Skript automatisch:
 
 ### 3. Konto anlegen
 
-Auf `https://notes.sep-7.de` registrieren. **Das erste Konto wird automatisch Admin**, danach ist die Registrierung geschlossen. Wieder öffnen lässt sie sich mit `NOTES_OPEN_REGISTRATION=true` in `/etc/notes/notes.env`.
+Auf `https://notes.sep-7.de` registrieren. **Das erste Konto wird automatisch Admin**, danach ist die Registrierung geschlossen. Wieder öffnen lässt sie sich als Admin unter **System** → **Registrierung**.
 
 Wenn kein SMTP eingerichtet ist, die E-Mail-Adresse von Hand bestätigen:
 

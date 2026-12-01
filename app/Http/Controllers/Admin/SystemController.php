@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\Controller;
 use App\System\ServerTasks;
 use Illuminate\Http\JsonResponse;
@@ -38,6 +39,19 @@ class SystemController extends Controller
         return to_route('admin.system');
     }
 
+    /** Open or close the registration of new accounts. */
+    public function registration(Request $request): RedirectResponse
+    {
+        $open = (bool) $request->validate(['open' => ['required', 'boolean']])['open'];
+        CreateNewUser::setRegistrationOpen($open);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $open
+            ? 'Registrierung geöffnet: Neue Konten können sich anmelden.'
+            : 'Registrierung geschlossen.']);
+
+        return to_route('admin.system');
+    }
+
     /** @return array<string, mixed> */
     private function payload(): array
     {
@@ -49,6 +63,7 @@ class SystemController extends Controller
                 'log' => $this->tasks->log('update'),
                 'progress' => $this->tasks->progress(),
             ],
+            'registration' => CreateNewUser::registrationOpen(),
             'environment' => app()->environment(),
             'php' => PHP_VERSION,
             'laravel' => app()->version(),

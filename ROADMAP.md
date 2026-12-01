@@ -5,7 +5,7 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 ## Grundlagen
 
 - [x] **Step 19 – Update-Meldung:** Während eines Updates eine deutsche Wartungsseite mit Fortschrittsbalken statt HTTP-Fehler auf weißem Grund; lädt danach von selbst neu.
-- [ ] **Step 20 – Registrierung ein/aus** im Admin-Bereich.
+- [x] **Step 20 – Registrierung ein/aus** im Admin-Bereich.
 
 ## Galaxie
 

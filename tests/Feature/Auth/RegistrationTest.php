@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Actions\Fortify\CreateNewUser;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
@@ -56,9 +57,9 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'second@example.com']);
     }
 
-    public function test_registration_can_be_reopened_by_config()
+    public function test_registration_can_be_reopened_by_the_admin_switch()
     {
-        config(['notes.open_registration' => true]);
+        CreateNewUser::setRegistrationOpen(true);
         User::factory()->create();
 
         $this->post(route('register.store'), [

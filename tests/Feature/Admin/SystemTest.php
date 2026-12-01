@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\Fortify\CreateNewUser;
 use App\Models\User;
 use App\System\ServerTasks;
 use Illuminate\Support\Facades\File;
@@ -107,4 +108,26 @@ it('shows a German maintenance page with live progress during an update', functi
 
     $this->app->maintenanceMode()->deactivate();
     $this->getJson(route('update.status'))->assertJson(['down' => false, 'running' => true]);
+});
+
+it('lets admins open and close the registration', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)->patch(route('admin.system.registration'), ['open' => true])
+        ->assertRedirect(route('admin.system'));
+    $this->assertTrue(CreateNewUser::registrationOpen());
+
+    $this->actingAs($admin)->patch(route('admin.system.registration'), ['open' => false]);
+    $this->assertFalse(CreateNewUser::registrationOpen());
+
+    $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => time()])
+        ->get(route('admin.system'))
+        ->assertInertia(fn ($page) => $page->where('registration', false));
+});
+
+it('does not let other accounts change the registration', function () {
+    $this->actingAs(User::factory()->create())
+        ->patch(route('admin.system.registration'), ['open' => true])
+        ->assertForbidden();
+    $this->assertFalse(CreateNewUser::registrationOpen());
 });

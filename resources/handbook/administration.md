@@ -14,11 +14,14 @@ Die Seite fragt beim Öffnen dein Passwort erneut ab.
 
 ## Admin-Rechte und Registrierung
 
-Das erste Konto wird automatisch Admin, danach ist die Registrierung geschlossen. Auf dem Server:
+Das erste Konto wird automatisch Admin, danach ist die Registrierung geschlossen.
+
+Unter **System** → **Registrierung** schaltest du mit **Neue Konten erlauben** die Registrierung ein oder aus. Ist sie aus, zeigen Start- und Anmeldeseite keinen Link „Registrieren“ mehr, und die Registrierungsseite ist gesperrt. Bestehende Konten bleiben davon unberührt.
+
+Auf dem Server:
 
 - weiteres Konto zum Admin machen: `sudo -u notes php8.4 /var/www/notes/artisan notes:make-admin mail@beispiel.de`
 - E-Mail von Hand bestätigen (wenn keine Mail ankommt): `sudo -u notes php8.4 /var/www/notes/artisan notes:verify-email mail@beispiel.de`
-- Registrierung wieder öffnen: `NOTES_OPEN_REGISTRATION=true` in `/etc/notes/notes.env`
 
 ## Claude-Connector auf dem Server
 

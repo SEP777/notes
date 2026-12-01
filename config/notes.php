@@ -7,10 +7,4 @@ return [
     | systemd path unit notes-tasks.path executes allow-listed jobs.
     */
     'tasks_dir' => env('NOTES_TASKS_DIR') ?: storage_path('app/server-tasks'),
-
-    /*
-    | Notes is a single-owner app for now: once the first account exists,
-    | registration closes unless this is switched on explicitly.
-    */
-    'open_registration' => (bool) env('NOTES_OPEN_REGISTRATION', false),
 ];

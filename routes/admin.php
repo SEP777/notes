@@ -11,4 +11,5 @@ Route::middleware(['auth', 'verified', EnsureAdmin::class])->prefix('admin')->na
     Route::post('system/update', [SystemController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('system.update');
+    Route::patch('system/registration', [SystemController::class, 'registration'])->name('system.registration');
 });

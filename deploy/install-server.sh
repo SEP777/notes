@@ -180,7 +180,6 @@ MAIL_FROM_NAME=Notes
 VITE_APP_NAME=Notes
 
 NOTES_TASKS_DIR=$STATE
-NOTES_OPEN_REGISTRATION=false
 # Claude connector: who may receive OAuth codes (comma separated)
 NOTES_MCP_REDIRECT_DOMAINS=https://claude.ai,https://claude.com,http://localhost,http://127.0.0.1
 ENV
@@ -275,7 +274,7 @@ Notes läuft unter https://$DOMAIN
 
 Nächste Schritte:
   1. Auf https://$DOMAIN registrieren. Das erste Konto wird Admin,
-     danach ist die Registrierung geschlossen.
+     danach ist die Registrierung geschlossen (öffnen unter "System").
   2. Falls keine Mail ankommt, E-Mail von Hand bestätigen:
        sudo -u $APP_USER php8.4 $APP_DIR/artisan notes:verify-email deine@mail.de
   3. Updates ab jetzt über "System" -> "Jetzt aktualisieren" (holt origin/$BRANCH)

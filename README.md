@@ -45,7 +45,7 @@ npm install
 composer run dev
 ```
 
-Das erste registrierte Konto wird Admin. Danach ist die Registrierung geschlossen (`NOTES_OPEN_REGISTRATION=true` öffnet sie wieder).
+Das erste registrierte Konto wird Admin. Danach ist die Registrierung geschlossen (als Admin unter **System** wieder öffnen).
 
 ## Prüfen
 
