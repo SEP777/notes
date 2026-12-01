@@ -293,6 +293,22 @@ body.is-dragging * {
 }
 
 /* Pinboard (resources/js/pages/boards/Show.vue) */
+/* Link to another note ([[Titel]]), in the editor and on board cards. */
+a[data-note] {
+    color: #6d28d9;
+    font-weight: 500;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.dark a[data-note] {
+    color: #c4b5fd;
+}
+a[data-note].ProseMirror-selectednode {
+    outline: 2px solid #8b5cf6;
+    border-radius: 3px;
+}
+
 /* Pinboard surface: calm colour per theme, no pattern. */
 .board-cork {
     background-color: #efe4d0;

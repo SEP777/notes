@@ -30,6 +30,9 @@ use Laravel\Mcp\Server\Attributes\Version;
     Fäden sind die Verbindungen in der Galaxie-Ansicht (violett), Fäden anderer
     Pinwände sind rot. Sagt die Person „in der Galaxie verbinden“ oder „auf der
     Galaxie-Pinwand“, ist diese Pinwand gemeint.
+    Im Notiztext steht `[[Titel]]` für einen Verweis auf eine andere Notiz; schreibst
+    du selbst `[[Titel]]` (exakter Titel einer vorhandenen Notiz), wird daraus ein
+    Verweis und ein violetter Faden in der Galaxie. Verweise beim Ändern erhalten.
 
     So gehst du vor:
     - Für eine Frage zuerst `search-notes` mit Stichworten, dann die passenden

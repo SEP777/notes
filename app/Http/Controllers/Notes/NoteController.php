@@ -8,6 +8,7 @@ use App\Http\Requests\Notes\NoteRequest;
 use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Support\NoteLinks;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,6 +71,26 @@ class NoteController extends Controller
         return to_route('notes.show', $note);
     }
 
+    /** Own notes for the [[…]] link picker in the editor. */
+    public function suggest(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'except' => ['nullable', 'integer'],
+        ]);
+        $term = trim((string) ($data['q'] ?? ''));
+
+        $notes = $request->user()->notes()
+            ->when($term !== '', fn ($q) => $q->whereRaw('lower(title) like ?', ['%'.mb_strtolower(addcslashes($term, '%_\\')).'%']))
+            ->when(isset($data['except']), fn ($q) => $q->whereKeyNot((int) $data['except']))
+            ->where('title', '!=', '')
+            ->orderByDesc('updated_at')
+            ->limit(8)
+            ->get(['id', 'title', 'folder_id']);
+
+        return response()->json($notes->map(fn (Note $n) => ['id' => $n->id, 'title' => $n->title])->values());
+    }
+
     public function show(Request $request, Note $note): Response
     {
         Gate::authorize('view', $note);
@@ -96,6 +117,8 @@ class NoteController extends Controller
                 ? collect($note->folder->ancestry())->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name])->all()
                 : [],
             'board' => $board ? ['id' => $board->id, 'name' => $board->name] : null,
+            // Other notes that link here with [[…]].
+            'backlinks' => NoteLinks::backlinks($note)->map(fn (Note $n) => ['id' => $n->id, 'title' => $n->title])->values(),
         ]);
     }
 

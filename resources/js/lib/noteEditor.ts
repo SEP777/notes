@@ -1,4 +1,4 @@
-import { Extension } from '@tiptap/core';
+import { Extension, Node, mergeAttributes } from '@tiptap/core';
 import type { Editor, Extensions, JSONContent } from '@tiptap/core';
 import { Placeholder } from '@tiptap/extensions';
 import type { Node as PMNode } from '@tiptap/pm/model';
@@ -28,8 +28,48 @@ export function noteExtensions(placeholder: () => string): Extensions {
         }),
         Placeholder.configure({ placeholder }),
         ParagraphMarks,
+        NoteLink,
     ];
 }
+
+/**
+ * Link to another own note, typed as [[Titel]]: `<a data-note="ID">Titel</a>`
+ * (server: App\Support\NoteLinks). It is one unit in the text (deleted as a
+ * whole) and opens the note when tapped.
+ */
+export const NoteLink = Node.create({
+    name: 'noteLink',
+    group: 'inline',
+    inline: true,
+    atom: true,
+    selectable: true,
+    addAttributes() {
+        return {
+            id: {
+                default: null,
+                parseHTML: (el: HTMLElement) =>
+                    Number(el.getAttribute('data-note')) || null,
+                renderHTML: (attrs: { id: number | null }) => ({
+                    'data-note': String(attrs.id),
+                }),
+            },
+            title: {
+                default: '',
+                parseHTML: (el: HTMLElement) => el.textContent ?? '',
+                renderHTML: () => ({}),
+            },
+        };
+    },
+    parseHTML() {
+        return [{ tag: 'a[data-note]' }];
+    },
+    renderHTML({ node, HTMLAttributes }) {
+        return ['a', mergeAttributes(HTMLAttributes), node.attrs.title];
+    },
+    renderText({ node }) {
+        return node.attrs.title;
+    },
+});
 
 /*
  * What counts as a paragraph ("Absatz"): every Enter starts a new line

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\NoteHtml;
+use App\Support\NoteLinks;
 use Database\Factories\NoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -44,9 +45,16 @@ class Note extends Model
         static::saving(function (Note $note) {
             if ($note->isDirty('body')) {
                 $note->body = NoteHtml::sanitize($note->body);
+                NoteLinks::prepare($note);
                 $note->body_text = NoteHtml::toPlainText($note->body);
             }
             $note->title = $note->custom_title ?? self::titleFrom($note->body_text);
+        });
+        // Links in the text are strings on the galaxy board.
+        static::saved(function (Note $note) {
+            if ($note->wasChanged('body') || $note->wasRecentlyCreated) {
+                NoteLinks::sync($note);
+            }
         });
     }
 

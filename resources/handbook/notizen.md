@@ -86,6 +86,16 @@ Das Symbol **Pfeile hoch/runter** schaltet die Notiz in den Sortiermodus. Jeder 
 
 Formatierungen bleiben erhalten. Die Leerzeilen bleiben an ihren Stellen: Standen zwischen dem 2. und 3. Absatz drei Leerzeilen, stehen danach wieder drei zwischen dem neuen 2. und 3. Absatz. Solange der Sortiermodus offen ist, sind die übrigen Werkzeuge ausgegraut.
 
+## Notizen verknüpfen ([[…]])
+
+Tippe im Text zwei eckige Klammern **[[** und dann ein paar Buchstaben: Notes schlägt passende Notizen vor. Tippe eine an (oder wähle mit den Pfeiltasten und **Enter**), und es entsteht ein **Verweis** – violett und gepunktet unterstrichen. Tippst du ihn an, öffnet sich die verknüpfte Notiz. Der Verweis ist ein Ganzes: Mit einmal Löschen ist er weg.
+
+Jeder Verweis legt automatisch einen **violetten Faden auf der Galaxie-Pinwand** an – so erscheint die Verbindung auch in der **Galaxie**. Löschst du den Verweis später, bleibt der Faden bestehen (er könnte ja auch von Hand gezogen sein); auf der Galaxie-Pinwand kannst du ihn bei Bedarf lösen.
+
+Schreibst du **[[Titel]]** ohne Auswahl aus (oder kommt der Text von Claude oder aus dem Teilen-Menü), wird daraus beim Speichern ein Verweis, sobald genau eine deiner Notizen so heißt.
+
+In der verknüpften Notiz steht oben **Hier verwiesen von …** mit allen Notizen, die auf sie zeigen – zum direkten Hinspringen. Verweise gehen nur auf deine eigenen Notizen.
+
 ## Anheften
 
 Mit der **Stecknadel** oben in der Notiz heftest du sie an. Angeheftete Notizen stehen in ihrem Ordner (bzw. auf der Startseite) ganz oben unter „Angeheftet“. Ein zweites Tippen löst sie wieder.

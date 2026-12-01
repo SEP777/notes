@@ -6,6 +6,7 @@ use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
+use App\Support\NoteLinks;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -71,7 +72,8 @@ class ImportNotes
             $noteMap = [];
             foreach ($notes as $index => $row) {
                 $note = new Note([
-                    'body' => (string) ($row['body'] ?? ''),
+                    // Links to other notes are set below, once all ids are known.
+                    'body' => NoteLinks::remap((string) ($row['body'] ?? ''), []),
                     'custom_title' => isset($row['title']) ? (string) $row['title'] : null,
                     'pinned' => (bool) ($row['pinned'] ?? false),
                     'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
@@ -85,6 +87,22 @@ class ImportNotes
                 }
                 $note->save();
                 $noteMap[(string) ($row['id'] ?? "#{$index}")] = $note;
+            }
+
+            // Links in the text pointed to the exported notes: point them to the new ones.
+            $newIds = [];
+            foreach ($noteMap as $ref => $note) {
+                if (preg_match('/^n(\d+)$/', $ref, $m) === 1) {
+                    $newIds[(int) $m[1]] = $note->id;
+                }
+            }
+            foreach ($notes as $index => $row) {
+                $body = (string) ($row['body'] ?? '');
+                if (str_contains($body, 'data-note=')) {
+                    $note = $noteMap[(string) ($row['id'] ?? "#{$index}")];
+                    $note->body = NoteLinks::remap($body, $newIds);
+                    $note->save();
+                }
             }
 
             foreach ($boards as $row) {

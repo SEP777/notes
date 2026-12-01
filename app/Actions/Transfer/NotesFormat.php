@@ -21,6 +21,8 @@ namespace App\Actions\Transfer;
  * exactly one, so its cards and strings are added to the existing one.
  *
  * Versions: 1 = without "galaxy" (read as false), 2 = with "galaxy".
+ * Note bodies may contain links `<a data-note="ID">` with the exported note
+ * ids; the importer points them to the new notes (others become text).
  */
 final class NotesFormat
 {

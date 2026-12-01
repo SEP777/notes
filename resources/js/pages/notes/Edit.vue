@@ -37,7 +37,13 @@ import { editorText, noteExtensions } from '@/lib/noteEditor';
 import { cleanTitle, firstLine } from '@/lib/noteTitle';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
 import { show as showFolder } from '@/routes/folders';
-import { destroy, index as notesIndex, update } from '@/routes/notes';
+import {
+    destroy,
+    index as notesIndex,
+    show as showNote,
+    suggest,
+    update,
+} from '@/routes/notes';
 import type { FolderRef, NoteDetail } from '@/types';
 
 const props = defineProps<{
@@ -45,6 +51,8 @@ const props = defineProps<{
     trail: FolderRef[];
     /** Set when the note was opened from a pinboard. */
     board: { id: number; name: string } | null;
+    /** Other notes that link here with [[…]]. */
+    backlinks: Array<{ id: number; title: string }>;
 }>();
 
 const page = usePage();
@@ -215,6 +223,16 @@ const editor = useEditor({
     content: props.note.body,
     extensions,
     editorProps: {
+        handleKeyDown: (_view, event) => onLinkPickKey(event),
+        // Tapping a [[link]] opens that note.
+        handleClickOn: (_view, _pos, node) => {
+            if (node.type.name !== 'noteLink' || !node.attrs.id) {
+                return false;
+            }
+            router.visit(showNote(node.attrs.id as number));
+
+            return true;
+        },
         // A link pasted into an empty note brings its page title and summary.
         handlePaste: (_view, event) => {
             const url = loneUrl(
@@ -246,8 +264,135 @@ const editor = useEditor({
     onUpdate: ({ editor }) => {
         plainText.value = editorText(editor);
         body.value = editor.isEmpty ? '' : editor.getHTML();
+        updateLinkPick();
     },
+    onSelectionUpdate: () => updateLinkPick(),
 });
+
+// --- [[Notiz]]: pick a note to link while typing ---------------------------------
+type LinkItem = { id: number; title: string };
+const linkPick = ref<{
+    from: number;
+    query: string;
+    top: number | null;
+    bottom: number | null;
+    left: number;
+    items: LinkItem[];
+    index: number;
+} | null>(null);
+let pickTimer: ReturnType<typeof setTimeout> | undefined;
+
+function updateLinkPick() {
+    const e = editor.value;
+    if (!e) {
+        return;
+    }
+    const { selection } = e.state;
+    const $from = selection.$from;
+    const before = selection.empty
+        ? $from.parent.textBetween(
+              Math.max(0, $from.parentOffset - 60),
+              $from.parentOffset,
+              undefined,
+              '\ufffc',
+          )
+        : '';
+    const match = /\[\[([^[\]\ufffc]{0,40})$/.exec(before);
+    if (!match) {
+        linkPick.value = null;
+
+        return;
+    }
+    // Below the cursor, or above it when the keyboard would cover the list.
+    const at = e.view.coordsAtPos(selection.from);
+    const viewport = window.visualViewport?.height ?? window.innerHeight;
+    const below = at.bottom + 6 + 280 < viewport;
+    const query = match[1];
+    const previous = linkPick.value;
+    linkPick.value = {
+        from: selection.from - match[0].length,
+        query,
+        top: below ? at.bottom + 6 : null,
+        bottom: below ? null : window.innerHeight - at.top + 6,
+        left: Math.max(8, Math.min(at.left, window.innerWidth - 296)),
+        items:
+            previous?.query === query
+                ? previous.items
+                : (previous?.items ?? []),
+        index: 0,
+    };
+    if (previous?.query !== query) {
+        clearTimeout(pickTimer);
+        pickTimer = setTimeout(() => void loadLinkItems(query), 120);
+    }
+}
+
+async function loadLinkItems(query: string) {
+    try {
+        const res = await fetch(
+            suggest({ query: { q: query, except: props.note.id } }).url,
+            {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            },
+        );
+        const items = res.ok ? ((await res.json()) as LinkItem[]) : [];
+        if (linkPick.value?.query === query) {
+            linkPick.value = { ...linkPick.value, items, index: 0 };
+        }
+    } catch {
+        // Offline: no suggestions, typing goes on.
+    }
+}
+
+function chooseLink(item: LinkItem) {
+    const e = editor.value;
+    const pick = linkPick.value;
+    if (!e || !pick) {
+        return;
+    }
+    e.chain()
+        .focus()
+        .deleteRange({ from: pick.from, to: e.state.selection.from })
+        .insertContent([
+            { type: 'noteLink', attrs: { id: item.id, title: item.title } },
+            { type: 'text', text: ' ' },
+        ])
+        .run();
+    linkPick.value = null;
+}
+
+function onLinkPickKey(event: KeyboardEvent): boolean {
+    const pick = linkPick.value;
+    if (!pick || pick.items.length === 0) {
+        if (pick && event.key === 'Escape') {
+            linkPick.value = null;
+
+            return true;
+        }
+
+        return false;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        pick.index =
+            (pick.index + step + pick.items.length) % pick.items.length;
+
+        return true;
+    }
+    if (event.key === 'Enter' || event.key === 'Tab') {
+        chooseLink(pick.items[pick.index]);
+
+        return true;
+    }
+    if (event.key === 'Escape') {
+        linkPick.value = null;
+
+        return true;
+    }
+
+    return false;
+}
 
 onBeforeUnmount(() => editor.value?.destroy());
 
@@ -601,11 +746,78 @@ const headTitle = computed(
         >
             Hole Titel und Beschreibung des Links …
         </p>
+        <nav
+            v-if="backlinks.length && !reordering"
+            class="flex flex-wrap items-center gap-x-1 px-4 pt-2 text-sm md:px-6"
+            aria-label="Verweise auf diese Notiz"
+        >
+            <span class="text-xs text-muted-foreground"
+                >Hier verwiesen von</span
+            >
+            <Link
+                v-for="b in backlinks"
+                :key="b.id"
+                :href="showNote(b.id)"
+                class="inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg px-2 text-violet-700 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none dark:text-violet-300"
+            >
+                <span aria-hidden="true">↩</span>
+                <span class="truncate">{{ b.title || 'Neue Notiz' }}</span>
+            </Link>
+        </nav>
         <EditorContent
             v-show="!reordering"
             :editor="editor"
             class="flex-1 px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:px-6"
         />
+
+        <!-- [[…]]: pick the note to link -->
+        <div
+            v-if="linkPick"
+            class="fixed z-50 w-72 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg"
+            :style="{
+                top: linkPick.top !== null ? `${linkPick.top}px` : undefined,
+                bottom:
+                    linkPick.bottom !== null
+                        ? `${linkPick.bottom}px`
+                        : undefined,
+                left: `${linkPick.left}px`,
+            }"
+            data-link-pick
+        >
+            <p class="px-3 pt-2 text-xs text-muted-foreground">
+                Mit Notiz verbinden
+            </p>
+            <ul
+                v-if="linkPick.items.length"
+                role="listbox"
+                aria-label="Notiz zum Verbinden"
+                class="max-h-64 overflow-y-auto p-1"
+            >
+                <li
+                    v-for="(item, i) in linkPick.items"
+                    :key="item.id"
+                    role="option"
+                    :aria-selected="i === linkPick.index"
+                >
+                    <button
+                        type="button"
+                        class="flex min-h-11 w-full items-center rounded-lg px-2 text-left text-sm"
+                        :class="
+                            i === linkPick.index
+                                ? 'bg-accent'
+                                : 'hover:bg-accent'
+                        "
+                        @mousedown.prevent
+                        @click="chooseLink(item)"
+                    >
+                        <span class="truncate">{{ item.title }}</span>
+                    </button>
+                </li>
+            </ul>
+            <p v-else class="px-3 pt-1 pb-3 text-sm text-muted-foreground">
+                Keine passende Notiz – weiterschreiben, z. B. [[Titel]].
+            </p>
+        </div>
     </div>
 
     <MoveNoteDialog

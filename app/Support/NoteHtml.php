@@ -9,9 +9,10 @@ use DOMText;
 
 /**
  * Note text is stored as a small, fixed subset of HTML: paragraphs, line
- * breaks and the marks bold, italic, underline, strike. Everything else is
- * dropped (tags unwrapped, attributes removed), so stored HTML is always
- * safe to render.
+ * breaks, the marks bold, italic, underline, strike, and links to other
+ * notes (`<a data-note="ID">Titel</a>`, nothing else on them – see
+ * NoteLinks). Everything else is dropped (tags unwrapped, attributes
+ * removed), so stored HTML is always safe to render.
  */
 class NoteHtml
 {
@@ -109,6 +110,20 @@ class NoteHtml
                 continue;
             }
 
+            // Link to another note: only the numeric id survives, text only.
+            if ($tag === 'a' && preg_match('/^\d{1,12}$/', $child->getAttribute('data-note')) === 1) {
+                $text = trim(str_replace(["\r\n", "\r", "\n"], ' ', $child->textContent));
+                if ($text !== '') {
+                    $this->open = true;
+                    $this->current .= self::wrap(
+                        '<a data-note="'.$child->getAttribute('data-note').'">'.htmlspecialchars($text, ENT_QUOTES | ENT_HTML5, 'UTF-8').'</a>',
+                        $marks,
+                    );
+                }
+
+                continue;
+            }
+
             $mark = self::MARKS[$tag] ?? null;
             $this->walk($child, $mark !== null && ! in_array($mark, $marks, true) ? [...$marks, $mark] : $marks);
         }
@@ -179,8 +194,8 @@ class NoteHtml
         }
 
         $text = preg_replace(
-            ['#<br\s*/?>#i', '#</p>\s*<p[^>]*>#i', '#</?strong>#i', '#</?em>#i', '#</?s>#i'],
-            ["  \n", "\n", '**', '*', '~~'],
+            ['#<a data-note="\d+">(.*?)</a>#s', '#<br\s*/?>#i', '#</p>\s*<p[^>]*>#i', '#</?strong>#i', '#</?em>#i', '#</?s>#i'],
+            ['[[$1]]', "  \n", "\n", '**', '*', '~~'],
             $html,
         ) ?? $html;
 

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('notes', [NoteController::class, 'index'])->name('notes.index');
+    Route::get('notes/vorschlaege', [NoteController::class, 'suggest'])->middleware('throttle:120,1,note-suggest')->name('notes.suggest');
     Route::get('link-vorschau', LinkPreviewController::class)->middleware('throttle:30,1,link-preview')->name('link-preview');
     // Android share menu / app shortcut (see public/manifest.webmanifest).
     Route::get('teilen', [ShareController::class, 'show'])->name('share.show');
