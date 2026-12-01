@@ -6,33 +6,34 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 
 - [x] **Step 19 – Update-Meldung:** Während eines Updates eine deutsche Wartungsseite mit Fortschrittsbalken statt HTTP-Fehler auf weißem Grund; lädt danach von selbst neu.
 - [x] **Step 20 – Registrierung ein/aus** im Admin-Bereich.
+- [x] **Step 21 – Fix Update-Knopf (429):** Rate-Limits zählen pro Route statt gemeinsam.
 
 ## Galaxie
 
-- [ ] **Step 21 – Nachbarn zeigen:** Angetippte Notiz – Fäden und verbundene Notizen leuchten, Rest gedimmt, Nachbarn in der Karte zum Weiterspringen. Dazu Fix: Drehpunkt bleibt nicht im leeren Raum hängen, wenn man direkt nach dem Abwählen zieht.
-- [ ] **Step 22 – Zeit-Leuchten:** Kürzlich bearbeitete Notizen leuchten heller, alte verblassen (`updated_at`).
-- [ ] **Step 23 – Ordner zuklappen:** Notizwolke eines Ordners ein-/ausblenden.
-- [ ] **Step 24 – Vollbildmodus:** Sidebar und Kopfzeile ausgeblendet, Werkzeuge schweben über der Galaxie, Knopf zum Verlassen.
-- [ ] **Step 25 – Zeitreise-Regler:** Galaxie zu einem früheren Datum (nach `created_at`; gelöschte Notizen nicht darstellbar).
+- [ ] **Step 22 – Nachbarn zeigen:** Angetippte Notiz – Fäden und verbundene Notizen leuchten, Rest gedimmt, Nachbarn in der Karte zum Weiterspringen. Dazu Fix: Drehpunkt bleibt nicht im leeren Raum hängen, wenn man direkt nach dem Abwählen zieht.
+- [ ] **Step 23 – Zeit-Leuchten:** Kürzlich bearbeitete Notizen leuchten heller, alte verblassen (`updated_at`).
+- [ ] **Step 24 – Ordner zuklappen:** Notizwolke eines Ordners ein-/ausblenden.
+- [ ] **Step 25 – Vollbildmodus:** Sidebar und Kopfzeile ausgeblendet, Werkzeuge schweben über der Galaxie, Knopf zum Verlassen.
+- [ ] **Step 26 – Zeitreise-Regler:** Galaxie zu einem früheren Datum (nach `created_at`; gelöschte Notizen nicht darstellbar).
 
 ## Wissen schnell reinbekommen
 
-- [ ] **Step 26 – Eingang-Ordner + Schnellnotiz-Knopf:** schwebendes „+“, neue Notiz sofort im Eingang.
-- [ ] **Step 27 – Teilen an Notes (PWA Share Target):** Notes im Android-Teilen-Menü; geteilte Links/Texte landen im Eingang.
-- [ ] **Step 28 – Link-Vorschau:** eingefügter Link holt Titel und Beschreibung der Seite.
+- [ ] **Step 27 – Eingang-Ordner + Schnellnotiz-Knopf:** schwebendes „+“, neue Notiz sofort im Eingang.
+- [ ] **Step 28 – Teilen an Notes (PWA Share Target):** Notes im Android-Teilen-Menü; geteilte Links/Texte landen im Eingang.
+- [ ] **Step 29 – Link-Vorschau:** eingefügter Link holt Titel und Beschreibung der Seite.
 
 ## Verknüpfen
 
-- [ ] **Step 29 – Galaxie-Pinwand:** Jedes Konto hat auf oberster Ebene eine feste, unlöschbare Pinwand mit allen Notizen; ihre Fäden sind die Galaxie-Verbindungen (keine neue Verbindungsart). Weitere eigene Pinwände auf oberster Ebene bleiben möglich. Export/Import beachten. Farben überall (Galaxie, Pinwände): Fäden der Galaxie-Pinwand immer **violett**, Fäden normaler Pinwände in einem dazu passenden **Rot**.
-- [ ] **Step 30 – Pinwand-Hintergrund:** kein Muster mehr, sondern eine je nach Theme ansprechend gefärbte Fläche (in allen Themes prüfen).
-- [ ] **Step 31 – `[[Notiz]]`-Verweise** im Editor: legt einen Faden auf der Galaxie-Pinwand an; Rückverweise („Hier verwiesen von …“).
-- [ ] **Step 32 – Claude verbindet Notizen:** Liegen beide Notizen auf einer gemeinsamen eigenen Pinwand → Faden dort, sonst auf der Galaxie-Pinwand.
+- [ ] **Step 30 – Galaxie-Pinwand:** Jedes Konto hat auf oberster Ebene eine feste, unlöschbare Pinwand mit allen Notizen; ihre Fäden sind die Galaxie-Verbindungen (keine neue Verbindungsart). Weitere eigene Pinwände auf oberster Ebene bleiben möglich. Export/Import beachten. Farben überall (Galaxie, Pinwände): Fäden der Galaxie-Pinwand immer **violett**, Fäden normaler Pinwände in einem dazu passenden **Rot**.
+- [ ] **Step 31 – Pinwand-Hintergrund:** kein Muster mehr, sondern eine je nach Theme ansprechend gefärbte Fläche (in allen Themes prüfen).
+- [ ] **Step 32 – `[[Notiz]]`-Verweise** im Editor: legt einen Faden auf der Galaxie-Pinwand an; Rückverweise („Hier verwiesen von …“).
+- [ ] **Step 33 – Claude verbindet Notizen:** Liegen beide Notizen auf einer gemeinsamen eigenen Pinwand → Faden dort, sonst auf der Galaxie-Pinwand.
 
 ## Komfort
 
-- [ ] **Step 33 – Checklisten** im Editor (Editor, `NoteHtml`, Anleitung).
-- [ ] **Step 34 – Vorlagen pro Ordner** (z. B. Rezepte: Zutaten / Zubereitung).
-- [ ] **Step 35 – Befehlspalette (Strg+K)** am PC.
+- [ ] **Step 34 – Checklisten** im Editor (Editor, `NoteHtml`, Anleitung).
+- [ ] **Step 35 – Vorlagen pro Ordner** (z. B. Rezepte: Zutaten / Zubereitung).
+- [ ] **Step 36 – Befehlspalette (Strg+K)** am PC.
 
 ## Später
 

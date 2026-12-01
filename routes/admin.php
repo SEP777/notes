@@ -9,7 +9,7 @@ Route::middleware(['auth', 'verified', EnsureAdmin::class])->prefix('admin')->na
     Route::get('system', [SystemController::class, 'show'])->middleware('password.confirm')->name('system');
     Route::get('system/status', [SystemController::class, 'status'])->name('system.status');
     Route::post('system/update', [SystemController::class, 'update'])
-        ->middleware('throttle:6,1')
+        ->middleware('throttle:6,1,system-update')
         ->name('system.update');
     Route::patch('system/registration', [SystemController::class, 'registration'])->name('system.registration');
 });

@@ -19,16 +19,16 @@ Route::get('/', fn (Request $request) => $request->user()
 Route::get('update-status', fn (ServerTasks $tasks) => response()->json([
     'down' => app()->isDownForMaintenance(),
     ...$tasks->progress(),
-]))->middleware('throttle:60,1')->name('update.status');
+]))->middleware('throttle:60,1,update-status')->name('update.status');
 
 // Fortify sends users to /dashboard after login; the notes list is the home screen.
 Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('notes.index'))->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('galaxie', GalaxyController::class)->name('galaxy');
-    Route::get('fernsteuerung', [RemoteController::class, 'poll'])->middleware('throttle:90,1')->name('remote.poll');
-    Route::post('sprachbefehl', [RemoteController::class, 'voice'])->middleware('throttle:60,1')->name('remote.voice');
-    Route::post('sprachbefehl/ausfuehren', [RemoteController::class, 'perform'])->middleware('throttle:30,1')->name('remote.perform');
+    Route::get('fernsteuerung', [RemoteController::class, 'poll'])->middleware('throttle:90,1,remote-poll')->name('remote.poll');
+    Route::post('sprachbefehl', [RemoteController::class, 'voice'])->middleware('throttle:60,1,voice')->name('remote.voice');
+    Route::post('sprachbefehl/ausfuehren', [RemoteController::class, 'perform'])->middleware('throttle:30,1,voice-perform')->name('remote.perform');
     Route::get('anleitung', [HelpController::class, 'index'])->name('help.index');
     Route::get('anleitung/{chapter}', [HelpController::class, 'show'])->where('chapter', '[a-z-]+')->name('help.show');
 });

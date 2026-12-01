@@ -131,3 +131,14 @@ it('does not let other accounts change the registration', function () {
         ->assertForbidden();
     $this->assertFalse(CreateNewUser::registrationOpen());
 });
+
+it('does not count other polling against the update button limit', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    // Open windows poll for remote commands every few seconds.
+    for ($i = 0; $i < 10; $i++) {
+        $this->actingAs($admin)->getJson(route('remote.poll'))->assertOk();
+    }
+
+    $this->actingAs($admin)->post(route('admin.system.update'))->assertRedirect(route('admin.system'));
+});

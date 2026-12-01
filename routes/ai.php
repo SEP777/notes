@@ -10,10 +10,10 @@ use Laravel\Mcp\Facades\Mcp;
 | server itself behind Passport's api guard: every tool works on the notes
 | of the signed-in account only, read-only.
 */
-Route::middleware('throttle:10,1')->group(function () {
+Route::middleware('throttle:10,1,mcp-oauth')->group(function () {
     Mcp::oauthRoutes();
 });
 
 Mcp::web('/mcp', NotesServer::class)
-    ->middleware(['auth:api', 'throttle:120,1'])
+    ->middleware(['auth:api', 'throttle:120,1,mcp'])
     ->name('mcp.notes');
