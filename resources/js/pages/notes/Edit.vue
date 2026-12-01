@@ -31,6 +31,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatLongDate } from '@/lib/date';
+import { fetchLinkPreview, loneUrl } from '@/lib/linkPreview';
 import { sendJson } from '@/lib/http';
 import { editorText, noteExtensions } from '@/lib/noteEditor';
 import { cleanTitle, firstLine } from '@/lib/noteTitle';
@@ -214,6 +215,17 @@ const editor = useEditor({
     content: props.note.body,
     extensions,
     editorProps: {
+        // A link pasted into an empty note brings its page title and summary.
+        handlePaste: (_view, event) => {
+            const url = loneUrl(
+                event.clipboardData?.getData('text/plain') ?? '',
+            );
+            if (url && isBlank.value) {
+                void addLinkPreview(url);
+            }
+
+            return false;
+        },
         attributes: {
             id: 'note-body',
             class: 'tiptap note-content',
@@ -238,6 +250,27 @@ const editor = useEditor({
 });
 
 onBeforeUnmount(() => editor.value?.destroy());
+
+const previewing = ref(false);
+async function addLinkPreview(url: string) {
+    previewing.value = true;
+    const preview = await fetchLinkPreview(url);
+    previewing.value = false;
+    const e = editor.value;
+    if (!preview || !e) {
+        return;
+    }
+    // Only fill in what is still empty: never overwrite what was typed meanwhile.
+    if (preview.title && cleanTitle(title.value) === null) {
+        title.value = preview.title;
+    }
+    if (preview.description && !plainText.value.includes(preview.description)) {
+        e.commands.insertContentAt(e.state.doc.content.size, {
+            type: 'paragraph',
+            content: [{ type: 'text', text: preview.description }],
+        });
+    }
+}
 
 // Voice: „diese Notiz“ means this one; „Schreib dazu …“ appends here.
 onBeforeUnmount(
@@ -561,6 +594,13 @@ const headTitle = computed(
             @done="applyReorder"
             @cancel="reordering = false"
         />
+        <p
+            v-if="previewing"
+            class="px-4 pt-2 text-xs text-muted-foreground md:px-6"
+            aria-live="polite"
+        >
+            Hole Titel und Beschreibung des Links …
+        </p>
         <EditorContent
             v-show="!reordering"
             :editor="editor"

@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\Notes\FolderController;
+use App\Http\Controllers\Notes\LinkPreviewController;
 use App\Http\Controllers\Notes\NoteController;
 use App\Http\Controllers\Notes\ShareController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('notes', [NoteController::class, 'index'])->name('notes.index');
+    Route::get('link-vorschau', LinkPreviewController::class)->middleware('throttle:30,1,link-preview')->name('link-preview');
     // Android share menu / app shortcut (see public/manifest.webmanifest).
     Route::get('teilen', [ShareController::class, 'show'])->name('share.show');
     Route::post('teilen', [ShareController::class, 'store'])->middleware('throttle:30,1,share')->name('share.store');

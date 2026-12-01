@@ -107,6 +107,12 @@ Auf den Seiten außerhalb deiner Notizliste (z. B. Anleitung, Einstellungen, Imp
 
 Benennst du den Eingang um, entsteht bei der nächsten Schnellnotiz ein neuer Ordner „Eingang“. In der Notizliste selbst legt der Knopf **Neue Notiz** wie gewohnt im gerade offenen Ordner an; im Editor, in der Galaxie und auf Pinwänden gibt es den Stift-Knopf nicht.
 
+### Links mit Vorschau
+
+Fügst du in eine **leere Notiz** nur einen Link ein (z. B. `https://…` aus der Zwischenablage), holt Notes kurz die Seite ab: Ihr **Titel** wird zum Titel der Notiz, ihre **Beschreibung** erscheint als Zeile unter dem Link. Was du schon selbst eingetippt hast, wird nie überschrieben. Dasselbe passiert auf der Seite **In den Eingang**, wenn du nur einen Link teilst.
+
+Klappt das nicht (Seite nicht erreichbar, keine Angaben, kein Internet), bleibt einfach der Link stehen. Aus Sicherheitsgründen ruft Notes nur öffentliche Webseiten ab – nie Adressen aus deinem Heimnetz oder vom Server selbst.
+
 ### Vom Handy teilen
 
 Installierst du Notes auf dem Handy als App (im Browser-Menü **Zum Startbildschirm hinzufügen** bzw. **App installieren**), erscheint **Notes** im **Teilen-Menü** von Android. Teilst du aus einer anderen App einen Link, einen Text oder ein Rezept, öffnet sich die Seite **In den Eingang**: Titel und Text sind schon ausgefüllt, du kannst noch etwas ändern und tippst auf **Im Eingang speichern**. Erst dann entsteht die Notiz – ein Link allein legt nie etwas an. Geteilter Text wird als reiner Text übernommen (ohne Formatierung).
