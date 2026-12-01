@@ -8,6 +8,7 @@ Die **Galaxie** zeigt alle deine Ordner und Notizen auf einmal – als 3D-Sterne
 - **Jeder Ring ist eine Ordner-Ebene:** Die Hauptordner kreisen auf dem innersten Ring, ihre Unterordner auf dem nächsten Ring weiter außen und so weiter. Feine Linien führen von jedem Ordner zu seinem Überordner.
 - **Größere Sterne sind Ordner.** Sie leuchten in ihrer Ordnerfarbe; je mehr Inhalt ein Ordner hat, desto größer ist er.
 - **Die kleinen Punkte sind Notizen.** Sie schweben als Wolke um ihren Ordner. Angeheftete Notizen sind etwas größer. Notizen ohne Ordner kreisen direkt um die Sonne.
+- **Je frischer, desto heller:** Notizen, die du in letzter Zeit bearbeitet hast, leuchten hell und etwas größer. Je länger eine Notiz nicht geändert wurde, desto mehr verblasst sie – nach etwa einem halben Jahr ist sie ein schwacher, aber noch sichtbarer Punkt. So siehst du auf einen Blick, wo gerade Leben ist.
 - **Rötliche Linien** sind die Fäden deiner Pinwände – so siehst du Zusammenhänge über Ordner hinweg.
 - Die Namen der Hauptordner stehen immer dabei; Namen tieferer Ordner erscheinen, wenn du näher heranfliegst.
 

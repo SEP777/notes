@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { DEFAULT_FOLDER_COLOR } from '@/lib/folderColors';
-import { seeded } from '@/lib/galaxyLayout';
+import { ageGlow, seeded } from '@/lib/galaxyLayout';
 import type { GalaxyLayout, Vec3 } from '@/lib/galaxyLayout';
 
 export type Pick =
@@ -404,10 +404,15 @@ export class GalaxyScene {
                 note.folder_id !== null && folderColor.has(note.folder_id)
                     ? folderColor.get(note.folder_id)!
                     : new THREE.Color(0xfff1d6);
-            const c = base.clone().lerp(new THREE.Color(1, 1, 1), 0.4);
+            // Recently changed notes glow brighter and a little bigger.
+            const glow = ageGlow(note.updated_at);
+            const c = base
+                .clone()
+                .lerp(new THREE.Color(1, 1, 1), 0.4)
+                .multiplyScalar(glow);
             pos.push(note.position.x, note.position.y, note.position.z);
             col.push(c.r, c.g, c.b);
-            size.push(note.pinned ? 9 : 6.5);
+            size.push((note.pinned ? 9 : 6.5) * (0.85 + glow * 0.3));
             phase.push(note.id * 1.37);
             picks.push({ type: 'note', id: note.id });
         }

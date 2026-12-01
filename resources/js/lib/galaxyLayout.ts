@@ -191,3 +191,19 @@ export const savedGalaxyView: {
     autoRotate: boolean;
     showLinks: boolean;
 } = { position: null, target: null, autoRotate: true, showLinks: true };
+
+/**
+ * How brightly a note glows by its last change: 1 within the last day,
+ * fading on a log scale to 0.4 after half a year (old notes stay visible).
+ */
+export function ageGlow(updatedAt: string | null, now = Date.now()): number {
+    if (!updatedAt) {
+        return 0.4;
+    }
+    const days = Math.max(0, (now - Date.parse(updatedAt)) / 86_400_000);
+    if (days <= 1) {
+        return 1;
+    }
+
+    return Math.max(0.4, 1 - (0.6 * Math.log(days)) / Math.log(180));
+}
