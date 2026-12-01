@@ -1,11 +1,5 @@
 # Notizen schreiben
 
-## Schnellnotiz (Eingang)
-
-Auf den Seiten außerhalb deiner Notizliste (z. B. Anleitung, Einstellungen, Import/Export) schwebt unten rechts ein runder Knopf mit **Stift**. Ein Tipp darauf legt sofort eine neue Notiz an und öffnet sie zum Schreiben – egal, wo du gerade bist. Solche Schnellnotizen landen im Ordner **Eingang** auf der obersten Ebene; gibt es ihn noch nicht, legt Notes ihn beim ersten Mal an. So hältst du Gedanken schnell fest und sortierst sie später in Ruhe in die richtigen Ordner (z. B. per **Verschieben** oder Sprachbefehl).
-
-Benennst du den Eingang um, entsteht bei der nächsten Schnellnotiz ein neuer Ordner „Eingang“. In der Notizliste selbst legt der Knopf **Neue Notiz** wie gewohnt im gerade offenen Ordner an; im Editor, in der Galaxie und auf Pinwänden gibt es den Stift-Knopf nicht.
-
 ## Titel
 
 Ganz oben in einer Notiz steht das Feld für den **Titel**. Er ist **optional**:
@@ -106,3 +100,9 @@ Mit der **Stecknadel** oben in der Notiz heftest du sie an. Angeheftete Notizen 
 - **Notiz löschen**: nach einer Rückfrage endgültig gelöscht
 
 Über den Zurück-Link oben links kommst du in den Ordner der Notiz zurück.
+
+## Schnellnotiz (Eingang)
+
+Auf den Seiten außerhalb deiner Notizliste (z. B. Anleitung, Einstellungen, Import/Export) schwebt unten rechts ein runder Knopf mit **Stift**. Ein Tipp darauf legt sofort eine neue Notiz an und öffnet sie zum Schreiben – egal, wo du gerade bist. Solche Schnellnotizen landen im Ordner **Eingang** auf der obersten Ebene; gibt es ihn noch nicht, legt Notes ihn beim ersten Mal an. So hältst du Gedanken schnell fest und sortierst sie später in Ruhe in die richtigen Ordner (z. B. per **Verschieben** oder Sprachbefehl).
+
+Benennst du den Eingang um, entsteht bei der nächsten Schnellnotiz ein neuer Ordner „Eingang“. In der Notizliste selbst legt der Knopf **Neue Notiz** wie gewohnt im gerade offenen Ordner an; im Editor, in der Galaxie und auf Pinwänden gibt es den Stift-Knopf nicht.
