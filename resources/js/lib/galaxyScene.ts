@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { DEFAULT_FOLDER_COLOR } from '@/lib/folderColors';
-import { advance, ageGlow, seeded } from '@/lib/galaxyLayout';
+import { advance, ageGlow, CORE_HOLE, seeded } from '@/lib/galaxyLayout';
 import type { GalaxyLayout, Vec3 } from '@/lib/galaxyLayout';
 
 export type Pick =
@@ -68,6 +68,24 @@ function glowTexture(): THREE.CanvasTexture {
     glowCache = new THREE.CanvasTexture(canvas);
 
     return glowCache;
+}
+
+/** A thin bright ring with soft edges (photon ring of the black hole). */
+function ringTexture(): THREE.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    const ctx = canvas.getContext('2d')!;
+    const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.6, 'rgba(255,255,255,0)');
+    g.addColorStop(0.7, 'rgba(255,255,255,0.35)');
+    g.addColorStop(0.75, 'rgba(255,255,255,1)');
+    g.addColorStop(0.8, 'rgba(255,255,255,0.4)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+
+    return new THREE.CanvasTexture(canvas);
 }
 
 /** Strings of the galaxy board are violet, those of other boards red. */
@@ -307,7 +325,7 @@ export class GalaxyScene {
             bgS: number[] = [],
             bgP: number[] = [];
         const random = seeded(42);
-        for (let i = 0; i < 1800; i++) {
+        for (let i = 0; i < 3200; i++) {
             const u = random() * 2 - 1,
                 t = random() * Math.PI * 2,
                 d = 2500 + random() * 1500;
@@ -331,13 +349,14 @@ export class GalaxyScene {
             dustC: number[] = [],
             dustS: number[] = [],
             dustP: number[] = [];
+        // Like the Milky Way: many stars, more with a bigger galaxy.
         const armCount = Math.min(
-            22000,
-            9000 + layout.notes.length * 15 + Math.round(r * 12),
+            34000,
+            15000 + layout.notes.length * 20 + Math.round(r * 16),
         );
         for (let i = 0; i < armCount; i++) {
             const arm = i % 3;
-            const rr = Math.pow(random(), 1.15) * (r + 80);
+            const rr = CORE_HOLE * 1.4 + Math.pow(random(), 1.15) * (r + 80);
             const spread = (random() - 0.5) * (0.35 + 0.9 * random());
             const angle =
                 (arm / 3) * Math.PI * 2 + (rr / (r + 80)) * 3.4 + spread;
@@ -358,8 +377,8 @@ export class GalaxyScene {
             dustP.push(random() * 10);
         }
         // Soft halo of the bulge around the core.
-        for (let i = 0; i < 1600; i++) {
-            const rr = Math.pow(random(), 2.2) * r * 0.35;
+        for (let i = 0; i < 3200; i++) {
+            const rr = CORE_HOLE * 1.4 + Math.pow(random(), 2.2) * r * 0.35;
             const a = random() * Math.PI * 2;
             dust.push(
                 Math.cos(a) * rr,
@@ -595,7 +614,8 @@ export class GalaxyScene {
             phase: number[] = [];
         const picks: Pick[] = [];
         pos.push(0, 0, 0);
-        col.push(1, 0.86, 0.62);
+        // The centre is a black hole: its pick star stays invisible.
+        col.push(0, 0, 0);
         size.push(60);
         phase.push(0);
         picks.push({ type: 'core' });
@@ -701,8 +721,10 @@ export class GalaxyScene {
                 blending: THREE.AdditiveBlending,
             }),
         );
-        coreGlow.scale.setScalar(r * 0.32);
+        coreGlow.scale.setScalar(r * 0.26);
+        (coreGlow.material as THREE.SpriteMaterial).opacity = 0.35;
         this.scene.add(coreGlow);
+        this.addBlackHole(CORE_HOLE, glow);
         this.corona = new THREE.Sprite(
             new THREE.SpriteMaterial({
                 map: glow,
@@ -714,6 +736,7 @@ export class GalaxyScene {
             }),
         );
         this.corona.scale.setScalar(r * 0.7);
+        (this.corona.material as THREE.SpriteMaterial).opacity = 0.12;
         this.scene.add(this.corona);
 
         // --- Light pulses along the strings (not with reduced motion) ---------
@@ -820,6 +843,92 @@ export class GalaxyScene {
             (pick?.type === 'note' && this.hiddenNotes.has(pick.id)) ||
             (pick?.type === 'folder' && this.hiddenFolders.has(pick.id))
         );
+    }
+
+    /**
+     * The centre of the galaxy: a black hole (like Sagittarius A* in the
+     * Milky Way) – a dark sphere, a glowing accretion disc that swirls,
+     * and a bright photon ring around it.
+     */
+    private addBlackHole(h: number, glow: THREE.Texture): void {
+        const horizon = new THREE.Mesh(
+            new THREE.SphereGeometry(h, 48, 32),
+            new THREE.MeshBasicMaterial({ color: 0x000000 }),
+        );
+        horizon.renderOrder = -1;
+        this.scene.add(horizon);
+
+        const disc = new THREE.Mesh(
+            new THREE.RingGeometry(h * 1.25, h * 5, 160, 1),
+            new THREE.ShaderMaterial({
+                uniforms: {
+                    time: { value: 0 },
+                    spin: { value: this.reducedMotion ? 0 : 1 },
+                    inner: { value: h * 1.25 },
+                    outer: { value: h * 5 },
+                },
+                vertexShader: /* glsl */ `
+                    varying vec2 vPos;
+                    void main() {
+                        vPos = position.xy;
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                    }
+                `,
+                fragmentShader: /* glsl */ `
+                    uniform float time;
+                    uniform float spin;
+                    uniform float inner;
+                    uniform float outer;
+                    varying vec2 vPos;
+                    void main() {
+                        float r = length(vPos);
+                        float t = clamp((r - inner) / (outer - inner), 0.0, 1.0);
+                        // Inner parts orbit faster: swirling streaks.
+                        float a = atan(vPos.y, vPos.x) + spin * time * (0.9 / (0.25 + t));
+                        float streaks = 0.65 + 0.35 * sin(a * 9.0 + t * 30.0) * sin(a * 3.0 - t * 12.0);
+                        float glow = pow(1.0 - t, 2.4) * streaks;
+                        vec3 hot = vec3(1.0, 0.96, 0.88);
+                        vec3 warm = vec3(1.0, 0.62, 0.22);
+                        vec3 col = mix(hot, warm, smoothstep(0.0, 0.45, t));
+                        float edge = smoothstep(0.0, 0.04, t);
+                        gl_FragColor = vec4(col * glow * 1.6, glow * edge);
+                    }
+                `,
+                transparent: true,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending,
+            }),
+        );
+        disc.rotation.x = -Math.PI / 2 + 0.12;
+        this.materials.push(disc.material as THREE.ShaderMaterial);
+        this.scene.add(disc);
+
+        // Bright photon ring, always facing the camera (light bent around it).
+        const ring = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+                map: ringTexture(),
+                color: new THREE.Color(1, 0.86, 0.66),
+                transparent: true,
+                opacity: 0.95,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+            }),
+        );
+        ring.scale.setScalar(h * 3.1);
+        this.scene.add(ring);
+        const halo = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+                map: glow,
+                color: new THREE.Color(1, 0.7, 0.4),
+                transparent: true,
+                opacity: 0.35,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+            }),
+        );
+        halo.scale.setScalar(h * 9);
+        this.scene.add(halo);
     }
 
     /** One travelling pulse per visible string (at most 400). */

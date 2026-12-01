@@ -27,6 +27,7 @@ Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('not
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('galaxie', GalaxyController::class)->name('galaxy');
+    Route::get('galaxie/notiz/{note}', [GalaxyController::class, 'note'])->middleware('throttle:120,1,galaxy-note')->name('galaxy.note');
     Route::get('galaxie-pinwand', fn (Request $request) => to_route('boards.show', $request->user()->galaxyBoard()))->name('galaxy-board');
     Route::get('palette', PaletteController::class)->middleware('throttle:120,1,palette')->name('palette');
     Route::get('fernsteuerung', [RemoteController::class, 'poll'])->middleware('throttle:90,1,remote-poll')->name('remote.poll');

@@ -61,3 +61,13 @@ it('marks the strings of the galaxy board', function () {
     $this->actingAs($user)->get(route('galaxy'))
         ->assertInertia(fn ($page) => $page->where('links', [[$a->id, $b->id, true], [$b->id, $c->id, false]]));
 });
+
+it('gives the side panel the full text of own notes only', function () {
+    $user = User::factory()->create();
+    $note = Note::factory()->for($user)->create(['body' => '<p><strong>Motor</strong> läuft</p>']);
+    $foreign = Note::factory()->create();
+
+    $this->actingAs($user)->getJson(route('galaxy.note', $note))
+        ->assertOk()->assertExactJson(['id' => $note->id, 'html' => '<p><strong>Motor</strong> läuft</p>']);
+    $this->actingAs($user)->getJson(route('galaxy.note', $foreign))->assertForbidden();
+});

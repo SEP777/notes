@@ -4,15 +4,15 @@ Die **Galaxie** zeigt alle deine Ordner und Notizen auf einmal – als 3D-Sterne
 
 ## Was du siehst
 
-- **Die Sonne in der Mitte** ist die oberste Ebene, also die Startseite „Notizen“.
-- **Jeder Ordner ist ein eigenes kleines Sonnensystem:** Die Hauptordner kreisen auf einer Umlaufbahn um die Sonne. Jeder Ordner hat wiederum seine **eigene Umlaufbahn**, auf der seine Unterordner um ihn kreisen – und deren Unterordner um sie, immer weiter. Feine Linien verbinden jeden Ordner mit seinem Überordner. Je mehr ein System enthält, desto mehr Platz bekommt es und desto weiter rückt es nach außen, damit sich nichts überschneidet.
+- **Das schwarze Loch in der Mitte** ist die oberste Ebene, also die Startseite „Notizen“ – wie das Zentrum der Milchstraße: ein dunkler Kern mit glühender, wirbelnder Scheibe und einem hellen Lichtring.
+- **Jeder Ordner ist ein eigenes kleines Sonnensystem:** Die Hauptordner kreisen auf einer Umlaufbahn um das schwarze Loch. Jeder Ordner hat wiederum seine **eigene Umlaufbahn**, auf der seine Unterordner um ihn kreisen – und deren Unterordner um sie, immer weiter. Feine Linien verbinden jeden Ordner mit seinem Überordner. Je mehr ein System enthält, desto mehr Platz bekommt es und desto weiter rückt es nach außen, damit sich nichts überschneidet.
 - **Die Systeme kreisen wirklich:** Unterordner laufen samt ihren Notizen langsam um ihren Überordner – innen schneller, außen langsamer, wie Monde und Planeten. Jedes System hat sein eigenes Tempo und eine leicht geneigte Bahn, manche laufen andersherum. Alles auf einer Bahn läuft gemeinsam, so stoßen Systeme nie zusammen. Hast du einen Stern angetippt, fliegt die Kamera mit ihm mit.
 - **Größere Sterne sind Ordner.** Sie leuchten in ihrer Ordnerfarbe; je mehr Inhalt ein Ordner hat, desto größer ist er.
-- **Die kleinen Punkte sind Notizen.** Sie schweben als Wolke um ihren Ordner. Angeheftete Notizen sind etwas größer. Notizen ohne Ordner kreisen direkt um die Sonne.
+- **Die kleinen Punkte sind Notizen.** Sie schweben als Wolke um ihren Ordner. Angeheftete Notizen sind etwas größer. Notizen ohne Ordner kreisen direkt um das schwarze Loch (außerhalb seiner Scheibe).
 - **Je frischer, desto heller:** Notizen, die du in letzter Zeit bearbeitet hast, leuchten hell und etwas größer. Je länger eine Notiz nicht geändert wurde, desto mehr verblasst sie – nach etwa einem halben Jahr ist sie ein schwacher, aber noch sichtbarer Punkt. So siehst du auf einen Blick, wo gerade Leben ist.
 - **Linien zwischen Notizen** sind die Fäden deiner Pinwände – so siehst du Zusammenhänge über Ordner hinweg. **Violett** sind die Fäden der **Galaxie-Pinwand** (siehe **Pinwände**), **rot** die Fäden aller anderen Pinwände. Liegt eine Verbindung auf beiden, ist sie violett. Auch jeder **[[Verweis]]** im Text einer Notiz (siehe **Notizen**) wird automatisch ein violetter Faden.
-- **Nebel:** Jeder Ordner liegt in einem weichen Nebel in seiner Ordnerfarbe – je mehr Inhalt, desto größer. Die Sonne in der Mitte glüht und atmet langsam.
-- **Sternenstaub wie in einer echten Galaxie:** Von weit weg siehst du Spiralarme aus Sternen, die sich langsam um die Sonne drehen. Fliegst du näher an einen Ordner heran, taucht sein eigener Staubwirbel auf, der um ihn kreist – in seiner Farbe getönt. Jeder Ordner hat dabei seinen eigenen Charakter: mal zwei, mal sechs Spiralarme oder eine armlose, elliptische Wolke, locker oder dicht, mit einer verwandten Begleitfarbe und einem warm-weißen Kern. Das Aussehen bleibt für jeden Ordner immer gleich. Ganz nah an einer Notiz wird der Staub dünner, damit sie gut sichtbar bleibt. Je mehr Notizen und Ordner du hast, desto dichter wird der Staub – die Galaxie wächst mit.
+- **Nebel:** Jeder Ordner liegt in einem weichen Nebel in seiner Ordnerfarbe – je mehr Inhalt, desto größer. Die Mitte glüht und atmet langsam.
+- **Sternenstaub wie in einer echten Galaxie:** Von weit weg siehst du Spiralarme aus Sternen, die sich langsam um das Zentrum drehen – dicht wie in der Milchstraße. Fliegst du näher an einen Ordner heran, taucht sein eigener Staubwirbel auf, der um ihn kreist – in seiner Farbe getönt. Jeder Ordner hat dabei seinen eigenen Charakter: mal zwei, mal sechs Spiralarme oder eine armlose, elliptische Wolke, locker oder dicht, mit einer verwandten Begleitfarbe und einem warm-weißen Kern. Das Aussehen bleibt für jeden Ordner immer gleich. Ganz nah an einer Notiz wird der Staub dünner, damit sie gut sichtbar bleibt. Je mehr Notizen und Ordner du hast, desto dichter wird der Staub – die Galaxie wächst mit.
 - **Lichtimpulse** wandern an den Fäden entlang (violett bzw. rot wie der Faden), und ab und zu zieht eine **Sternschnuppe** vorbei. Ist „Bewegung reduzieren“ eingestellt, bleibt beides aus, und auch der Sternenstaub dreht sich nicht.
 - Die Namen der Hauptordner stehen immer dabei; Namen tieferer Ordner erscheinen, wenn du näher heranfliegst.
 
@@ -42,8 +42,8 @@ Solange der Stern markiert ist (weißer Ring), ist er der **Drehpunkt**: Ziehst 
 Die Karte zeigt:
 
 - **Ordner:** Name, wo er liegt, Anzahl der Notizen und Unterordner, Knopf **Ordner öffnen**.
-- **Notiz:** Titel, Ordner, Anfang des Textes, letzte Änderung, Knopf **Notiz öffnen**.
-- **Sonne:** Anzahl aller Ordner, Notizen und Verbindungen.
+- **Notiz:** Titel, Ordner, Anfang des Textes, letzte Änderung, Knopf **Notiz öffnen**. Am **Rechner** wird die Karte zu einem Panel rechts, das die **ganze Notiz** zeigt (nur lesen); tippst du darin auf einen [[Verweis]], fliegt die Galaxie zur verknüpften Notiz. Zum Bearbeiten: **Notiz öffnen**.
+- **Zentrum (schwarzes Loch):** Anzahl aller Ordner, Notizen und Verbindungen.
 
 Mit dem **×** schließt du die Karte.
 

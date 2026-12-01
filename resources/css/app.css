@@ -330,6 +330,13 @@ a[data-note] {
     text-underline-offset: 3px;
     cursor: pointer;
 }
+/* The galaxy side panel is always dark, also in light mode. */
+.galaxy-note a[data-note] {
+    color: #c4b5fd;
+}
+.galaxy-note p {
+    min-height: 1.4em;
+}
 .dark a[data-note] {
     color: #c4b5fd;
 }

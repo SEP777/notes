@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\BoardLink;
 use App\Models\Folder;
 use App\Models\Note;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -58,5 +60,13 @@ class GalaxyController extends Controller
             'notes' => $notes,
             'links' => $links,
         ]);
+    }
+
+    /** Full text of one note for the side panel (desktop). */
+    public function note(Note $note): JsonResponse
+    {
+        Gate::authorize('view', $note);
+
+        return response()->json(['id' => $note->id, 'html' => $note->body]);
     }
 }

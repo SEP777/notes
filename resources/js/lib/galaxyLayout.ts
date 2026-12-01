@@ -146,7 +146,12 @@ export function advance(layout: GalaxyLayout, t: number): void {
 
 /** Radius of the note cloud around a folder (or the core). */
 const cloudRadius = (count: number, core = false) =>
-    core ? 26 + Math.sqrt(count) * 3 : 7 + Math.sqrt(count) * 2.4;
+    core ? CORE_CLEAR + 20 + Math.sqrt(count) * 3 : 7 + Math.sqrt(count) * 2.4;
+
+/** Radius of the black hole at the centre (its disc reaches 5× as far). */
+export const CORE_HOLE = 12;
+/** Loose notes and the first orbit stay outside the accretion disc. */
+const CORE_CLEAR = CORE_HOLE * 5 + 12;
 
 /**
  * Nested systems: every folder is a small "solar system" – its notes form a
@@ -272,7 +277,7 @@ export function buildLayout(
             const angle = random() * Math.PI * 2;
             const distance =
                 folderId === null
-                    ? cloud * (0.55 + random() * 0.45)
+                    ? CORE_CLEAR + random() * (cloud - CORE_CLEAR)
                     : cloud * Math.sqrt(0.08 + random() * 0.92);
             const offset = {
                 x: Math.cos(angle) * distance,

@@ -36,6 +36,7 @@ import type { GalaxyScene, Pick } from '@/lib/galaxyScene';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
 import { formatListDate } from '@/lib/date';
 import { show as showFolder } from '@/routes/folders';
+import { note as galaxyNote } from '@/routes/galaxy';
 import { index as notesIndex, show as showNote } from '@/routes/notes';
 
 const props = defineProps<{
@@ -458,6 +459,55 @@ const results = computed(() => {
 
     return [...folders, ...notes];
 });
+
+// --- Side panel (desktop): the whole text of the selected note ------------------
+const noteHtml = ref<string | null>(null);
+const htmlCache = new Map<number, string>();
+watch(selected, async (current) => {
+    if (
+        current?.type !== 'note' ||
+        !window.matchMedia('(min-width: 768px)').matches
+    ) {
+        noteHtml.value = null;
+
+        return;
+    }
+    const id = current.note.id;
+    if (htmlCache.has(id)) {
+        noteHtml.value = htmlCache.get(id)!;
+
+        return;
+    }
+    noteHtml.value = null;
+    try {
+        const res = await fetch(galaxyNote(id).url, {
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin',
+        });
+        if (res.ok) {
+            const data = (await res.json()) as { html: string };
+            htmlCache.set(id, data.html);
+            if (
+                selected.value?.type === 'note' &&
+                selected.value.note.id === id
+            ) {
+                noteHtml.value = data.html;
+            }
+        }
+    } catch {
+        noteHtml.value = '';
+    }
+});
+
+/** A [[link]] in the panel flies to that note instead of leaving the page. */
+function onPanelClick(event: MouseEvent) {
+    const link = (event.target as HTMLElement).closest('a[data-note]');
+    const id = Number(link?.getAttribute('data-note'));
+    if (id && noteById.has(id)) {
+        event.preventDefault();
+        choose({ type: 'note', id }, true);
+    }
+}
 
 // --- Neighbours: notes connected to the selected note by a thread ----------------
 const neighbourLinks = computed(() => {
@@ -897,12 +947,16 @@ const iconButton =
         <div
             v-if="selected"
             ref="card"
-            :class="
+            :class="[
                 travelDay !== null
                     ? 'bottom-[calc(8.5rem+env(safe-area-inset-bottom))]'
-                    : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
-            "
+                    : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]',
+                selected.type === 'note'
+                    ? 'md:top-20 md:flex md:w-[26rem] md:max-w-none md:flex-col'
+                    : '',
+            ]"
             class="absolute inset-x-3 mx-auto max-w-md rounded-2xl border border-white/15 bg-black/70 p-4 backdrop-blur md:inset-x-auto md:right-4 md:bottom-4"
+            data-galaxy-card
         >
             <button
                 type="button"
@@ -990,9 +1044,21 @@ const iconButton =
                 <p class="truncate pr-8 font-display text-lg font-semibold">
                     {{ selected.note.title || 'Neue Notiz' }}
                 </p>
-                <p class="mt-1 line-clamp-3 text-sm text-white/70">
+                <p class="mt-1 line-clamp-3 text-sm text-white/70 md:hidden">
                     {{ selected.note.excerpt || 'Kein weiterer Text' }}
                 </p>
+                <!-- Desktop: the whole note, read-only (server-cleaned HTML) -->
+                <div
+                    class="galaxy-note note-content mt-3 hidden min-h-0 flex-1 overflow-y-auto rounded-xl bg-white/5 p-3 text-sm leading-relaxed text-white/85 md:block"
+                    data-galaxy-note-text
+                    @click="onPanelClick"
+                >
+                    <div
+                        v-if="noteHtml !== null"
+                        v-html="noteHtml || '<p>Leer</p>'"
+                    />
+                    <p v-else class="text-white/40">Lädt …</p>
+                </div>
                 <p class="mt-1 text-xs text-white/40">
                     geändert {{ formatListDate(selected.note.updated_at) }}
                 </p>
