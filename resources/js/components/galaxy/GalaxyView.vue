@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
+    ChevronsDownUp,
+    ChevronsUpDown,
     FileText,
     Folder,
     Pause,
     Play,
     Scan,
     Search,
-    Spline,
     Sparkles,
+    Spline,
     X,
 } from '@lucide/vue';
 import {
@@ -59,6 +61,86 @@ function path(folderId: number | null): string {
     }
 
     return names.length ? names.join(' / ') : 'Notizen';
+}
+
+// --- Collapsed folders: their notes (incl. subfolders) are hidden ----------------
+const COLLAPSED_KEY = 'notes.galaxy.collapsed';
+function loadCollapsed(): Set<number> {
+    try {
+        const ids = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]');
+
+        return new Set(
+            Array.isArray(ids) ? ids.filter((id) => folderById.has(id)) : [],
+        );
+    } catch {
+        return new Set();
+    }
+}
+const collapsed = ref(loadCollapsed());
+watch(collapsed, (ids) => {
+    try {
+        localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...ids]));
+    } catch {
+        // Private mode etc.: collapsing still works for this visit.
+    }
+});
+
+/** Is this folder or one of its parents collapsed? */
+function isCollapsed(folderId: number | null): boolean {
+    let id = folderId;
+    let guard = 0;
+    while (id !== null && guard++ < 50) {
+        if (collapsed.value.has(id)) {
+            return true;
+        }
+        id = folderById.get(id)?.parent_id ?? null;
+    }
+
+    return false;
+}
+const hiddenNotes = computed(
+    () =>
+        new Set(
+            layout.notes
+                .filter((n) => isCollapsed(n.folder_id))
+                .map((n) => n.id),
+        ),
+);
+
+function toggleCollapsed(folderId: number) {
+    const next = new Set(collapsed.value);
+    if (!next.delete(folderId)) {
+        next.add(folderId);
+    }
+    collapsed.value = next;
+}
+
+/** Open every collapsed folder above this one (to show a note in it). */
+function expandTo(folderId: number | null) {
+    const next = new Set(collapsed.value);
+    let id = folderId;
+    let guard = 0;
+    while (id !== null && guard++ < 50) {
+        next.delete(id);
+        id = folderById.get(id)?.parent_id ?? null;
+    }
+    collapsed.value = next;
+}
+
+/** Notes in this folder and all its subfolders. */
+function notesBelow(folderId: number): number {
+    return layout.notes.filter((n) => {
+        let id = n.folder_id;
+        let guard = 0;
+        while (id !== null && guard++ < 50) {
+            if (id === folderId) {
+                return true;
+            }
+            id = folderById.get(id)?.parent_id ?? null;
+        }
+
+        return false;
+    }).length;
 }
 
 // --- Scene ---------------------------------------------------------------------
@@ -246,6 +328,9 @@ function choose(pick: Pick | null, fly: boolean) {
         if (!note) {
             return;
         }
+        if (hiddenNotes.value.has(note.id)) {
+            expandTo(note.folder_id);
+        }
         selected.value = { type: 'note', note };
         s?.select(note.position, 2.6);
         if (fly) {
@@ -322,6 +407,8 @@ const neighbours = computed(() => {
         .filter((n) => n !== undefined)
         .sort((x, y) => (x.title || '').localeCompare(y.title || '', 'de-DE'));
 });
+
+watch([hiddenNotes, scene], ([ids, s]) => s?.hideNotes(ids));
 
 // A selected note with threads shows its neighbourhood; otherwise the search
 // results light up.
@@ -630,12 +717,48 @@ const iconButton =
                     {{ selected.folder.noteCount }} Notizen ·
                     {{ selected.folder.childCount }} Unterordner
                 </p>
-                <Link
-                    :href="showFolder(selected.folder.id)"
-                    class="mt-3 inline-flex h-10 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"
+                <p
+                    v-if="isCollapsed(selected.folder.id)"
+                    class="mt-1 text-xs text-white/50"
                 >
-                    Ordner öffnen
-                </Link>
+                    Zugeklappt – {{ notesBelow(selected.folder.id) }}
+                    {{
+                        notesBelow(selected.folder.id) === 1
+                            ? 'Notiz ist'
+                            : 'Notizen sind'
+                    }}
+                    ausgeblendet.
+                </p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <Link
+                        :href="showFolder(selected.folder.id)"
+                        class="inline-flex h-11 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"
+                    >
+                        Ordner öffnen
+                    </Link>
+                    <button
+                        v-if="notesBelow(selected.folder.id) > 0"
+                        type="button"
+                        data-galaxy-collapse
+                        class="inline-flex h-11 items-center gap-1.5 rounded-full border border-white/20 px-4 text-sm text-white hover:bg-white/10"
+                        :aria-pressed="collapsed.has(selected.folder.id)"
+                        @click="toggleCollapsed(selected.folder.id)"
+                    >
+                        <component
+                            :is="
+                                collapsed.has(selected.folder.id)
+                                    ? ChevronsUpDown
+                                    : ChevronsDownUp
+                            "
+                            class="size-4"
+                        />
+                        {{
+                            collapsed.has(selected.folder.id)
+                                ? 'Aufklappen'
+                                : 'Zuklappen'
+                        }}
+                    </button>
+                </div>
             </template>
             <template v-else>
                 <p class="text-xs tracking-wide text-white/50 uppercase">

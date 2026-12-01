@@ -48,6 +48,12 @@ Ist eine angetippte Notiz über Fäden deiner Pinwände mit anderen Notizen verb
 
 Nach dem Abwählen wandert der Drehpunkt in einem kurzen Moment zurück zur Mitte; du kannst dabei schon weiterdrehen.
 
+## Ordner zuklappen
+
+Wird es dir zu voll, tippe einen Ordner an und wähle in der Karte **Zuklappen**: Seine Notizen – auch die in Unterordnern – und deren Fäden verschwinden, der Ordnerstern selbst bleibt. Die Karte zeigt dann, wie viele Notizen ausgeblendet sind. Mit **Aufklappen** sind sie wieder da.
+
+Zugeklappte Ordner merkt sich dein Browser auf diesem Gerät. Fliegst du zu einer ausgeblendeten Notiz (über die Suche, eine Verbindung oder einen Sprachbefehl), klappt ihr Ordner von selbst wieder auf.
+
 ## Suchen
 
 Das Suchfeld oben durchsucht Ordnernamen sowie Titel und Anfang der Notizen. Ab zwei Buchstaben leuchten die Treffer in der Galaxie auf, alles andere wird dunkler. Tippe auf einen Treffer in der Liste, und die Kamera fliegt hin. **Enter** fliegt zum ersten Treffer.

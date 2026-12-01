@@ -21,6 +21,12 @@ const STAR_VERTEX = /* glsl */ `
     varying vec3 vColor;
     varying float vAlpha;
     void main() {
+        // Size 0 = hidden (notes of a collapsed folder).
+        if (size <= 0.0) {
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+            gl_PointSize = 0.0;
+            return;
+        }
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         float tw = mix(1.0, 0.72 + 0.28 * sin(time * 1.6 + phase), twinkle);
         float s = size * (1.0 + highlight * 1.6);
@@ -47,6 +53,8 @@ type StarLayer = {
     points: THREE.Points;
     picks: Pick[];
     highlight: THREE.BufferAttribute;
+    /** Sizes as built, to restore stars after hiding them. */
+    sizes: number[];
 };
 
 /**
@@ -66,6 +74,8 @@ export class GalaxyScene {
     /** Brighter copies of the links of the selected note. */
     private activeLinks: THREE.LineSegments | null = null;
     private notePositions = new Map<number, Vec3>();
+    private links: Array<[number, number]> = [];
+    private hiddenNotes = new Set<number>();
     /** Height of a panel covering the bottom of the view (phone card). */
     private bottomInset = 0;
     private selection: THREE.Mesh;
@@ -335,21 +345,9 @@ export class GalaxyScene {
         // --- Links of the pinboards -------------------------------------------
         const notePos = new Map(layout.notes.map((n) => [n.id, n.position]));
         this.notePositions = notePos;
-        const linkPts: number[] = [];
-        for (const [a, b] of links) {
-            const pa = notePos.get(a),
-                pb = notePos.get(b);
-            if (pa && pb) {
-                linkPts.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
-            }
-        }
-        const linkGeometry = new THREE.BufferGeometry();
-        linkGeometry.setAttribute(
-            'position',
-            new THREE.Float32BufferAttribute(linkPts, 3),
-        );
+        this.links = links;
         this.linkLines = new THREE.LineSegments(
-            linkGeometry,
+            this.linkGeometry(links),
             new THREE.LineBasicMaterial({
                 color: 0xff8a7a,
                 transparent: true,
@@ -424,7 +422,7 @@ export class GalaxyScene {
             this.starMaterial(),
         );
         this.scene.add(points);
-        this.stars = { points, picks, highlight };
+        this.stars = { points, picks, highlight, sizes: size };
 
         // --- Camera: tilted view on the whole galaxy, like a telescope ----------
         this.camera.position.set(0, r * 0.75, r * 1.2);
@@ -462,22 +460,56 @@ export class GalaxyScene {
         if (!this.activeLinks || !this.linkLines) {
             return;
         }
+        this.activeLinks.geometry.dispose();
+        this.activeLinks.geometry = this.linkGeometry(links);
+        const shown = this.activeLinks.geometry.getAttribute('position').count;
+        (this.linkLines.material as THREE.LineBasicMaterial).opacity =
+            shown > 0 ? 0.1 : 0.35;
+    }
+
+    /** Hide these notes and their threads (collapsed folders). */
+    hideNotes(ids: Set<number>): void {
+        this.hiddenNotes = ids;
+        if (this.stars) {
+            const { picks, sizes, points } = this.stars;
+            const size = points.geometry.getAttribute('size');
+            for (let i = 0; i < picks.length; i++) {
+                const pick = picks[i];
+                size.setX(
+                    i,
+                    pick.type === 'note' && ids.has(pick.id) ? 0 : sizes[i],
+                );
+            }
+            size.needsUpdate = true;
+        }
+        if (this.linkLines) {
+            this.linkLines.geometry.dispose();
+            this.linkLines.geometry = this.linkGeometry(this.links);
+        }
+    }
+
+    /** Line segments between notes, leaving out hidden ones. */
+    private linkGeometry(links: Array<[number, number]>): THREE.BufferGeometry {
         const pts: number[] = [];
         for (const [a, b] of links) {
             const pa = this.notePositions.get(a),
                 pb = this.notePositions.get(b);
-            if (pa && pb) {
+            if (
+                pa &&
+                pb &&
+                !this.hiddenNotes.has(a) &&
+                !this.hiddenNotes.has(b)
+            ) {
                 pts.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
             }
         }
-        this.activeLinks.geometry.dispose();
-        this.activeLinks.geometry = new THREE.BufferGeometry();
-        this.activeLinks.geometry.setAttribute(
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute(
             'position',
             new THREE.Float32BufferAttribute(pts, 3),
         );
-        (this.linkLines.material as THREE.LineBasicMaterial).opacity =
-            pts.length > 0 ? 0.1 : 0.35;
+
+        return geometry;
     }
 
     setAutoRotate(on: boolean): void {
@@ -499,7 +531,16 @@ export class GalaxyScene {
         this.raycaster.params.Points = {
             threshold: Math.max(0.8, distance * 0.018),
         };
-        const hits = this.raycaster.intersectObject(this.stars.points);
+        const picks = this.stars.picks;
+        const hits = this.raycaster
+            .intersectObject(this.stars.points)
+            .filter((hit) => {
+                const pick = picks[hit.index ?? 0];
+
+                return !(
+                    pick?.type === 'note' && this.hiddenNotes.has(pick.id)
+                );
+            });
         if (hits.length === 0) {
             return null;
         }
