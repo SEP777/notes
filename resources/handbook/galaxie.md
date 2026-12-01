@@ -20,11 +20,12 @@ Die **Galaxie** zeigt alle deine Ordner und Notizen auf einmal – als 3D-Sterne
 | Zoomen      | zwei Finger auseinander/zusammen | Mausrad (zoomt dorthin, wo der Mauszeiger steht)                |
 | Verschieben | mit zwei Fingern ziehen          | rechte Maustaste ziehen (nicht, solange ein Stern markiert ist) |
 
-Oben rechts gibt es drei Knöpfe:
+Oben rechts gibt es vier Knöpfe:
 
 - **Pause/Abspielen** – die Galaxie dreht sich langsam von selbst; hier hältst du das an.
 - **Linien-Symbol** – Fäden der Pinwände ein- oder ausblenden.
 - **Rahmen-Symbol** – zurück zur Gesamtansicht.
+- **Pfeile nach außen** – **Vollbild**: Seitenleiste und Kopfzeile verschwinden, die Galaxie füllt den ganzen Bildschirm (wo der Browser es kann, auch ohne seine eigene Leiste). Suche und Knöpfe bleiben oben. Zum Verlassen tippst du auf die **Pfeile nach innen** an derselben Stelle, drückst **Esc** oder nutzt am Handy die Zurück-Geste.
 
 Ist auf deinem Gerät „Bewegung reduzieren“ eingestellt, dreht und funkelt die Galaxie nicht und Sprünge passieren ohne Flug.
 

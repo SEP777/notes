@@ -5,6 +5,8 @@ import {
     ChevronsUpDown,
     FileText,
     Folder,
+    Maximize2,
+    Minimize2,
     Pause,
     Play,
     Scan,
@@ -149,6 +151,51 @@ const scene = shallowRef<GalaxyScene | null>(null);
 const failed = ref(false);
 const labelEls = ref<HTMLElement[]>([]);
 const card = ref<HTMLElement | null>(null);
+
+// --- Full screen: covers sidebar and header; uses the browser's full screen
+// where it exists (not on iPhone), otherwise just fills the window.
+const root = ref<HTMLElement | null>(null);
+const fullscreen = ref(false);
+async function setFullscreen(on: boolean) {
+    fullscreen.value = on;
+    try {
+        if (
+            on &&
+            root.value?.requestFullscreen &&
+            !document.fullscreenElement
+        ) {
+            await root.value.requestFullscreen();
+        } else if (!on && document.fullscreenElement) {
+            await document.exitFullscreen();
+        }
+    } catch {
+        // Not allowed here: the in-page full screen still works.
+    }
+}
+function onFullscreenChange() {
+    // Left with the browser's own gesture (Esc, back): leave ours too.
+    if (!document.fullscreenElement && fullscreen.value) {
+        fullscreen.value = false;
+    }
+}
+function onFullscreenKey(event: KeyboardEvent) {
+    if (
+        event.key === 'Escape' &&
+        fullscreen.value &&
+        !document.fullscreenElement
+    ) {
+        void setFullscreen(false);
+    }
+}
+document.addEventListener('fullscreenchange', onFullscreenChange);
+window.addEventListener('keydown', onFullscreenKey);
+onBeforeUnmount(() => {
+    document.removeEventListener('fullscreenchange', onFullscreenChange);
+    window.removeEventListener('keydown', onFullscreenKey);
+    if (document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => {});
+    }
+});
 
 // On phones the card covers the lower part of the view: keep the selected
 // star (and its threads) above it.
@@ -545,7 +592,14 @@ const iconButton =
 
 <template>
     <div
-        class="relative h-[calc(100dvh-3.5rem)] overflow-hidden bg-[#05060b] text-white md:h-[calc(100dvh-5rem)]"
+        ref="root"
+        class="overflow-hidden bg-[#05060b] text-white"
+        :class="
+            fullscreen
+                ? 'fixed inset-0 z-50 h-dvh'
+                : 'relative h-[calc(100dvh-3.5rem)] md:h-[calc(100dvh-5rem)]'
+        "
+        data-galaxy-root
     >
         <!-- 3D canvas -->
         <div
@@ -577,7 +631,12 @@ const iconButton =
         </div>
 
         <!-- Search and controls -->
-        <div class="absolute inset-x-0 top-0 flex items-start gap-2 p-3 md:p-4">
+        <div
+            class="absolute inset-x-0 top-0 flex items-start gap-2 p-3 md:p-4"
+            :class="
+                fullscreen ? 'pt-[max(0.75rem,env(safe-area-inset-top))]' : ''
+            "
+        >
             <div class="relative min-w-0 flex-1 md:max-w-sm">
                 <Search
                     class="pointer-events-none absolute top-3 left-3 z-10 size-4 text-white/60"
@@ -588,7 +647,7 @@ const iconButton =
                     @focus="listOpen = true"
                     type="search"
                     data-galaxy-search
-                    placeholder="Ordner oder Notiz suchen"
+                    placeholder="Suchen"
                     aria-label="In der Galaxie suchen"
                     class="h-11 w-full rounded-full border border-white/15 bg-black/45 pr-10 pl-9 text-base text-white backdrop-blur outline-none placeholder:text-white/50 focus:border-white/40 md:h-10 md:text-sm [&::-webkit-search-cancel-button]:hidden"
                     @keydown.enter="results[0] && jump(results[0].pick)"
@@ -671,6 +730,18 @@ const iconButton =
                     @click="overview"
                 >
                     <Scan class="size-5" />
+                </button>
+                <button
+                    type="button"
+                    data-galaxy-fullscreen
+                    :class="iconButton"
+                    :aria-pressed="fullscreen"
+                    :aria-label="fullscreen ? 'Vollbild beenden' : 'Vollbild'"
+                    :title="fullscreen ? 'Vollbild beenden' : 'Vollbild'"
+                    @click="setFullscreen(!fullscreen)"
+                >
+                    <Minimize2 v-if="fullscreen" class="size-5" />
+                    <Maximize2 v-else class="size-5" />
                 </button>
             </div>
         </div>
