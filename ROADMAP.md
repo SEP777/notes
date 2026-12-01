@@ -19,7 +19,7 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 ## Wissen schnell reinbekommen
 
 - [x] **Step 27 – Eingang-Ordner + Schnellnotiz-Knopf:** schwebendes „+“, neue Notiz sofort im Eingang.
-- [ ] **Step 28 – Teilen an Notes (PWA Share Target):** Notes im Android-Teilen-Menü; geteilte Links/Texte landen im Eingang.
+- [x] **Step 28 – Teilen an Notes (PWA Share Target):** Notes im Android-Teilen-Menü; geteilte Links/Texte landen im Eingang.
 - [ ] **Step 29 – Link-Vorschau:** eingefügter Link holt Titel und Beschreibung der Seite.
 
 ## Verknüpfen

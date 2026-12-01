@@ -64,6 +64,27 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
         return $this->hasMany(Folder::class);
     }
 
+    /** Name of the top-level folder quick and shared notes land in. */
+    public const INBOX = 'Eingang';
+
+    /** The top-level folder "Eingang" (found by name, created on demand). */
+    public function inbox(): Folder
+    {
+        $inbox = $this->folders()->whereNull('parent_id')
+            ->whereRaw('lower(name) = ?', [mb_strtolower(self::INBOX)])
+            ->orderBy('id')
+            ->first();
+        if ($inbox instanceof Folder) {
+            return $inbox;
+        }
+
+        $inbox = new Folder(['name' => self::INBOX]);
+        $inbox->user_id = $this->id;
+        $inbox->save();
+
+        return $inbox;
+    }
+
     /** @return HasMany<Board, $this> */
     public function boards(): HasMany
     {

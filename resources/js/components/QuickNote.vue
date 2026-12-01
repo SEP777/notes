@@ -5,7 +5,13 @@ import { computed, ref } from 'vue';
 import { store as storeNote } from '@/routes/notes';
 
 // Pages with their own "new note" button, editor or canvas don't need it.
-const HIDDEN_ON = ['notes/Index', 'notes/Edit', 'galaxy/Index', 'boards/Show'];
+const HIDDEN_ON = [
+    'notes/Index',
+    'notes/Edit',
+    'share/Index',
+    'galaxy/Index',
+    'boards/Show',
+];
 
 const page = usePage();
 const visible = computed(() => !HIDDEN_ON.includes(page.component));

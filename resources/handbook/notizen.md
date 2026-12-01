@@ -106,3 +106,9 @@ Mit der **Stecknadel** oben in der Notiz heftest du sie an. Angeheftete Notizen 
 Auf den Seiten außerhalb deiner Notizliste (z. B. Anleitung, Einstellungen, Import/Export) schwebt unten rechts ein runder Knopf mit **Stift**. Ein Tipp darauf legt sofort eine neue Notiz an und öffnet sie zum Schreiben – egal, wo du gerade bist. Solche Schnellnotizen landen im Ordner **Eingang** auf der obersten Ebene; gibt es ihn noch nicht, legt Notes ihn beim ersten Mal an. So hältst du Gedanken schnell fest und sortierst sie später in Ruhe in die richtigen Ordner (z. B. per **Verschieben** oder Sprachbefehl).
 
 Benennst du den Eingang um, entsteht bei der nächsten Schnellnotiz ein neuer Ordner „Eingang“. In der Notizliste selbst legt der Knopf **Neue Notiz** wie gewohnt im gerade offenen Ordner an; im Editor, in der Galaxie und auf Pinwänden gibt es den Stift-Knopf nicht.
+
+### Vom Handy teilen
+
+Installierst du Notes auf dem Handy als App (im Browser-Menü **Zum Startbildschirm hinzufügen** bzw. **App installieren**), erscheint **Notes** im **Teilen-Menü** von Android. Teilst du aus einer anderen App einen Link, einen Text oder ein Rezept, öffnet sich die Seite **In den Eingang**: Titel und Text sind schon ausgefüllt, du kannst noch etwas ändern und tippst auf **Im Eingang speichern**. Erst dann entsteht die Notiz – ein Link allein legt nie etwas an. Geteilter Text wird als reiner Text übernommen (ohne Formatierung).
+
+Hältst du das Notes-Symbol auf dem Startbildschirm gedrückt, findest du außerdem die Verknüpfung **Schnellnotiz**: Sie öffnet dieselbe Seite leer, zum schnellen Festhalten.

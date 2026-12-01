@@ -208,3 +208,35 @@ it('puts quick notes into the top-level folder "Eingang", created once', functio
     expect($theirs->notes()->count())->toBe(1)
         ->and($user->folders()->whereNull('parent_id')->count())->toBe(2);
 });
+
+it('takes shared text into the inbox only after one tap', function () {
+    $user = User::factory()->create();
+
+    // Opening the share page (from Android's share menu) creates nothing.
+    $this->actingAs($user)
+        ->get(route('share.show', ['title' => 'Rezept', 'text' => 'Schokokuchen <b>lecker</b>', 'url' => 'https://example.org/kuchen']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('share/Index')
+            ->where('title', 'Rezept')
+            ->where('text', "Schokokuchen <b>lecker</b>\nhttps://example.org/kuchen"));
+    expect($user->notes()->count())->toBe(0);
+
+    $this->actingAs($user)->post(route('share.store'), [
+        'title' => '  Rezept  ',
+        'text' => "Schokokuchen <b>lecker</b>\nhttps://example.org/kuchen",
+    ])->assertRedirect();
+
+    $note = $user->notes()->sole();
+    expect($note->folder_id)->toBe($user->inbox()->id)
+        ->and($note->custom_title)->toBe('Rezept')
+        // Shared text stays plain text: no markup is taken over.
+        ->and($note->body)->toBe('<p>Schokokuchen &lt;b&gt;lecker&lt;/b&gt;</p><p>https://example.org/kuchen</p>');
+});
+
+it('needs a login and some content to share', function () {
+    $this->get(route('share.show', ['text' => 'x']))->assertRedirect(route('login'));
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('share.store'), ['title' => '', 'text' => ''])
+        ->assertSessionHasErrors('text');
+});
