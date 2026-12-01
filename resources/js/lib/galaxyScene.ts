@@ -324,25 +324,33 @@ export class GalaxyScene {
             this.pointsOf(bg, bgC, bgS, bgP, this.starMaterial()).points,
         );
 
-        // --- Orbits (one ring per folder depth) ------------------------------
-        for (const radius of layout.ringRadii) {
+        // --- Orbits: every system has its own, around its folder ---------------
+        for (const orbit of layout.orbits) {
             const curve = new THREE.EllipseCurve(
                 0,
                 0,
-                radius,
-                radius,
+                orbit.radius,
+                orbit.radius,
                 0,
                 Math.PI * 2,
             );
             const pts = curve
-                .getPoints(160)
-                .map((p) => new THREE.Vector3(p.x, 0, p.y));
+                .getPoints(Math.min(160, 48 + Math.round(orbit.radius)))
+                .map(
+                    (p) =>
+                        new THREE.Vector3(
+                            orbit.center.x + p.x,
+                            orbit.center.y,
+                            orbit.center.z + p.y,
+                        ),
+                );
             const ring = new THREE.LineLoop(
                 new THREE.BufferGeometry().setFromPoints(pts),
                 new THREE.LineBasicMaterial({
                     color: 0x9fb4ff,
                     transparent: true,
-                    opacity: 0.13,
+                    // Inner orbits a little brighter than the big outer ones.
+                    opacity: orbit.radius > r * 0.6 ? 0.1 : 0.15,
                     depthWrite: false,
                 }),
             );

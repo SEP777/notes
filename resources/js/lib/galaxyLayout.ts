@@ -37,12 +37,15 @@ export type NoteNode = GalaxyNote & { position: Vec3 };
 export type GalaxyLayout = {
     folders: FolderNode[];
     notes: NoteNode[];
-    ringRadii: number[];
+    /** Orbits to draw: every folder with subfolders (and the core) has one. */
+    orbits: Array<{ center: Vec3; radius: number }>;
     radius: number;
 };
 
-export const RING_GAP = 70;
-const TWIST = 0.55;
+/** Space between neighbouring systems on an orbit. */
+export const SYSTEM_GAP = 14;
+/** The core keeps more room around it. */
+const CORE_GAP = 40;
 
 /** Small deterministic random generator (mulberry32). */
 export function seeded(seed: number): () => number {
@@ -58,6 +61,34 @@ export function seeded(seed: number): () => number {
     };
 }
 
+/**
+ * Total angle the child systems (radii) take on an orbit: each one fills
+ * a wedge of 2·asin((r + gap/2) / orbit) seen from the centre. Wedges that
+ * don't overlap mean systems that don't touch.
+ */
+export function wedges(radii: number[], gap: number, orbit: number): number {
+    return radii.reduce((sum, r) => {
+        const w = (r + gap / 2) / orbit;
+
+        return sum + (w >= 1 ? Math.PI * 2 : 2 * Math.asin(w));
+    }, 0);
+}
+
+/** Radius of the note cloud around a folder (or the core). */
+const cloudRadius = (count: number, core = false) =>
+    core ? 26 + Math.sqrt(count) * 3 : 7 + Math.sqrt(count) * 2.4;
+
+/**
+ * Nested systems: every folder is a small "solar system" – its notes form a
+ * cloud around it, its subfolders circle it on its own orbit, their
+ * subfolders circle them, and so on. The core is the top level with the
+ * top-level folders on its orbit.
+ *
+ * First every system is measured from the inside out (cloud, orbit, the
+ * biggest child system); an orbit is made wide enough that all child
+ * systems fit side by side without touching. Big systems therefore push
+ * their orbit – and everything around them – further out.
+ */
 export function buildLayout(
     folders: GalaxyFolder[],
     notes: GalaxyNote[],
@@ -81,64 +112,75 @@ export function buildLayout(
         notesIn.set(key, [...(notesIn.get(key) ?? []), note]);
     }
 
-    // Weight of a subtree decides how much of the ring it gets.
-    const weight = new Map<number, number>();
-    const weigh = (folder: GalaxyFolder, guard = 0): number => {
-        const own = 1 + Math.sqrt(notesIn.get(folder.id)?.length ?? 0) * 0.5;
-        const sub =
-            guard > 40
-                ? 0
-                : (children.get(folder.id) ?? []).reduce(
-                      (sum, c) => sum + weigh(c, guard + 1),
-                      0,
-                  );
-        const total = own + sub;
-        weight.set(folder.id, total);
+    // --- Measure: system radius and orbit radius per folder (null = core) ---
+    const systemR = new Map<number | null, number>();
+    const orbitR = new Map<number | null, number>();
+    const measure = (id: number | null, guard = 0): number => {
+        const kids = guard > 40 ? [] : (children.get(id) ?? []);
+        const cloud = cloudRadius(notesIn.get(id)?.length ?? 0, id === null);
+        if (kids.length === 0) {
+            const r = cloud + 4;
+            systemR.set(id, r);
 
-        return total;
+            return r;
+        }
+        const gap = id === null ? CORE_GAP : SYSTEM_GAP;
+        const sizes = kids.map((k) => measure(k.id, guard + 1));
+        const biggest = Math.max(...sizes);
+        // Wide enough to clear the cloud, and so that the wedges the child
+        // systems take (seen from the folder) fit around without overlap.
+        let orbit = cloud + biggest + gap;
+        while (wedges(sizes, gap, orbit) > Math.PI * 2) {
+            orbit *= 1.05;
+        }
+        orbitR.set(id, orbit);
+        systemR.set(id, orbit + biggest);
+
+        return orbit + biggest;
     };
-    const roots = children.get(null) ?? [];
-    roots.forEach((f) => weigh(f));
+    measure(null);
 
+    // --- Place: children on their parent's orbit, each its share of the circle ---
     const folderNodes: FolderNode[] = [];
-    const place = (
-        list: GalaxyFolder[],
-        from: number,
-        to: number,
-        depth: number,
-    ) => {
-        const total =
-            list.reduce((sum, f) => sum + (weight.get(f.id) ?? 1), 0) || 1;
-        let start = from;
-        for (const folder of list) {
-            const share = ((weight.get(folder.id) ?? 1) / total) * (to - from);
-            const angle = start + share / 2 + depth * TWIST;
+    const orbits: GalaxyLayout['orbits'] = [];
+    const place = (id: number | null, center: Vec3, depth: number) => {
+        const kids = depth > 40 ? [] : (children.get(id) ?? []);
+        if (kids.length === 0) {
+            return;
+        }
+        const orbit = orbitR.get(id) ?? 0;
+        orbits.push({ center, radius: orbit });
+        const gap = id === null ? CORE_GAP : SYSTEM_GAP;
+        // Each child gets its wedge, spare room is shared out evenly.
+        const shares = kids.map((k) =>
+            wedges([systemR.get(k.id) ?? 0], gap, orbit),
+        );
+        const total = shares.reduce((a, b) => a + b, 0) || 1;
+        // Each system starts its children at its own angle: less regular.
+        let angle = seeded((id ?? 0) * 7919 + 11)() * Math.PI * 2;
+        kids.forEach((folder, i) => {
+            const share = (shares[i] / total) * Math.PI * 2;
+            const a = angle + share / 2;
+            angle += share;
             const random = seeded(folder.id * 7919);
-            const radius = depth * RING_GAP + (random() - 0.5) * 14;
+            const position = {
+                x: center.x + Math.cos(a) * orbit,
+                y: center.y + (random() - 0.5) * 6,
+                z: center.z + Math.sin(a) * orbit,
+            };
             folderNodes.push({
                 ...folder,
                 depth,
-                position: {
-                    x: Math.cos(angle) * radius,
-                    y: (random() - 0.5) * 10,
-                    z: Math.sin(angle) * radius,
-                },
+                position,
                 noteCount: notesIn.get(folder.id)?.length ?? 0,
                 childCount: children.get(folder.id)?.length ?? 0,
             });
-            if (depth < 40) {
-                place(
-                    children.get(folder.id) ?? [],
-                    start,
-                    start + share,
-                    depth + 1,
-                );
-            }
-            start += share;
-        }
+            place(folder.id, position, depth + 1);
+        });
     };
-    place(roots, 0, Math.PI * 2, 1);
+    place(null, { x: 0, y: 0, z: 0 }, 1);
 
+    // --- Notes: a cloud around their folder (loose notes around the core) ---
     const positionOf = new Map(folderNodes.map((f) => [f.id, f.position]));
     const noteNodes: NoteNode[] = [];
     for (const [folderId, list] of notesIn) {
@@ -146,13 +188,9 @@ export function buildLayout(
             folderId === null
                 ? { x: 0, y: 0, z: 0 }
                 : positionOf.get(folderId)!;
-        const cloud =
-            folderId === null
-                ? 26 + Math.sqrt(list.length) * 3
-                : 7 + Math.sqrt(list.length) * 2.4;
+        const cloud = cloudRadius(list.length, folderId === null);
         for (const note of list) {
             const random = seeded(note.id * 104729 + 17);
-            // Loose notes circle the core; others form a flat cloud around their folder.
             const angle = random() * Math.PI * 2;
             const distance =
                 folderId === null
@@ -169,17 +207,11 @@ export function buildLayout(
         }
     }
 
-    const maxDepth = folderNodes.reduce((max, f) => Math.max(max, f.depth), 0);
-    const ringRadii = Array.from(
-        { length: maxDepth },
-        (_, i) => (i + 1) * RING_GAP,
-    );
-
     return {
         folders: folderNodes,
         notes: noteNodes,
-        ringRadii,
-        radius: Math.max(RING_GAP * 1.5, (maxDepth + 0.6) * RING_GAP),
+        orbits,
+        radius: Math.max(105, systemR.get(null) ?? 0),
     };
 }
 
