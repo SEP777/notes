@@ -921,3 +921,13 @@ html[data-theme='xp'] {
         @apply bg-muted/50 font-semibold;
     }
 }
+
+/* Files outside the editor (galaxy panel): name only, opened from the note */
+.galaxy-note figure[data-file]::before {
+    content: '📎 ' attr(data-name);
+}
+.galaxy-note figure[data-file] {
+    margin: 0.25rem 0;
+    font-size: 0.875rem;
+    opacity: 0.8;
+}

@@ -45,6 +45,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatLongDate } from '@/lib/date';
+import { ACCEPT, uploadAttachment } from '@/lib/attachments';
 import { fetchLinkPreview, loneUrl } from '@/lib/linkPreview';
 import { sendJson } from '@/lib/http';
 import { editorText, noteExtensions } from '@/lib/noteEditor';
@@ -256,7 +257,24 @@ const editor = useEditor({
             return true;
         },
         // A link pasted into an empty note brings its page title and summary.
+        // Images and files pasted or dropped into the text are uploaded.
+        handleDrop: (_view, event) => {
+            const files = [...((event as DragEvent).dataTransfer?.files ?? [])];
+            if (files.length === 0) {
+                return false;
+            }
+            event.preventDefault();
+            void attachFiles(files);
+
+            return true;
+        },
         handlePaste: (_view, event) => {
+            const files = [...(event.clipboardData?.files ?? [])];
+            if (files.length > 0) {
+                void attachFiles(files);
+
+                return true;
+            }
             const url = loneUrl(
                 event.clipboardData?.getData('text/plain') ?? '',
             );
@@ -654,6 +672,48 @@ async function applyType(next: string | null) {
     );
 }
 
+// --- Files: upload, then insert as a block at the cursor ---------------------
+const fileInput = ref<HTMLInputElement | null>(null);
+const uploading = ref<{ name: string; share: number } | null>(null);
+
+function onFilesChosen(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = '';
+    void attachFiles(files);
+}
+
+async function attachFiles(files: File[]) {
+    for (const file of files) {
+        uploading.value = { name: file.name, share: 0 };
+        try {
+            const info = await uploadAttachment(
+                props.note.id,
+                file,
+                (share) => {
+                    if (uploading.value) {
+                        uploading.value.share = share;
+                    }
+                },
+            );
+            const current = editor.value;
+            // Behind the selection: a just inserted (selected) file block
+            // must not be replaced by the next one.
+            current
+                ?.chain()
+                .focus()
+                .insertContentAt(current.state.selection.to, {
+                    type: 'fileBlock',
+                    attrs: { id: info.id, name: info.name },
+                })
+                .run();
+        } catch (error) {
+            toast.error((error as Error).message);
+        }
+    }
+    uploading.value = null;
+}
+
 const exportFormats = [
     { format: 'md', label: 'Markdown (.md)' },
     { format: 'txt', label: 'Text (.txt)' },
@@ -1017,7 +1077,33 @@ const headTitle = computed(
             :editor="editor"
             :reordering="reordering"
             @reorder="toggleReorder"
+            @attach="fileInput?.click()"
         />
+        <input
+            ref="fileInput"
+            type="file"
+            class="hidden"
+            :accept="ACCEPT"
+            multiple
+            data-file-input
+            @change="onFilesChosen"
+        />
+        <div
+            v-if="uploading"
+            class="px-4 pt-2 md:px-6"
+            role="status"
+            aria-live="polite"
+        >
+            <p class="text-xs text-muted-foreground">
+                Lädt „{{ uploading.name }}“ hoch …
+            </p>
+            <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+                <div
+                    class="h-full rounded-full bg-amber-500 transition-[width]"
+                    :style="{ width: `${Math.round(uploading.share * 100)}%` }"
+                />
+            </div>
+        </div>
 
         <ParagraphReorder
             v-if="reordering"

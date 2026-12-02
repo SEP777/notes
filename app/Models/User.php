@@ -171,6 +171,12 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
         return $folder;
     }
 
+    /** @return HasMany<Attachment, $this> */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(Attachment::class);
+    }
+
     /** @return HasMany<Board, $this> */
     public function boards(): HasMany
     {

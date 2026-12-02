@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
     ArrowDownUp,
+    Paperclip,
     ChevronDown,
     ClipboardCheck,
     Copy,
@@ -30,7 +31,7 @@ const props = defineProps<{
     reordering: boolean;
 }>();
 
-const emit = defineEmits<{ reorder: [] }>();
+const emit = defineEmits<{ reorder: []; attach: [] }>();
 
 const FORMAT_KEY = 'notes.formatBarOpen';
 function readFormatOpen(): boolean {
@@ -464,6 +465,19 @@ const iconButton =
                 @click="emit('reorder')"
             >
                 <ArrowDownUp class="size-5" />
+            </button>
+            <button
+                type="button"
+                :class="iconButton"
+                title="Datei oder Foto einfügen"
+                aria-label="Datei oder Foto einfügen"
+                data-action="attach"
+                :disabled="reordering"
+                @pointerdown.prevent
+                @mousedown.prevent
+                @click="emit('attach')"
+            >
+                <Paperclip class="size-5" />
             </button>
         </div>
 

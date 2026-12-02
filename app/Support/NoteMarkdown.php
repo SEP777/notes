@@ -30,9 +30,16 @@ final class NoteMarkdown
             'allow_unsafe_links' => false,
         ]);
 
-        return (string) preg_replace_callback(
+        $rendered = (string) preg_replace_callback(
             '#<a href="note:(\d+)">#',
             fn (array $m) => '<a href="'.e(route('notes.show', (int) $m[1], false)).'" data-note="'.$m[1].'">',
+            $rendered,
+        );
+
+        // Files ("📎 [Datei 12: Name]") become links; access is checked when opened.
+        return (string) preg_replace_callback(
+            '#📎 \[Datei (\d+): ([^\]<]*)\]#u',
+            fn (array $m) => '<a href="'.e(route('attachments.show', (int) $m[1], false)).'" target="_blank" rel="noopener" data-file="'.$m[1].'">📎 '.$m[2].'</a>',
             $rendered,
         );
     }

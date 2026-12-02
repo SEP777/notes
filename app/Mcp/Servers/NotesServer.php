@@ -51,6 +51,9 @@ use Laravel\Mcp\Server\ServerContext;
     du selbst `[[Titel]]` (exakter Titel einer vorhandenen Notiz), wird daraus ein
     Verweis und ein violetter Faden in der Galaxie. Verweise beim Ändern erhalten.
     Checklisten: Zeilen `- [ ] offen` und `- [x] erledigt` (lesen und schreiben).
+    Eine Zeile `📎 [Datei 12: Name]` ist ein Foto oder eine Datei in der Notiz (nur der
+    Name ist lesbar). Beim Ersetzen eines Textes diese Zeilen unverändert lassen,
+    sonst verschwindet die Datei aus der Notiz.
     Markdown-Notizen (`markdown: true` bei create-note/update-note): Der Text ist
     Markdown-Quelltext und wird in Notes gerendert (Überschriften, Listen,
     Tabellen, Code, Links) – gut für strukturierte Notizen. get-note sagt dazu

@@ -126,6 +126,22 @@ Eine Markdown-Notiz öffnet sich in der **Ansicht** (oben steht „Markdown“).
 
 Claude kann Markdown-Notizen selbst anlegen (siehe **Claude verbinden**) – praktisch für Pläne, Tabellen oder Anleitungen. Auch in der Galaxie zeigt das Notiz-Panel sie fertig dargestellt. Eigenes HTML im Text wird aus Sicherheitsgründen nur als Text gezeigt.
 
+## Fotos und Dateien
+
+Mit der **Büroklammer** in der Werkzeugleiste fügst du Fotos und Dateien in die Notiz ein – an der Stelle, an der der Cursor steht. Am Handy kannst du dabei auch direkt die **Kamera** wählen. Am Rechner geht es auch per **Einfügen** (Strg+V, z. B. ein Bildschirmfoto) oder indem du Dateien in den Text **ziehst**. Während des Hochladens zeigt ein Balken den Fortschritt.
+
+Jede Datei steht als eigener Block im Text, mit Name, Größe und Vorschau:
+
+- **Bilder** (JPG, PNG, GIF, WebP) direkt im Text; ein Tipp öffnet sie groß.
+- **PDF** am Rechner eingebettet zum Durchblättern, am Handy öffnest du sie mit dem Pfeil-Symbol.
+- **Tabellen** (CSV, Excel .xlsx) zeigen die ersten Zeilen des ersten Blatts.
+- **Texte** (Word .docx, PowerPoint .pptx, OpenOffice .odt/.odp, .txt, .md) zeigen ihren Anfang.
+- Ältere Office-Dateien (.doc, .xls, .ppt, .ods) gehen auch, aber ohne Vorschau – zum Herunterladen.
+
+Jeder Block hat **Öffnen**, **Herunterladen** und den **Papierkorb** (entfernt die Datei aus der Notiz). Eine Datei darf bis zu **20 MB** groß sein, alle Dateien deines Kontos zusammen bis zu **500 MB**. Dateien sieht nur dein Konto. Der Dateiname wird von der Suche gefunden.
+
+Entfernst du eine Datei aus dem Text, bleibt sie noch einen Tag erhalten (falls du es rückgängig machst), danach löscht Notes sie. Löschst du die Notiz, sind auch ihre Dateien weg.
+
 ## Typ und Eigenschaften
 
 Eine Notiz kann einen **Typ** haben – dann bekommt sie oben unter dem Titel einen Bereich mit passenden **Eigenschaften**. Ordner sagen, _wo_ eine Notiz liegt; Eigenschaften sagen, _was_ sie ist. Max liegt also z. B. im Ordner „Personen“ und ist zugleich Freund **und** Arbeitskollege – dafür braucht es keine zwei Ordner.

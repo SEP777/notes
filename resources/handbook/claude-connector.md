@@ -36,7 +36,7 @@ Unter **Einstellungen** → **Claude verbinden** → **Was Claude darf** gibt es
 
 Beides ist am Anfang aus. Solange es aus ist, bekommt Claude eine Fehlermeldung und sagt dir, wo du es einschalten kannst. Zusätzlich fragt Claude in der Regel vor jeder Änderung nach, bevor das Werkzeug läuft (das stellst du in Claude bei den Connector-Werkzeugen ein).
 
-Bittest du um eine Notiz mit Überschriften, Tabellen oder verschachtelten Listen, legt Claude sie als **Markdown-Notiz** an (siehe **Notizen**); Notes zeigt sie dann fertig dargestellt. Normale Notizen schreibt Claude so wie beim Lesen. Formatierung dort: `**fett**`, `*kursiv*`, `~~durchgestrichen~~`, `<u>unterstrichen</u>`, Checklisten als `- [ ] offen` / `- [x] erledigt` und Verweise als `[[Titel]]`. Jede Zeile wird eine Zeile in der Notiz, eine Leerzeile trennt Absätze.
+Bittest du um eine Notiz mit Überschriften, Tabellen oder verschachtelten Listen, legt Claude sie als **Markdown-Notiz** an (siehe **Notizen**); Notes zeigt sie dann fertig dargestellt. Fotos und Dateien sieht Claude als Zeile „📎 [Datei 12: Rechnung.pdf]“ – den Namen, nicht den Inhalt. Beim Ändern einer Notiz lässt Claude diese Zeilen stehen, damit die Datei bleibt. Normale Notizen schreibt Claude so wie beim Lesen. Formatierung dort: `**fett**`, `*kursiv*`, `~~durchgestrichen~~`, `<u>unterstrichen</u>`, Checklisten als `- [ ] offen` / `- [x] erledigt` und Verweise als `[[Titel]]`. Jede Zeile wird eine Zeile in der Notiz, eine Leerzeile trennt Absätze.
 
 Hast du die Notiz gerade offen, während Claude sie ändert, lädt Notes sie neu. Tippst du in dem Moment selbst, gewinnt deine Eingabe; Notes weist dich darauf hin. Löscht Claude die offene Notiz, springst du zurück in ihren Ordner.
 

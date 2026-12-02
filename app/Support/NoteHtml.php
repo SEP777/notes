@@ -10,9 +10,11 @@ use DOMText;
 /**
  * Note text is stored as a small, fixed subset of HTML: paragraphs, line
  * breaks, checklist lines (`<p data-check="0|1">`), the marks bold, italic,
- * underline, strike, and links to other
+ * underline, strike, links to other
  * notes (`<a data-note="ID">Titel</a>`, nothing else on them – see
- * NoteLinks). Everything else is dropped (tags unwrapped, attributes
+ * NoteLinks) and attached files as their own block
+ * (`<figure data-file="ID" data-name="Name"></figure>`, see Attachment).
+ * Access to a file is always checked when it is served, never here. Everything else is dropped (tags unwrapped, attributes
  * removed), so stored HTML is always safe to render.
  */
 class NoteHtml
@@ -105,6 +107,17 @@ class NoteHtml
                 continue;
             }
 
+            // Attached file: a block of its own, only id and name survive.
+            if ($tag === 'figure') {
+                $id = $child->getAttribute('data-file');
+                if (preg_match('/^\d{1,12}$/', $id) === 1) {
+                    $this->flush();
+                    $this->paragraphs[] = self::figure((int) $id, $child->getAttribute('data-name'));
+                }
+
+                continue;
+            }
+
             if (in_array($tag, self::BLOCKS, true)) {
                 $this->flush();
                 $this->open = true;
@@ -145,6 +158,14 @@ class NoteHtml
         $this->check = null;
     }
 
+    /** The block for an attached file. */
+    public static function figure(int $id, string $name): string
+    {
+        $name = mb_substr(trim(str_replace(["\r", "\n"], ' ', $name)), 0, 200);
+
+        return '<figure data-file="'.$id.'" data-name="'.htmlspecialchars($name, ENT_QUOTES | ENT_HTML5, 'UTF-8').'"></figure>';
+    }
+
     /** Plain text (e.g. notes from before formatting existed) as paragraphs. */
     public static function fromPlainText(string $text): string
     {
@@ -166,6 +187,10 @@ class NoteHtml
         $lines = preg_split('/\R/u', $text) ?: [];
 
         return self::sanitize(implode('', array_map(function (string $line): string {
+            // "📎 [Datei 12: Rechnung.pdf]": an attached file (see toMarkdown).
+            if (preg_match('/^\s*📎\s*\[Datei (\d{1,12}): (.*)\]\s*$/u', $line, $m) === 1) {
+                return self::figure((int) $m[1], $m[2]);
+            }
             // "- [ ] …" / "- [x] …": checklist lines.
             $check = null;
             if (preg_match('/^\s*[-*]\s+\[([ xX])\]\s?(.*)$/u', $line, $m) === 1) {
@@ -191,7 +216,13 @@ class NoteHtml
             return '';
         }
 
-        $text = preg_replace(['#<br\s*/?>#i', '#</p>\s*<p[^>]*>#i'], ["\n", "\n"], $html) ?? $html;
+        // Files count as a line with their name (found by search).
+        $text = preg_replace(
+            ['#<figure data-file="\d+" data-name="([^"]*)"></figure>#', '#<br\s*/?>#i', '#</p>\s*<p[^>]*>#i'],
+            ['<p>📎 $1</p>', "\n", "\n"],
+            $html,
+        ) ?? $html;
+        $text = preg_replace('#</p>\s*<p[^>]*>#i', "\n", $text) ?? $text;
 
         return html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
@@ -206,6 +237,8 @@ class NoteHtml
             return '';
         }
 
+        // Files: "📎 [Datei 12: Name]" – fromMarkdown() turns it back into the block.
+        $html = preg_replace('#<figure data-file="(\d+)" data-name="([^"]*)"></figure>#', '<p>📎 [Datei $1: $2]</p>', $html) ?? $html;
         $text = preg_replace(
             ['#<a data-note="\d+">(.*?)</a>#s', '#<p data-check="0">#', '#<p data-check="1">#', '#<br\s*/?>#i', '#</p>\s*<p[^>]*>#i', '#</?strong>#i', '#</?em>#i', '#</?s>#i'],
             ['[[$1]]', '<p>- [ ] ', '<p>- [x] ', "  \n", "\n", '**', '*', '~~'],

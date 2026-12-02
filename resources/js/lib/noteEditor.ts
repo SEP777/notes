@@ -5,6 +5,8 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import StarterKit from '@tiptap/starter-kit';
+import { VueNodeViewRenderer } from '@tiptap/vue-3';
+import FileBlockView from '@/components/notes/FileBlockView.vue';
 
 /**
  * Editor setup for notes. Only paragraphs, line breaks and the marks bold,
@@ -30,6 +32,7 @@ export function noteExtensions(placeholder: () => string): Extensions {
         ParagraphMarks,
         NoteLink,
         Checklist,
+        FileBlock,
     ];
 }
 
@@ -257,6 +260,51 @@ export const NoteLink = Node.create({
     },
     renderText({ node }) {
         return node.attrs.title;
+    },
+});
+
+/**
+ * A file in the note: `<figure data-file="ID" data-name="Name"></figure>`
+ * (server: App\Support\NoteHtml, App\Models\Attachment). A block of its
+ * own, deleted as a whole; the preview is FileBlockView.
+ */
+export const FileBlock = Node.create({
+    name: 'fileBlock',
+    group: 'block',
+    atom: true,
+    selectable: true,
+    draggable: true,
+    addAttributes() {
+        return {
+            id: {
+                default: null,
+                parseHTML: (el: HTMLElement) =>
+                    Number(el.getAttribute('data-file')) || null,
+                renderHTML: (attrs: { id: number | null }) => ({
+                    'data-file': String(attrs.id),
+                }),
+            },
+            name: {
+                default: '',
+                parseHTML: (el: HTMLElement) =>
+                    el.getAttribute('data-name') ?? '',
+                renderHTML: (attrs: { name: string }) => ({
+                    'data-name': attrs.name,
+                }),
+            },
+        };
+    },
+    parseHTML() {
+        return [{ tag: 'figure[data-file]' }];
+    },
+    renderHTML({ HTMLAttributes }) {
+        return ['figure', mergeAttributes(HTMLAttributes)];
+    },
+    renderText({ node }) {
+        return `📎 ${node.attrs.name}`;
+    },
+    addNodeView() {
+        return VueNodeViewRenderer(FileBlockView);
     },
 });
 

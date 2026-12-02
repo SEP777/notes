@@ -58,7 +58,8 @@ Schritte:
 
 ## Danach
 
-- **Dateien in Notizen:** Bausteine im Editor statt neuer Speicherform – Datei-Block (Bilder, PDF, CSV, Office) mit Vorschau, Dateien in eigener Tabelle (pro Nutzer, Policy), danach Markdown-Abschnitte (der heutige Schalter „ganze Notiz als Markdown“ wird ein einzelner Markdown-Block).
+- [x] **Step 55 – Dateien in Notizen:** Datei-Block `<figure data-file>` im Editor (Büroklammer, Kamera, Einfügen, Ziehen), Dateien privat in `attachments` (20 MB je Datei, 500 MB je Konto), Vorschau: Bilder, PDF, CSV/XLSX als Tabelle, DOCX/PPTX/ODT/ODP/TXT als Text; Aufräumen täglich.
+- **Danach zu Dateien:** Dateien im Export (ZIP), Markdown-Abschnitte (der Schalter „ganze Notiz als Markdown“ wird ein Markdown-Block), PDF-Vorschau am Handy (pdf.js), Claude kann Dateiinhalte lesen.
 - **Kalender aufs Handy:** zuerst ein Abo (geheime Adresse, iCalendar/VEVENT aus den Termin-Notizen, nur lesen; auf Android mit ICSx⁵ in den Samsung Kalender), später Zwei-Wege-Abgleich per CalDAV (DAVx⁵).
 - **E-Mail-Client:** Postfach = Ordner in Notes, seine Unterordner (Posteingang, Gesendet, eigene) = Notes-Ordner, jede Mail = Notiz vom Typ E-Mail. Zuerst Abholen (IMAP), dann Senden. Zugangsdaten verschlüsselt, Abruf im Hintergrund (Queue), HTML-Mails nur bereinigt.
 - **Ansichten/Filter** (z. B. „alle Freunde“) und **eigene Typen**.

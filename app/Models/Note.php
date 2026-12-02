@@ -70,6 +70,19 @@ class Note extends Model
                 ? (string) preg_replace('/^#{1,6}\s+/u', '', $title)
                 : $title;
         });
+        // Its files go with the note – unless another own note still shows them.
+        static::deleting(function (Note $note) {
+            foreach (Attachment::query()->where('note_id', $note->id)->get() as $file) {
+                $other = Note::query()->where('user_id', $note->user_id)->whereKeyNot($note->id)
+                    ->where('body', 'like', '%data-file="'.$file->id.'"%')->value('id');
+                if ($other !== null) {
+                    $file->note_id = $other;
+                    $file->save();
+                } else {
+                    $file->delete();
+                }
+            }
+        });
         // Links in the text are strings on the galaxy board.
         static::saved(function (Note $note) {
             if ($note->wasChanged('body') || $note->wasChanged('properties') || $note->wasRecentlyCreated) {

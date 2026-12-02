@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Notes\AttachmentController;
 use App\Http\Controllers\Notes\FolderController;
 use App\Http\Controllers\Notes\LinkPreviewController;
 use App\Http\Controllers\Notes\NoteController;
@@ -17,6 +18,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('notes/{note}', [NoteController::class, 'show'])->name('notes.show');
     Route::patch('notes/{note}', [NoteController::class, 'update'])->name('notes.update');
     Route::delete('notes/{note}', [NoteController::class, 'destroy'])->name('notes.destroy');
+    Route::post('notes/{note}/dateien', [AttachmentController::class, 'store'])->middleware('throttle:60,1,attachment-upload')->name('attachments.store');
+    Route::get('dateien/{attachment}', [AttachmentController::class, 'show'])->middleware('throttle:300,1,attachment-show')->name('attachments.show');
+    Route::get('dateien/{attachment}/vorschau', [AttachmentController::class, 'preview'])->middleware('throttle:120,1,attachment-preview')->name('attachments.preview');
 
     Route::post('folders', [FolderController::class, 'store'])->name('folders.store');
     Route::post('folders/wrap', [FolderController::class, 'wrap'])->name('folders.wrap');

@@ -12,7 +12,6 @@ import {
     Mail,
     Mic,
     Orbit,
-    Paperclip,
     Pin,
     Search,
     Waypoints,
@@ -31,7 +30,7 @@ const features = [
     {
         icon: FolderTree,
         title: 'Ordner und Notizen',
-        text: 'Ordner beliebig tief, mit Farben und Vorlagen. Notizen mit Formatierung, Checklisten und Markdown; Personen und Termine mit eigenen Eigenschaften.',
+        text: 'Ordner beliebig tief, mit Farben und Vorlagen. Notizen mit Formatierung, Checklisten, Markdown, Fotos und Dateien samt Vorschau; Personen und Termine mit Eigenschaften.',
     },
     {
         icon: Waypoints,
@@ -222,11 +221,6 @@ const outlook = [
         icon: Mail,
         title: 'E-Mail',
         text: 'Postfach-Ordner werden Ordner in Notes, jede Mail eine Notiz vom Typ E-Mail.',
-    },
-    {
-        icon: Paperclip,
-        title: 'Dateien in Notizen',
-        text: 'Bilder, PDFs, Tabellen und Office-Dateien hochladen, einbetten und als Vorschau ansehen.',
     },
 ];
 
@@ -596,7 +590,7 @@ const vReveal: Directive<HTMLElement> = {
                         >in Planung</span
                     >
                 </div>
-                <ul class="mt-6 grid gap-4 md:grid-cols-3">
+                <ul class="mt-6 grid gap-4 md:grid-cols-2">
                     <li
                         v-for="(item, i) in outlook"
                         :key="item.title"
