@@ -8,6 +8,7 @@ use App\Models\BoardNote;
 use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
+use App\Support\NoteTypes;
 
 /**
  * Everything of a user – or one folder with its subfolders – as an array
@@ -27,14 +28,31 @@ class ExportNotes
             'version' => NotesFormat::VERSION,
             'exported_at' => now()->toIso8601String(),
             'folders' => [],
-            'notes' => [self::noteRow($note, null)],
+            'notes' => [self::noteRow($note, null, [$note->id])],
             'boards' => [],
         ];
     }
 
-    /** @return array<string, mixed> */
-    private static function noteRow(Note $note, ?string $folder): array
+    /**
+     * @param  list<int>  $exported  ids of the notes in the file (references to others are left out)
+     * @return array<string, mixed>
+     */
+    private static function noteRow(Note $note, ?string $folder, array $exported): array
     {
+        // References to other notes become file references ("n12").
+        $properties = $note->properties ?? [];
+        foreach (NoteTypes::refKeys($note->type) as $key) {
+            if (! isset($properties[$key])) {
+                continue;
+            }
+            $refs = array_values(array_map(fn ($id) => "n{$id}", array_filter((array) $properties[$key], fn ($id) => in_array((int) $id, $exported, true))));
+            if ($refs === []) {
+                unset($properties[$key]);
+            } else {
+                $properties[$key] = is_array($properties[$key]) ? $refs : $refs[0];
+            }
+        }
+
         return [
             'id' => "n{$note->id}",
             'folder' => $folder,
@@ -42,6 +60,8 @@ class ExportNotes
             'body' => $note->body,
             'pinned' => $note->pinned,
             'markdown' => $note->markdown,
+            'type' => $note->type,
+            'properties' => $properties === [] ? null : $properties,
             'created_at' => $note->created_at?->toIso8601String(),
             'updated_at' => $note->updated_at?->toIso8601String(),
         ];
@@ -74,7 +94,8 @@ class ExportNotes
         }
 
         $folderRef = fn (?int $id): ?string => $id !== null && $folders->contains('id', $id) ? "f{$id}" : null;
-        $noteIds = $notes->pluck('id')->all();
+        /** @var list<int> $noteIds */
+        $noteIds = $notes->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
 
         return [
             'format' => NotesFormat::NAME,
@@ -88,7 +109,7 @@ class ExportNotes
                 'color' => $folder->color,
                 'template' => $folder->template,
             ])->values()->all(),
-            'notes' => $notes->map(fn (Note $note) => self::noteRow($note, $folderRef($note->folder_id)))->values()->all(),
+            'notes' => $notes->map(fn (Note $note) => self::noteRow($note, $folderRef($note->folder_id), $noteIds))->values()->all(),
             'boards' => $boards->map(fn (Board $board) => [
                 'id' => "b{$board->id}",
                 'folder' => $root !== null && $board->folder_id === null ? null : $folderRef($board->folder_id),

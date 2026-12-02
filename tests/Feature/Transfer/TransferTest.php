@@ -43,7 +43,7 @@ it('exports everything with folders, notes and boards', function () {
     $data = exportOf($user);
 
     expect($data['format'])->toBe('sep7-notes')
-        ->and($data['version'])->toBe(4)
+        ->and($data['version'])->toBe(5)
         ->and($data['folders'])->toHaveCount(2)
         ->and($data['folders'][0])->toBe(['id' => "f{$top->id}", 'parent' => null, 'name' => 'Audi', 'color' => '#ef4444', 'template' => null])
         ->and($data['folders'][1]['parent'])->toBe("f{$top->id}")
@@ -223,4 +223,56 @@ it('still reads files of format version 1', function () {
 
     expect($user->boards()->where('name', 'Alte Wand')->sole()->is_galaxy)->toBeFalse()
         ->and($user->boards()->where('name', 'Alte Wand')->sole()->links()->count())->toBe(1);
+});
+
+it('exports and imports types and properties, references remapped', function () {
+    $user = User::factory()->create();
+    $firma = Note::factory()->for($user)->create(['custom_title' => 'Firma XY']);
+    $max = Note::factory()->for($user)->create(['custom_title' => 'Max']);
+    $max->forceFill(['type' => 'person', 'properties' => ['relation' => ['Freund'], 'birthday' => '1991-03-12', 'works_at' => $firma->id]])->save();
+    $meeting = Note::factory()->for($user)->create(['custom_title' => 'Meeting']);
+    $meeting->forceFill(['type' => 'event', 'properties' => ['start' => '2026-12-24T18:00', 'attendees' => [$max->id]]])->save();
+
+    $data = exportOf($user);
+    $row = collect($data['notes'])->firstWhere('title', 'Max');
+    expect($data['version'])->toBe(5)
+        ->and($row['type'])->toBe('person')
+        ->and($row['properties']['works_at'])->toBe("n{$firma->id}");
+
+    $other = User::factory()->create();
+    $this->actingAs($other)->post(route('transfer.import'), ['file' => importFile($data)])->assertRedirect();
+
+    $newMax = Note::where('user_id', $other->id)->where('title', 'Max')->sole();
+    $newFirma = Note::where('user_id', $other->id)->where('title', 'Firma XY')->sole();
+    $newMeeting = Note::where('user_id', $other->id)->where('title', 'Meeting')->sole();
+    expect($newMax->type)->toBe('person')
+        ->and($newMax->properties)->toBe(['relation' => ['Freund'], 'birthday' => '1991-03-12', 'works_at' => $newFirma->id])
+        ->and($newMeeting->properties['attendees'])->toBe([$newMax->id])
+        ->and($newMax->properties_text)->toContain('Arbeitet bei: [[Firma XY]]');
+});
+
+it('refuses imported properties the app would refuse', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('transfer.import'), ['file' => importFile([
+        'format' => 'sep7-notes', 'version' => 5,
+        'notes' => [['id' => 'n1', 'title' => 'Max', 'body' => 'x', 'type' => 'person', 'properties' => ['birthday' => 'gestern']]],
+    ])])->assertSessionHasErrors('file');
+
+    expect(Note::where('user_id', $user->id)->count())->toBe(0);
+});
+
+it('drops references to notes outside a single-note export', function () {
+    $user = User::factory()->create();
+    $firma = Note::factory()->for($user)->create(['custom_title' => 'Firma']);
+    $max = Note::factory()->for($user)->create(['custom_title' => 'Max', 'body' => '<p>Kollege</p>']);
+    $max->forceFill(['type' => 'person', 'properties' => ['likes' => ['Autos'], 'works_at' => $firma->id]])->save();
+
+    $json = json_decode($this->actingAs($user)->get(route('transfer.note', [$max, 'json']))->streamedContent(), true);
+    expect($json['notes'][0]['properties'])->toBe(['likes' => ['Autos']]);
+
+    $this->actingAs($user)->get(route('transfer.note', [$max, 'md']))
+        ->assertStreamedContent("# Max\n\n- Vorlieben: Autos\n- Arbeitet bei: [[Firma]]\n\nKollege");
+    $this->actingAs($user)->get(route('transfer.note', [$max, 'txt']))
+        ->assertStreamedContent("Max\n\nVorlieben: Autos\nArbeitet bei: [[Firma]]\n\nKollege");
 });

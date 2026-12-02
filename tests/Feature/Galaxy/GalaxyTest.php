@@ -71,3 +71,12 @@ it('gives the side panel the full text of own notes only', function () {
         ->assertOk()->assertExactJson(['id' => $note->id, 'html' => '<p><strong>Motor</strong> läuft</p>', 'markdown' => false]);
     $this->actingAs($user)->getJson(route('galaxy.note', $foreign))->assertForbidden();
 });
+
+it('tells the galaxy which notes have a type', function () {
+    $user = User::factory()->create();
+    $max = Note::factory()->for($user)->create(['custom_title' => 'Max']);
+    $max->forceFill(['type' => 'person'])->save();
+
+    $this->actingAs($user)->get(route('galaxy'))
+        ->assertInertia(fn ($page) => $page->where('notes.0.type_label', 'Person'));
+});

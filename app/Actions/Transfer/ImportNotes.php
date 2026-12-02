@@ -8,6 +8,7 @@ use App\Models\Note;
 use App\Models\User;
 use App\Support\NoteHtml;
 use App\Support\NoteLinks;
+use App\Support\NoteTypes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -43,7 +44,7 @@ class ImportNotes
      */
     public function handle(User $user, array $data, ?Folder $target = null): array
     {
-        $this->validate($data);
+        $this->validate($data, $user);
 
         /** @var list<array{id: string, parent: string|null, name: string, color: string|null, template?: string|null}> $folders */
         $folders = array_values($data['folders'] ?? []);
@@ -79,6 +80,11 @@ class ImportNotes
                     'custom_title' => isset($row['title']) ? (string) $row['title'] : null,
                     'pinned' => (bool) ($row['pinned'] ?? false),
                     'markdown' => (bool) ($row['markdown'] ?? false),
+                    // References to other notes follow once all notes exist.
+                    'type' => $row['type'] ?? null,
+                    'properties' => isset($row['type']) && is_array($row['properties'] ?? null)
+                        ? array_diff_key($row['properties'], array_flip(NoteTypes::refKeys($row['type'])))
+                        : null,
                     'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
                 ]);
                 $note->user_id = $user->id;
@@ -106,6 +112,28 @@ class ImportNotes
                     $note->body = NoteLinks::remap($body, $newIds);
                     $note->save();
                 }
+            }
+
+            foreach ($notes as $index => $row) {
+                $keys = NoteTypes::refKeys($row['type'] ?? null);
+                $properties = is_array($row['properties'] ?? null) ? $row['properties'] : [];
+                $refs = array_intersect_key($properties, array_flip($keys));
+                if ($refs === []) {
+                    continue;
+                }
+                $note = $noteMap[(string) ($row['id'] ?? "#{$index}")];
+                $mapped = $note->properties ?? [];
+                foreach ($refs as $key => $value) {
+                    $ids = array_values(array_filter(array_map(
+                        fn ($ref) => is_string($ref) && isset($noteMap[$ref]) ? $noteMap[$ref]->id : null,
+                        (array) $value,
+                    )));
+                    if ($ids !== []) {
+                        $mapped[$key] = is_array($value) ? $ids : $ids[0];
+                    }
+                }
+                $note->properties = $mapped;
+                $note->save();
             }
 
             foreach ($boards as $row) {
@@ -153,7 +181,7 @@ class ImportNotes
     }
 
     /** @param  array<mixed>  $data */
-    private function validate(array $data): void
+    private function validate(array $data, User $user): void
     {
         if (($data['format'] ?? null) !== NotesFormat::NAME) {
             throw ValidationException::withMessages(['file' => 'Die Datei ist keine Notes-Exportdatei.']);
@@ -182,6 +210,8 @@ class ImportNotes
             'notes.*.body' => ['nullable', 'string', 'max:300000'],
             'notes.*.pinned' => ['sometimes', 'boolean'],
             'notes.*.markdown' => ['sometimes', 'boolean'],
+            'notes.*.type' => ['nullable', 'string', 'in:'.implode(',', array_keys(NoteTypes::TYPES))],
+            'notes.*.properties' => ['nullable', 'array'],
             'notes.*.created_at' => ['nullable', 'date'],
             'notes.*.updated_at' => ['nullable', 'date'],
             'boards' => ['sometimes', 'array', 'max:500'],
@@ -200,7 +230,7 @@ class ImportNotes
             'boards.*.links.*.*' => ['string', 'max:64'],
         ], self::MESSAGES);
 
-        $validator->after(function ($validator) use ($data) {
+        $validator->after(function ($validator) use ($data, $user) {
             if ($validator->errors()->isNotEmpty()) {
                 return;
             }
@@ -215,6 +245,14 @@ class ImportNotes
             foreach ($data['notes'] ?? [] as $i => $note) {
                 if (isset($note['folder']) && ! in_array($note['folder'], $folderIds, true)) {
                     $validator->errors()->add("notes.{$i}.folder", 'Eine Notiz verweist auf einen unbekannten Ordner.');
+                }
+                // Properties like in the app (references are checked on import).
+                if (isset($note['type']) && is_array($note['properties'] ?? null)) {
+                    $plain = array_diff_key($note['properties'], array_flip(NoteTypes::refKeys($note['type'])));
+                    if (($error = NoteTypes::error($note['type'], $plain, $user->id)) !== null) {
+                        $title = $note['title'] ?? 'ohne Titel';
+                        $validator->errors()->add("notes.{$i}.properties", "Notiz „{$title}“: {$error}");
+                    }
                 }
             }
             foreach ($data['boards'] ?? [] as $i => $board) {

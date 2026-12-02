@@ -41,6 +41,11 @@ final class NoteMarkdown
     public static function file(Note $note): string
     {
         $source = self::source($note);
+        // Typed notes: their properties as a list above the text.
+        if ($note->properties_text !== null) {
+            $list = '- '.str_replace("\n", "\n- ", $note->properties_text);
+            $source = $source === '' ? $list : "{$list}\n\n{$source}";
+        }
         if ($note->markdown || $note->custom_title === null) {
             return $source;
         }

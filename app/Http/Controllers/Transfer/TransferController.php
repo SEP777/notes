@@ -62,7 +62,7 @@ class TransferController extends Controller
 
         [$content, $type] = match ($format) {
             'md' => [NoteMarkdown::file($note), 'text/markdown'],
-            'txt' => [($note->custom_title !== null ? $note->custom_title."\n\n" : '').$note->body_text, 'text/plain'],
+            'txt' => [implode("\n\n", array_filter([$note->custom_title, $note->properties_text, $note->body_text], fn ($part) => $part !== null && $part !== '')), 'text/plain'],
             default => [
                 json_encode($export->note($note), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
                 'application/json',

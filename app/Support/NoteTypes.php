@@ -271,6 +271,16 @@ final class NoteTypes
     }
 
     /**
+     * Fields that point to other notes (note, notes).
+     *
+     * @return list<string>
+     */
+    public static function refKeys(?string $type): array
+    {
+        return array_keys(array_filter(self::fields($type), fn (array $f) => in_array($f['kind'], ['note', 'notes'], true)));
+    }
+
+    /**
      * Notes the properties point to (strings on the galaxy board).
      *
      * @param  array<string, mixed>  $properties

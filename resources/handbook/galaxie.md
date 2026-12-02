@@ -42,7 +42,7 @@ Solange der Stern markiert ist (weißer Ring), ist er der **Drehpunkt**: Ziehst 
 Die Karte zeigt:
 
 - **Ordner:** Name, wo er liegt, Anzahl der Notizen und Unterordner, Knopf **Ordner öffnen**.
-- **Notiz:** Titel, Ordner, Anfang des Textes, letzte Änderung, Knopf **Notiz öffnen**. Am **Rechner** wird die Karte zu einem Panel rechts, das die **ganze Notiz** zeigt (nur lesen); tippst du darin auf einen [[Verweis]], fliegt die Galaxie zur verknüpften Notiz. Zum Bearbeiten: **Notiz öffnen**.
+- **Notiz:** Typ (z. B. „Person“ oder „Termin“, sonst „Notiz“), Titel, Ordner, Anfang des Textes, letzte Änderung, Knopf **Notiz öffnen**. Am **Rechner** wird die Karte zu einem Panel rechts, das die **ganze Notiz** zeigt (nur lesen); tippst du darin auf einen [[Verweis]], fliegt die Galaxie zur verknüpften Notiz. Zum Bearbeiten: **Notiz öffnen**.
 - **Zentrum (schwarzes Loch):** Anzahl aller Ordner, Notizen und Verbindungen.
 
 Mit dem **×** schließt du die Karte.

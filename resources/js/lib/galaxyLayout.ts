@@ -20,6 +20,8 @@ export type GalaxyNote = {
     folder_id: number | null;
     excerpt: string;
     pinned: boolean;
+    /** "Person", "Termin" … (App\Support\NoteTypes), null = plain note. */
+    type_label?: string | null;
     created_at: string | null;
     updated_at: string | null;
 };

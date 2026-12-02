@@ -1039,7 +1039,8 @@ const iconButton =
             </template>
             <template v-else>
                 <p class="text-xs tracking-wide text-white/50 uppercase">
-                    Notiz · {{ path(selected.note.folder_id) }}
+                    {{ selected.note.type_label ?? 'Notiz' }} ·
+                    {{ path(selected.note.folder_id) }}
                 </p>
                 <p class="truncate pr-8 font-display text-lg font-semibold">
                     {{ selected.note.title || 'Neue Notiz' }}

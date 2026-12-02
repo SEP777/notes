@@ -153,7 +153,7 @@ Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin). Die **S
 - **Anheften / Nicht mehr anheften**
 - **Typ**: Person, Termin oder keiner (siehe oben)
 - **Als Markdown interpretieren** (siehe oben)
-- **Exportieren als** **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**: lädt nur diese Notiz herunter. Markdown behält Formatierung, Checklisten und `[[Verweise]]`, Text ist reiner Text ohne Formatierung, JSON ist das Notes-Format und lässt sich unter **Import & Export** wieder importieren.
+- **Exportieren als** **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**: lädt nur diese Notiz herunter. Markdown behält Formatierung, Checklisten und `[[Verweise]]`, Text ist reiner Text ohne Formatierung – bei Personen und Terminen stehen die Eigenschaften jeweils oben –, JSON ist das Notes-Format und lässt sich unter **Import & Export** wieder importieren.
 - **Notiz löschen**: nach einer Rückfrage endgültig gelöscht
 
 Über den Zurück-Link oben links kommst du in den Ordner der Notiz zurück.
