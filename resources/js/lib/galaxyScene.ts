@@ -20,12 +20,14 @@ const STAR_VERTEX = /* glsl */ `
     attribute vec3 color;
     attribute float phase;
     attribute float highlight;
+    attribute float kind; // 0 = core/background, 1 = folder, 2 = note
     uniform float time;
     uniform float pixelRatio;
     uniform float dim;
     uniform float twinkle;
     varying vec3 vColor;
     varying float vAlpha;
+    varying float vNear;
     void main() {
         // Size 0 = hidden (notes of a collapsed folder).
         if (size <= 0.0) {
@@ -34,24 +36,38 @@ const STAR_VERTEX = /* glsl */ `
             return;
         }
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        float tw = mix(1.0, 0.72 + 0.28 * sin(time * 1.6 + phase), twinkle);
-        float s = size * (1.0 + highlight * 1.6);
-        gl_PointSize = clamp(s * pixelRatio * (320.0 / -mv.z), 1.0, 120.0);
+        // Notes come forward when the camera is near: crisper and a bit larger.
+        vNear = kind > 1.5 ? smoothstep(90.0, 12.0, -mv.z) : 0.0;
+        float tw = mix(1.0, 0.72 + 0.28 * sin(time * 1.6 + phase), twinkle * (1.0 - vNear));
+        float s = size * (1.0 + highlight * 1.6) * (1.0 + vNear * 0.7);
+        gl_PointSize = clamp(s * pixelRatio * (320.0 / -mv.z), 1.0, 140.0);
         gl_Position = projectionMatrix * mv;
         vColor = color;
-        vAlpha = tw * mix(dim, 1.0, highlight);
+        vAlpha = tw * mix(dim, 1.0, max(highlight, vNear * 0.5));
     }
 `;
 
 const STAR_FRAGMENT = /* glsl */ `
     varying vec3 vColor;
     varying float vAlpha;
+    #ifdef NOTE_EMPHASIS
+    varying float vNear;
+    #endif
     void main() {
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5) discard;
         float glow = pow(smoothstep(0.5, 0.0, d), 2.2);
         float core = smoothstep(0.16, 0.0, d);
-        gl_FragColor = vec4(vColor * (0.55 + glow) + core * 0.6, glow * vAlpha);
+        vec3 rgb = vColor * (0.55 + glow) + core * 0.6;
+        float a = glow * vAlpha;
+        #ifdef NOTE_EMPHASIS
+        // Close-up note: a crisp bright core and a thin halo ring.
+        float crisp = smoothstep(0.1, 0.07, d) * vNear;
+        float ring = smoothstep(0.02, 0.0, abs(d - 0.38)) * vNear * vNear * 0.3;
+        rgb += vec3(crisp * 0.9) + vColor * ring * 1.4;
+        a = max(a, max(crisp, ring) * vAlpha);
+        #endif
+        gl_FragColor = vec4(rgb, a);
     }
 `;
 
@@ -149,6 +165,94 @@ function glowTexture(): THREE.CanvasTexture {
     return glowCache;
 }
 
+/**
+ * A wispy nebula cloud (drawn once per look, 256 px): domain-warped value
+ * noise with a ridged part for filaments, two colours mixed by the warp,
+ * fading out to the edge. No images – all generated here.
+ */
+const nebulaCache = new Map<number, THREE.CanvasTexture>();
+function nebulaTexture(
+    seed: number,
+    a: [number, number, number],
+    b: [number, number, number],
+): THREE.CanvasTexture {
+    const cached = nebulaCache.get(seed);
+    if (cached) {
+        return cached;
+    }
+    const rnd = seeded(seed);
+    const grid = Array.from({ length: 64 * 64 }, () => rnd());
+    const noise = (x: number, y: number): number => {
+        const xi = Math.floor(x),
+            yi = Math.floor(y);
+        const fx = x - xi,
+            fy = y - yi;
+        const v = (i: number, j: number) => grid[((j & 63) << 6) | (i & 63)];
+        const sx = fx * fx * (3 - 2 * fx),
+            sy = fy * fy * (3 - 2 * fy);
+        const top = v(xi, yi) + (v(xi + 1, yi) - v(xi, yi)) * sx;
+        const bottom = v(xi, yi + 1) + (v(xi + 1, yi + 1) - v(xi, yi + 1)) * sx;
+
+        return top + (bottom - top) * sy;
+    };
+    const fbm = (x: number, y: number): number => {
+        let sum = 0,
+            amp = 0.5;
+        for (let o = 0; o < 4; o++) {
+            sum += noise(x, y) * amp;
+            x = x * 2.03 + 17.1;
+            y = y * 2.03 + 5.7;
+            amp *= 0.5;
+        }
+
+        return sum / 0.9375;
+    };
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d')!;
+    const image = ctx.createImageData(size, size);
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const u = (x / size) * 2 - 1,
+                v = (y / size) * 2 - 1;
+            const q = fbm(u * 2 + 3, v * 2 + 7);
+            const w = fbm(u * 2 + q * 3, v * 2 - q * 3);
+            const density = fbm(u * 3 + w * 2.5, v * 3 + w * 2.5);
+            const ridge = Math.pow(1 - Math.abs(2 * w - 1), 4);
+            const edge = Math.hypot(u, v) + (q - 0.5) * 0.6;
+            const falloff = Math.max(0, Math.min(1, (0.95 - edge) / 0.7));
+            const alpha = Math.min(
+                1,
+                (Math.pow(density, 2.2) * 1.8 + ridge * 0.45) *
+                    falloff *
+                    falloff,
+            );
+            const m = Math.min(1, Math.max(0, w * 1.6 - 0.3));
+            const i = (y * size + x) * 4;
+            image.data[i] = a[0] + (b[0] - a[0]) * m;
+            image.data[i + 1] = a[1] + (b[1] - a[1]) * m;
+            image.data[i + 2] = a[2] + (b[2] - a[2]) * m;
+            image.data[i + 3] = alpha * 255;
+        }
+    }
+    ctx.putImageData(image, 0, 0);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    nebulaCache.set(seed, texture);
+
+    return texture;
+}
+
+/** Looks of the cosmic nebulae: emission (red/magenta), reflection (blue/teal). */
+const NEBULA_LOOKS: Array<
+    [number, [number, number, number], [number, number, number]]
+> = [
+    [5901, [255, 70, 95], [150, 60, 210]],
+    [5902, [70, 130, 255], [60, 200, 200]],
+    [5903, [235, 80, 200], [70, 180, 210]],
+];
+
 /** A thin bright ring with soft edges (photon ring of the black hole). */
 function ringTexture(): THREE.CanvasTexture {
     const canvas = document.createElement('canvas');
@@ -215,6 +319,10 @@ export class GalaxyScene {
         }
     >();
     private corona: THREE.Sprite | null = null;
+    /** Cosmic nebulae: far ones move with the camera (sky), others in the disc. */
+    private skyNebulae: THREE.Group | null = null;
+    private discNebulae: THREE.Sprite[] = [];
+    private cosmicNebulae: Array<{ sprite: THREE.Sprite; turn: number }> = [];
     /** Light pulses travelling along the strings. */
     private pulses: {
         points: THREE.Points;
@@ -232,6 +340,8 @@ export class GalaxyScene {
     private layout: GalaxyLayout | null = null;
     private orbitTime = 0;
     private orbitsRunning = true;
+    /** Tempo of the orbits (1×, 2×, 5×, 10×), saved with the account. */
+    private speed = 1;
     private lastTime = 0;
     private rings: Array<{ ring: THREE.Object3D; center: Vec3 }> = [];
     private spokeLines: THREE.LineSegments | null = null;
@@ -344,6 +454,7 @@ export class GalaxyScene {
             },
             vertexShader: STAR_VERTEX,
             fragmentShader: STAR_FRAGMENT,
+            defines: { NOTE_EMPHASIS: '' },
             transparent: true,
             depthWrite: false,
             blending: THREE.AdditiveBlending,
@@ -359,6 +470,7 @@ export class GalaxyScene {
         sizes: number[],
         phases: number[],
         material: THREE.ShaderMaterial,
+        kinds: number[] = sizes.map(() => 0),
     ): { points: THREE.Points; highlight: THREE.BufferAttribute } {
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute(
@@ -382,6 +494,10 @@ export class GalaxyScene {
             1,
         );
         geometry.setAttribute('highlight', highlight);
+        geometry.setAttribute(
+            'kind',
+            new THREE.Float32BufferAttribute(kinds, 1),
+        );
 
         return { points: new THREE.Points(geometry, material), highlight };
     }
@@ -936,6 +1052,9 @@ export class GalaxyScene {
             size,
             phase,
             this.starMaterial(),
+            picks.map((p) =>
+                p.type === 'note' ? 2 : p.type === 'folder' ? 1 : 0,
+            ),
         );
         points.renderOrder = 2;
         this.scene.add(points);
@@ -1017,6 +1136,8 @@ export class GalaxyScene {
         (this.corona.material as THREE.SpriteMaterial).opacity = 0.12;
         this.scene.add(this.corona);
 
+        this.addCosmicNebulae(r);
+
         // --- Light pulses along the strings (not with reduced motion) ---------
         if (!this.reducedMotion) {
             const geometry = new THREE.BufferGeometry();
@@ -1048,6 +1169,60 @@ export class GalaxyScene {
         this.controls.minDistance = 8;
         this.controls.maxDistance = r * 6;
         this.controls.update();
+    }
+
+    /**
+     * Kosmische Nebel: a few large, very faint clouds far behind everything
+     * (they move with the camera like the sky) and a few glowing star-forming
+     * regions in the galaxy disc. Few sprites, textures drawn once.
+     */
+    private addCosmicNebulae(r: number): void {
+        const rnd = seeded(59);
+        const sprite = (look: number, opacity: number): THREE.Sprite => {
+            const [seed, a, b] = NEBULA_LOOKS[look];
+            const material = new THREE.SpriteMaterial({
+                map: nebulaTexture(seed, a, b),
+                transparent: true,
+                opacity,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+                rotation: rnd() * Math.PI * 2,
+            });
+            const s = new THREE.Sprite(material);
+            this.cosmicNebulae.push({
+                sprite: s,
+                turn: (rnd() - 0.5) * 0.004,
+            });
+
+            return s;
+        };
+        this.skyNebulae = new THREE.Group();
+        for (let i = 0; i < 10; i++) {
+            const s = sprite(i % 3, 0.28 + rnd() * 0.17);
+            const u = rnd() * 2 - 1,
+                t = rnd() * Math.PI * 2;
+            const k = Math.sqrt(1 - u * u) * 3000;
+            s.position.set(Math.cos(t) * k, u * 3000, Math.sin(t) * k);
+            s.scale.setScalar(2600 + rnd() * 2000);
+            s.renderOrder = -1;
+            this.skyNebulae.add(s);
+        }
+        this.scene.add(this.skyNebulae);
+        for (let i = 0; i < 5; i++) {
+            // Mostly red/pink emission regions, one bluish reflection cloud.
+            const s = sprite(i === 2 ? 1 : i % 2 === 0 ? 0 : 2, 0);
+            const rr = r * (0.35 + rnd() * 0.6),
+                t = rnd() * Math.PI * 2;
+            s.position.set(
+                Math.cos(t) * rr,
+                (rnd() - 0.5) * 8,
+                Math.sin(t) * rr,
+            );
+            s.scale.setScalar(r * (0.16 + rnd() * 0.18));
+            s.userData.opacity = 0.3 + rnd() * 0.15;
+            this.scene.add(s);
+            this.discNebulae.push(s);
+        }
     }
 
     /** Highlights the given picks and dims the rest (empty = normal view). */
@@ -1306,6 +1481,12 @@ export class GalaxyScene {
                 );
             }
         }
+        // Disc nebulae only from afar: close up they would be blurry patches.
+        const far = THREE.MathUtils.clamp((near - 120) / 300, 0, 1);
+        for (const s of this.discNebulae) {
+            (s.material as THREE.SpriteMaterial).opacity =
+                s.userData.opacity * far;
+        }
         const camera = this.camera.position;
         for (const dust of this.folderDust.values()) {
             const d = camera.distanceTo(dust.group.position);
@@ -1435,13 +1616,21 @@ export class GalaxyScene {
         this.orbitsRunning = on && !this.reducedMotion;
     }
 
+    /** How fast orbits run: 1 = normal (not the camera auto-rotation). */
+    setSpeed(speed: number): void {
+        this.speed = speed;
+    }
+
     /** Move every system along its orbit and let everything follow. */
     private moveSystems(dt: number): void {
         if (!this.layout || !this.orbitsRunning || dt <= 0) {
             return;
         }
-        this.orbitTime += Math.min(dt, 0.1);
+        this.orbitTime += Math.min(dt, 0.1) * this.speed;
         advance(this.layout, this.orbitTime);
+        for (const { sprite, turn } of this.cosmicNebulae) {
+            sprite.material.rotation += turn * Math.min(dt, 0.1) * this.speed;
+        }
         for (const material of this.discMaterials) {
             material.uniforms.spin.value = this.orbitTime;
         }
@@ -1703,6 +1892,7 @@ export class GalaxyScene {
 
         this.animate(time);
         this.controls.update();
+        this.skyNebulae?.position.copy(this.camera.position);
         this.selection.lookAt(this.camera.position);
         this.renderer.render(this.scene, this.camera);
         this.onFrame?.();

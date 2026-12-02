@@ -32,6 +32,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Overview: a 3×3 grid of app pages (layout lives in the browser, lib/workspace.ts).
     Route::get('uebersicht', fn () => Inertia::render('workspace/Index'))->name('workspace');
     Route::post('kalender/termin', [CalendarController::class, 'store'])->middleware('throttle:30,1,calendar-store')->name('calendar.store');
+    Route::patch('galaxie/tempo', [GalaxyController::class, 'speed'])->middleware('throttle:30,1,galaxy-speed')->name('galaxy.speed');
     Route::get('galaxie/notiz/{note}', [GalaxyController::class, 'note'])->middleware('throttle:120,1,galaxy-note')->name('galaxy.note');
     Route::get('galaxie-pinwand', fn (Request $request) => to_route('boards.show', $request->user()->galaxyBoard()))->name('galaxy-board');
     Route::get('palette', PaletteController::class)->middleware('throttle:120,1,palette')->name('palette');

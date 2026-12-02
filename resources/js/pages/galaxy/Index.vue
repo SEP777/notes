@@ -10,6 +10,7 @@ const props = defineProps<{
     folders: GalaxyFolder[];
     notes: GalaxyNote[];
     links: Array<[number, number]>;
+    speed: number;
 }>();
 
 setLayoutProps({ breadcrumbs: [{ title: 'Galaxie', href: galaxy() }] });
@@ -23,7 +24,7 @@ onBeforeUnmount(
             return false;
         }
         router.reload({
-            only: ['folders', 'notes', 'links'],
+            only: ['folders', 'notes', 'links', 'speed'],
             onSuccess: () => version.value++,
         });
 
@@ -40,5 +41,6 @@ onBeforeUnmount(
         :notes="props.notes"
         :links="props.links"
         :keep-view="version > 0"
+        :speed="props.speed"
     />
 </template>

@@ -56,6 +56,8 @@ Schritte:
 - [x] **Step 53 – Fix Eingang:** fest gemerkt (`users.inbox_folder_id`), „00 Eingang“ wird übernommen statt einen neuen „Eingang“ anzulegen.
 - [x] **Step 54 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.
 
+- [x] **Step 59 – Galaxie: Notizen hervorgehoben, kosmische Nebel, Tempo:** Notizen werden beim Heranzoomen schärfer (heller Kern, feiner Ring, etwas größer), dezente kosmische Nebel im Hintergrund und in der Scheibe (Texturen einmal erzeugt), Tempo-Knopf 1×/2×/5×/10× – mit dem Konto gespeichert.
+
 ## Übersicht
 
 - [x] **Step 56 – Übersicht:** erst als Tabs/Spalten gebaut, dann (56.1) zur Übersicht umgebaut: Raster mit 9 Feldern unter `/uebersicht`, jedes Feld eine App-Seite (Notiz, Ordner, Kalender, Galaxie, Pinwand) in einem iframe; Titel ziehen verschiebt, Ecke ziehen ändert die Größe, Einrasten mit Vorschau, Tauschen; pro Gerät gemerkt; am Handy untereinander. Server: `X-Frame-Options: SAMEORIGIN` (einmalig, `deploy/README.md`).
