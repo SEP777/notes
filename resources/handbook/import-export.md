@@ -9,7 +9,7 @@ Unter **Import & Export** in der Seitenleiste sicherst du deine Notizen als Date
 - **Fotos und Dateien** in Notizen sind (noch) nicht in der Exportdatei – nur ihr Name. Nach einem Import in ein anderes Konto stehen sie dort als „Nicht verfügbar“.
 - **Eine Notiz exportieren:** in der Notiz über **…** → **Exportieren als** – wahlweise **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**. Nur die JSON-Datei lässt sich hier wieder importieren.
 
-In der Datei steckt alles, was dazugehört: Ordnernamen und -farben, Titel, Text mit Formatierung, ob eine Notiz angeheftet ist, ob sie als Markdown dargestellt wird, ihr Typ (Person, Termin) mit allen Eigenschaften – Verweise wie „Arbeitet bei“ zeigen nach dem Import auf die mitimportierten Notizen –, Erstell- und Änderungsdatum, auf Pinwänden die Anordnung, Größen und Fäden. Die **Galaxie-Pinwand** ist immer dabei (beim Ordner-Export mit den Fäden zwischen den exportierten Notizen). Beim Import entsteht keine zweite Galaxie-Pinwand: Ihre Fäden und Karten kommen in deine vorhandene. Ältere Exportdateien lassen sich weiter importieren. Die Datei heißt z. B. `notizen-2026-11-30.json`.
+In der Datei steckt alles, was dazugehört: Ordnernamen und -farben, ob ein Ordner angeheftet ist, Titel, Text mit Formatierung, ob eine Notiz angeheftet ist, ob sie als Markdown dargestellt wird, ihr Typ (Person, Termin) mit allen Eigenschaften – Verweise wie „Arbeitet bei“ zeigen nach dem Import auf die mitimportierten Notizen –, Erstell- und Änderungsdatum, auf Pinwänden die Anordnung, Größen und Fäden. Die **Galaxie-Pinwand** ist immer dabei (beim Ordner-Export mit den Fäden zwischen den exportierten Notizen). Beim Import entsteht keine zweite Galaxie-Pinwand: Ihre Fäden und Karten kommen in deine vorhandene. Ältere Exportdateien lassen sich weiter importieren. Die Datei heißt z. B. `notizen-2026-11-30.json`.
 
 ## Importieren
 
@@ -57,3 +57,4 @@ Die Datei ist lesbares JSON. Wer möchte, kann sie mit einem Texteditor ansehen 
 - `color` ist optional, als `#rrggbb`.
 - `type` und `properties` sind optional: Typ `person` oder `event` und die Eigenschaften wie in der App (Datum als `JJJJ-MM-TT`, Termine als `JJJJ-MM-TTTHH:MM`). Verweise auf andere Notizen schreibst du mit deren `id` aus der Datei. Ungültige Angaben (z. B. ein falsches Datum) lehnt der Import ab.
 - `markdown` ist optional (`true` = die Notiz wird als Markdown dargestellt, der `body` ist dann der Markdown-Text).
+- `pinned` bei Ordnern ist optional (`true` = angeheftet, erscheint in der Seitenleiste; fehlt es, ist der Ordner nicht angeheftet).

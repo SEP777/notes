@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Folder;
+use App\Models\Note;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -53,6 +54,13 @@ class HandleInertiaRequests extends Middleware
                         'notes_count' => $folder->notes_count,
                     ])
                 : [],
+            // Pinned folders and notes, listed under "Ordner" in the sidebar.
+            'pinned' => fn () => $request->user() ? [
+                'folders' => $request->user()->folders()->where('pinned', true)->orderBy('name')->limit(20)->get(['id', 'name', 'color'])
+                    ->map(fn (Folder $folder) => ['id' => $folder->id, 'name' => $folder->name, 'color' => $folder->color]),
+                'notes' => $request->user()->notes()->where('pinned', true)->orderBy('title')->limit(20)->get(['id', 'title', 'type'])
+                    ->map(fn (Note $note) => ['id' => $note->id, 'title' => $note->title, 'type' => $note->type]),
+            ] : ['folders' => [], 'notes' => []],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

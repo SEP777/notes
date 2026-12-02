@@ -38,6 +38,7 @@ class FolderController extends Controller
                 'color' => $folder->color,
                 'parent_id' => $folder->parent_id,
                 'has_template' => $folder->template !== null,
+                'pinned' => $folder->pinned,
             ],
             'trail' => collect($folder->ancestry())
                 ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name])
@@ -65,7 +66,7 @@ class FolderController extends Controller
     {
         Gate::authorize('update', $folder);
 
-        /** @var array{name: string, parent_id?: int|null, color?: string|null} $data */
+        /** @var array{name: string, parent_id?: int|null, color?: string|null, pinned?: bool} $data */
         $data = $request->validated();
         $save->handle($request->user(), $data, $folder);
 

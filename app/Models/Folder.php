@@ -17,15 +17,25 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string|null $color
  * @property string|null $template
+ * @property bool $pinned
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Folder|null $parent
  */
-#[Fillable(['name', 'color', 'parent_id'])]
+#[Fillable(['name', 'color', 'parent_id', 'pinned'])]
 class Folder extends Model
 {
     /** @use HasFactory<FolderFactory> */
     use HasFactory;
+
+    protected $attributes = [
+        'pinned' => false,
+    ];
+
+    protected function casts(): array
+    {
+        return ['pinned' => 'boolean'];
+    }
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

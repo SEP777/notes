@@ -34,6 +34,7 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 - [x] **Step 34 – Checklisten** im Editor (Editor, `NoteHtml`, Anleitung).
 - [x] **Step 35 – Vorlagen pro Ordner** (z. B. Rezepte: Zutaten / Zubereitung).
 - [x] **Step 36 – Befehlspalette (Strg+K)** am PC.
+- [x] **Step 58 – Seitenleiste: Ordner mit Angehefteten:** statt des langen Ordner-Baums ein Menüpunkt „Ordner“ (oberste Ebene), aufklappbar mit angehefteten Ordnern (neu: `folders.pinned`, „Anheften“ im Ordner-Menü) und Notizen; Ordner dort bleiben Ablageziele. Export/Import Format v6, Claude `update-folder` `pinned`.
 
 ## Notizen mit Typ und Eigenschaften
 

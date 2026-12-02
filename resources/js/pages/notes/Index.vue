@@ -12,6 +12,8 @@ import {
     NotebookPen,
     Orbit,
     Pencil,
+    Pin,
+    PinOff,
     Presentation,
     Search,
     SquarePen,
@@ -179,6 +181,20 @@ function removeTemplate() {
     }
 }
 
+function togglePin() {
+    if (props.folder) {
+        router.patch(
+            FolderController.update.url(props.folder.id),
+            {
+                name: props.folder.name,
+                parent_id: props.folder.parent_id,
+                pinned: !props.folder.pinned,
+            },
+            { preserveScroll: true },
+        );
+    }
+}
+
 function newNote() {
     router.post(
         storeNote(),
@@ -315,6 +331,19 @@ const isEmpty = computed(
                             @select="openBeside(notesIndex().url, 'Notizen')"
                         >
                             <LayoutDashboard /> In die Übersicht
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            class="py-2.5"
+                            data-action="toggle-pin"
+                            @select="togglePin"
+                        >
+                            <PinOff v-if="folder.pinned" />
+                            <Pin v-else />
+                            {{
+                                folder.pinned
+                                    ? 'Nicht mehr anheften'
+                                    : 'Anheften'
+                            }}
                         </DropdownMenuItem>
                         <DropdownMenuItem class="py-2.5" @select="openRename">
                             <Pencil /> Name und Farbe

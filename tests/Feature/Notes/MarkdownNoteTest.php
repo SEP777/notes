@@ -76,7 +76,7 @@ it('exports one note as md, txt and json – only own notes', function () {
         ->assertStreamedContent("# Plan\n\n- eins");
 
     $json = json_decode($this->actingAs($user)->get(route('transfer.note', [$md, 'json']))->assertOk()->streamedContent(), true);
-    expect($json['format'])->toBe('sep7-notes')->and($json['version'])->toBe(5)
+    expect($json['format'])->toBe('sep7-notes')->and($json['version'])->toBe(6)
         ->and($json['notes'])->toHaveCount(1)
         ->and($json['notes'][0]['markdown'])->toBeTrue();
 

@@ -110,7 +110,7 @@ In der verknüpften Notiz steht oben **Hier verwiesen von …** mit allen Notize
 
 ## Anheften
 
-Mit der **Stecknadel** oben in der Notiz heftest du sie an. Angeheftete Notizen stehen in ihrem Ordner (bzw. auf der Startseite) ganz oben unter „Angeheftet“. Ein zweites Tippen löst sie wieder.
+Mit der **Stecknadel** oben in der Notiz heftest du sie an. Angeheftete Notizen stehen in ihrem Ordner (bzw. auf der Startseite) ganz oben unter „Angeheftet“. Sie erscheinen außerdem in der Seitenleiste unter **Ordner** (aufgeklappt). Ein zweites Tippen löst sie wieder.
 
 ## Als Markdown interpretieren
 

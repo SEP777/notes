@@ -8,7 +8,7 @@ use Illuminate\Validation\ValidationException;
 
 class SaveFolder
 {
-    /** @param  array{name: string, parent_id?: int|null, color?: string|null}  $data */
+    /** @param  array{name: string, parent_id?: int|null, color?: string|null, pinned?: bool}  $data */
     public function handle(User $user, array $data, ?Folder $folder = null): Folder
     {
         $folder ??= new Folder(['user_id' => $user->id]);
@@ -29,6 +29,9 @@ class SaveFolder
         // Only touched when sent, so moving a folder keeps its colour.
         if (array_key_exists('color', $data)) {
             $folder->color = $data['color'];
+        }
+        if (array_key_exists('pinned', $data)) {
+            $folder->pinned = (bool) $data['pinned'];
         }
         $folder->parent_id = $parentId;
         $folder->save();

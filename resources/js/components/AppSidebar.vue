@@ -3,49 +3,64 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowDownUp,
     BookOpen,
+    CalendarClock,
     CalendarDays,
+    ChevronRight,
     LayoutDashboard,
     Command,
     FolderPlus,
+    FolderTree,
+    Mail,
     NotebookText,
     Orbit,
     Settings2,
+    UserRound,
 } from '@lucide/vue';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavUser from '@/components/NavUser.vue';
 import FolderDialog from '@/components/notes/FolderDialog.vue';
-import FolderTree from '@/components/notes/FolderTree.vue';
+import FolderIcon from '@/components/notes/FolderIcon.vue';
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
     SidebarGroup,
-    SidebarGroupAction,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarMenuSub,
+    SidebarMenuSubButton,
+    SidebarMenuSubItem,
     useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { paletteOpen } from '@/lib/commandPalette';
-import { buildFolderTree } from '@/lib/folders';
+import { vDragMove } from '@/lib/dragMove';
+import { folderDropBlockers } from '@/lib/folders';
 import { calendar, galaxy, workspace } from '@/routes';
 import { system } from '@/routes/admin';
+import { show as showFolder } from '@/routes/folders';
 import { index as helpIndex } from '@/routes/help';
 import { index as transferIndex } from '@/routes/transfer';
-import { index as notesIndex } from '@/routes/notes';
+import { index as notesIndex, show as showNote } from '@/routes/notes';
 
 const page = usePage();
 const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 const { setOpenMobile } = useSidebar();
 
-const tree = computed(() => buildFolderTree(page.props.folders ?? []));
+const pinned = computed(() => page.props.pinned ?? { folders: [], notes: [] });
+
+/** Small symbol for typed notes (as in NoteList). */
+const typeIcons: Record<string, typeof NotebookText> = {
+    person: UserRound,
+    event: CalendarClock,
+    email: Mail,
+};
 
 /** The folder that is open right now (folder page or a note inside it). */
-const activeId = computed<number | null>(() => {
+const activeFolderId = computed<number | null>(() => {
     const props = page.props as Record<string, unknown>;
     const folder = props.folder as { id: number } | null | undefined;
     if (folder) {
@@ -56,16 +71,38 @@ const activeId = computed<number | null>(() => {
     return note?.folder_id ?? null;
 });
 
-const activePath = computed<number[]>(() => {
-    const byId = new Map((page.props.folders ?? []).map((f) => [f.id, f]));
-    const path: number[] = [];
-    let id = activeId.value;
-    while (id !== null && path.length < 50) {
-        path.unshift(id);
-        id = byId.get(id)?.parent_id ?? null;
-    }
+const activeNoteId = computed<number | null>(() => {
+    const note = (page.props as Record<string, unknown>).note as
+        | { id: number }
+        | undefined;
 
-    return path;
+    return note?.id ?? null;
+});
+
+const blockers = (folderId: number) => {
+    const folders = page.props.folders ?? [];
+
+    return folderDropBlockers(
+        folders,
+        folderId,
+        folders.find((f) => f.id === folderId)?.parent_id ?? null,
+    );
+};
+
+// "Ordner" expands to the pinned items; remembered per device (comfort only).
+const PINNED_OPEN = 'notes.sidebar.pinnedOpen';
+const pinnedOpen = ref(true);
+try {
+    pinnedOpen.value = localStorage.getItem(PINNED_OPEN) !== '0';
+} catch {
+    // storage blocked: stays open
+}
+watch(pinnedOpen, (open) => {
+    try {
+        localStorage.setItem(PINNED_OPEN, open ? '1' : '0');
+    } catch {
+        // only a convenience
+    }
 });
 
 const isAdmin = computed(() => Boolean(page.props.auth?.user?.is_admin));
@@ -80,6 +117,9 @@ function openPalette() {
     setOpenMobile(false);
     paletteOpen.value = true;
 }
+
+const iconButton =
+    'flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none md:size-8 group-data-[collapsible=icon]:hidden';
 </script>
 
 <template>
@@ -100,21 +140,141 @@ function openPalette() {
             <SidebarGroup class="px-2 py-0">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton
-                            as-child
-                            :is-active="isCurrentUrl(notesIndex())"
-                            tooltip="Notizen"
-                            class="h-10"
-                        >
-                            <Link
-                                :href="notesIndex()"
-                                data-drop-folder="root"
-                                data-drop-label="Notizen"
+                        <div class="flex items-center">
+                            <SidebarMenuButton
+                                as-child
+                                :is-active="isCurrentUrl(notesIndex())"
+                                tooltip="Ordner"
+                                class="h-10 min-w-0 flex-1"
                             >
-                                <NotebookText />
-                                <span>Notizen</span>
-                            </Link>
-                        </SidebarMenuButton>
+                                <Link
+                                    :href="notesIndex()"
+                                    data-drop-folder="root"
+                                    data-drop-label="Notizen"
+                                >
+                                    <FolderTree />
+                                    <span>Ordner</span>
+                                </Link>
+                            </SidebarMenuButton>
+                            <button
+                                type="button"
+                                :class="iconButton"
+                                title="Neuer Ordner"
+                                aria-label="Neuer Ordner"
+                                @click="showFolderDialog = true"
+                            >
+                                <FolderPlus class="size-4" />
+                            </button>
+                            <button
+                                type="button"
+                                :class="iconButton"
+                                :title="
+                                    pinnedOpen
+                                        ? 'Angeheftete zuklappen'
+                                        : 'Angeheftete aufklappen'
+                                "
+                                :aria-label="
+                                    pinnedOpen
+                                        ? 'Angeheftete zuklappen'
+                                        : 'Angeheftete aufklappen'
+                                "
+                                :aria-expanded="pinnedOpen"
+                                aria-controls="sidebar-pinned"
+                                data-action="toggle-pinned"
+                                @click="pinnedOpen = !pinnedOpen"
+                            >
+                                <ChevronRight
+                                    class="size-4 transition-transform motion-reduce:transition-none"
+                                    :class="pinnedOpen ? 'rotate-90' : ''"
+                                />
+                            </button>
+                        </div>
+                        <div
+                            v-if="pinnedOpen"
+                            id="sidebar-pinned"
+                            class="group-data-[collapsible=icon]:hidden"
+                        >
+                            <SidebarMenuSub
+                                v-if="
+                                    pinned.folders.length || pinned.notes.length
+                                "
+                                class="mr-0 pr-0"
+                                aria-label="Angeheftet"
+                            >
+                                <SidebarMenuSubItem
+                                    v-for="folder in pinned.folders"
+                                    :key="`f${folder.id}`"
+                                >
+                                    <SidebarMenuSubButton
+                                        as-child
+                                        :is-active="
+                                            activeFolderId === folder.id
+                                        "
+                                        class="h-11 md:h-9"
+                                    >
+                                        <Link
+                                            v-drag-move="{
+                                                type: 'folder',
+                                                id: folder.id,
+                                                label: folder.name,
+                                                invalid: blockers(folder.id),
+                                            }"
+                                            :href="showFolder(folder.id)"
+                                            :data-drop-folder="folder.id"
+                                            :data-drop-label="folder.name"
+                                        >
+                                            <FolderIcon
+                                                :color="folder.color"
+                                                :open="
+                                                    activeFolderId === folder.id
+                                                "
+                                            />
+                                            <span class="truncate">{{
+                                                folder.name
+                                            }}</span>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                                <SidebarMenuSubItem
+                                    v-for="note in pinned.notes"
+                                    :key="`n${note.id}`"
+                                >
+                                    <SidebarMenuSubButton
+                                        as-child
+                                        :is-active="activeNoteId === note.id"
+                                        class="h-11 md:h-9"
+                                    >
+                                        <Link :href="showNote(note.id)">
+                                            <component
+                                                :is="
+                                                    (note.type &&
+                                                        typeIcons[note.type]) ||
+                                                    NotebookText
+                                                "
+                                            />
+                                            <span
+                                                class="truncate"
+                                                :class="
+                                                    note.title
+                                                        ? ''
+                                                        : 'text-muted-foreground'
+                                                "
+                                                >{{
+                                                    note.title || 'Neue Notiz'
+                                                }}</span
+                                            >
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                            </SidebarMenuSub>
+                            <p
+                                v-else
+                                class="mx-3.5 border-l border-sidebar-border px-2.5 py-1 text-xs text-muted-foreground"
+                            >
+                                Noch nichts angeheftet – heftet Ordner oder
+                                Notizen über ihr Menü an.
+                            </p>
+                        </div>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
                         <SidebarMenuButton
@@ -156,28 +316,6 @@ function openPalette() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-            </SidebarGroup>
-
-            <SidebarGroup
-                class="px-2 py-0 group-data-[collapsible=icon]:hidden"
-            >
-                <SidebarGroupLabel>Ordner</SidebarGroupLabel>
-                <SidebarGroupAction
-                    title="Neuer Ordner"
-                    aria-label="Neuer Ordner"
-                    @click="showFolderDialog = true"
-                >
-                    <FolderPlus />
-                </SidebarGroupAction>
-                <FolderTree
-                    v-if="tree.length"
-                    :nodes="tree"
-                    :active-path="activePath"
-                    :active-id="activeId"
-                />
-                <p v-else class="px-2 py-1 text-xs text-muted-foreground">
-                    Noch keine Ordner.
-                </p>
             </SidebarGroup>
 
             <SidebarGroup class="mt-auto px-2 py-0">

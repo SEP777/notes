@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-folders')]
-#[Description('Zeigt alle Ordner als Baum mit ID und Anzahl der Notizen direkt darin.')]
+#[Description('Zeigt alle Ordner als Baum mit ID und Anzahl der Notizen direkt darin; angeheftete Ordner (in der Seitenleiste) sind markiert.')]
 #[IsReadOnly]
 class ListFolders extends Tool
 {
@@ -29,7 +29,7 @@ class ListFolders extends Tool
         $lines = [];
         $walk = function (?int $parent, int $depth) use (&$walk, &$lines, $folders, $counts): void {
             foreach ($folders->filter(fn (Folder $f) => $f->parent_id === $parent) as $folder) {
-                $lines[] = str_repeat('  ', $depth)."- {$folder->name} (Ordner {$folder->id}, ".((int) ($counts[$folder->id] ?? 0)).' Notizen'.($folder->template !== null ? ', mit Vorlage' : '').')';
+                $lines[] = str_repeat('  ', $depth)."- {$folder->name} (Ordner {$folder->id}, ".((int) ($counts[$folder->id] ?? 0)).' Notizen'.($folder->template !== null ? ', mit Vorlage' : '').($folder->pinned ? ', angeheftet' : '').')';
                 $walk($folder->id, $depth + 1);
             }
         };

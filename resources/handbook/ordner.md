@@ -5,7 +5,7 @@
 Einen Ordner legst du so an:
 
 - auf der Startseite mit dem **Ordner-Plus-Symbol** neben der Überschrift,
-- in der Seitenleiste mit dem **Ordner-Plus-Symbol** neben „Ordner“,
+- in der Seitenleiste mit dem **Ordner-Plus-Symbol** neben „Ordner“ (legt einen Ordner ganz oben an),
 - in einem Ordner mit dem **Ordner-Plus-Symbol**: Das legt einen **Unterordner** an.
 
 Gib einen Namen ein und tippe auf **Anlegen**. Du landest direkt im neuen Ordner.
@@ -23,6 +23,10 @@ Im Ordner über **…** → **Name und Farbe**. Dort änderst du den Namen und d
 - Das gestrichelte Feld mit der **Pipette** öffnet die Farbauswahl deines Geräts. Damit geht jede beliebige Farbe.
 
 Die Farbe sieht man überall, wo der Ordner auftaucht: in der Liste, in der Seitenleiste, im Verschieben-Dialog und oben im Ordner selbst. Beim Verschieben behält der Ordner seine Farbe.
+
+## Anheften
+
+Ordner, die du oft brauchst, heftest du an: im Ordner über **…** → **Anheften**. Angeheftete Ordner stehen – zusammen mit angehefteten Notizen – in der Seitenleiste unter **Ordner** (mit dem Pfeil daneben auf- und zuklappen), egal wie tief sie verschachtelt sind. Ein Tipp öffnet den Ordner; Notizen und Ordner lassen sich auch dorthin **ziehen**. Über **…** → **Nicht mehr anheften** verschwindet er wieder aus der Seitenleiste. In den Listen bleibt die Reihenfolge der Ordner unverändert (nach Name). Es werden bis zu 20 Ordner und 20 Notizen angezeigt, nach Name sortiert. Auch Claude kann Ordner anheften, und Export/Import nehmen es mit.
 
 ## Löschen
 
