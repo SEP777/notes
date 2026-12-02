@@ -61,6 +61,10 @@ Schritte:
 - [x] **Step 56 – Übersicht:** erst als Tabs/Spalten gebaut, dann (56.1) zur Übersicht umgebaut: Raster mit 9 Feldern unter `/uebersicht`, jedes Feld eine App-Seite (Notiz, Ordner, Kalender, Galaxie, Pinwand) in einem iframe; Titel ziehen verschiebt, Ecke ziehen ändert die Größe, Einrasten mit Vorschau, Tauschen; pro Gerät gemerkt; am Handy untereinander. Server: `X-Frame-Options: SAMEORIGIN` (einmalig, `deploy/README.md`).
 - Später: mehrere benannte Übersichten, auf dem Server gespeichert (geräteübergreifend).
 
+## Bedienung
+
+- [x] **Step 57 – Werkzeugleiste bleibt sichtbar:** in langen Notizen klebt sie unter der Kopfleiste (`sticky`, Höhe der Kopfleiste per ResizeObserver).
+
 ## Danach
 
 - [x] **Step 55 – Dateien in Notizen:** Datei-Block `<figure data-file>` im Editor (Büroklammer, Kamera, Einfügen, Ziehen), Dateien privat in `attachments` (20 MB je Datei, 500 MB je Konto), Vorschau: Bilder, PDF, CSV/XLSX als Tabelle, DOCX/PPTX/ODT/ODP/TXT als Text; Aufräumen täglich.

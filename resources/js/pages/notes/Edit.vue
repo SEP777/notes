@@ -722,6 +722,22 @@ async function openBesideNote() {
     openBeside(folderHref.value.url, folder.value?.name ?? 'Notizen');
 }
 
+// Height of the sticky top bar: the text tools stick right below it.
+const topBar = ref<HTMLElement | null>(null);
+const topBarHeight = ref(0);
+let topBarObserver: ResizeObserver | null = null;
+onMounted(() => {
+    if (topBar.value) {
+        topBarObserver = new ResizeObserver(([entry]) => {
+            topBarHeight.value = Math.round(
+                entry.target.getBoundingClientRect().height,
+            );
+        });
+        topBarObserver.observe(topBar.value);
+    }
+});
+onBeforeUnmount(() => topBarObserver?.disconnect());
+
 const exportFormats = [
     { format: 'md', label: 'Markdown (.md)' },
     { format: 'txt', label: 'Text (.txt)' },
@@ -803,7 +819,8 @@ const headTitle = computed(
     <div class="mx-auto flex w-full max-w-3xl flex-1 flex-col">
         <!-- Toolbar: sticks to the top while scrolling long notes -->
         <div
-            class="sticky top-0 z-10 flex items-center gap-1 border-b bg-background/90 px-2 py-1.5 backdrop-blur md:px-4"
+            ref="topBar"
+            class="sticky top-0 z-20 flex items-center gap-1 border-b bg-background/90 px-2 py-1.5 backdrop-blur md:px-4"
         >
             <template v-if="boardHref">
                 <!-- From a pinboard: back to it, or to the note's folder -->
@@ -1087,8 +1104,11 @@ const headTitle = computed(
             Noch leer – tippe auf „Bearbeiten“.
         </p>
 
+        <!-- Text tools stay reachable right below the top bar in long notes. -->
         <EditorToolbar
             v-show="!(note.markdown && preview)"
+            class="sticky z-10 bg-background"
+            :style="{ top: `${topBarHeight}px` }"
             :editor="editor"
             :reordering="reordering"
             @reorder="toggleReorder"

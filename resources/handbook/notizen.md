@@ -38,7 +38,7 @@ Ist die Verbindung kurz weg, erscheint „Nicht gespeichert – neuer Versuch �
 
 ## Werkzeugleiste
 
-Zwischen Titel und Text liegt die Werkzeugleiste. Fährst du am Rechner mit der Maus über ein Symbol, steht dort, was es tut.
+Zwischen Titel und Text liegt die Werkzeugleiste. Fährst du am Rechner mit der Maus über ein Symbol, steht dort, was es tut. Scrollst du in einer langen Notiz nach unten, bleibt die Werkzeugleiste direkt unter der Kopfleiste stehen – so erreichst du sie immer.
 
 | Symbol                 | Funktion                                                                  |
 | ---------------------- | ------------------------------------------------------------------------- |
