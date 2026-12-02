@@ -22,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Note text is stored exactly as typed (leading blank lines, trailing spaces).
         $middleware->trimStrings(except: ['body']);
 
+        // Claude's sandbox posts files there with curl; the signed URL is the protection.
+        $middleware->validateCsrfTokens(except: ['hochladen/*']);
+
         // During an update the maintenance page and the System page keep showing progress.
         $middleware->preventRequestsDuringMaintenance(except: ['update-status', 'admin/system/status']);
 

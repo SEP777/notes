@@ -5,6 +5,7 @@ use App\Http\Controllers\Notes\FolderController;
 use App\Http\Controllers\Notes\LinkPreviewController;
 use App\Http\Controllers\Notes\NoteController;
 use App\Http\Controllers\Notes\ShareController;
+use App\Http\Controllers\Notes\UploadLinkController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -29,4 +30,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('folders/{folder}', [FolderController::class, 'show'])->name('folders.show');
     Route::patch('folders/{folder}', [FolderController::class, 'update'])->name('folders.update');
     Route::delete('folders/{folder}', [FolderController::class, 'destroy'])->name('folders.destroy');
+});
+
+// One-time upload link from Claude (attach-file): the signature is the permission.
+Route::middleware(['signed', 'throttle:20,1,upload-link'])->group(function () {
+    Route::get('hochladen/{note}', [UploadLinkController::class, 'show'])->name('upload-link');
+    Route::post('hochladen/{note}', [UploadLinkController::class, 'store'])->name('upload-link.store');
 });

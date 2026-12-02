@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools;
 
 use App\Actions\Notes\StoreAttachment;
+use App\Http\Controllers\Notes\UploadLinkController;
 use App\Mcp\NotesKnowledge;
 use App\Models\Attachment;
 use App\Support\LinkPreview;
@@ -16,7 +17,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('attach-file')]
-#[Description('Legt eine Datei (Bild, PDF, Word, Excel, PowerPoint, OpenOffice, CSV, Text, Markdown) unten in eine Notiz – nur wenn die Person Ändern in Notes erlaubt hat. Inhalt genau eine Quelle: url (öffentlicher Link, Notes lädt die Datei selbst – bevorzugt für Bilder/PDFs aus dem Netz), base64 (Dateiinhalt, nur für kleine Dateien) oder text (für .txt, .md, .csv, die du selbst schreibst). name mit Endung, z. B. "Rechnung.pdf". Höchstens 20 MB. Danach steht in der Notiz eine Zeile „📎 [Datei ID: Name]“ – beim Ersetzen des Textes unverändert lassen.')]
+#[Description('Legt eine Datei (Bild, PDF, Word, Excel, PowerPoint, OpenOffice, CSV, Text, Markdown) unten in eine Notiz – nur wenn die Person Ändern in Notes erlaubt hat. Quellen: url (öffentlicher Link, Notes lädt die Datei selbst), text (für .txt, .md, .csv, die du selbst schreibst) oder base64 (nur sehr kleine Dateien, unter ca. 10 KB). Für eine Datei, die du selbst erzeugt hast oder aus dem Chat hast (z. B. eine PDF in deiner Code-Umgebung), ohne Quelle aufrufen: Du bekommst einen einmaligen Upload-Link (30 Minuten) – lade die Datei damit per curl hoch; geht das nicht (kein Netz), gib der Person den Link, sie öffnet ihn und wählt die Datei. Nie große Dateien als base64 abtippen. Höchstens 20 MB. Danach steht in der Notiz eine Zeile „📎 [Datei ID: Name]“ – beim Ersetzen des Textes unverändert lassen.')]
 #[IsReadOnly(false)]
 class AttachFile extends WriteTool
 {
@@ -38,13 +39,20 @@ class AttachFile extends WriteTool
             'text' => ['nullable', 'string', 'max:2000000'],
         ]);
         $sources = array_filter([$data['url'] ?? null, $data['base64'] ?? null, $data['text'] ?? null], fn ($v) => $v !== null && $v !== '');
-        if (count($sources) !== 1) {
-            return Response::error('Genau eine Quelle angeben: url, base64 oder text.');
+        if (count($sources) > 1) {
+            return Response::error('Höchstens eine Quelle angeben: url, base64 oder text.');
         }
 
         $note = (new NotesKnowledge($user))->notes()->find((int) $data['note_id']);
         if ($note === null) {
             return Response::error("Notiz {$data['note_id']} gibt es nicht.");
+        }
+        if ($sources === []) {
+            $link = UploadLinkController::make($note);
+
+            return Response::text("Einmaliger Upload-Link für die Notiz {$note->id} „{$note->title}“ (".UploadLinkController::MINUTES." Minuten gültig):\n{$link}\n\n"
+                ."Mit Netz in deiner Code-Umgebung:\ncurl -sS -F 'file=@/pfad/zur/Datei.pdf' '{$link}'\n"
+                .'Die Antwort sagt, ob es geklappt hat. Ohne Netz: Gib der Person genau diesen Link – sie tippt ihn an, wählt die Datei (z. B. nach dem Herunterladen aus dem Chat) und tippt auf „Hochladen“.');
         }
 
         $name = trim((string) ($data['name'] ?? ''));

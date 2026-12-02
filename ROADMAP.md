@@ -63,6 +63,7 @@ Schritte:
 - [x] **Step 62 – Galaxie-Arme breiter und dichter:** mehr Sterne (bis 60.000, nah weiterhin weniger), größerer Anteil in den Armen, breitere Arme und breiterer Leuchtnebel.
 - [x] **Step 63 – Galaxie als volle Scheibe:** Arme mit dichtem Kern und breitem Rand, sodass sie sich berühren; bis 70.000 Sterne (nah weniger).
 - [x] **Step 64 – Claude legt Dateien in Notizen:** Werkzeug `attach-file` – Bilder, PDFs, Office-, CSV-, Text- und Markdown-Dateien per öffentlichem Link (sicherer Download), als Text oder Base64; gleiche Prüfungen wie beim Hochladen.
+- [x] **Step 65 – Upload-Link für Claude:** Ohne Quelle gibt `attach-file` einen einmaligen, signierten Upload-Link (30 Minuten, nur diese Notiz): Claude lädt per curl hoch oder gibt der Person den Link zum Antippen.
 
 ## Übersicht
 

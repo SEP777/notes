@@ -56,7 +56,9 @@ Claude kann Bilder, PDFs, Word-, Excel-, PowerPoint- und OpenOffice-Dateien sowi
 
 - **Aus dem Netz:** „Leg das PDF unter diesem Link in meine Notiz Steuer 2026“ – Notes lädt die Datei selbst herunter (nur öffentliche Links, keine Adressen aus deinem Heimnetz).
 - **Von Claude geschrieben:** „Mach mir aus der Tabelle eine CSV-Datei in der Notiz“ – Claude erzeugt Text-, Markdown- oder CSV-Dateien direkt.
-- **Kleine Dateien aus dem Chat** kann Claude auch direkt übergeben. Große Dateien, die du in den Chat lädst, lädst du am besten selbst in Notes hoch (Büroklammer in der Notiz) – Claude kann sie dort nicht in voller Größe weiterreichen.
+- **Dateien aus dem Chat oder von Claude erstellt** (z. B. eine PDF, die Claude für dich gebaut hat): Claude holt sich bei Notes einen **einmaligen Upload-Link**. Hat Claudes Code-Umgebung Internet, lädt Claude die Datei selbst hoch. Sonst gibt Claude dir den Link: Tippe ihn an, wähle die Datei (z. B. nach dem Herunterladen aus dem Chat) und tippe auf **Hochladen** – du landest direkt in der Notiz. Der Link gilt 30 Minuten, nur einmal und nur für diese eine Notiz.
+
+Damit Claude solche Dateien ganz ohne dich hochladen kann, erlaube in Claude unter **Einstellungen** → **Fähigkeiten** bei der Code-Ausführung den Netzzugriff auf `notes.sep-7.de` (Liste der erlaubten Domains).
 
 Es gelten dieselben Regeln wie beim Hochladen: höchstens 20 MB pro Datei, 500 MB insgesamt, und ein Bild oder PDF muss auch wirklich eines sein.
 
