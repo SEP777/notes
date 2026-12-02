@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\NoteHtml;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -27,6 +29,7 @@ use Laravel\Passport\HasApiTokens;
  * @property string $theme
  * @property bool $claude_can_write
  * @property bool $claude_can_delete
+ * @property int|null $claude_folder_id
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -83,6 +86,77 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
         $inbox->save();
 
         return $inbox;
+    }
+
+    /** Name of the folder with what Claude should know about this account. */
+    public const CLAUDE_FOLDER = 'Claude';
+
+    /** Subfolders of a new Claude folder: name => what goes in. */
+    public const CLAUDE_SUBFOLDERS = [
+        'Regeln' => 'wie Claude arbeiten und antworten soll',
+        'Begriffe' => 'was bestimmte Wörter und Wünsche bedeuten',
+        'Formate' => 'wie Termine, Listen, Rezepte … aussehen sollen',
+        'Über mich' => 'was Claude über dich wissen soll',
+    ];
+
+    /**
+     * The Claude folder: what is in it, Claude reads in every chat (like a
+     * CLAUDE.md). Remembered by id, so it may be renamed and moved. Without
+     * one, an existing folder called "Claude" is taken over (anywhere in the
+     * tree); otherwise a new one with subfolders and a guide note is made.
+     */
+    public function claudeFolder(): Folder
+    {
+        $folder = $this->claude_folder_id !== null
+            ? $this->folders()->find($this->claude_folder_id)
+            : null;
+        if ($folder instanceof Folder) {
+            return $folder;
+        }
+
+        $folder = $this->folders()
+            ->whereRaw('lower(name) = ?', [mb_strtolower(self::CLAUDE_FOLDER)])
+            ->orderBy('id')
+            ->first();
+        if (! $folder instanceof Folder) {
+            $folder = DB::transaction(fn () => $this->createClaudeFolder());
+        }
+        $this->forceFill(['claude_folder_id' => $folder->id])->save();
+
+        return $folder;
+    }
+
+    private function createClaudeFolder(): Folder
+    {
+        $folder = new Folder(['name' => self::CLAUDE_FOLDER]);
+        $folder->user_id = $this->id;
+        $folder->save();
+
+        $lines = [];
+        foreach (self::CLAUDE_SUBFOLDERS as $name => $purpose) {
+            $sub = new Folder(['name' => $name, 'parent_id' => $folder->id]);
+            $sub->user_id = $this->id;
+            $sub->save();
+            $lines[] = "{$name} – {$purpose}";
+        }
+
+        $note = new Note([
+            'custom_title' => 'So nutzt Claude diesen Ordner',
+            'pinned' => true,
+            'folder_id' => $folder->id,
+            'body' => NoteHtml::fromPlainText(implode("\n", [
+                'Alles in diesem Ordner liest Claude in jedem Chat zuerst und hält sich daran – wie an Anweisungen von dir.',
+                '',
+                ...$lines,
+                '',
+                'Beispiel für Begriffe: „Motivierender Wecker“ = Wecker in der Uhr-App mit meinem Spotify-Weckton.',
+                'Sagst du Claude „Merk dir …“, legt Claude es hier ab (wenn Ändern erlaubt ist).',
+            ])),
+        ]);
+        $note->user_id = $this->id;
+        $note->save();
+
+        return $folder;
     }
 
     /** @return HasMany<Board, $this> */

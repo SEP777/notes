@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { Check, Copy, PlugZap, Unplug } from '@lucide/vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Bot, Check, Copy, PlugZap, Unplug } from '@lucide/vue';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { copyText } from '@/lib/clipboard';
 import { formatLongDate } from '@/lib/date';
 import { show } from '@/routes/connector';
+import { show as showFolder } from '@/routes/folders';
 
 type App = {
     id: string;
@@ -23,6 +24,7 @@ const props = defineProps<{
     mcpUrl: string;
     apps: App[];
     permissions: { write: boolean; delete: boolean };
+    claudeFolder: { id: number; path: string } | null;
 }>();
 
 const savingRights = ref(false);
@@ -198,6 +200,31 @@ function disconnect() {
                     </span>
                 </label>
             </div>
+        </section>
+
+        <section class="grid gap-3">
+            <h3 class="text-sm font-medium">Claude-Ordner</h3>
+            <p class="text-sm text-muted-foreground">
+                Was in diesem Ordner steht, liest Claude in jedem Chat zuerst
+                und hält sich daran – Regeln, was Begriffe bedeuten, Formate und
+                was Claude über dich wissen soll. Du darfst ihn umbenennen und
+                verschieben.
+            </p>
+            <Link
+                v-if="claudeFolder"
+                :href="showFolder(claudeFolder.id)"
+                class="flex min-h-14 items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium hover:bg-muted"
+            >
+                <Bot class="size-5 shrink-0 text-amber-500" />
+                <span class="min-w-0 truncate">{{ claudeFolder.path }}</span>
+            </Link>
+            <p
+                v-else
+                class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground"
+            >
+                Entsteht, sobald Claude verbunden ist. Gibt es schon einen
+                Ordner namens „Claude“, nimmt Notes diesen.
+            </p>
         </section>
 
         <section class="grid gap-3">

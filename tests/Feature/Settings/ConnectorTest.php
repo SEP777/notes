@@ -80,3 +80,17 @@ it('never makes the Claude permissions mass assignable', function () {
 
     expect($user->fresh()->claude_can_write)->toBeFalse();
 });
+
+it('shows the Claude folder once it exists, never someone else’s', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get(route('connector.show'))
+        ->assertInertia(fn ($page) => $page->where('claudeFolder', null));
+
+    $folder = $user->claudeFolder();
+    $this->actingAs($user)->get(route('connector.show'))
+        ->assertInertia(fn ($page) => $page->where('claudeFolder.id', $folder->id)->where('claudeFolder.path', 'Claude'));
+
+    $user->forceFill(['claude_folder_id' => User::factory()->create()->claudeFolder()->id])->save();
+    $this->actingAs($user)->get(route('connector.show'))
+        ->assertInertia(fn ($page) => $page->where('claudeFolder', null));
+});

@@ -12,6 +12,21 @@ Mit dem **Claude-Connector** kann Claude deine Notizen lesen und beim Antworten 
 
 Was Claude aus deinen Notizen liest, wird Teil des jeweiligen Chats in Claude.
 
+## Der Claude-Ordner – was Claude immer wissen soll
+
+Sobald Claude verbunden ist, legt Notes ganz oben den Ordner **Claude** an – mit den Unterordnern **Regeln**, **Begriffe**, **Formate** und **Über mich** und einer angehefteten Notiz, die das kurz erklärt. Gibt es schon einen Ordner namens „Claude“ (auch tiefer, z. B. unter „Wissen“), nimmt Notes diesen und legt nichts Neues an.
+
+Was in diesem Ordner steht, bekommt Claude in **jedem Chat automatisch** mit, ähnlich einer Anleitung nur für Claude – du musst ihn nie erwähnen. Beispiele:
+
+- **Begriffe:** „Motivierender Wecker = Wecker in der Uhr-App mit meinem Spotify-Weckton.“ Sagst du später „Stell mir einen motivierenden Wecker“, weiß Claude, was gemeint ist.
+- **Formate:** „Termine immer so: TT.MM. – Uhrzeit – Was – Wo.“
+- **Regeln:** „Antworte kurz, auf Deutsch, frag lieber nach.“
+- **Über mich:** Dinge, die Claude über dich wissen soll.
+
+Sagst du Claude „Merk dir …“ oder legst fest, wie etwas gemeint ist, schreibt Claude es selbst als Notiz in den passenden Unterordner (dafür muss **Claude darf ändern** an sein).
+
+Den Ordner darfst du umbenennen, verschieben und beliebig füllen; Notes merkt ihn sich trotzdem. Unter **Einstellungen** → **Claude verbinden** siehst du, welcher Ordner es ist. Löschst du ihn, legt Notes beim nächsten Zugriff von Claude einen neuen an. Sehr lange Inhalte (über etwa 12 000 Zeichen) bekommt Claude nicht ganz mitgeschickt, sondern nur die Titel, und liest die Notizen dann bei Bedarf.
+
 ## Ändern und Löschen erlauben
 
 Unter **Einstellungen** → **Claude verbinden** → **Was Claude darf** gibt es zwei Häkchen:
@@ -60,6 +75,7 @@ Danach steht Notes in Claude als Connector bereit, im Browser, in der App und in
 
 | Werkzeug          | Wozu                                                                                                    |
 | ----------------- | ------------------------------------------------------------------------------------------------------- |
+| Claude-Ordner     | den Claude-Ordner lesen (Claude bekommt ihn ohnehin in jedem Chat; das frischt ihn auf)                 |
 | Notizen suchen    | Titel und Text aller Notizen nach Stichworten durchsuchen, auch nur in einem Ordner                     |
 | Notiz lesen       | eine Notiz vollständig mit Ordner und Datum                                                             |
 | Ordner anzeigen   | den Ordnerbaum mit der Zahl der Notizen                                                                 |

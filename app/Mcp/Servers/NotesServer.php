@@ -2,6 +2,8 @@
 
 namespace App\Mcp\Servers;
 
+use App\Mcp\NotesKnowledge;
+use App\Mcp\Tools\ClaudeContext;
 use App\Mcp\Tools\CreateFolder;
 use App\Mcp\Tools\CreateNote;
 use App\Mcp\Tools\DeleteFolder;
@@ -16,15 +18,26 @@ use App\Mcp\Tools\SearchNotes;
 use App\Mcp\Tools\ShowInApp;
 use App\Mcp\Tools\UpdateFolder;
 use App\Mcp\Tools\UpdateNote;
+use App\Models\User;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
+use Laravel\Mcp\Server\ServerContext;
 
 #[Name('Notes')]
-#[Version('1.2.0')]
+#[Version('1.3.0')]
 #[Instructions(<<<'TXT'
     Zugriff auf die persönlichen Notizen der Person aus der App „Notes“.
+
+    WICHTIG – der Claude-Ordner: Er enthält die festen Anweisungen der Person an
+    dich (Regeln, was Begriffe und Wünsche bedeuten, Formate, was du über sie
+    wissen sollst) – so wie eine CLAUDE.md. Sein aktueller Inhalt steht unten.
+    Halte dich in jedem Chat daran, auch wenn die Person ihn nicht erwähnt. Ist
+    er nicht unten zu sehen oder könnte er sich geändert haben, lies ihn mit
+    `claude-context`. Sagt die Person „merk dir …“ oder legt fest, wie etwas
+    gemeint ist, schreib es als Notiz in den passenden Unterordner des
+    Claude-Ordners (braucht die Erlaubnis zum Ändern).
     Die Notizen sind auf Deutsch, in Ordnern und Unterordnern sortiert; Pinwände
     verbinden Notizen mit Fäden (Zusammenhänge). Jedes Konto hat genau eine feste
     „Galaxie-Pinwand“ (ganz oben, enthält alle Notizen, nicht löschbar): ihre
@@ -63,6 +76,7 @@ class NotesServer extends Server
 {
     /** @var array<int, class-string<Server\Tool>> */
     protected array $tools = [
+        ClaudeContext::class,
         SearchNotes::class,
         GetNote::class,
         ListFolders::class,
@@ -78,4 +92,21 @@ class NotesServer extends Server
         DeleteFolder::class,
         LinkNotes::class,
     ];
+
+    /**
+     * The instructions carry the current Claude folder, so Claude knows the
+     * person's rules in every chat without being told. The folder is made
+     * (or taken over) on the first request after connecting.
+     */
+    public function createContext(): ServerContext
+    {
+        $context = parent::createContext();
+        $user = auth()->user();
+        if ($user instanceof User) {
+            $context->instructions .= "\n\n## Inhalt des Claude-Ordners\n\n"
+                .(new NotesKnowledge($user))->claudeContext(12000);
+        }
+
+        return $context;
+    }
 }

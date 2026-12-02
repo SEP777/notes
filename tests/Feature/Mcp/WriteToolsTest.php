@@ -32,7 +32,9 @@ it('refuses to change anything until the user allows it', function () {
         ->assertHasErrors();
     NotesServer::actingAs($user)->tool(CreateFolder::class, ['name' => 'X'])->assertHasErrors();
 
-    expect(Note::count())->toBe(1)->and($note->fresh()->body)->toBe('<p>Alt</p>')->and(Folder::count())->toBe(0);
+    // Only the Claude folder (made on first contact) and its guide note exist besides.
+    expect(Note::count())->toBe(2)->and($note->fresh()->body)->toBe('<p>Alt</p>')
+        ->and(Folder::count())->toBe(1 + count(User::CLAUDE_SUBFOLDERS));
 });
 
 it('needs the separate delete permission to delete', function () {
@@ -56,7 +58,7 @@ it('creates a note with formatting in a folder', function () {
         'folder_id' => $folder->id,
     ])->assertOk()->assertSee('Notiz angelegt')->assertSee('Ordner: Audi');
 
-    $note = Note::sole();
+    $note = Note::where('folder_id', $folder->id)->sole();
     expect($note->user_id)->toBe($user->id)
         ->and($note->folder_id)->toBe($folder->id)
         ->and($note->title)->toBe('Ölwechsel')
@@ -99,14 +101,14 @@ it('never touches another account\'s notes or folders', function () {
     NotesServer::actingAs($user)->tool(DeleteFolder::class, ['id' => $foreignFolder->id])->assertHasErrors();
 
     expect($foreign->fresh()->body)->toBe('<p>Fremd</p>')->and($foreignFolder->fresh()->name)->not->toBe('x')
-        ->and(Folder::where('user_id', $user->id)->count())->toBe(0);
+        ->and(Folder::where('user_id', $user->id)->where('name', 'x')->count())->toBe(0);
 });
 
 it('creates, renames, moves and colours folders without cycles', function () {
     $user = writer();
 
     NotesServer::actingAs($user)->tool(CreateFolder::class, ['name' => ' Auto ', 'color' => '#EF4444'])->assertOk();
-    $auto = Folder::sole();
+    $auto = Folder::where('name', 'Auto')->sole();
     expect($auto->name)->toBe('Auto')->and($auto->color)->toBe('#ef4444');
 
     NotesServer::actingAs($user)->tool(CreateFolder::class, ['name' => 'Technik', 'parent_id' => $auto->id])

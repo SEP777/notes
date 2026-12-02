@@ -112,6 +112,47 @@ class NotesKnowledge
         ], fn ($line) => $line !== null));
     }
 
+    /**
+     * Everything in the Claude folder (with subfolders) as one Markdown text:
+     * the account's standing instructions for Claude. Created on first use.
+     * At most $limit characters; the rest is named so Claude can read it.
+     */
+    public function claudeContext(int $limit = 20000): string
+    {
+        $folder = $this->user->claudeFolder();
+        $this->folders = null; // it may have just been created
+        $ids = $this->subtree($folder->id);
+        $notes = $this->notes()->whereIn('folder_id', $ids)
+            ->orderByDesc('pinned')->orderBy('folder_id')->orderBy('title')
+            ->get();
+
+        $text = "Claude-Ordner: „{$this->path($folder->id)}“ (Ordner-ID {$folder->id})";
+        $subfolders = collect($ids)->skip(1)
+            ->map(fn (int $id) => $this->path($id)." (ID {$id})")->implode(', ');
+        if ($subfolders !== '') {
+            $text .= "\nUnterordner: {$subfolders}";
+        }
+        if ($notes->isEmpty()) {
+            return $text."\n\n(Noch keine Notizen darin.)";
+        }
+
+        $skipped = [];
+        foreach ($notes as $note) {
+            $document = $this->document($note);
+            if (mb_strlen($text) + mb_strlen($document) > $limit) {
+                $skipped[] = "[Notiz {$note->id}] {$note->title}";
+
+                continue;
+            }
+            $text .= "\n\n---\n\n".$document;
+        }
+        if ($skipped !== []) {
+            $text .= "\n\n---\n\nZu lang für hier, bei Bedarf mit get-note lesen: ".implode(', ', $skipped);
+        }
+
+        return $text;
+    }
+
     /** Short piece of text around the first match. */
     public static function snippet(string $text, string $term, int $length = 180): string
     {

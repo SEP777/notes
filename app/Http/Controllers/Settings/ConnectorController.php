@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
+use App\Mcp\NotesKnowledge;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -35,7 +36,17 @@ class ConnectorController extends Controller
             'last_used_at' => $group->max('updated_at')?->toIso8601String(),
         ])->values();
 
+        // Made on the first request of a connected Claude (see NotesServer).
+        $user = $request->user();
+        $claudeFolder = $user->claude_folder_id !== null
+            ? $user->folders()->find($user->claude_folder_id)
+            : null;
+
         return Inertia::render('settings/Connector', [
+            'claudeFolder' => $claudeFolder === null ? null : [
+                'id' => $claudeFolder->id,
+                'path' => (new NotesKnowledge($user))->path($claudeFolder->id),
+            ],
             'mcpUrl' => url('/mcp'),
             'apps' => $apps,
             'permissions' => [
