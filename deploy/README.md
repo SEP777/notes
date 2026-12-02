@@ -97,9 +97,9 @@ sudo apache2ctl configtest && sudo systemctl reload apache2
 
 (`install-server.sh` erneut auszuführen erledigt das ebenfalls.)
 
-## Nebeneinander und PDF-Vorschau (Einbetten erlauben)
+## Übersicht und PDF-Vorschau (Einbetten erlauben)
 
-„Nebeneinander“ zeigt Notes-Seiten in Spalten (iframes), die PDF-Vorschau bettet PDFs ein. Installationen vor Step 56 senden `X-Frame-Options: DENY` – dann bleiben die Spalten leer. `SAMEORIGIN` erlaubt das Einbetten nur durch Notes selbst. Einmalig auf dem Server:
+Die „Übersicht“ zeigt Notes-Seiten in Feldern (iframes), die PDF-Vorschau bettet PDFs ein. Installationen vor Step 56 senden `X-Frame-Options: DENY` – dann bleiben die Felder leer. `SAMEORIGIN` erlaubt das Einbetten nur durch Notes selbst. Einmalig auf dem Server:
 
 ```bash
 sudo sed -i 's/X-Frame-Options "DENY"/X-Frame-Options "SAMEORIGIN"/' /etc/apache2/sites-available/notes*.conf

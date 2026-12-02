@@ -56,9 +56,10 @@ Schritte:
 - [x] **Step 53 – Fix Eingang:** fest gemerkt (`users.inbox_folder_id`), „00 Eingang“ wird übernommen statt einen neuen „Eingang“ anzulegen.
 - [x] **Step 54 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.
 
-## Nebeneinander
+## Übersicht
 
-- [x] **Step 56 – Nebeneinander (Tabs und Spalten):** `/nebeneinander`, Zustand pro Gerät (`lib/workspace.ts`, localStorage); Spalten = normale Seiten in iframes ohne Seitenleiste (`AppSidebarLayout` erkennt `isEmbedded`), am PC bis 3 Spalten, am Handy Tabs; Tabs per Ziehen umsortieren, + für Ordner/Kalender/Galaxie, Strg+Klick/Mittelklick und „Nebeneinander öffnen“. Server: `X-Frame-Options: SAMEORIGIN` (einmalig, `deploy/README.md`).
+- [x] **Step 56 – Übersicht:** erst als Tabs/Spalten gebaut, dann (56.1) zur Übersicht umgebaut: Raster mit 9 Feldern unter `/uebersicht`, jedes Feld eine App-Seite (Notiz, Ordner, Kalender, Galaxie, Pinwand) in einem iframe; Titel ziehen verschiebt, Ecke ziehen ändert die Größe, Einrasten mit Vorschau, Tauschen; pro Gerät gemerkt; am Handy untereinander. Server: `X-Frame-Options: SAMEORIGIN` (einmalig, `deploy/README.md`).
+- Später: mehrere benannte Übersichten, auf dem Server gespeichert (geräteübergreifend).
 
 ## Danach
 

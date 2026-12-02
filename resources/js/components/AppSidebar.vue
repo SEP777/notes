@@ -4,7 +4,7 @@ import {
     ArrowDownUp,
     BookOpen,
     CalendarDays,
-    Columns2,
+    LayoutDashboard,
     Command,
     FolderPlus,
     NotebookText,
@@ -146,12 +146,12 @@ function openPalette() {
                         <SidebarMenuButton
                             as-child
                             :is-active="isCurrentUrl(workspace())"
-                            tooltip="Nebeneinander"
+                            tooltip="Übersicht"
                             class="h-10"
                         >
                             <Link :href="workspace()">
-                                <Columns2 />
-                                <span>Nebeneinander</span>
+                                <LayoutDashboard />
+                                <span>Übersicht</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

@@ -64,8 +64,8 @@ const features = [
     },
     {
         icon: Search,
-        title: 'Suchen und Nebeneinander',
-        text: 'Die Suche findet Text, Titel und Eigenschaften; Strg+K öffnet alles. Mehrere Notizen, Ordner und den Kalender in Tabs und Spalten nebeneinander.',
+        title: 'Suche und Übersicht',
+        text: 'Die Suche findet Text, Titel und Eigenschaften; Strg+K öffnet alles. Eine Übersicht zeigt Notizen, Ordner und Kalender in einem frei anordenbaren Raster.',
     },
 ];
 

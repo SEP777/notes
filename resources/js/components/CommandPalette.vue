@@ -4,7 +4,7 @@ import {
     ArrowDownUp,
     BookOpen,
     CalendarDays,
-    Columns2,
+    LayoutDashboard,
     FileText,
     Folder,
     Home,
@@ -87,8 +87,8 @@ const commands = computed<Item[]>(() => [
     },
     {
         key: 'workspace',
-        label: 'Nebeneinander (Tabs und Spalten)',
-        icon: Columns2,
+        label: 'Übersicht (Raster mit Notizen, Kalender …)',
+        icon: LayoutDashboard,
         run: go(workspace().url),
     },
     {

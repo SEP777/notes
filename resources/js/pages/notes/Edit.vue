@@ -4,7 +4,7 @@ import {
     ArrowLeft,
     Check,
     CloudAlert,
-    Columns2,
+    LayoutDashboard,
     Download,
     Ellipsis,
     Eye,
@@ -932,7 +932,7 @@ const headTitle = computed(
                         data-action="open-beside"
                         @select="openBesideNote"
                     >
-                        <Columns2 /> Nebeneinander öffnen
+                        <LayoutDashboard /> In die Übersicht
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         v-if="folder"

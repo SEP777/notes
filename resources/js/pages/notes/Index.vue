@@ -3,7 +3,7 @@ import { Head, Link, router, setLayoutProps, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     ChevronRight,
-    Columns2,
+    LayoutDashboard,
     Download,
     Ellipsis,
     FolderPlus,
@@ -41,7 +41,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { vDragMove } from '@/lib/dragMove';
 import { folderDropBlockers } from '@/lib/folders';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
-import { openBeside } from '@/lib/workspace';
+import { isEmbedded, openBeside } from '@/lib/workspace';
 import { destroy as destroyFolder, show as showFolder } from '@/routes/folders';
 import { index as notesIndex, store as storeNote } from '@/routes/notes';
 import type {
@@ -314,7 +314,7 @@ const isEmpty = computed(
                             data-action="open-beside"
                             @select="openBeside(notesIndex().url, 'Notizen')"
                         >
-                            <Columns2 /> Nebeneinander öffnen
+                            <LayoutDashboard /> In die Übersicht
                         </DropdownMenuItem>
                         <DropdownMenuItem class="py-2.5" @select="openRename">
                             <Pencil /> Name und Farbe
@@ -567,12 +567,17 @@ const isEmpty = computed(
         v-if="!isEmpty || search"
         type="button"
         class="new-note-fab fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 flex h-14 items-center gap-2 rounded-full bg-amber-500 px-5 font-medium text-zinc-950 shadow-lg shadow-amber-900/20 transition hover:bg-amber-400 focus-visible:ring-4 focus-visible:ring-amber-500/40 focus-visible:outline-none active:scale-95 disabled:opacity-70 md:right-8 md:bottom-8"
+        :class="
+            isEmbedded ? '!right-3 !bottom-3 size-11 justify-center !px-0' : ''
+        "
         :disabled="creating"
+        :aria-label="isEmbedded ? 'Neue Notiz' : undefined"
         @click="newNote"
     >
         <Spinner v-if="creating" />
         <SquarePen v-else class="size-5" />
-        Neue Notiz
+        <!-- In a field of the overview just the icon: room for the list. -->
+        <template v-if="!isEmbedded">Neue Notiz</template>
     </button>
 
     <FolderDialog

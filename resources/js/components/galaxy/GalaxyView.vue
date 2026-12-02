@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isEmbedded } from '@/lib/workspace';
 import { Link } from '@inertiajs/vue3';
 import {
     ChevronsDownUp,
@@ -732,7 +733,9 @@ const iconButton =
         :class="
             fullscreen
                 ? 'fixed inset-0 z-50 h-dvh'
-                : 'relative h-[calc(100dvh-3.5rem)] md:h-[calc(100dvh-5rem)]'
+                : isEmbedded
+                  ? 'relative h-dvh'
+                  : 'relative h-[calc(100dvh-3.5rem)] md:h-[calc(100dvh-5rem)]'
         "
         data-galaxy-root
     >

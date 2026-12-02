@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Models\User;
 
-it('shows the workspace page to signed-in users only', function () {
+it('shows the overview page to signed-in users only', function () {
     $this->actingAs(User::factory()->create())->get(route('workspace'))
         ->assertOk()->assertInertia(fn ($page) => $page->component('workspace/Index'));
     auth()->logout();

@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import {
     CalendarDays,
-    Columns2,
     FolderTree,
+    GripHorizontal,
+    Maximize2,
+    MoveDiagonal2,
     Orbit,
-    PanelRightClose,
     Plus,
     X,
 } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import Heading from '@/components/Heading.vue';
-import { Button } from '@/components/ui/button';
+import { toast } from 'vue-sonner';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -20,16 +20,16 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { AppCommand } from '@/lib/remoteCommands';
 import { onAppCommand } from '@/lib/remoteCommands';
+import type { Rect, Tile } from '@/lib/workspace';
 import {
-    addTab,
+    addTile,
     appPath,
-    closeColumn,
-    closeTab,
-    maxColumns,
-    moveTab,
-    showTab,
-    updateTab,
-    workspace,
+    GRID,
+    overview,
+    placeTile,
+    plan,
+    removeTile,
+    updateTile,
 } from '@/lib/workspace';
 import { calendar, galaxy, workspace as workspaceRoute } from '@/routes';
 import { show as showBoard } from '@/routes/boards';
@@ -38,47 +38,200 @@ import { index as notesIndex, show as showNote } from '@/routes/notes';
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Nebeneinander', href: workspaceRoute() }],
+        breadcrumbs: [{ title: 'Übersicht', href: workspaceRoute() }],
     },
 });
 
-// --- Columns: as many as fit (phone 1) ---------------------------------------
-const width = ref(window.innerWidth);
-const onResize = () => (width.value = window.innerWidth);
-const limit = computed(() => maxColumns(width.value));
-/** Columns on screen (on a phone only the focused one). */
-const visible = computed(() => {
-    const columns = workspace.columns
-        .map((key, index) => ({
-            key,
-            index,
-            tab: workspace.tabs.find((t) => t.key === key),
-        }))
-        .filter((c) => c.tab !== undefined);
-    if (columns.length <= limit.value) {
-        return columns;
-    }
-    // Too many for this screen: the focused one and its neighbours.
-    const start = Math.min(
-        Math.max(0, workspace.focus - limit.value + 1),
-        columns.length - limit.value,
+/** On a phone the tiles are stacked (no grid, no dragging). */
+const phone = ref(window.innerWidth < 768);
+const onResize = () => (phone.value = window.innerWidth < 768);
+
+const gridEl = ref<HTMLElement | null>(null);
+const cells = computed(() =>
+    Array.from({ length: GRID * GRID }, (_, i) => ({
+        x: i % GRID,
+        y: Math.floor(i / GRID),
+    })),
+);
+const free = (x: number, y: number) =>
+    !overview.tiles.some(
+        (t) => x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h,
     );
 
-    return columns.slice(start, start + limit.value);
+const area = (r: Rect) => ({
+    gridColumn: `${r.x + 1} / span ${r.w}`,
+    gridRow: `${r.y + 1} / span ${r.h}`,
 });
 
 /**
- * The address an iframe loads. Fixed while the tab stays in its column, so
- * navigating inside the column does not reload it (tab.url follows along).
+ * The address an iframe loads – fixed per tile, so navigating inside a tile
+ * (tile.url follows along) and moving the tile never reload it.
  */
-const sources = ref<Record<string, string>>({});
-const source = (key: string, url: string) => (sources.value[key] ??= url);
+const sources: Record<string, string> = {};
+const source = (tile: Tile) => (sources[tile.key] ??= tile.url);
 
-function frameOf(key: string): HTMLIFrameElement | null {
-    return document.querySelector(`iframe[data-tab="${key}"]`);
+// --- Dragging: title = move (size stays), corner = resize -----------------
+type Drag = {
+    key: string;
+    mode: 'move' | 'resize';
+    start: { x: number; y: number };
+    from: Rect;
+    cell: { w: number; h: number };
+    dx: number;
+    dy: number;
+    target: Rect;
+};
+const drag = ref<Drag | null>(null);
+const verdict = computed(() =>
+    drag.value ? plan(overview.tiles, drag.value.key, drag.value.target) : null,
+);
+
+function startDrag(event: PointerEvent, tile: Tile, mode: Drag['mode']) {
+    if (event.button !== 0 || !gridEl.value) {
+        return;
+    }
+    event.preventDefault();
+    const box = gridEl.value.getBoundingClientRect();
+    drag.value = {
+        key: tile.key,
+        mode,
+        start: { x: event.clientX, y: event.clientY },
+        from: { x: tile.x, y: tile.y, w: tile.w, h: tile.h },
+        cell: { w: box.width / GRID, h: box.height / GRID },
+        dx: 0,
+        dy: 0,
+        target: { x: tile.x, y: tile.y, w: tile.w, h: tile.h },
+    };
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', cancelDrag);
 }
 
-// --- Messages from the columns -------------------------------------------------
+const clamp = (v: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, v));
+
+function onDragMove(event: PointerEvent) {
+    const d = drag.value;
+    if (!d) {
+        return;
+    }
+    d.dx = event.clientX - d.start.x;
+    d.dy = event.clientY - d.start.y;
+    const cols = Math.round(d.dx / d.cell.w);
+    const rows = Math.round(d.dy / d.cell.h);
+    d.target =
+        d.mode === 'move'
+            ? {
+                  ...d.from,
+                  x: clamp(d.from.x + cols, 0, GRID - d.from.w),
+                  y: clamp(d.from.y + rows, 0, GRID - d.from.h),
+              }
+            : {
+                  ...d.from,
+                  w: clamp(d.from.w + cols, 1, GRID - d.from.x),
+                  h: clamp(d.from.h + rows, 1, GRID - d.from.y),
+              };
+}
+
+function endDrag() {
+    const d = drag.value;
+    stopListening();
+    if (
+        d &&
+        (d.target.x !== d.from.x ||
+            d.target.y !== d.from.y ||
+            d.target.w !== d.from.w ||
+            d.target.h !== d.from.h)
+    ) {
+        if (!placeTile(d.key, d.target)) {
+            toast.info('Da ist kein Platz – das Feld springt zurück.');
+        }
+    }
+    drag.value = null;
+}
+
+function cancelDrag() {
+    stopListening();
+    drag.value = null;
+}
+
+function stopListening() {
+    window.removeEventListener('pointermove', onDragMove);
+    window.removeEventListener('pointerup', endDrag);
+    window.removeEventListener('pointercancel', cancelDrag);
+}
+
+/** The dragged tile follows the finger; it snaps into the grid on release. */
+function dragStyle(tile: Tile) {
+    const d = drag.value;
+    if (!d || d.key !== tile.key) {
+        return {};
+    }
+
+    return d.mode === 'move'
+        ? { transform: `translate(${d.dx}px, ${d.dy}px)`, zIndex: 20 }
+        : {
+              width: `calc(100% + ${d.dx}px)`,
+              height: `calc(100% + ${d.dy}px)`,
+              minWidth: '6rem',
+              minHeight: '5rem',
+              zIndex: 20,
+          };
+}
+
+// Keyboard: arrows move, Shift+arrows resize (accessible without a mouse).
+function onTileKey(event: KeyboardEvent, tile: Tile) {
+    const step = {
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+    }[event.key];
+    if (!step) {
+        return;
+    }
+    event.preventDefault();
+    const [cx, cy] = step;
+    const rect = event.shiftKey
+        ? { x: tile.x, y: tile.y, w: tile.w + cx, h: tile.h + cy }
+        : { x: tile.x + cx, y: tile.y + cy, w: tile.w, h: tile.h };
+    placeTile(tile.key, rect);
+}
+
+// --- Adding --------------------------------------------------------------------
+const choices = [
+    {
+        label: 'Ordner und Notizen',
+        icon: FolderTree,
+        url: () => notesIndex().url,
+    },
+    { label: 'Kalender', icon: CalendarDays, url: () => calendar().url },
+    { label: 'Galaxie', icon: Orbit, url: () => galaxy().url },
+];
+
+function add(url: string, title: string, at?: Rect) {
+    if (!addTile(url, title, at)) {
+        toast.info(
+            'Die Übersicht ist voll – schließe zuerst ein Feld oder verkleinere eines.',
+        );
+    }
+}
+
+const labelOf = (tile: Tile) =>
+    tile.title ||
+    (tile.url.startsWith('/kalender')
+        ? 'Kalender'
+        : tile.url.startsWith('/galaxie')
+          ? 'Galaxie'
+          : 'Notizen');
+
+// --- Messages from the tiles -----------------------------------------------------
+function frameKey(source: MessageEventSource | null): string | undefined {
+    return [
+        ...document.querySelectorAll<HTMLIFrameElement>('iframe[data-tile]'),
+    ].find((f) => f.contentWindow === source)?.dataset.tile;
+}
+
 function onMessage(event: MessageEvent) {
     if (
         event.origin !== window.location.origin ||
@@ -87,50 +240,24 @@ function onMessage(event: MessageEvent) {
     ) {
         return;
     }
-    const key = Object.keys(sources.value).find(
-        (k) => frameOf(k)?.contentWindow === event.source,
-    );
-    if (event.data.type === 'notes:navigated' && key) {
-        updateTab(key, {
-            url: String(event.data.url),
-            title: String(event.data.title ?? ''),
-        });
+    if (event.data.type === 'notes:navigated') {
+        const key = frameKey(event.source);
+        if (key) {
+            updateTile(key, {
+                url: String(event.data.url),
+                title: String(event.data.title ?? ''),
+            });
+        }
     }
     if (event.data.type === 'notes:open-beside') {
         const path = appPath(String(event.data.url));
         if (path) {
-            const tab = addTab(path, String(event.data.title ?? ''));
-            const column = key
-                ? workspace.columns.indexOf(key)
-                : workspace.focus;
-            showTab(
-                tab.key,
-                workspace.columns.length < limit.value
-                    ? workspace.columns.length
-                    : nextColumn(column),
-            );
+            add(path, String(event.data.title ?? ''));
         }
     }
 }
 
-/** With all columns in use, a new tab replaces the column next to the source. */
-const nextColumn = (from: number) =>
-    (from + 1) % Math.max(1, workspace.columns.length);
-
-// Clicking into a column (an iframe) makes it the focused one.
-function onBlur() {
-    setTimeout(() => {
-        const active = document.activeElement;
-        if (active instanceof HTMLIFrameElement && active.dataset.tab) {
-            const index = workspace.columns.indexOf(active.dataset.tab);
-            if (index !== -1) {
-                workspace.focus = index;
-            }
-        }
-    });
-}
-
-// Claude / voice: open things in the focused column instead of leaving.
+// Claude / voice: open in a free field instead of leaving the overview.
 function onCommand(command: AppCommand): boolean {
     if (command.action !== 'open' && command.action !== 'show') {
         return false;
@@ -153,307 +280,216 @@ function onCommand(command: AppCommand): boolean {
                     }).url
                   : command.type === 'galaxy'
                     ? galaxy().url
-                    : command.type === 'home'
-                      ? notesIndex().url
-                      : null;
-    if (!url) {
-        return false;
-    }
-    open(url);
+                    : null;
 
-    return true;
+    return url !== null && addTile(url, command.text ?? '');
 }
 
 let stopCommands: (() => void) | null = null;
 onMounted(() => {
     window.addEventListener('resize', onResize);
     window.addEventListener('message', onMessage);
-    window.addEventListener('blur', onBlur);
     stopCommands = onAppCommand(onCommand);
-    if (workspace.columns.length === 0 && workspace.tabs.length > 0) {
-        showTab(workspace.tabs[0].key, 0);
-    }
 });
 onBeforeUnmount(() => {
     window.removeEventListener('resize', onResize);
     window.removeEventListener('message', onMessage);
-    window.removeEventListener('blur', onBlur);
+    stopListening();
     stopCommands?.();
 });
 
-// --- Tabs ----------------------------------------------------------------------
-function open(url: string, title = '') {
-    const tab = addTab(url, title);
-    showTab(
-        tab.key,
-        workspace.columns.length < limit.value
-            ? workspace.columns.length
-            : workspace.focus,
-    );
-}
-
-function select(key: string) {
-    if (drag.value?.moved) {
-        return;
-    }
-    showTab(key);
-}
-
-function remove(key: string) {
-    delete sources.value[key];
-    closeTab(key);
-}
-
-function hideColumn(index: number) {
-    const key = workspace.columns[index];
-    delete sources.value[key];
-    closeColumn(index);
-}
-
-function newColumn() {
-    const hidden = workspace.tabs.find(
-        (t) => !workspace.columns.includes(t.key),
-    );
-    if (hidden) {
-        showTab(hidden.key, workspace.columns.length);
-    } else {
-        open(notesIndex().url, 'Notizen');
-    }
-}
-
-const columnOf = (key: string) => workspace.columns.indexOf(key);
-
-// Drag a tab sideways to change the order (mouse and touch alike).
-const drag = ref<{ key: string; startX: number; moved: boolean } | null>(null);
-
-function onTabDown(event: PointerEvent, key: string) {
-    if (event.button !== 0) {
-        return;
-    }
-    drag.value = { key, startX: event.clientX, moved: false };
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-}
-
-function onTabMove(event: PointerEvent) {
-    if (!drag.value) {
-        return;
-    }
-    if (!drag.value.moved && Math.abs(event.clientX - drag.value.startX) < 8) {
-        return;
-    }
-    drag.value.moved = true;
-    const tabs = [
-        ...document.querySelectorAll<HTMLElement>('[data-workspace-tab]'),
-    ];
-    const from = workspace.tabs.findIndex((t) => t.key === drag.value!.key);
-    const to = tabs.findIndex((el) => {
-        const r = el.getBoundingClientRect();
-
-        return event.clientX >= r.left && event.clientX <= r.right;
-    });
-    if (to !== -1 && to !== from) {
-        moveTab(from, to);
-    }
-}
-
-function onTabUp() {
-    // A click right after dragging must not switch tabs.
-    setTimeout(() => (drag.value = null));
-}
-
-const labelOf = (title: string, url: string) =>
-    title ||
-    (url.startsWith('/kalender')
-        ? 'Kalender'
-        : url.startsWith('/galaxie')
-          ? 'Galaxie'
-          : url.startsWith('/notes') && !/\d/.test(url)
-            ? 'Notizen'
-            : 'Seite');
+/** Phone: tiles in reading order. */
+const stacked = computed(() =>
+    [...overview.tiles].sort((a, b) => a.y - b.y || a.x - b.x),
+);
 </script>
 
 <template>
-    <Head title="Nebeneinander" />
+    <Head title="Übersicht" />
 
-    <div
-        class="flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col md:h-[calc(100dvh-5rem)]"
-    >
-        <!-- Tab bar -->
-        <div
-            class="flex items-center gap-1 border-b bg-muted/30 px-2 py-1"
-            role="tablist"
-            aria-label="Offene Seiten"
+    <!-- Phone: one tile below the other -->
+    <div v-if="phone" class="flex flex-col gap-3 p-3">
+        <section
+            v-for="tile in stacked"
+            :key="tile.key"
+            class="flex h-[75dvh] flex-col overflow-hidden rounded-2xl border bg-background"
         >
-            <div
-                class="flex min-w-0 flex-1 [scrollbar-width:none] gap-1 overflow-x-auto"
+            <header
+                class="flex h-11 items-center gap-1 border-b pr-1 pl-3 text-sm font-medium"
             >
-                <div
-                    v-for="tab in workspace.tabs"
-                    :key="tab.key"
-                    data-workspace-tab
-                    role="tab"
-                    tabindex="0"
-                    :aria-selected="columnOf(tab.key) === workspace.focus"
-                    class="group flex h-11 max-w-56 min-w-28 shrink-0 cursor-pointer touch-pan-y items-center gap-1.5 rounded-lg border pr-1 pl-3 text-sm select-none md:h-9"
-                    :class="[
-                        columnOf(tab.key) === workspace.focus
-                            ? 'border-amber-500/60 bg-background font-medium shadow-sm'
-                            : columnOf(tab.key) !== -1
-                              ? 'border-border bg-background'
-                              : 'border-transparent text-muted-foreground hover:bg-accent',
-                        drag?.key === tab.key && drag.moved
-                            ? 'opacity-70 ring-2 ring-amber-500'
-                            : '',
-                    ]"
-                    :title="labelOf(tab.title, tab.url)"
-                    @pointerdown="onTabDown($event, tab.key)"
-                    @pointermove="onTabMove"
-                    @pointerup="onTabUp"
-                    @pointercancel="onTabUp"
-                    @click="select(tab.key)"
-                    @keydown.enter="select(tab.key)"
+                <span class="min-w-0 flex-1 truncate">{{ labelOf(tile) }}</span>
+                <Link
+                    :href="tile.url"
+                    class="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-accent"
+                    :aria-label="`${labelOf(tile)} groß öffnen`"
                 >
-                    <span
-                        v-if="columnOf(tab.key) !== -1 && limit > 1"
-                        class="text-[10px] text-muted-foreground tabular-nums"
-                        :aria-label="`Spalte ${columnOf(tab.key) + 1}`"
-                        >{{ columnOf(tab.key) + 1 }}</span
-                    >
-                    <span class="min-w-0 flex-1 truncate">{{
-                        labelOf(tab.title, tab.url)
-                    }}</span>
-                    <button
-                        type="button"
-                        class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground md:size-6"
-                        :aria-label="`${labelOf(tab.title, tab.url)} schließen`"
-                        @pointerdown.stop
-                        @click.stop="remove(tab.key)"
-                    >
-                        <X class="size-3.5" />
-                    </button>
-                </div>
-            </div>
-
-            <Button
-                v-if="
-                    limit > 1 &&
-                    workspace.columns.length < limit &&
-                    workspace.tabs.length > 0
-                "
-                variant="ghost"
-                size="icon"
-                class="size-11 shrink-0 md:size-9"
-                title="Weitere Spalte"
-                aria-label="Weitere Spalte"
-                @click="newColumn"
-            >
-                <Columns2 class="size-5" />
-            </Button>
-            <DropdownMenu>
-                <DropdownMenuTrigger as-child>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        class="size-11 shrink-0 md:size-9"
-                        title="Neuer Tab"
-                        aria-label="Neuer Tab"
-                        data-action="new-tab"
-                    >
-                        <Plus class="size-5" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" class="min-w-52">
-                    <DropdownMenuItem
-                        class="py-2.5"
-                        data-new-tab="folders"
-                        @select="open(notesIndex().url, 'Notizen')"
-                    >
-                        <FolderTree /> Ordner und Notizen
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        class="py-2.5"
-                        @select="open(calendar().url, 'Kalender')"
-                    >
-                        <CalendarDays /> Kalender
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        class="py-2.5"
-                        @select="open(galaxy().url, 'Galaxie')"
-                    >
-                        <Orbit /> Galaxie
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        </div>
-
-        <!-- Columns -->
-        <div
-            v-if="visible.length"
-            class="grid min-h-0 flex-1 divide-x"
-            :style="{
-                gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))`,
-            }"
-        >
-            <section
-                v-for="column in visible"
-                :key="column.key"
-                class="flex min-h-0 min-w-0 flex-col"
-                :class="
-                    column.index === workspace.focus && visible.length > 1
-                        ? 'bg-amber-500/5'
-                        : ''
-                "
-                :aria-label="`Spalte ${column.index + 1}: ${labelOf(column.tab!.title, column.tab!.url)}`"
-            >
-                <div
-                    v-if="visible.length > 1"
-                    class="flex h-8 items-center gap-2 border-b px-3 text-xs text-muted-foreground"
-                    :class="
-                        column.index === workspace.focus
-                            ? 'border-b-amber-500/60 text-foreground'
-                            : ''
-                    "
-                    @click="workspace.focus = column.index"
+                    <Maximize2 class="size-4" />
+                </Link>
+                <button
+                    type="button"
+                    class="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-accent"
+                    :aria-label="`${labelOf(tile)} aus der Übersicht nehmen`"
+                    @click="removeTile(tile.key)"
                 >
-                    <span class="min-w-0 flex-1 truncate">{{
-                        labelOf(column.tab!.title, column.tab!.url)
-                    }}</span>
-                    <button
-                        type="button"
-                        class="inline-flex size-7 items-center justify-center rounded hover:bg-accent"
-                        title="Spalte schließen (Tab bleibt offen)"
-                        aria-label="Spalte schließen"
-                        @click.stop="hideColumn(column.index)"
-                    >
-                        <PanelRightClose class="size-4" />
-                    </button>
-                </div>
-                <iframe
-                    :data-tab="column.key"
-                    :src="source(column.key, column.tab!.url)"
-                    :title="labelOf(column.tab!.title, column.tab!.url)"
-                    class="min-h-0 w-full flex-1 border-0 bg-background"
-                />
-            </section>
-        </div>
-
-        <div v-else class="mx-auto w-full max-w-xl px-4 py-10">
-            <Heading
-                title="Nebeneinander"
-                description="Mehrere Notizen, Ordner, den Kalender oder die Galaxie gleichzeitig offen haben."
-                help="nebeneinander"
+                    <X class="size-4" />
+                </button>
+            </header>
+            <iframe
+                :data-tile="tile.key"
+                :src="source(tile)"
+                :title="labelOf(tile)"
+                class="min-h-0 w-full flex-1 border-0 bg-background"
             />
-            <p class="text-sm text-muted-foreground">
-                Öffne oben mit <strong>+</strong> einen Tab – oder halte überall
-                in Notes <kbd class="rounded border px-1">Strg</kbd> gedrückt
-                und klicke auf eine Notiz oder einen Ordner.
-            </p>
-            <Button
-                class="mt-6 h-11"
-                @click="open(notesIndex().url, 'Notizen')"
+        </section>
+        <DropdownMenu>
+            <DropdownMenuTrigger as-child>
+                <button
+                    type="button"
+                    class="flex h-24 items-center justify-center gap-2 rounded-2xl border-2 border-dashed text-muted-foreground"
+                >
+                    <Plus class="size-5" /> Feld hinzufügen
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent class="min-w-56">
+                <DropdownMenuItem
+                    v-for="c in choices"
+                    :key="c.label"
+                    class="py-2.5"
+                    @select="add(c.url(), c.label)"
+                >
+                    <component :is="c.icon" /> {{ c.label }}
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    </div>
+
+    <!-- Computer: the 3×3 grid -->
+    <div v-else class="h-[calc(100dvh-5rem)] p-3">
+        <div
+            ref="gridEl"
+            class="relative grid h-full grid-cols-3 grid-rows-3 gap-3"
+            :class="
+                drag
+                    ? 'cursor-grabbing select-none [&_iframe]:pointer-events-none'
+                    : ''
+            "
+            data-overview-grid
+        >
+            <!-- Empty cells: add something here -->
+            <template v-for="cell in cells" :key="`${cell.x}-${cell.y}`">
+                <DropdownMenu v-if="free(cell.x, cell.y)">
+                    <DropdownMenuTrigger as-child>
+                        <button
+                            type="button"
+                            :style="area({ ...cell, w: 1, h: 1 })"
+                            class="group flex items-center justify-center rounded-2xl border-2 border-dashed border-border/70 text-muted-foreground transition-colors hover:border-amber-500/60 hover:bg-amber-500/5 hover:text-foreground"
+                            :aria-label="`Feld ${cell.y * GRID + cell.x + 1}: etwas hinzufügen`"
+                            :data-cell="`${cell.x}-${cell.y}`"
+                        >
+                            <Plus
+                                class="size-6 opacity-60 transition-opacity group-hover:opacity-100"
+                            />
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent class="min-w-56">
+                        <DropdownMenuItem
+                            v-for="c in choices"
+                            :key="c.label"
+                            class="py-2.5"
+                            @select="
+                                add(c.url(), c.label, { ...cell, w: 1, h: 1 })
+                            "
+                        >
+                            <component :is="c.icon" /> {{ c.label }}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </template>
+
+            <!-- Where the dragged tile would land -->
+            <div
+                v-if="drag"
+                :style="area(drag.target)"
+                class="pointer-events-none z-10 rounded-2xl border-2 border-dashed transition-all duration-150"
+                :class="
+                    verdict
+                        ? 'border-amber-500 bg-amber-500/10'
+                        : 'border-destructive bg-destructive/10'
+                "
+                aria-hidden="true"
+            />
+
+            <!-- Tiles -->
+            <section
+                v-for="tile in overview.tiles"
+                :key="tile.key"
+                :style="area(tile)"
+                class="relative min-h-0 min-w-0"
             >
-                <FolderTree class="size-4" /> Ordner und Notizen öffnen
-            </Button>
+                <div
+                    class="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border bg-background shadow-sm"
+                    :class="[
+                        drag?.key === tile.key
+                            ? 'shadow-2xl ring-2 ring-amber-500'
+                            : 'transition-[transform,box-shadow] duration-200',
+                    ]"
+                    :style="dragStyle(tile)"
+                >
+                    <header
+                        class="flex h-10 shrink-0 cursor-grab touch-none items-center gap-1 border-b bg-muted/40 pr-1 pl-2 text-sm font-medium select-none active:cursor-grabbing"
+                        tabindex="0"
+                        :aria-label="`${labelOf(tile)} – mit Pfeiltasten verschieben, mit Umschalt+Pfeiltasten Größe ändern`"
+                        data-tile-handle
+                        @pointerdown="startDrag($event, tile, 'move')"
+                        @keydown="onTileKey($event, tile)"
+                    >
+                        <GripHorizontal
+                            class="size-4 shrink-0 text-muted-foreground"
+                            aria-hidden="true"
+                        />
+                        <span class="min-w-0 flex-1 truncate">{{
+                            labelOf(tile)
+                        }}</span>
+                        <Link
+                            :href="tile.url"
+                            class="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                            :title="`${labelOf(tile)} groß öffnen`"
+                            :aria-label="`${labelOf(tile)} groß öffnen`"
+                            @pointerdown.stop
+                        >
+                            <Maximize2 class="size-4" />
+                        </Link>
+                        <button
+                            type="button"
+                            class="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                            :title="`${labelOf(tile)} aus der Übersicht nehmen`"
+                            :aria-label="`${labelOf(tile)} aus der Übersicht nehmen`"
+                            @pointerdown.stop
+                            @click="removeTile(tile.key)"
+                        >
+                            <X class="size-4" />
+                        </button>
+                    </header>
+                    <iframe
+                        :data-tile="tile.key"
+                        :src="source(tile)"
+                        :title="labelOf(tile)"
+                        class="min-h-0 w-full flex-1 border-0 bg-background"
+                    />
+                    <!-- Corner: drag to resize -->
+                    <div
+                        class="absolute right-0 bottom-0 flex size-8 cursor-nwse-resize touch-none items-end justify-end p-1 text-muted-foreground hover:text-amber-600"
+                        role="presentation"
+                        title="Größe ändern"
+                        data-tile-resize
+                        @pointerdown="startDrag($event, tile, 'resize')"
+                    >
+                        <MoveDiagonal2
+                            class="size-4 rounded bg-background/80"
+                        />
+                    </div>
+                </div>
+            </section>
         </div>
     </div>
 </template>

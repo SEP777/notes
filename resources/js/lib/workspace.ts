@@ -3,70 +3,81 @@ import { reactive, watch } from 'vue';
 import { workspace as workspaceRoute } from '@/routes';
 
 /**
- * The workspace ("Arbeitsbereich"): several pages side by side. Every tab
- * is an app address (note, folder, calendar, galaxy, pinboard …); columns
- * show one tab each, the rest wait in the tab bar. Each column is the
- * normal page in an iframe without sidebar (see AppSidebarLayout), so
- * everything works there as usual. Kept per device in localStorage.
+ * The overview ("Übersicht"): a 3×3 grid, every tile shows one app page
+ * (note, folder, calendar, galaxy, pinboard …) and covers a rectangle of
+ * cells. Tiles are the normal pages in an iframe without sidebar (see
+ * AppSidebarLayout). Kept per device in localStorage.
  */
-export type WorkspaceTab = {
+export const GRID = 3;
+
+export type Rect = { x: number; y: number; w: number; h: number };
+
+export type Tile = Rect & {
     key: string;
-    /** Current address (follows navigation inside the column). */
+    /** Current address (follows navigation inside the tile). */
     url: string;
     title: string;
 };
 
-type State = {
-    tabs: WorkspaceTab[];
-    /** Tab key per column, left to right. */
-    columns: string[];
-    /** Column that receives a clicked tab. */
-    focus: number;
-};
+const STORAGE = 'notes.overview';
 
-const STORAGE = 'notes.workspace';
-
-/** Pages that may open in the workspace (same app, real pages). */
+/** Pages that may be shown in a tile (same app, real pages). */
 const PAGE =
     /^\/(?:notes(?:\/\d+)?|folders\/\d+|boards\/\d+|kalender|galaxie|galaxie-pinwand)(?:[?#].*)?$/;
 
 export const isEmbedded =
     typeof window !== 'undefined' && window.self !== window.top;
 
-function load(): State {
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem(STORAGE) ?? 'null',
-        ) as State | null;
-        if (
-            saved &&
-            Array.isArray(saved.tabs) &&
-            Array.isArray(saved.columns)
-        ) {
-            const keys = new Set(saved.tabs.map((t) => t.key));
+const inGrid = (r: Rect) =>
+    r.x >= 0 &&
+    r.y >= 0 &&
+    r.w >= 1 &&
+    r.h >= 1 &&
+    r.x + r.w <= GRID &&
+    r.y + r.h <= GRID;
 
-            return {
-                tabs: saved.tabs.filter((t) => isWorkspacePage(t.url)),
-                columns: saved.columns.filter((k) => keys.has(k)),
-                focus: Number(saved.focus) || 0,
-            };
+const overlaps = (a: Rect, b: Rect) =>
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** Whether a rectangle is inside the grid and touches no other tile. */
+export function fits(tiles: Tile[], rect: Rect, ignore?: string): boolean {
+    return (
+        inGrid(rect) &&
+        !tiles.some((t) => t.key !== ignore && overlaps(t, rect))
+    );
+}
+
+function load(): Tile[] {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE) ?? 'null') as
+            | Tile[]
+            | null;
+        if (Array.isArray(saved)) {
+            const tiles: Tile[] = [];
+            for (const t of saved) {
+                if (isWorkspacePage(t.url) && fits(tiles, t)) {
+                    tiles.push(t);
+                }
+            }
+
+            return tiles;
         }
     } catch {
         // private mode or broken data: start empty
     }
 
-    return { tabs: [], columns: [], focus: 0 };
+    return [];
 }
 
-export const workspace = reactive<State>(load());
+export const overview = reactive<{ tiles: Tile[] }>({ tiles: load() });
 
 watch(
-    workspace,
+    overview,
     (state) => {
         try {
-            localStorage.setItem(STORAGE, JSON.stringify(state));
+            localStorage.setItem(STORAGE, JSON.stringify(state.tiles));
         } catch {
-            // nothing to do: the workspace just is not remembered
+            // nothing to do: the overview just is not remembered
         }
     },
     { deep: true },
@@ -91,11 +102,6 @@ export function isWorkspacePage(path: string): boolean {
     return PAGE.test(path);
 }
 
-/** How many columns fit: phone 1, laptop 2, wide screens 3. */
-export function maxColumns(width = window.innerWidth): number {
-    return width >= 1536 ? 3 : width >= 1024 ? 2 : 1;
-}
-
 const APP = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 /** "Max - Notes" → "Max"; just the app name = no page title yet. */
@@ -109,94 +115,103 @@ function pageTitle(): string {
           : title;
 }
 
+/** First free cell, row by row (null = grid full). */
+export function freeCell(tiles: Tile[]): Rect | null {
+    for (let y = 0; y < GRID; y++) {
+        for (let x = 0; x < GRID; x++) {
+            if (fits(tiles, { x, y, w: 1, h: 1 })) {
+                return { x, y, w: 1, h: 1 };
+            }
+        }
+    }
+
+    return null;
+}
+
 let counter = 0;
 const newKey = () => `t${Date.now().toString(36)}${(counter++).toString(36)}`;
 
-export function addTab(url: string, title = ''): WorkspaceTab {
-    const tab = { key: newKey(), url, title };
-    workspace.tabs.push(tab);
+/** Puts a page into a free cell (or the given one); false if no room. */
+export function addTile(
+    url: string,
+    title = '',
+    at: Rect | null = freeCell(overview.tiles),
+): boolean {
+    if (!at || !fits(overview.tiles, at)) {
+        return false;
+    }
+    overview.tiles.push({ key: newKey(), url, title, ...at });
 
-    return tab;
+    return true;
 }
 
-/** Shows a tab in a column (focused one by default; a new one if asked). */
-export function showTab(key: string, column = workspace.focus): void {
-    const already = workspace.columns.indexOf(key);
-    if (already !== -1) {
-        workspace.focus = already;
-
-        return;
-    }
-    if (column >= workspace.columns.length) {
-        workspace.columns.push(key);
-        workspace.focus = workspace.columns.length - 1;
-    } else {
-        workspace.columns[column] = key;
-        workspace.focus = column;
-    }
+export function removeTile(key: string): void {
+    overview.tiles = overview.tiles.filter((t) => t.key !== key);
 }
 
-export function closeTab(key: string): void {
-    const index = workspace.tabs.findIndex((t) => t.key === key);
-    if (index === -1) {
-        return;
-    }
-    workspace.tabs.splice(index, 1);
-    const column = workspace.columns.indexOf(key);
-    if (column !== -1) {
-        // The column shows the next tab that is not visible yet – or goes.
-        const next = workspace.tabs.find(
-            (t) => !workspace.columns.includes(t.key),
-        );
-        if (next) {
-            workspace.columns[column] = next.key;
-        } else {
-            workspace.columns.splice(column, 1);
-        }
-    }
-    workspace.focus = Math.min(
-        workspace.focus,
-        Math.max(0, workspace.columns.length - 1),
-    );
-}
-
-export function closeColumn(column: number): void {
-    workspace.columns.splice(column, 1);
-    workspace.focus = Math.min(
-        workspace.focus,
-        Math.max(0, workspace.columns.length - 1),
-    );
-}
-
-/** Drag and drop in the tab bar: changes the order. */
-export function moveTab(from: number, to: number): void {
-    if (
-        from === to ||
-        from < 0 ||
-        to < 0 ||
-        from >= workspace.tabs.length ||
-        to >= workspace.tabs.length
-    ) {
-        return;
-    }
-    const [tab] = workspace.tabs.splice(from, 1);
-    workspace.tabs.splice(to, 0, tab);
-}
-
-export function updateTab(
+/**
+ * Where everything would be after dropping a tile at a new place / size –
+ * null if that is not possible. Landing exactly on one other tile that
+ * fits into the old place swaps the two. Changes nothing.
+ */
+export function plan(
+    tiles: Tile[],
     key: string,
-    data: Partial<Pick<WorkspaceTab, 'url' | 'title'>>,
+    rect: Rect,
+): Map<string, Rect> | null {
+    const tile = tiles.find((t) => t.key === key);
+    if (!tile || !inGrid(rect)) {
+        return null;
+    }
+    if (fits(tiles, rect, key)) {
+        return new Map([[key, rect]]);
+    }
+    const hit = tiles.filter((t) => t.key !== key && overlaps(t, rect));
+    if (hit.length !== 1) {
+        return null;
+    }
+    const other = hit[0];
+    const old: Rect = { x: tile.x, y: tile.y, w: other.w, h: other.h };
+    const rest = tiles.filter((t) => t.key !== key && t.key !== other.key);
+
+    return inGrid(old) &&
+        fits(rest, rect) &&
+        fits(rest, old) &&
+        !overlaps(rect, old)
+        ? new Map([
+              [key, rect],
+              [other.key, old],
+          ])
+        : null;
+}
+
+/** Drop a tile (see plan); false = not possible, nothing changed. */
+export function placeTile(key: string, rect: Rect): boolean {
+    const moves = plan(overview.tiles, key, rect);
+    for (const [k, r] of moves ?? []) {
+        Object.assign(
+            overview.tiles.find((t) => t.key === k)!,
+            r,
+        );
+    }
+
+    return moves !== null;
+}
+
+export function updateTile(
+    key: string,
+    data: Partial<Pick<Tile, 'url' | 'title'>>,
 ): void {
-    const tab = workspace.tabs.find((t) => t.key === key);
-    if (tab) {
-        Object.assign(tab, data);
+    const tile = overview.tiles.find((t) => t.key === key);
+    if (tile) {
+        Object.assign(tile, data);
     }
 }
 
 /**
- * Opens a page beside the current one: inside a column the workspace takes
- * it (message to the parent window), otherwise the current page and the new
- * one become tabs and the workspace opens.
+ * Opens a page in the overview: inside a tile the overview takes it (message
+ * to the parent window), otherwise the current page and the new one get a
+ * tile each and the overview opens.
  */
 export function openBeside(path: string, title = ''): void {
     if (isEmbedded) {
@@ -211,17 +226,11 @@ export function openBeside(path: string, title = ''): void {
     if (
         isWorkspacePage(current) &&
         current !== path &&
-        !workspace.tabs.some((t) => t.url === current)
+        !overview.tiles.some((t) => t.url === current)
     ) {
-        const tab = addTab(current, pageTitle());
-        showTab(tab.key, workspace.columns.length);
+        addTile(current, pageTitle());
     }
-    const tab = addTab(path, title);
-    if (workspace.columns.length < maxColumns()) {
-        showTab(tab.key, workspace.columns.length);
-    } else {
-        showTab(tab.key);
-    }
+    addTile(path, title);
     router.visit(workspaceRoute());
 }
 

@@ -167,7 +167,7 @@ Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin). Die **S
 - **Verschieben …**: Notiz in einen anderen Ordner legen (siehe „Verschieben und Ordnen“)
 - **Überordner erstellen**: neuen Ordner anlegen und die Notiz hineinlegen
 - **Anheften / Nicht mehr anheften**
-- **Nebeneinander öffnen**: die Notiz und daneben ihr Ordner (siehe **Nebeneinander**)
+- **In die Übersicht**: die Notiz und ihr Ordner bekommen je ein Feld in der Übersicht (siehe **Übersicht**)
 - **Typ**: Person, Termin oder keiner (siehe oben)
 - **Als Markdown interpretieren** (siehe oben)
 - **Exportieren als** **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**: lädt nur diese Notiz herunter. Markdown behält Formatierung, Checklisten und `[[Verweise]]`, Text ist reiner Text ohne Formatierung – bei Personen und Terminen stehen die Eigenschaften jeweils oben –, JSON ist das Notes-Format und lässt sich unter **Import & Export** wieder importieren.
