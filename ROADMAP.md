@@ -35,6 +35,14 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 - [x] **Step 35 – Vorlagen pro Ordner** (z. B. Rezepte: Zutaten / Zubereitung).
 - [x] **Step 36 – Befehlspalette (Strg+K)** am PC.
 
+## Als Nächstes durchplanen
+
+Stehen auch im „Ausblick“ der Startseite für Gäste (`Welcome.vue`, `outlook`) – dort entfernen bzw. zu den Funktionen verschieben, sobald gebaut.
+
+- **E-Mail-Client:** Postfach in Notes, Mails lesen/beantworten, als Notiz ablegen.
+- **Kalender-Ansicht:** Idee: Kalender = Ordner („Kalender 1“, „Kalender 2“), Termine = Notizen mit Termindaten (z. B. im iCalendar-/VEVENT-Format hinterlegt), als Notiz öffenbar und durchsuchbar wie alles andere. Technisch noch zu klären.
+- **Dateien in Notizen:** PDF, CSV, Office-Dateien und Bilder hochladen, einbetten, mit Vorschau.
+
 ## Später
 
 - **Admin-Galaxie „Server“:** eigene Galaxie nur für Admins mit allen Anwendungen auf dem Server (Notes, FinSight, Hexaria, BuildLog …) als Sterne – öffnen per Antippen, dazu Laufzeit, Prozesse, Benutzer, RAM, CPU und Speicher. Daten nur über eine feste Allowlist (wie `ServerTasks`), die Web-App führt selbst keine Shell-Befehle aus.

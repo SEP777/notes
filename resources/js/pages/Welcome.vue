@@ -1,6 +1,22 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Bot, Download, FolderTree, Mic, Orbit, Waypoints } from '@lucide/vue';
+import {
+    Bot,
+    CalendarDays,
+    ChevronRight,
+    Download,
+    FileText,
+    Folder,
+    FolderOpen,
+    FolderTree,
+    Mail,
+    Mic,
+    Orbit,
+    Paperclip,
+    Pin,
+    Waypoints,
+} from '@lucide/vue';
+import { computed, ref } from 'vue';
 import type { Directive } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { login, register } from '@/routes';
@@ -40,6 +56,166 @@ const features = [
         icon: Download,
         title: 'Deine Daten',
         text: 'Selbst gehostet. Export als JSON, Markdown oder Text, Import jederzeit möglich.',
+    },
+];
+
+// --- Interactive example tree (made-up sample content) ----------------------
+type DemoNote = {
+    id: string;
+    title: string;
+    lines: Array<{ text: string; check?: boolean; link?: string }>;
+    pinned?: boolean;
+};
+type DemoFolder = {
+    id: string;
+    name: string;
+    color: string;
+    folders?: DemoFolder[];
+    notes?: DemoNote[];
+};
+
+const demoTree: DemoFolder[] = [
+    {
+        id: 'projekte',
+        name: 'Projekte',
+        color: '#8b5cf6',
+        folders: [
+            {
+                id: 'auto',
+                name: 'Oldtimer',
+                color: '#ef4444',
+                folders: [
+                    {
+                        id: 'garage',
+                        name: 'Garage',
+                        color: '#14b8a6',
+                        notes: [
+                            {
+                                id: 'einkauf',
+                                title: 'Einkaufsliste Werkstatt',
+                                lines: [
+                                    { text: 'Zündkerzen', check: true },
+                                    { text: 'Motoröl 10W-40', check: false },
+                                    { text: 'Bremsenreiniger', check: false },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+                notes: [
+                    {
+                        id: 'wartung',
+                        title: 'Wartungsplan',
+                        pinned: true,
+                        lines: [
+                            { text: 'Ölwechsel alle 7 500 km.' },
+                            {
+                                text: 'Teile stehen in der ',
+                                link: 'Einkaufsliste Werkstatt',
+                            },
+                        ],
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        id: 'haushalt',
+        name: 'Haushalt',
+        color: '#f59e0b',
+        folders: [
+            {
+                id: 'rezepte',
+                name: 'Rezepte',
+                color: '#f43f5e',
+                notes: [
+                    {
+                        id: 'kuchen',
+                        title: 'Schokokuchen',
+                        lines: [
+                            {
+                                text: 'Zutaten: 200 g Zartbitter, 4 Eier, 150 g Butter',
+                            },
+                            { text: '25 Minuten bei 180 °C.' },
+                        ],
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        id: 'wissen',
+        name: 'Wissen',
+        color: '#0ea5e9',
+        notes: [
+            {
+                id: 'formate',
+                title: 'Formate für Termine',
+                lines: [{ text: 'TT.MM. – Uhrzeit – Was – Wo' }],
+            },
+        ],
+    },
+];
+
+const openFolders = ref(new Set(['projekte', 'auto']));
+const selected = ref<DemoNote>(demoTree[0].folders![0].notes![0]);
+const selectedPath = ref(['Projekte', 'Oldtimer']);
+
+type Row =
+    | { kind: 'folder'; folder: DemoFolder; depth: number; path: string[] }
+    | { kind: 'note'; note: DemoNote; depth: number; path: string[] };
+
+/** The tree as visible rows (children only of open folders). */
+const rows = computed(() => {
+    const out: Row[] = [];
+    const walk = (folders: DemoFolder[], depth: number, path: string[]) => {
+        for (const folder of folders) {
+            out.push({ kind: 'folder', folder, depth, path });
+            if (!openFolders.value.has(folder.id)) {
+                continue;
+            }
+            const inner = [...path, folder.name];
+            walk(folder.folders ?? [], depth + 1, inner);
+            for (const note of folder.notes ?? []) {
+                out.push({ kind: 'note', note, depth: depth + 1, path: inner });
+            }
+        }
+    };
+    walk(demoTree, 0, []);
+
+    return out;
+});
+
+function toggleFolder(id: string) {
+    const next = new Set(openFolders.value);
+    if (next.has(id)) {
+        next.delete(id);
+    } else {
+        next.add(id);
+    }
+    openFolders.value = next;
+}
+
+function pick(note: DemoNote, path: string[]) {
+    selected.value = note;
+    selectedPath.value = path;
+}
+
+const outlook = [
+    {
+        icon: Mail,
+        title: 'E-Mail',
+        text: 'Ein Postfach in Notes: Mails lesen, beantworten und als Notiz ablegen.',
+    },
+    {
+        icon: CalendarDays,
+        title: 'Kalender',
+        text: 'Termine als Notizen in Kalender-Ordnern – im Kalender sichtbar und durchsuchbar wie alles andere.',
+    },
+    {
+        icon: Paperclip,
+        title: 'Dateien in Notizen',
+        text: 'Bilder, PDFs, Tabellen und Office-Dateien hochladen, einbetten und als Vorschau ansehen.',
     },
 ];
 
@@ -217,6 +393,154 @@ const vReveal: Directive<HTMLElement> = {
                 </ul>
             </section>
 
+            <!-- Interactive example tree -->
+            <section class="mx-auto max-w-5xl px-4 pb-16 md:px-6 md:pb-24">
+                <div v-reveal>
+                    <h2
+                        class="font-display text-2xl font-semibold tracking-tight md:text-3xl"
+                    >
+                        Probier es aus
+                    </h2>
+                    <p class="mt-2 text-zinc-600 dark:text-zinc-400">
+                        Ein Beispiel, wie Notes Ordner und Notizen ordnet. Tippe
+                        auf Ordner und Notizen.
+                    </p>
+                </div>
+                <div
+                    v-reveal
+                    class="mt-6 grid overflow-hidden rounded-3xl border border-zinc-900/5 bg-white/70 md:grid-cols-[1fr_1.2fr] dark:border-white/10 dark:bg-white/5"
+                >
+                    <TransitionGroup
+                        tag="ul"
+                        name="tree"
+                        class="relative border-b border-zinc-900/5 p-2 md:border-r md:border-b-0 dark:border-white/10"
+                        aria-label="Beispiel-Ordner"
+                    >
+                        <li
+                            v-for="row in rows"
+                            :key="
+                                row.kind === 'folder'
+                                    ? 'f-' + row.folder.id
+                                    : 'n-' + row.note.id
+                            "
+                        >
+                            <button
+                                v-if="row.kind === 'folder'"
+                                type="button"
+                                class="flex min-h-11 w-full items-center gap-2 rounded-xl pr-3 text-left transition hover:bg-zinc-900/5 dark:hover:bg-white/5"
+                                :style="{
+                                    paddingLeft: `${8 + row.depth * 20}px`,
+                                }"
+                                :aria-expanded="openFolders.has(row.folder.id)"
+                                @click="toggleFolder(row.folder.id)"
+                            >
+                                <ChevronRight
+                                    class="size-4 shrink-0 text-zinc-400 transition-transform duration-200"
+                                    :class="
+                                        openFolders.has(row.folder.id)
+                                            ? 'rotate-90'
+                                            : ''
+                                    "
+                                />
+                                <component
+                                    :is="
+                                        openFolders.has(row.folder.id)
+                                            ? FolderOpen
+                                            : Folder
+                                    "
+                                    class="size-5 shrink-0"
+                                    :style="{ color: row.folder.color }"
+                                />
+                                <span class="truncate font-medium">{{
+                                    row.folder.name
+                                }}</span>
+                            </button>
+                            <button
+                                v-else
+                                type="button"
+                                class="flex min-h-11 w-full items-center gap-2 rounded-xl pr-3 text-left text-sm transition"
+                                :class="
+                                    selected.id === row.note.id
+                                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                                        : 'hover:bg-zinc-900/5 dark:hover:bg-white/5'
+                                "
+                                :style="{
+                                    paddingLeft: `${30 + row.depth * 20}px`,
+                                }"
+                                :aria-pressed="selected.id === row.note.id"
+                                @click="pick(row.note, row.path)"
+                            >
+                                <FileText class="size-4 shrink-0 opacity-70" />
+                                <span class="truncate">{{
+                                    row.note.title
+                                }}</span>
+                            </button>
+                        </li>
+                    </TransitionGroup>
+
+                    <Transition name="note" mode="out-in">
+                        <article
+                            :key="selected.id"
+                            class="p-5 md:p-8"
+                            aria-live="polite"
+                        >
+                            <p class="text-xs text-zinc-500">
+                                {{ selectedPath.join(' / ') }}
+                            </p>
+                            <h3
+                                class="mt-1 flex items-center gap-2 font-display text-xl font-semibold"
+                            >
+                                {{ selected.title }}
+                                <Pin
+                                    v-if="selected.pinned"
+                                    class="size-4 fill-current text-amber-500"
+                                    aria-label="angeheftet"
+                                />
+                            </h3>
+                            <ul class="mt-4 space-y-2">
+                                <li
+                                    v-for="(line, i) in selected.lines"
+                                    :key="i"
+                                    class="flex items-start gap-2 text-zinc-700 dark:text-zinc-300"
+                                >
+                                    <span
+                                        v-if="line.check !== undefined"
+                                        class="mt-1 inline-flex size-4 shrink-0 items-center justify-center rounded border border-zinc-400 text-[10px] leading-none dark:border-zinc-500"
+                                        :class="
+                                            line.check
+                                                ? 'border-amber-500 bg-amber-500 text-zinc-950'
+                                                : ''
+                                        "
+                                        aria-hidden="true"
+                                        >{{ line.check ? '✓' : '' }}</span
+                                    >
+                                    <span
+                                        :class="
+                                            line.check
+                                                ? 'text-zinc-400 line-through'
+                                                : ''
+                                        "
+                                        >{{ line.text
+                                        }}<span
+                                            v-if="line.link"
+                                            class="text-violet-700 underline decoration-dotted underline-offset-4 dark:text-violet-300"
+                                            >{{ line.link }}</span
+                                        ></span
+                                    >
+                                </li>
+                            </ul>
+                            <p
+                                v-if="selected.lines.some((l) => l.link)"
+                                class="mt-6 text-xs text-zinc-500"
+                            >
+                                Verweise werden zu Fäden – auf der Pinwand und
+                                in der Galaxie.
+                            </p>
+                        </article>
+                    </Transition>
+                </div>
+            </section>
+
             <!-- Tech -->
             <section
                 v-reveal
@@ -246,6 +570,41 @@ const vReveal: Directive<HTMLElement> = {
                         </li>
                     </ul>
                 </div>
+            </section>
+
+            <!-- Outlook: planned, not built yet -->
+            <section class="mx-auto max-w-5xl px-4 pb-16 md:px-6 md:pb-24">
+                <div v-reveal class="flex flex-wrap items-baseline gap-3">
+                    <h2
+                        class="font-display text-2xl font-semibold tracking-tight md:text-3xl"
+                    >
+                        Ausblick
+                    </h2>
+                    <span
+                        class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300"
+                        >in Planung</span
+                    >
+                </div>
+                <ul class="mt-6 grid gap-4 md:grid-cols-3">
+                    <li
+                        v-for="(item, i) in outlook"
+                        :key="item.title"
+                        v-reveal
+                        :style="{ transitionDelay: `${i * 80}ms` }"
+                        class="rounded-2xl border border-dashed border-zinc-900/15 p-5 dark:border-white/15"
+                    >
+                        <component
+                            :is="item.icon"
+                            class="size-5 text-zinc-500 dark:text-zinc-400"
+                        />
+                        <h3 class="mt-3 font-semibold">{{ item.title }}</h3>
+                        <p
+                            class="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"
+                        >
+                            {{ item.text }}
+                        </p>
+                    </li>
+                </ul>
             </section>
         </main>
 
@@ -375,7 +734,45 @@ const vReveal: Directive<HTMLElement> = {
             0 0 90px 36px rgb(245 158 11 / 0.3);
     }
 }
+.tree-enter-active,
+.tree-leave-active {
+    transition:
+        opacity 0.22s ease,
+        transform 0.22s ease;
+}
+.tree-enter-from,
+.tree-leave-to {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+.tree-leave-active {
+    position: absolute;
+    width: calc(100% - 1rem);
+}
+.tree-move {
+    transition: transform 0.22s ease;
+}
+.note-enter-active,
+.note-leave-active {
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+.note-enter-from {
+    opacity: 0;
+    transform: translateX(8px);
+}
+.note-leave-to {
+    opacity: 0;
+}
 @media (prefers-reduced-motion: reduce) {
+    .tree-enter-active,
+    .tree-leave-active,
+    .tree-move,
+    .note-enter-active,
+    .note-leave-active {
+        transition: none;
+    }
     .hero-text,
     .hero-galaxy,
     .star,
