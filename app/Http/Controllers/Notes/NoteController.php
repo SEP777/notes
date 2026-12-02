@@ -127,6 +127,12 @@ class NoteController extends Controller
                 ? collect($note->folder->ancestry())->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name])->all()
                 : [],
             'board' => $board ? ['id' => $board->id, 'name' => $board->name] : null,
+            // Types and their fields (single source: NoteTypes) and the titles
+            // of notes the properties point to.
+            'noteTypes' => NoteTypes::TYPES,
+            'refs' => (object) $note->user->notes()
+                ->whereIn('id', NoteTypes::targets($note->type, $note->properties ?? []))
+                ->pluck('title', 'id')->all(),
             // Other notes that link here with [[…]].
             'backlinks' => NoteLinks::backlinks($note)->map(fn (Note $n) => ['id' => $n->id, 'title' => $n->title])->values(),
         ]);

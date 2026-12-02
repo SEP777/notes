@@ -3,7 +3,6 @@ import { Head, Link } from '@inertiajs/vue3';
 import {
     Bot,
     CalendarDays,
-    Contact,
     ChevronRight,
     Download,
     FileText,
@@ -31,7 +30,7 @@ const features = [
     {
         icon: FolderTree,
         title: 'Ordner und Notizen',
-        text: 'Beliebig tief verschachtelt, mit Farben und Vorlagen. Formatierung, Checklisten und Markdown – gespeichert wird automatisch.',
+        text: 'Ordner beliebig tief, mit Farben und Vorlagen. Notizen mit Formatierung, Checklisten und Markdown; Personen und Termine mit eigenen Eigenschaften.',
     },
     {
         icon: Waypoints,
@@ -203,11 +202,6 @@ function pick(note: DemoNote, path: string[]) {
 }
 
 const outlook = [
-    {
-        icon: Contact,
-        title: 'Notizen mit Eigenschaften',
-        text: 'Personen, Termine und E-Mails als Notizen mit Typ – etwa Beziehung, Geburtstag oder Vorlieben einer Person.',
-    },
     {
         icon: CalendarDays,
         title: 'Kalender',
@@ -591,7 +585,7 @@ const vReveal: Directive<HTMLElement> = {
                         >in Planung</span
                     >
                 </div>
-                <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <ul class="mt-6 grid gap-4 md:grid-cols-3">
                     <li
                         v-for="(item, i) in outlook"
                         :key="item.title"

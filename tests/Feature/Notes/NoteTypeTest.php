@@ -121,3 +121,19 @@ it('works out the age, never stores it', function () {
 
     expect($lines)->toBe(['Geburtstag: 12.03.1991 (35 Jahre)']);
 });
+
+it('gives the editor the types and the titles of referenced own notes', function () {
+    $user = User::factory()->create();
+    $firma = Note::factory()->for($user)->create(['custom_title' => 'Firma XY']);
+    $note = person($user, ['works_at' => $firma->id]);
+
+    $this->actingAs($user)->get(route('notes.show', $note))
+        ->assertInertia(fn ($page) => $page
+            ->where('note.type', 'person')
+            ->where('note.properties.works_at', $firma->id)
+            ->where('noteTypes.person.label', 'Person')
+            ->where('noteTypes.email.selectable', false)
+            ->where('refs.'.$firma->id, 'Firma XY'));
+
+    $this->actingAs(User::factory()->create())->get(route('notes.show', $note))->assertForbidden();
+});

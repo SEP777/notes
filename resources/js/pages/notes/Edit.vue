@@ -10,6 +10,7 @@ import {
     FolderInput,
     FolderUp,
     Hash,
+    Shapes,
     LayoutTemplate,
     Pencil,
     Pin,
@@ -26,6 +27,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EditorToolbar from '@/components/notes/EditorToolbar.vue';
 import FolderIcon from '@/components/notes/FolderIcon.vue';
 import MoveNoteDialog from '@/components/notes/MoveNoteDialog.vue';
+import NoteProperties from '@/components/notes/NoteProperties.vue';
 import ParagraphReorder from '@/components/notes/ParagraphReorder.vue';
 import WrapFolderDialog from '@/components/notes/WrapFolderDialog.vue';
 import { Button } from '@/components/ui/button';
@@ -34,7 +36,12 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuLabel,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
     DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatLongDate } from '@/lib/date';
@@ -52,7 +59,7 @@ import {
     update,
 } from '@/routes/notes';
 import { note as exportNote } from '@/routes/transfer';
-import type { FolderRef, NoteDetail } from '@/types';
+import type { FolderRef, NoteDetail, NoteTypeDefinition } from '@/types';
 
 const props = defineProps<{
     note: NoteDetail;
@@ -61,6 +68,10 @@ const props = defineProps<{
     board: { id: number; name: string } | null;
     /** Other notes that link here with [[…]]. */
     backlinks: Array<{ id: number; title: string }>;
+    /** Note types and their fields (App\Support\NoteTypes). */
+    noteTypes: Record<string, NoteTypeDefinition>;
+    /** Titles of the notes the properties point to. */
+    refs: Record<string, string>;
 }>();
 
 const page = usePage();
@@ -579,6 +590,70 @@ function onMarkdownClick(event: MouseEvent) {
     }
 }
 
+// --- Type and properties ----------------------------------------------------
+const properties = ref<Record<string, unknown>>({ ...props.note.properties });
+watch(
+    () => props.note.properties,
+    (next) => (properties.value = { ...next }),
+);
+const typeDefinition = computed(() =>
+    props.note.type ? (props.noteTypes[props.note.type] ?? null) : null,
+);
+const selectableTypes = computed(() =>
+    Object.entries(props.noteTypes).filter(([, t]) => t.selectable),
+);
+let propertiesTimer: ReturnType<typeof setTimeout> | undefined;
+
+function changeProperties(next: Record<string, unknown>) {
+    properties.value = next;
+    saveState.value = 'pending';
+    clearTimeout(propertiesTimer);
+    propertiesTimer = setTimeout(() => void saveProperties(), 400);
+}
+
+async function saveProperties() {
+    try {
+        const result = await sendJson<{
+            properties: Record<string, unknown>;
+            updated_at: string;
+        }>(update(props.note.id).url, 'PATCH', {
+            properties: properties.value,
+        });
+        properties.value = { ...result.properties };
+        updatedAt.value = result.updated_at;
+        saveState.value = dirty() ? 'pending' : 'saved';
+    } catch {
+        saveState.value = 'error';
+        toast.error('Eigenschaften konnten nicht gespeichert werden.');
+    }
+}
+
+/** Type to switch to once the person confirmed losing properties. */
+const pendingType = ref<string | null | undefined>(undefined);
+
+function chooseType(next: string | null) {
+    if (next === props.note.type) {
+        return;
+    }
+    if (Object.keys(properties.value).length > 0) {
+        pendingType.value = next;
+
+        return;
+    }
+    void applyType(next);
+}
+
+async function applyType(next: string | null) {
+    pendingType.value = undefined;
+    clearTimeout(propertiesTimer);
+    await save();
+    router.patch(
+        update(props.note.id),
+        { type: next },
+        { preserveScroll: true, preserveState: true },
+    );
+}
+
 const exportFormats = [
     { format: 'md', label: 'Markdown (.md)' },
     { format: 'txt', label: 'Text (.txt)' },
@@ -795,6 +870,36 @@ const headTitle = computed(
                             >Als Vorlage für „{{ folder.name }}“</span
                         >
                     </DropdownMenuItem>
+                    <DropdownMenuSub v-if="note.type !== 'email'">
+                        <DropdownMenuSubTrigger
+                            class="py-2.5"
+                            data-action="note-type"
+                        >
+                            <Shapes />
+                            Typ: {{ typeDefinition?.label ?? 'Keiner' }}
+                        </DropdownMenuSubTrigger>
+                        <DropdownMenuSubContent class="min-w-44">
+                            <DropdownMenuRadioGroup
+                                :model-value="note.type ?? ''"
+                                @update:model-value="
+                                    (v) => chooseType(v ? String(v) : null)
+                                "
+                            >
+                                <DropdownMenuRadioItem value="" class="py-2.5"
+                                    >Keiner (normale
+                                    Notiz)</DropdownMenuRadioItem
+                                >
+                                <DropdownMenuRadioItem
+                                    v-for="[key, t] in selectableTypes"
+                                    :key="key"
+                                    :value="key"
+                                    class="py-2.5"
+                                    :data-type="key"
+                                    >{{ t.label }}</DropdownMenuRadioItem
+                                >
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuSubContent>
+                    </DropdownMenuSub>
                     <DropdownMenuItem class="py-2.5" @select="toggleMarkdown">
                         <Hash />
                         {{
@@ -849,6 +954,17 @@ const headTitle = computed(
             class="w-full bg-transparent px-4 pt-3 font-display text-2xl font-semibold tracking-tight outline-none placeholder:font-normal placeholder:text-muted-foreground/60 md:px-6"
             @blur="tidyTitle"
             @keydown.enter.prevent="focusText"
+        />
+
+        <NoteProperties
+            v-if="note.type && typeDefinition"
+            :key="note.type"
+            :note-id="note.id"
+            :type="note.type"
+            :definition="typeDefinition"
+            :properties="properties"
+            :refs="refs"
+            @change="changeProperties"
         />
 
         <div
@@ -1001,6 +1117,19 @@ const headTitle = computed(
         v-model:open="wrapDialog"
         :item="{ type: 'note', id: note.id, name: headTitle }"
         :before-submit="save"
+    />
+
+    <ConfirmDialog
+        :open="pendingType !== undefined"
+        :title="
+            pendingType
+                ? `Typ zu „${noteTypes[pendingType]?.label}“ ändern?`
+                : 'Typ entfernen?'
+        "
+        description="Die bisherigen Eigenschaften gehen dabei verloren. Der Notiztext bleibt."
+        confirm-label="Ändern"
+        @update:open="(open) => !open && (pendingType = undefined)"
+        @confirm="applyType(pendingType ?? null)"
     />
 
     <ConfirmDialog

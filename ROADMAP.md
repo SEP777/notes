@@ -50,7 +50,7 @@ Steht auch im „Ausblick“ der Startseite für Gäste (`Welcome.vue`, `outlook
 Schritte:
 
 - [x] **Step 49 – Typen und Eigenschaften:** Spalten, `NoteTypes`, Validierung je Typ, Verweise nur auf eigene Notizen (= Fäden), Eigenschaften in Suche (`properties_text`) und Notizliste.
-- [ ] **Step 50 – Eigenschaften in der Notiz:** Typ wählen (Notiz-Menü), Eigenschaften-Bereich oben in der Notiz, mobil bedienbar; Verweis-Felder legen Fäden an.
+- [x] **Step 50 – Eigenschaften in der Notiz:** Typ wählen (Notiz-Menü), Eigenschaften-Bereich oben in der Notiz, mobil bedienbar; Verweis-Felder legen Fäden an.
 - [ ] **Step 51 – Claude:** `type`/`properties` in create-/update-note, get-note zeigt sie, Suche nach Eigenschaft; Manuskript „Personen“ im Claude-Ordner (unbekannte Person → nach Beziehung fragen → Person-Notiz anlegen, vorhandene ergänzen statt doppeln).
 - [ ] **Step 52 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.
 

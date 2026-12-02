@@ -166,6 +166,7 @@ class Note extends Model
             'excerpt' => $this->excerpt(),
             'pinned' => $this->pinned,
             'type' => $this->type,
+            'type_label' => $this->type !== null ? (NoteTypes::TYPES[$this->type]['label'] ?? null) : null,
             'folder_id' => $this->folder_id,
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

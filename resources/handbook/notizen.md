@@ -126,6 +126,24 @@ Eine Markdown-Notiz öffnet sich in der **Ansicht** (oben steht „Markdown“).
 
 Claude kann Markdown-Notizen selbst anlegen (siehe **Claude verbinden**) – praktisch für Pläne, Tabellen oder Anleitungen. Auch in der Galaxie zeigt das Notiz-Panel sie fertig dargestellt. Eigenes HTML im Text wird aus Sicherheitsgründen nur als Text gezeigt.
 
+## Typ und Eigenschaften
+
+Eine Notiz kann einen **Typ** haben – dann bekommt sie oben unter dem Titel einen Bereich mit passenden **Eigenschaften**. Ordner sagen, _wo_ eine Notiz liegt; Eigenschaften sagen, _was_ sie ist. Max liegt also z. B. im Ordner „Personen“ und ist zugleich Freund **und** Arbeitskollege – dafür braucht es keine zwei Ordner.
+
+Den Typ wählst du über **…** → **Typ**:
+
+- **Person:** Beziehung (Familie, Freund, Arbeitskollege, Bekannter, Dienstleister oder ein eigener Wert – mehrere möglich), Geburtstag (das Alter rechnet Notes selbst aus), Telefon, E-Mail, Adresse, Vorlieben und **Arbeitet bei** (eine andere Notiz).
+- **Termin:** Beginn, Ende, ganztägig, Ort, Kalender (z. B. Privat oder Arbeit) und **Teilnehmer** (Personen-Notizen).
+- **Keiner:** wieder eine normale Notiz.
+
+So füllst du die Eigenschaften aus:
+
+- **Vorschläge** (gestrichelt, mit +) antippen, um sie zu übernehmen; mit dem **×** entfernst du einen Wert. Eigene Werte tippst du ins Feld und bestätigst mit **Enter**.
+- Bei **Arbeitet bei** und **Teilnehmer** suchst du eine andere Notiz und tippst sie an. Die Verbindung wird automatisch ein **violetter Faden** in der Galaxie; ein Tipp auf den Namen öffnet die Notiz.
+- Gespeichert wird von selbst, wie beim Text.
+
+Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin). Die **Suche** findet auch Eigenschaften: Suchst du „Autos“, findest du Max, wenn das bei seinen Vorlieben steht. Wechselst du den Typ, fragt Notes vorher nach – die bisherigen Eigenschaften gehen dabei verloren, der Text bleibt.
+
 ## Weitere Aktionen
 
 Über **…** oben rechts in der Notiz:
@@ -133,6 +151,7 @@ Claude kann Markdown-Notizen selbst anlegen (siehe **Claude verbinden**) – pra
 - **Verschieben …**: Notiz in einen anderen Ordner legen (siehe „Verschieben und Ordnen“)
 - **Überordner erstellen**: neuen Ordner anlegen und die Notiz hineinlegen
 - **Anheften / Nicht mehr anheften**
+- **Typ**: Person, Termin oder keiner (siehe oben)
 - **Als Markdown interpretieren** (siehe oben)
 - **Exportieren als** **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**: lädt nur diese Notiz herunter. Markdown behält Formatierung, Checklisten und `[[Verweise]]`, Text ist reiner Text ohne Formatierung, JSON ist das Notes-Format und lässt sich unter **Import & Export** wieder importieren.
 - **Notiz löschen**: nach einer Rückfrage endgültig gelöscht

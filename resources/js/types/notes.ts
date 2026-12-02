@@ -24,6 +24,8 @@ export type NoteListItem = {
     title: string;
     excerpt: string;
     pinned: boolean;
+    type?: string | null;
+    type_label?: string | null;
     folder_id: number | null;
     updated_at: string | null;
 };
@@ -43,4 +45,28 @@ export type NoteDetail = {
     folder_id: number | null;
     created_at: string | null;
     updated_at: string | null;
+};
+
+/** A field of a note type (App\Support\NoteTypes). */
+export type NoteTypeField = {
+    label: string;
+    kind:
+        | 'text'
+        | 'email'
+        | 'date'
+        | 'datetime'
+        | 'bool'
+        | 'choice'
+        | 'choices'
+        | 'list'
+        | 'note'
+        | 'notes';
+    options?: string[];
+    readonly?: boolean;
+};
+
+export type NoteTypeDefinition = {
+    label: string;
+    selectable: boolean;
+    fields: Record<string, NoteTypeField>;
 };
