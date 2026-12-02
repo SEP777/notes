@@ -31,7 +31,7 @@ use Laravel\Passport\HasApiTokens;
  * @property bool $claude_can_delete
  * @property int|null $claude_folder_id
  * @property int|null $inbox_folder_id
- * @property int $galaxy_speed
+ * @property float $galaxy_speed
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -63,7 +63,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
             'is_admin' => 'boolean',
             'claude_can_write' => 'boolean',
             'claude_can_delete' => 'boolean',
-            'galaxy_speed' => 'integer',
+            'galaxy_speed' => 'float',
         ];
     }
 

@@ -99,7 +99,10 @@ const DUST_VERTEX = /* glsl */ `
         float w = speed / sqrt(r * r + softCore * softCore);
         float a;
         float life = 1.0;
-        if (orbit.w > 0.5) {
+        if (orbit.w > 1.5) {
+            // The bar in the middle turns as a whole with the arm pattern.
+            a = orbit.y - pattern * spin;
+        } else if (orbit.w > 0.5) {
             float rel = w - pattern;
             float span = clamp(0.4 / max(abs(rel), 0.0001), 10.0, 600.0);
             float age = mod(spin + fract(phase * 0.618) * span, span);
@@ -140,6 +143,8 @@ type DiscStar = {
     angle: number;
     y: number;
     young: boolean;
+    /** Turns as a whole with the arm pattern (the central bar). */
+    rigid?: boolean;
     color: THREE.Color;
     size: number;
 };
@@ -530,7 +535,7 @@ export class GalaxyScene {
                 s.y,
                 Math.sin(s.angle) * s.r,
             );
-            orbit.push(s.r, s.angle, s.y, s.young ? 1 : 0);
+            orbit.push(s.r, s.angle, s.y, s.rigid ? 2 : s.young ? 1 : 0);
             color.push(s.color.r, s.color.g, s.color.b);
             size.push(s.size);
             phase.push((i * 7.31) % 10);
@@ -632,32 +637,96 @@ export class GalaxyScene {
         const oldColor = new THREE.Color(1, 0.9, 0.74);
         const youngColor = new THREE.Color(0.62, 0.76, 1);
         const knotColor = new THREE.Color(1, 0.42, 0.62);
-        const arms = 2;
-        const winding = 4.2;
+        // Like the Milky Way: a bar through the centre, two strong main
+        // arms starting at its ends, two weaker arms in between, and short
+        // spurs branching off (like the Orion spur we live in).
+        const barLength = r * 0.24;
+        const barAngle = random() * Math.PI;
+        const ARMS = [
+            { base: barAngle, weight: 0.32 },
+            { base: barAngle + Math.PI, weight: 0.32 },
+            { base: barAngle + Math.PI / 2, weight: 0.18 },
+            { base: barAngle + (Math.PI * 3) / 2, weight: 0.18 },
+        ];
+        // Logarithmic spiral with a pitch of about 13°.
+        const PITCH = 1 / Math.tan((13 * Math.PI) / 180);
         const armAngle = (arm: number, rr: number) =>
-            (arm / arms) * Math.PI * 2 + Math.log(1 + rr / 30) * winding * 0.55;
+            ARMS[arm].base +
+            Math.log(Math.max(rr, barLength) / barLength) * PITCH * 0.42;
+        const pickArm = () => {
+            let x = random();
+            for (let a = 0; a < ARMS.length; a++) {
+                x -= ARMS[a].weight;
+                if (x <= 0) {
+                    return a;
+                }
+            }
+
+            return 0;
+        };
+        const spurs = Array.from({ length: 7 }, () => ({
+            arm: Math.floor(random() * ARMS.length),
+            from: barLength + random() * (outer - barLength) * 0.7,
+            length: outer * (0.12 + random() * 0.14),
+            turn: (random() < 0.5 ? 1 : -1) * (0.25 + random() * 0.3),
+        }));
+        /** Angle of a star on an arm – sometimes on one of its spurs. */
+        const onArm = (arm: number, rr: number) => {
+            const spur = spurs.find(
+                (s) => s.arm === arm && rr >= s.from && rr <= s.from + s.length,
+            );
+            const branch =
+                spur && random() < 0.35
+                    ? (spur.turn * (rr - spur.from)) / spur.length
+                    : 0;
+
+            return armAngle(arm, rr) + branch;
+        };
         const stars: DiscStar[] = [];
         const total = Math.min(
-            36000,
-            16000 + layout.notes.length * 20 + Math.round(r * 16),
+            40000,
+            18000 + layout.notes.length * 20 + Math.round(r * 16),
         );
         const thickness = (rr: number) =>
             (random() - 0.5) * (4 + rr * 0.04) * (random() + 0.3);
         // Bulge: dense, warm, round – the bright heart around the hole.
-        for (let i = 0; i < total * 0.2; i++) {
-            const rr = CORE_HOLE * 1.4 + Math.pow(random(), 2.4) * r * 0.32;
+        for (let i = 0; i < total * 0.12; i++) {
+            const rr = CORE_HOLE * 1.4 + Math.pow(random(), 2.4) * r * 0.28;
             const light = 0.55 + random() * 0.45;
             stars.push({
                 r: rr,
                 angle: random() * Math.PI * 2,
-                y: (random() - 0.5) * 22 * (1 - rr / (r * 0.34)),
+                y: (random() - 0.5) * 22 * (1 - rr / (r * 0.3)),
                 young: false,
                 color: bulgeColor.clone().multiplyScalar(light),
                 size: 1 + random() * 2,
             });
         }
+        // The bar: an elongated cloud of old warm stars through the centre.
+        for (let i = 0; i < total * 0.1; i++) {
+            const along =
+                (random() + random() + random() - 1.5) * barLength * 1.1;
+            const across = (random() + random() - 1) * barLength * 0.22;
+            const rr = Math.max(CORE_HOLE * 1.5, Math.hypot(along, across));
+            const light = 0.6 + random() * 0.4;
+            stars.push({
+                r: rr,
+                angle: barAngle + Math.atan2(across, along),
+                y:
+                    (random() - 0.5) *
+                    10 *
+                    (1 - Math.min(1, rr / barLength) * 0.6),
+                young: false,
+                rigid: true,
+                color: bulgeColor
+                    .clone()
+                    .lerp(new THREE.Color(1, 0.95, 0.85), random() * 0.4)
+                    .multiplyScalar(light),
+                size: 1 + random() * 2,
+            });
+        }
         // Old disc: smooth, thins out to the edge.
-        for (let i = 0; i < total * 0.35; i++) {
+        for (let i = 0; i < total * 0.3; i++) {
             const rr = CORE_HOLE * 1.4 + Math.pow(random(), 1.5) * outer;
             const t = rr / outer;
             const light = (0.4 + random() * 0.4) * (1 - t * 0.4);
@@ -674,18 +743,25 @@ export class GalaxyScene {
             });
         }
         // Spiral arms: young stars, born in the arm and drifting out of it.
-        for (let i = 0; i < total * 0.45; i++) {
-            const arm = i % arms;
-            const rr = CORE_HOLE * 3 + Math.pow(random(), 1.05) * outer;
+        for (let i = 0; i < total * 0.48; i++) {
+            const arm = pickArm();
+            const rr =
+                barLength * 0.9 +
+                Math.pow(random(), 1.05) * (outer - barLength * 0.9);
             const t = rr / outer;
-            // Arm width in space (not angle): narrow inside, wider outside.
+            // Arm width in space (not angle): narrow inside, wider outside;
+            // the weaker arms a little thinner.
+            const width =
+                (10 + rr * 0.09) * (ARMS[arm].weight > 0.2 ? 1 : 0.75);
             const spread =
-                ((random() + random() + random() - 1.5) * (14 + rr * 0.11)) /
-                rr;
-            const light = (0.65 + random() * 0.35) * (1 - t * 0.25);
+                ((random() + random() + random() - 1.5) * width) / rr;
+            const light =
+                (0.65 + random() * 0.35) *
+                (1 - t * 0.25) *
+                (ARMS[arm].weight > 0.2 ? 1 : 0.8);
             stars.push({
                 r: rr,
-                angle: armAngle(arm, rr) + spread,
+                angle: onArm(arm, rr) + spread,
                 y: thickness(rr) * 0.6,
                 young: true,
                 color: youngColor
@@ -696,12 +772,12 @@ export class GalaxyScene {
             });
         }
         // Star-forming knots: little pink clumps along the arms.
-        const knots = Math.round(18 + r / 12);
+        const knots = Math.round(24 + r / 10);
         for (let k = 0; k < knots; k++) {
-            const arm = k % arms;
-            const rr = CORE_HOLE * 4 + random() * outer * 0.9;
-            const a = armAngle(arm, rr) + (random() - 0.5) * 0.15;
-            for (let i = 0; i < 26; i++) {
+            const arm = pickArm();
+            const rr = barLength + random() * (outer - barLength) * 0.95;
+            const a = onArm(arm, rr) + (random() - 0.5) * 0.12;
+            for (let i = 0; i < 24; i++) {
                 const dr = (random() - 0.5) * 6;
                 stars.push({
                     r: rr + dr,
@@ -714,6 +790,12 @@ export class GalaxyScene {
                     size: 1.4 + random() * 2.4,
                 });
             }
+        }
+        // Mixed order: drawing only the first part (close up, see fadeDust)
+        // thins every part of the galaxy evenly.
+        for (let i = stars.length - 1; i > 0; i--) {
+            const k = Math.floor(random() * (i + 1));
+            [stars[i], stars[k]] = [stars[k], stars[i]];
         }
         // Rotation from the mass of everything: the flat rotation curve.
         const galaxySpeed = Math.sqrt(layout.mass / outer) * G_NOTES * 1.3;
@@ -729,8 +811,10 @@ export class GalaxyScene {
         const lanes: DiscStar[] = [];
         const laneColor = new THREE.Color(0.03, 0.02, 0.04);
         for (let i = 0; i < Math.round(total * 0.2); i++) {
-            const arm = i % arms;
-            const rr = CORE_HOLE * 4 + Math.pow(random(), 0.9) * outer * 0.85;
+            const arm = pickArm();
+            const rr =
+                barLength +
+                Math.pow(random(), 0.9) * (outer - barLength) * 0.85;
             lanes.push({
                 r: rr,
                 angle:
@@ -747,13 +831,15 @@ export class GalaxyScene {
         // from far away (single stars are just dots there). The bulge glow
         // is the warm sprite around the core.
         const haze: DiscStar[] = [];
-        for (let i = 0; i < 4600; i++) {
-            const arm = i % arms;
-            const rr = CORE_HOLE * 3 + Math.pow(random(), 1.1) * outer;
+        for (let i = 0; i < 5200; i++) {
+            const arm = pickArm();
+            const rr =
+                barLength * 0.9 +
+                Math.pow(random(), 1.1) * (outer - barLength * 0.9);
             haze.push({
                 r: rr,
                 angle:
-                    armAngle(arm, rr) +
+                    onArm(arm, rr) +
                     ((random() + random() - 1) * (14 + rr * 0.08)) / rr,
                 y: (random() - 0.5) * 4,
                 young: true,
@@ -1418,7 +1504,7 @@ export class GalaxyScene {
         geometry.setAttribute(
             'position',
             new THREE.Float32BufferAttribute(
-                new Array(paths.length * 3).fill(0),
+                new Float32Array(paths.length * 3),
                 3,
             ),
         );
@@ -1472,6 +1558,12 @@ export class GalaxyScene {
                 0.12,
                 1,
             );
+            // Close up only part of the (mixed) stars: plenty for the eye, less
+            // work for the phone. Far away all of them.
+            const geometry = this.galaxyDust.geometry;
+            const all = geometry.getAttribute('position').count;
+            const share = THREE.MathUtils.clamp((near - 40) / 400, 0.3, 1);
+            geometry.setDrawRange(0, Math.round(all * share));
             // Haze and lanes only from afar: close up they would be blurry discs.
             for (const extra of this.galaxyExtras) {
                 extra.uniforms.dim.value = THREE.MathUtils.clamp(

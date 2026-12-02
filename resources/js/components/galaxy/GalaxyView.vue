@@ -634,8 +634,9 @@ watch(motion, (on) => {
     scene.value?.setOrbits(on);
 });
 watch(showLinks, (on) => scene.value?.setLinksVisible(on));
-// Tempo button: 1× → 2× → 5× → 10× → 1×, saved with the account.
-const SPEEDS = [1, 2, 5, 10];
+// Tempo button: 0.5× → 1× → 2× → 5× → 10× → 0.5×, saved with the account.
+const SPEEDS = [0.5, 1, 2, 5, 10];
+const speedLabel = computed(() => speed.value.toLocaleString('de-DE'));
 const speed = ref(SPEEDS.includes(props.speed ?? 1) ? (props.speed ?? 1) : 1);
 function nextSpeed() {
     speed.value = SPEEDS[(SPEEDS.indexOf(speed.value) + 1) % SPEEDS.length];
@@ -909,11 +910,11 @@ const iconButton =
                             iconButton,
                             'text-sm font-semibold tabular-nums',
                         ]"
-                        :aria-label="`Tempo: ${speed}-fach`"
-                        :title="`Tempo: ${speed}-fach (tippen zum Ändern)`"
+                        :aria-label="`Tempo: ${speedLabel}-fach`"
+                        :title="`Tempo: ${speedLabel}-fach (tippen zum Ändern)`"
                         @click="nextSpeed"
                     >
-                        {{ speed }}×
+                        {{ speedLabel }}×
                     </button>
                     <button
                         type="button"

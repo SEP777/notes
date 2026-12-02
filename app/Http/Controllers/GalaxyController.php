@@ -70,8 +70,8 @@ class GalaxyController extends Controller
     /** Tempo of the orbits, saved with the account. */
     public function speed(Request $request): HttpResponse
     {
-        $data = $request->validate(['speed' => ['required', 'integer', 'in:1,2,5,10']]);
-        $request->user()->forceFill(['galaxy_speed' => (int) $data['speed']])->save();
+        $data = $request->validate(['speed' => ['required', 'numeric', 'in:0.5,1,2,5,10']]);
+        $request->user()->forceFill(['galaxy_speed' => (float) $data['speed']])->save();
 
         return response()->noContent();
     }

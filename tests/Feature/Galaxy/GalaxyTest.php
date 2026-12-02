@@ -96,17 +96,18 @@ it('saves the tempo with the account and delivers it', function () {
         ->assertInertia(fn ($page) => $page->where('speed', 1));
 
     $this->actingAs($user)->patchJson(route('galaxy.speed'), ['speed' => 5])->assertNoContent();
-    expect($user->fresh()->galaxy_speed)->toBe(5);
+    expect($user->fresh()->galaxy_speed)->toBe(5.0);
 
+    $this->actingAs($user)->patchJson(route('galaxy.speed'), ['speed' => 0.5])->assertNoContent();
     $this->actingAs($user)->get(route('galaxy'))
-        ->assertInertia(fn ($page) => $page->where('speed', 5));
+        ->assertInertia(fn ($page) => $page->where('speed', 0.5));
 });
 
 it('rejects an invalid tempo', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)->patchJson(route('galaxy.speed'), ['speed' => 3])->assertUnprocessable();
-    expect($user->fresh()->galaxy_speed)->toBe(1);
+    expect($user->fresh()->galaxy_speed)->toBe(1.0);
 });
 
 it('does not let guests set the tempo', function () {

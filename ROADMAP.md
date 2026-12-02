@@ -58,6 +58,7 @@ Schritte:
 - [x] **Step 54 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.
 
 - [x] **Step 59 – Galaxie: Notizen hervorgehoben, kosmische Nebel, Tempo:** Notizen werden beim Heranzoomen schärfer (heller Kern, feiner Ring, etwas größer), dezente kosmische Nebel im Hintergrund und in der Scheibe (Texturen einmal erzeugt), Tempo-Knopf 1×/2×/5×/10× – mit dem Konto gespeichert.
+- [x] **Step 60 – Galaxie wie die Milchstraße:** Balken in der Mitte, zwei kräftige und zwei schwächere Spiralarme mit Abzweigungen; nah gezeichnet werden weniger Sterne (Leistung); Tempo zusätzlich 0,5×.
 
 ## Übersicht
 
