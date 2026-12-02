@@ -19,6 +19,7 @@ class FolderRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'color' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'pinned' => ['sometimes', 'boolean'],
             'parent_id' => [
                 'nullable',
                 'integer',
@@ -30,7 +31,7 @@ class FolderRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['name' => 'Name', 'color' => 'Farbe', 'parent_id' => 'Überordner'];
+        return ['name' => 'Name', 'color' => 'Farbe', 'parent_id' => 'Überordner', 'pinned' => 'Angeheftet'];
     }
 
     protected function prepareForValidation(): void

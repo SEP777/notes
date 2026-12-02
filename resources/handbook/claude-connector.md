@@ -6,7 +6,7 @@ Mit dem **Claude-Connector** kann Claude deine Notizen lesen und beim Antworten 
 
 - **Lesen (immer):** Ordner, Notizen (mit Titel, Text und Formatierung) und Pinwände samt ihren Verbindungen durchsuchen und lesen.
 - **In der App zeigen (immer):** In deinem offenen Notes-Fenster eine Notiz, einen Ordner, eine Pinwand, die Galaxie oder eine Suche öffnen (siehe unten). Dabei ändert sich nichts an deinen Daten.
-- **Ändern (nur wenn du es einschaltest):** Notizen anlegen, Text ersetzen oder unten ergänzen, Titel setzen, anheften, in einen anderen Ordner verschieben; Ordner anlegen, umbenennen, verschieben und einfärben; **Notizen mit einem Faden verbinden**.
+- **Ändern (nur wenn du es einschaltest):** Notizen anlegen, Text ersetzen oder unten ergänzen, Titel setzen, anheften, in einen anderen Ordner verschieben; Ordner anlegen, umbenennen, verschieben, einfärben und anheften; **Notizen mit einem Faden verbinden**.
 - **Löschen (nur wenn du es zusätzlich einschaltest):** Notizen endgültig löschen und Ordner löschen. Beim Ordnerlöschen gehen keine Notizen verloren, der Inhalt wandert wie sonst auch eine Ebene nach oben.
 - **Nur dein Konto:** Claude sieht ausschließlich die Notizen des Kontos, mit dem du den Zugriff erlaubt hast. Kein Zugriff auf Passwort oder Einstellungen.
 

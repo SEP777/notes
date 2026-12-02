@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('update-folder')]
-#[Description('Benennt einen Ordner um, verschiebt ihn (parent_id, 0 = oberste Ebene), ändert die Farbe (#rrggbb, "" = Standard) oder setzt die Vorlage für neue Notizen darin (template als Markdown wie bei Notizen, "" = keine Vorlage). Nur wenn die Person Ändern in Notes erlaubt hat.')]
+#[Description('Benennt einen Ordner um, verschiebt ihn (parent_id, 0 = oberste Ebene), ändert die Farbe (#rrggbb, "" = Standard) heftet ihn an (pinned: erscheint in der Seitenleiste unter „Ordner“) oder setzt die Vorlage für neue Notizen darin (template als Markdown wie bei Notizen, "" = keine Vorlage). Nur wenn die Person Ändern in Notes erlaubt hat.')]
 #[IsReadOnly(false)]
 #[IsDestructive(false)]
 class UpdateFolder extends WriteTool
@@ -33,6 +33,7 @@ class UpdateFolder extends WriteTool
             'parent_id' => ['nullable', 'integer', 'min:0'],
             'color' => ['nullable', 'string', 'regex:/^(#[0-9a-fA-F]{6})?$/'],
             'template' => ['nullable', 'string', 'max:50000'],
+            'pinned' => ['nullable', 'boolean'],
         ]);
 
         $knowledge = new NotesKnowledge($user);
@@ -57,6 +58,9 @@ class UpdateFolder extends WriteTool
         if (array_key_exists('color', $data)) {
             $values['color'] = ($data['color'] ?? '') === '' ? null : strtolower((string) $data['color']);
         }
+        if (isset($data['pinned'])) {
+            $values['pinned'] = (bool) $data['pinned'];
+        }
 
         try {
             $save->handle($user, $values, $folder);
@@ -80,6 +84,7 @@ class UpdateFolder extends WriteTool
             'parent_id' => $schema->integer()->description('Neuer Überordner; 0 = oberste Ebene.'),
             'color' => $schema->string()->description('Farbe #rrggbb; leer = Standardfarbe.'),
             'template' => $schema->string()->description('Vorlage für neue Notizen in diesem Ordner (Markdown, z. B. "**Zutaten**\n- [ ] \n\n**Zubereitung**"); leer = keine Vorlage.'),
+            'pinned' => $schema->boolean()->description('Angeheftet ja/nein (angeheftete Ordner stehen in der Seitenleiste unter „Ordner“).'),
         ];
     }
 }

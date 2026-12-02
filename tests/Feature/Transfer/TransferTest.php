@@ -43,9 +43,9 @@ it('exports everything with folders, notes and boards', function () {
     $data = exportOf($user);
 
     expect($data['format'])->toBe('sep7-notes')
-        ->and($data['version'])->toBe(5)
+        ->and($data['version'])->toBe(6)
         ->and($data['folders'])->toHaveCount(2)
-        ->and($data['folders'][0])->toBe(['id' => "f{$top->id}", 'parent' => null, 'name' => 'Audi', 'color' => '#ef4444', 'template' => null])
+        ->and($data['folders'][0])->toBe(['id' => "f{$top->id}", 'parent' => null, 'name' => 'Audi', 'color' => '#ef4444', 'template' => null, 'pinned' => false])
         ->and($data['folders'][1]['parent'])->toBe("f{$top->id}")
         ->and($data['notes'])->toHaveCount(2)
         ->and($data['notes'][0])->toMatchArray(['folder' => "f{$child->id}", 'title' => 'Motor', 'body' => '<p><strong>DS</strong></p>', 'pinned' => true])
@@ -235,7 +235,7 @@ it('exports and imports types and properties, references remapped', function () 
 
     $data = exportOf($user);
     $row = collect($data['notes'])->firstWhere('title', 'Max');
-    expect($data['version'])->toBe(5)
+    expect($data['version'])->toBe(6)
         ->and($row['type'])->toBe('person')
         ->and($row['properties']['works_at'])->toBe("n{$firma->id}");
 

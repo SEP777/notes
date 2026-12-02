@@ -46,7 +46,7 @@ class ImportNotes
     {
         $this->validate($data, $user);
 
-        /** @var list<array{id: string, parent: string|null, name: string, color: string|null, template?: string|null}> $folders */
+        /** @var list<array{id: string, parent: string|null, name: string, color: string|null, template?: string|null, pinned?: bool}> $folders */
         $folders = array_values($data['folders'] ?? []);
         /** @var list<array<string, mixed>> $notes */
         $notes = array_values($data['notes'] ?? []);
@@ -64,6 +64,7 @@ class ImportNotes
                     'name' => trim($row['name']),
                     'color' => isset($row['color']) ? strtolower($row['color']) : null,
                     'parent_id' => $row['parent'] !== null ? $folderMap[$row['parent']]->id : $target?->id,
+                    'pinned' => (bool) ($row['pinned'] ?? false),
                 ]);
                 $folder->user_id = $user->id;
                 $folder->template = isset($row['template']) && $row['template'] !== '' ? NoteHtml::sanitize((string) $row['template']) : null;
@@ -202,6 +203,7 @@ class ImportNotes
             'folders.*.name' => ['required', 'string', 'max:120'],
             'folders.*.color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'folders.*.template' => ['nullable', 'string', 'max:100000'],
+            'folders.*.pinned' => ['sometimes', 'boolean'],
             'notes' => ['sometimes', 'array', 'max:10000'],
             'notes.*' => ['array'],
             'notes.*.id' => ['nullable', 'string', 'max:64', 'distinct'],

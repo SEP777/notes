@@ -108,6 +108,7 @@ class ExportNotes
                 'name' => $folder->name,
                 'color' => $folder->color,
                 'template' => $folder->template,
+                'pinned' => $folder->pinned,
             ])->values()->all(),
             'notes' => $notes->map(fn (Note $note) => self::noteRow($note, $folderRef($note->folder_id), $noteIds))->values()->all(),
             'boards' => $boards->map(fn (Board $board) => [

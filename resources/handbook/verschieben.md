@@ -12,9 +12,9 @@ Normales Wischen scrollt weiterhin, und kurzes Antippen öffnet die Notiz wie ge
 Mögliche Ziele:
 
 - ein **Ordner in der Liste**,
-- ein **Ordner in der Seitenleiste** (am Rechner; dort kannst du auch Ordner untereinander verschieben),
+- ein **angehefteter Ordner in der Seitenleiste** (am Rechner; dort kannst du auch Ordner untereinander verschieben),
 - der **Zurück-Link** oben in einem Ordner: eine Ebene höher,
-- **Notizen** in der Seitenleiste: ganz nach oben (Notizen landen unter „Ohne Ordner“).
+- **Ordner** in der Seitenleiste: ganz nach oben (Notizen landen unter „Ohne Ordner“).
 
 Ziehst du nahe an den oberen oder unteren Bildschirmrand, scrollt die Seite mit. Mit der Escape-Taste brichst du am Rechner ab.
 

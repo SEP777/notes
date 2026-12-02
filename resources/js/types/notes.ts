@@ -17,6 +17,13 @@ export type CurrentFolder = FolderRef & {
     parent_id: number | null;
     /** New notes in this folder start with its template. */
     has_template?: boolean;
+    pinned?: boolean;
+};
+
+/** Shared prop `pinned`: listed under "Ordner" in the sidebar. */
+export type SharedPinned = {
+    folders: (FolderRef & { color: string | null })[];
+    notes: { id: number; title: string; type: string | null }[];
 };
 
 export type NoteListItem = {
