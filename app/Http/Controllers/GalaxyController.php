@@ -32,7 +32,7 @@ class GalaxyController extends Controller
                 'created_at' => $folder->created_at?->toIso8601String(),
             ]);
 
-        $notes = $user->notes()->orderBy('id')->get(['id', 'title', 'folder_id', 'body_text', 'pinned', 'type', 'created_at', 'updated_at'])
+        $notes = $user->notes()->orderBy('id')->get(['id', 'title', 'custom_title', 'folder_id', 'body_text', 'pinned', 'type', 'created_at', 'updated_at'])
             ->map(fn (Note $note) => [
                 'id' => $note->id,
                 'title' => $note->title,

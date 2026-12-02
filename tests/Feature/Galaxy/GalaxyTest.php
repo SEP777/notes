@@ -80,3 +80,11 @@ it('tells the galaxy which notes have a type', function () {
     $this->actingAs($user)->get(route('galaxy'))
         ->assertInertia(fn ($page) => $page->where('notes.0.type_label', 'Person'));
 });
+
+it('keeps the first line in the excerpt of notes with their own title', function () {
+    $user = User::factory()->create();
+    Note::factory()->for($user)->create(['custom_title' => 'Max', 'body' => '<p>Kennen uns vom Fußball.</p>']);
+
+    $this->actingAs($user)->get(route('galaxy'))
+        ->assertInertia(fn ($page) => $page->where('notes.0.excerpt', 'Kennen uns vom Fußball.'));
+});
