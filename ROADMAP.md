@@ -35,13 +35,31 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 - [x] **Step 35 – Vorlagen pro Ordner** (z. B. Rezepte: Zutaten / Zubereitung).
 - [x] **Step 36 – Befehlspalette (Strg+K)** am PC.
 
-## Als Nächstes durchplanen
+## Notizen mit Typ und Eigenschaften
 
-Stehen auch im „Ausblick“ der Startseite für Gäste (`Welcome.vue`, `outlook`) – dort entfernen bzw. zu den Funktionen verschieben, sobald gebaut.
+Grundidee: **Ordner sagen „wo“, Eigenschaften sagen „was“.** Eine Notiz bleibt immer das Hauptobjekt und liegt in genau einem Ordner. Optional hat sie einen **Typ** mit **Eigenschaften** (z. B. Person: Beziehung = Freund, Arbeitskollege). Erst Daten erfassen – Ansichten/Filter („alle Freunde“) kommen später. Kein „Notiz in mehreren Ordnern“.
 
-- **E-Mail-Client:** Postfach in Notes, Mails lesen/beantworten, als Notiz ablegen.
-- **Kalender-Ansicht:** Idee: Kalender = Ordner („Kalender 1“, „Kalender 2“), Termine = Notizen mit Termindaten (z. B. im iCalendar-/VEVENT-Format hinterlegt), als Notiz öffenbar und durchsuchbar wie alles andere. Technisch noch zu klären.
-- **Dateien in Notizen:** PDF, CSV, Office-Dateien und Bilder hochladen, einbetten, mit Vorschau.
+Steht auch im „Ausblick“ der Startseite für Gäste (`Welcome.vue`, `outlook`) – dort zu den Funktionen verschieben, sobald gebaut.
+
+**Datenmodell:** `notes.type` (`null` | `person` | `termin` | `email`) und `notes.properties` (JSON). Die drei Typen und ihre Felder fest im Code (`App\Support\NoteTypes`, Frontend gleich), serverseitig je Typ validiert. Feldarten: Text, Zahl, Datum, Datum+Uhrzeit, Auswahl (auch mehrfach, mit eigenen Werten), Liste, Verweis auf eine Notiz (= Faden auf der Galaxie-Pinwand). Notizen ohne Typ bleiben wie heute.
+
+- **Person:** Beziehung (mehrfach: Familie, Freund, Arbeitskollege, Bekannter, Dienstleister, eigene), Geburtstag (Alter wird berechnet), Telefon, E-Mail, Adresse, Vorlieben (Liste), Arbeitet bei (Verweis).
+- **Termin:** Beginn, Ende, ganztägig, Ort, Kalender (Auswahl, z. B. Privat/Arbeit), Teilnehmer (Verweise auf Personen). Später Wiederholung und Erinnerung.
+- **E-Mail:** Von, An, Cc, Datum, Message-ID, gelesen – vom Postfach gefüllt, nur lesbar. Betreff = Titel, Inhalt = Notiztext.
+
+Schritte:
+
+- [ ] **Step 49 – Typen und Eigenschaften:** Spalten, `NoteTypes`, Validierung, Eigenschaften in Suche (`body_text`-Ergänzung) und Notizliste.
+- [ ] **Step 50 – Eigenschaften in der Notiz:** Typ wählen (Notiz-Menü), Eigenschaften-Bereich oben in der Notiz, mobil bedienbar; Verweis-Felder legen Fäden an.
+- [ ] **Step 51 – Claude:** `type`/`properties` in create-/update-note, get-note zeigt sie, Suche nach Eigenschaft; Manuskript „Personen“ im Claude-Ordner (unbekannte Person → nach Beziehung fragen → Person-Notiz anlegen, vorhandene ergänzen statt doppeln).
+- [ ] **Step 52 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.
+
+## Danach
+
+- **Dateien in Notizen:** Bausteine im Editor statt neuer Speicherform – Datei-Block (Bilder, PDF, CSV, Office) mit Vorschau, Dateien in eigener Tabelle (pro Nutzer, Policy), danach Markdown-Abschnitte (der heutige Schalter „ganze Notiz als Markdown“ wird ein einzelner Markdown-Block).
+- **Kalender-Ansicht:** zeigt alle Notizen vom Typ Termin, egal in welchem Ordner; mehrere Kalender = Eigenschaft „Kalender“. iCalendar (VEVENT) wird beim Export/Abo aus den Eigenschaften erzeugt.
+- **E-Mail-Client:** Postfach = Ordner in Notes, seine Unterordner (Posteingang, Gesendet, eigene) = Notes-Ordner, jede Mail = Notiz vom Typ E-Mail. Zuerst Abholen (IMAP), dann Senden. Zugangsdaten verschlüsselt, Abruf im Hintergrund (Queue), HTML-Mails nur bereinigt.
+- **Ansichten/Filter** (z. B. „alle Freunde“) und **eigene Typen**.
 
 ## Später
 

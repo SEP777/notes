@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import {
     Bot,
     CalendarDays,
+    Contact,
     ChevronRight,
     Download,
     FileText,
@@ -203,14 +204,19 @@ function pick(note: DemoNote, path: string[]) {
 
 const outlook = [
     {
-        icon: Mail,
-        title: 'E-Mail',
-        text: 'Ein Postfach in Notes: Mails lesen, beantworten und als Notiz ablegen.',
+        icon: Contact,
+        title: 'Notizen mit Eigenschaften',
+        text: 'Personen, Termine und E-Mails als Notizen mit Typ – etwa Beziehung, Geburtstag oder Vorlieben einer Person.',
     },
     {
         icon: CalendarDays,
         title: 'Kalender',
-        text: 'Termine als Notizen in Kalender-Ordnern – im Kalender sichtbar und durchsuchbar wie alles andere.',
+        text: 'Termine sind Notizen vom Typ Termin. Der Kalender zeigt sie, durchsuchbar wie alles andere.',
+    },
+    {
+        icon: Mail,
+        title: 'E-Mail',
+        text: 'Postfach-Ordner werden Ordner in Notes, jede Mail eine Notiz vom Typ E-Mail.',
     },
     {
         icon: Paperclip,
@@ -585,7 +591,7 @@ const vReveal: Directive<HTMLElement> = {
                         >in Planung</span
                     >
                 </div>
-                <ul class="mt-6 grid gap-4 md:grid-cols-3">
+                <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <li
                         v-for="(item, i) in outlook"
                         :key="item.title"

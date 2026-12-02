@@ -1,17 +1,17 @@
 # Graph Report - notes  (2026-12-02)
 
 ## Corpus Check
-- 449 files · ~121,349 words
+- 449 files · ~121,692 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 31 file(s) not represented in the graph (top: (none) 17, .service 4, .conf 2)
 
 ## Summary
-- 2957 nodes · 6023 edges · 186 communities (124 shown, 62 thin omitted)
+- 2958 nodes · 6024 edges · 175 communities (119 shown, 56 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 229 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `54ff2721`
+- Built from commit: `92c48ade`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,7 @@
 - reka-ui
 - Illuminate\Foundation\Http\FormRequest
 - button/index.ts
-- lib/utils.ts
+- performStep
 - HelpTest.php
 - @vueuse/core
 - GalaxyView.vue
@@ -38,7 +38,7 @@
 - SelectContent.vue
 - VoiceWriteTest.php
 - devDependencies
-- CommandPalette.vue
+- remoteCommands.ts
 - NoteHtml
 - vue
 - AppSidebarLayout.vue
@@ -63,7 +63,7 @@
 - bootstrap/app.php
 - bootstrap/app.php
 - @inertiajs/vue3
-- Database\Factories\UserFactory
+- Illuminate\Database\Eloquent\Factories\Factory
 - SidebarProvider.vue
 - AppServiceProvider.php
 - RegistrationTest.php
@@ -78,17 +78,17 @@
 - System.vue
 - dragMove.ts
 - Note
-- App\Models\Folder
+- Database\Factories\UserFactory
 - Appearance.vue
 - @inertiajs/vue3
 - aliases
-- BoardController.php
+- App\Models\Folder
 - Illuminate\Database\Schema\Blueprint
 - @lucide/vue
 - PerformVoiceAction
 - AvatarFallback.vue
 - SidebarMenuSkeleton.vue
-- NotesServerTest.php
+- Collapsible.vue
 - Sprachbefehle
 - TooltipContent.vue
 - Notizen schreiben
@@ -117,14 +117,14 @@
 - 2026_12_09_000001_add_template_to_folders.php
 - WriteToolsTest.php
 - galaxyScene.ts
-- Profile.vue
+- SheetContent.vue
 - 0001_01_01_000000_create_users_table.php
 - Administration
 - config
 - scripts
 - linkPreview.ts
 - .handle
-- MarkdownNoteTest.php
+- cleanTitle
 - 2026_12_06_000001_add_claude_permissions_and_remote_commands.php
 - install-server.sh
 - psr-4
@@ -141,37 +141,29 @@
 - global.d.ts
 - 2026_12_05_000001_add_theme_to_users_table.php
 - DatabaseSeeder.php
-- Security.vue
+- HandleInertiaRequests.php
 - NotesServer.php
 - pnpm-workspace.yaml
+- PasswordResetTest.php
 - FolderTree.vue
-- Illuminate\Database\Eloquent\Relations\BelongsTo
+- QuickNote.vue
 - Import & Export
 - Verschieben und Ordnen
 - Suchen
-- SecurityTest
+- SecurityTest.php
+- galaxy/Index.vue
 - save
-- noteEditor.ts
-- Badge.vue
+- Alert.vue
 - Inertia\Response
 - 2026_12_08_000001_add_galaxy_board.php
 - clsx
-- NavMain.vue
-- App\Http\Controllers\Transfer\TransferController
+- App\Models\User
 - 0001_01_01_000002_create_jobs_table.php
-- PasskeyRegister.vue
 - 2026_12_04_000003_create_oauth_refresh_tokens_table.php
 - 2026_12_10_000001_add_claude_folder_to_users.php
 - 2026_12_11_000001_add_markdown_to_notes.php
-- useCurrentUrl.ts
-- Roadmap
-- ProfileUpdateTest
-- NavUser.vue
 - DialogContent.vue
-- BoardRequest
 - Button.vue
-- Dialog.vue
-- computeRoutes
 
 ## God Nodes (most connected - your core abstractions)
 1. `vue` - 144 edges
@@ -181,21 +173,21 @@
 5. `Note` - 72 edges
 6. `@inertiajs/vue3` - 60 edges
 7. `@lucide/vue` - 57 edges
-8. `Regeln` - 48 edges
-9. `Folder` - 48 edges
+8. `Folder` - 48 edges
+9. `Regeln` - 48 edges
 10. `@vueuse/core` - 46 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Komfort` --references--> `NoteHtml`  [INFERRED]
-  ROADMAP.md → app/Support/NoteHtml.php
 - `Später` --references--> `ServerTasks`  [INFERRED]
   ROADMAP.md → app/System/ServerTasks.php
+- `Komfort` --references--> `NoteHtml`  [INFERRED]
+  ROADMAP.md → app/Support/NoteHtml.php
 - `Regeln` --references--> `SaveFolder`  [INFERRED]
   CLAUDE.md → app/Actions/Folders/SaveFolder.php
 - `Regeln` --references--> `ParseVoiceCommand`  [INFERRED]
   CLAUDE.md → app/Actions/Remote/ParseVoiceCommand.php
-- `Regeln` --references--> `PerformVoiceAction`  [INFERRED]
-  CLAUDE.md → app/Actions/Remote/PerformVoiceAction.php
+- `Regeln` --references--> `WriteTool`  [INFERRED]
+  CLAUDE.md → app/Mcp/Tools/WriteTool.php
 
 ## Import Cycles
 - 2-file cycle: `resources/js/components/ui/badge/Badge.vue -> resources/js/components/ui/badge/index.ts -> resources/js/components/ui/badge/Badge.vue`
@@ -203,11 +195,11 @@
 - 2-file cycle: `resources/js/components/ui/button/Button.vue -> resources/js/components/ui/button/index.ts -> resources/js/components/ui/button/Button.vue`
 - 3-file cycle: `resources/js/components/ui/sidebar/SidebarMenuButton.vue -> resources/js/components/ui/sidebar/SidebarMenuButtonChild.vue -> resources/js/components/ui/sidebar/index.ts -> resources/js/components/ui/sidebar/SidebarMenuButton.vue`
 
-## Communities (186 total, 62 thin omitted)
+## Communities (175 total, 56 thin omitted)
 
 ### Community 0 - "Folder"
-Cohesion: 0.14
-Nodes (10): {closure#1}(), DeleteFolder, SaveFolder, {closure#1}(), WrapInNewFolder, {closure#2}(), {closure#3}(), FolderController (+2 more)
+Cohesion: 0.09
+Nodes (12): {closure#1}(), DeleteFolder, SaveFolder, {closure#1}(), WrapInNewFolder, {closure#4}(), {closure#8}(), {closure#2}() (+4 more)
 
 ### Community 2 - "Board"
 Cohesion: 0.21
@@ -215,23 +207,23 @@ Nodes (6): {closure#5}(), {closure#1}(), BoardController, {closure#1}(), {closur
 
 ### Community 3 - "reka-ui"
 Cohesion: 0.04
-Nodes (41): reka-ui, emits, forwarded, props, props, props, emits, forwarded (+33 more)
+Nodes (49): reka-ui, @vueuse/core, delegatedProps, forwardedProps, props, delegatedProps, forwardedProps, props (+41 more)
 
 ### Community 4 - "Illuminate\Foundation\Http\FormRequest"
 Cohesion: 0.07
-Nodes (9): PasswordValidationRules, ProfileValidationRules, FolderRequest, NoteRequest, WrapFolderRequest, PasswordUpdateRequest, ProfileDeleteRequest, ProfileUpdateRequest (+1 more)
+Nodes (9): ResetUserPassword, PasswordValidationRules, SecurityController, BoardRequest, FolderRequest, WrapFolderRequest, PasswordUpdateRequest, ProfileDeleteRequest (+1 more)
 
 ### Community 5 - "button/index.ts"
-Cohesion: 0.08
-Nodes (13): Props, props, { verify, isLoading, error, isSupported }, inputRef, props, showPassword, Props, inputEmail (+5 more)
-
-### Community 6 - "lib/utils.ts"
 Cohesion: 0.06
-Nodes (31): props, props, props, props, props, props, props, props (+23 more)
+Nodes (21): @laravel/passkeys, emit, name, { register, isLoading, error, isSupported }, showForm, Props, props, { verify, isLoading, error, isSupported } (+13 more)
+
+### Community 6 - "performStep"
+Cohesion: 0.22
+Nodes (18): cancel(), choose(), collapse(), confirmPending(), done(), failed(), listenForAnswer(), performStep() (+10 more)
 
 ### Community 8 - "@vueuse/core"
-Cohesion: 0.06
-Nodes (30): @vueuse/core, delegatedProps, props, navigationMenuTriggerStyle, delegatedProps, emits, forwarded, props (+22 more)
+Cohesion: 0.05
+Nodes (32): class-variance-authority, delegatedProps, props, badgeVariants, BadgeVariants, navigationMenuTriggerStyle, delegatedProps, emits (+24 more)
 
 ### Community 9 - "GalaxyView.vue"
 Cohesion: 0.04
@@ -239,19 +231,19 @@ Nodes (47): autoRotate, bornAfter(), card, choose(), collapsed, container, dayLa
 
 ### Community 10 - "Edit.vue"
 Cohesion: 0.05
-Nodes (34): editorText(), cleanTitle(), firstLine(), boardHref, body, confirmDelete, deleting, exportFormats (+26 more)
+Nodes (33): loneUrl(), editorText(), boardHref, body, chooseLink(), confirmDelete, deleting, editor (+25 more)
 
 ### Community 11 - "Illuminate\Contracts\JsonSchema\JsonSchema"
-Cohesion: 0.10
-Nodes (13): {closure#2}(), CreateFolder, CreateNote, DeleteFolder, DeleteNote, GetNote, ListBoards, ListNotes (+5 more)
+Cohesion: 0.13
+Nodes (9): ClaudeContext, GetBoard, GetNote, ListBoards, ListFolders, ListNotes, SearchNotes, ShowInApp (+1 more)
 
 ### Community 12 - "EditorToolbar.vue"
 Cohesion: 0.07
 Nodes (29): checklist, copySelection(), cursorPlaced, dictating, emit, formatButtons, formatOpen, insertDictated() (+21 more)
 
 ### Community 13 - "VoiceCommand.vue"
-Cohesion: 0.07
-Nodes (50): busy, cancel(), canListen, Choice, choices, choose(), close(), collapse() (+42 more)
+Cohesion: 0.08
+Nodes (29): busy, canListen, Choice, choices, close(), expanded, flash, focusInput() (+21 more)
 
 ### Community 14 - "useAppearance.ts"
 Cohesion: 0.21
@@ -263,15 +255,15 @@ Nodes (5): { title = '', description = '' }, initializeFlashToast(), Appearance,
 
 ### Community 16 - "boards/Show.vue"
 Cohesion: 0.07
-Nodes (30): backHref, BoardLink, bringToFront(), byId, Card, cards, clampScale(), confirmDelete (+22 more)
+Nodes (33): backHref, BoardLink, bringToFront(), byId, Card, cards, clampScale(), computeRoutes() (+25 more)
 
 ### Community 17 - "SystemTest.php"
-Cohesion: 0.09
-Nodes (6): CreateNewUser, {closure#2}(), {closure#5}(), GET /(), {closure#12}(), {closure#14}()
+Cohesion: 0.08
+Nodes (5): CreateNewUser, {closure#5}(), GET /(), {closure#12}(), {closure#14}()
 
 ### Community 18 - "FolderDialog.vue"
-Cohesion: 0.08
-Nodes (25): formAction, open, props, emit, open, passwordInput, color, customColor (+17 more)
+Cohesion: 0.06
+Nodes (34): formAction, open, props, emit, open, passwordInput, color, customColor (+26 more)
 
 ### Community 19 - "SelectContent.vue"
 Cohesion: 0.06
@@ -285,37 +277,41 @@ Nodes (15): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {clos
 Cohesion: 0.15
 Nodes (13): devDependencies, concurrently@^10.0.3, @types/node@^22.13.5, @types/three@0.187.0, typescript@^5.2.2, vite@npm:@voidzero-dev/vite-plus-core@1.4.0, vue-tsc@^3.3.13, concurrently (+5 more)
 
-### Community 22 - "CommandPalette.vue"
-Cohesion: 0.07
-Nodes (21): active, choose(), commands, found, go(), Item, items, onKey() (+13 more)
+### Community 22 - "remoteCommands.ts"
+Cohesion: 0.12
+Nodes (9): AppCommand, Handler, handlers, provideViewContext(), startRemotePolling(), poll(), ViewContext, viewContext() (+1 more)
 
 ### Community 23 - "NoteHtml"
 Cohesion: 0.11
-Nodes (15): {closure#1}(), {closure#1}(), NoteHtml, {closure#2}(), {closure#1}(), {closure#3}(), {closure#6}(), {closure#1}() (+7 more)
+Nodes (19): NoteHtml, {closure#2}(), Danach, Galaxie, Grundlagen, Komfort, Notizen mit Typ und Eigenschaften, Roadmap (+11 more)
 
 ### Community 24 - "vue"
-Cohesion: 0.05
-Nodes (29): vue, sidebarMenuButtonVariants, SidebarMenuButtonVariants, props, props, props, props, props (+21 more)
+Cohesion: 0.04
+Nodes (50): vue, props, props, props, props, props, props, props (+42 more)
 
 ### Community 25 - "AppSidebarLayout.vue"
-Cohesion: 0.13
-Nodes (8): className, Props, props, Props, Props, startRemotePolling(), poll(), AppVariant
+Cohesion: 0.15
+Nodes (6): className, Props, props, Props, Props, AppVariant
 
 ### Community 26 - "Sidebar.vue"
-Cohesion: 0.06
-Nodes (22): emits, forwarded, props, props, delegatedProps, emits, forwarded, props (+14 more)
+Cohesion: 0.09
+Nodes (15): emits, forwarded, props, props, delegatedProps, props, props, props (+7 more)
 
 ### Community 27 - "boardRouting.ts"
 Cohesion: 0.13
 Nodes (25): anchor(), Bezier, bezierAt(), catmullRom(), center(), densify(), hits(), inflate() (+17 more)
 
 ### Community 28 - "notes/Index.vue"
-Cohesion: 0.07
-Nodes (18): backDropKey, backHref, backLabel, boardDialog, confirmDelete, creating, deleting, folderDialog (+10 more)
+Cohesion: 0.05
+Nodes (19): Props, backDropKey, backHref, backLabel, boardDialog, confirmDelete, creating, deleting (+11 more)
 
 ### Community 30 - "@inertiajs/vue3"
 Cohesion: 0.09
-Nodes (12): { hasSetupData, clearTwoFactorAuthData }, showSetupModal, isRecoveryCodesVisible, recoveryCodeSectionRef, { recoveryCodesList, fetchRecoveryCodes, errors }, errors, hasSetupData, manualSetupKey (+4 more)
+Nodes (13): { hasSetupData, clearTwoFactorAuthData }, Props, showSetupModal, isRecoveryCodesVisible, recoveryCodeSectionRef, { recoveryCodesList, fetchRecoveryCodes, errors }, errors, hasSetupData (+5 more)
+
+### Community 32 - "NotesKnowledge"
+Cohesion: 0.13
+Nodes (8): {closure#2}(), NotesKnowledge, CreateFolder, CreateNote, DeleteFolder, DeleteNote, {closure#1}(), WriteTool
 
 ### Community 33 - "dependencies"
 Cohesion: 0.07
@@ -326,8 +322,8 @@ Cohesion: 0.20
 Nodes (9): formatListDate(), formatLongDate(), long, short, startOfDay(), time, weekday, vDragMove (+1 more)
 
 ### Community 36 - "User"
-Cohesion: 0.09
-Nodes (7): RemoteControl, {closure#1}(), {closure#2}(), User, BoardPolicy, FolderPolicy, NotePolicy
+Cohesion: 0.13
+Nodes (5): RemoteControl, User, BoardPolicy, FolderPolicy, NotePolicy
 
 ### Community 37 - "ClaudeFolderTest.php"
 Cohesion: 0.26
@@ -346,8 +342,8 @@ Cohesion: 0.11
 Nodes (14): delegatedProps, emits, forwarded, props, delegatedProps, forwarded, props, forwarded (+6 more)
 
 ### Community 42 - "transfer/Index.vue"
-Cohesion: 0.11
-Nodes (16): tree, props, style, choose(), emit, open, options, page (+8 more)
+Cohesion: 0.15
+Nodes (10): tree, options, buildFolderTree(), flattenFolderTree(), exportUrl, fileInput, folderOptions, form (+2 more)
 
 ### Community 43 - "Notes auf den Server bringen"
 Cohesion: 0.11
@@ -358,40 +354,44 @@ Cohesion: 0.10
 Nodes (20): compilerOptions, allowJs, esModuleInterop, forceConsistentCasingInFileNames, isolatedModules, jsx, jsxImportSource, lib (+12 more)
 
 ### Community 45 - "ServerTasks"
-Cohesion: 0.17
-Nodes (3): SystemController, ServerTasks, {closure#1}()
+Cohesion: 0.15
+Nodes (4): SystemController, ServerTasks, {closure#1}(), {closure#4}()
 
 ### Community 46 - "bootstrap/app.php"
-Cohesion: 0.07
-Nodes (16): BoardList, GalaxyController, NoteController, PaletteController, RemoteController, {closure#2}(), HandleInertiaRequests, IntendedRedirect (+8 more)
+Cohesion: 0.09
+Nodes (13): BoardList, NoteController, PaletteController, RemoteController, NoteRequest, IntendedRedirect, {closure#1}(), {closure#10}() (+5 more)
 
 ### Community 47 - "bootstrap/app.php"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (6): EnsureAdmin, HandleAppearance, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
 
 ### Community 48 - "@inertiajs/vue3"
-Cohesion: 0.09
-Nodes (13): code, { copy, copied }, isOpen, modalConfig, pinInputContainerRef, Props, props, { qrCodeSvg, manualSetupKey, clearSetupData, fetchSetupData, errors } (+5 more)
+Cohesion: 0.07
+Nodes (16): Props, props, uniqueErrors, code, { copy, copied }, isOpen, modalConfig, pinInputContainerRef (+8 more)
 
-### Community 49 - "Database\Factories\UserFactory"
-Cohesion: 0.06
-Nodes (5): BoardFactory, FolderFactory, NoteFactory, {closure#2}(), UserFactory
+### Community 49 - "Illuminate\Database\Eloquent\Factories\Factory"
+Cohesion: 0.12
+Nodes (3): BoardFactory, FolderFactory, NoteFactory
 
 ### Community 50 - "SidebarProvider.vue"
-Cohesion: 0.16
-Nodes (14): emits, isMobile, open, openMobile, props, setOpen(), state, toggleSidebar() (+6 more)
+Cohesion: 0.14
+Nodes (17): openPalette(), stop, emits, isMobile, open, openMobile, props, setOpen() (+9 more)
 
 ### Community 51 - "AppServiceProvider.php"
-Cohesion: 0.12
-Nodes (3): AppServiceProvider, {closure#1}(), FortifyServiceProvider
+Cohesion: 0.07
+Nodes (11): AppServiceProvider, {closure#1}(), {closure#2}(), FortifyServiceProvider, audiNotes(), {closure#1}(), {closure#2}(), {closure#3}() (+3 more)
 
 ### Community 53 - "AppSidebar.vue"
-Cohesion: 0.12
-Nodes (11): activeId, activePath, isAdmin, { isCurrentUrl, isCurrentOrParentUrl }, openPalette(), page, { setOpenMobile }, showFolderDialog (+3 more)
+Cohesion: 0.09
+Nodes (13): activeId, activePath, isAdmin, { isCurrentUrl, isCurrentOrParentUrl }, page, { setOpenMobile }, showFolderDialog, Props (+5 more)
 
 ### Community 54 - "Breadcrumbs.vue"
 Cohesion: 0.17
 Nodes (3): Props, { breadcrumbs = [] }, BreadcrumbItem
+
+### Community 55 - "GalaxyScene"
+Cohesion: 0.10
+Nodes (6): ageGlow(), GalaxyLayout, Vec3, GalaxyScene, glowTexture(), ringTexture()
 
 ### Community 56 - "vite.config.ts"
 Cohesion: 0.15
@@ -402,52 +402,48 @@ Cohesion: 0.17
 Nodes (4): {closure#1}(), {closure#2}(), EmailVerificationTest, {closure#1}()
 
 ### Community 58 - "TestCase"
-Cohesion: 0.16
-Nodes (8): {closure#1}(), PasswordConfirmationTest, {closure#1}(), TwoFactorChallengeTest, ExampleTest, {closure#1}(), {closure#2}(), TestCase
+Cohesion: 0.14
+Nodes (5): {closure#1}(), PasswordConfirmationTest, ExampleTest, ProfileUpdateTest, TestCase
 
 ### Community 59 - "ParagraphReorder.vue"
-Cohesion: 0.13
-Nodes (17): @tiptap/core@3.33.1, @tiptap/core, autoScroll(), changed, draggingKey, emit, { groups, gaps }, Item (+9 more)
+Cohesion: 0.09
+Nodes (30): @tiptap/core@3.33.1, @tiptap/core, autoScroll(), changed, draggingKey, emit, { groups, gaps }, Item (+22 more)
 
 ### Community 61 - "System.vue"
-Cohesion: 0.12
-Nodes (8): busy, data, Payload, percent, props, savingRegistration, stateLabel, UpdateStatus
+Cohesion: 0.07
+Nodes (19): active, choose(), commands, found, go(), Item, items, onKey() (+11 more)
 
 ### Community 62 - "dragMove.ts"
-Cohesion: 0.21
+Cohesion: 0.23
 Nodes (13): attach(), cancelPress(), autoScroll(), begin(), DragElement, DragSource, findTarget(), finish() (+5 more)
 
 ### Community 63 - "Note"
-Cohesion: 0.08
-Nodes (12): {closure#2}(), {closure#1}(), {closure#4}(), {closure#4}(), {closure#1}(), {closure#2}(), {closure#2}(), Note (+4 more)
-
-### Community 64 - "App\Models\Folder"
-Cohesion: 0.10
-Nodes (9): {closure#10}(), {closure#5}(), {closure#8}(), {closure#9}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#1}() (+1 more)
+Cohesion: 0.06
+Nodes (17): {closure#2}(), {closure#1}(), {closure#10}(), {closure#4}(), {closure#5}(), {closure#8}(), {closure#9}(), {closure#4}() (+9 more)
 
 ### Community 65 - "Appearance.vue"
 Cohesion: 0.21
 Nodes (9): applyTheme(), initializeThemes(), isLightOnly(), ThemeId, THEMES, choose(), current, page (+1 more)
 
 ### Community 66 - "@inertiajs/vue3"
-Cohesion: 0.21
-Nodes (9): @inertiajs/vue3, Props, Chapter, props, query, results, snippet(), terms (+1 more)
+Cohesion: 0.09
+Nodes (16): @inertiajs/vue3, Props, Props, Chapter, props, query, results, snippet() (+8 more)
 
 ### Community 67 - "aliases"
 Cohesion: 0.12
 Nodes (15): aliases, components, composables, lib, ui, utils, iconLibrary, $schema (+7 more)
 
-### Community 68 - "BoardController.php"
-Cohesion: 0.12
-Nodes (15): {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}(), {closure#1}(), {closure#2}() (+7 more)
+### Community 68 - "App\Models\Folder"
+Cohesion: 0.05
+Nodes (20): {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}(), {closure#1}(), {closure#2}() (+12 more)
 
 ### Community 69 - "Illuminate\Database\Schema\Blueprint"
 Cohesion: 0.15
 Nodes (9): {closure#1}(), {closure#2}(), {closure#1}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#1}(), {closure#2}() (+1 more)
 
 ### Community 70 - "@lucide/vue"
-Cohesion: 0.07
-Nodes (20): @lucide/vue, delegatedProps, emits, forwarded, props, delegatedProps, emits, forwarded (+12 more)
+Cohesion: 0.09
+Nodes (16): @lucide/vue, delegatedProps, emits, forwarded, props, delegatedProps, emits, forwarded (+8 more)
 
 ### Community 72 - "AvatarFallback.vue"
 Cohesion: 0.25
@@ -457,17 +453,17 @@ Nodes (4): props, delegatedProps, props, props
 Cohesion: 0.25
 Nodes (4): props, width, props, SkeletonProps
 
-### Community 74 - "NotesServerTest.php"
-Cohesion: 0.16
-Nodes (8): GetBoard, audiNotes(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
+### Community 74 - "Collapsible.vue"
+Cohesion: 0.22
+Nodes (5): emits, forwarded, props, props, props
 
 ### Community 75 - "Sprachbefehle"
 Cohesion: 0.17
 Nodes (11): Anlegen, schreiben und ändern, Auch über Claude, Datenschutz, Diktieren in einer Notiz, Gut zu wissen, Mehrere Befehle in einem Satz, Nur in der Galaxie, So geht's (+3 more)
 
 ### Community 76 - "TooltipContent.vue"
-Cohesion: 0.14
-Nodes (9): emits, forwarded, props, delegatedProps, emits, forwarded, props, props (+1 more)
+Cohesion: 0.10
+Nodes (12): delegatedProps, { isMobile, state }, props, emits, forwarded, props, delegatedProps, emits (+4 more)
 
 ### Community 77 - "Notizen schreiben"
 Cohesion: 0.12
@@ -510,16 +506,16 @@ Cohesion: 0.17
 Nodes (11): default-days, patterns, github-actions, interval, updates, cooldown, directory, groups (+3 more)
 
 ### Community 88 - "Controller"
-Cohesion: 0.12
-Nodes (4): Controller, ProfileController, SecurityController, ThemeController
+Cohesion: 0.11
+Nodes (5): ProfileValidationRules, Controller, ProfileController, ThemeController, ProfileUpdateRequest
 
 ### Community 89 - "LinkPreview"
 Cohesion: 0.16
 Nodes (7): {closure#1}(), LinkPreview, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), previewWith()
 
 ### Community 90 - "button/index.ts"
-Cohesion: 0.11
-Nodes (8): { isCurrentOrParentUrl }, sidebarNavItems, App, busy, copied, disconnecting, props, savingRights
+Cohesion: 0.09
+Nodes (16): currentUrlReactive, page, useCurrentUrl(), isCurrentOrParentUrl(), isCurrentUrl(), whenCurrentUrl(), UseCurrentUrlReturn, { isCurrentOrParentUrl } (+8 more)
 
 ### Community 91 - "Erste Schritte"
 Cohesion: 0.29
@@ -550,16 +546,16 @@ Cohesion: 0.25
 Nodes (7): Anlegen, Löschen, Name und Farbe, Ordner, Unterordner, Vorlage für neue Notizen, Zählung
 
 ### Community 101 - "WriteToolsTest.php"
-Cohesion: 0.26
-Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), writer()
+Cohesion: 0.13
+Nodes (11): NotesServer, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+3 more)
 
 ### Community 102 - "galaxyScene.ts"
-Cohesion: 0.09
-Nodes (25): advance(), ageGlow(), buildLayout(), cloudRadius(), CORE_HOLE, FolderNode, G_NOTES, GalaxyFolder (+17 more)
+Cohesion: 0.14
+Nodes (19): advance(), buildLayout(), cloudRadius(), CORE_HOLE, FolderNode, G_NOTES, kepler(), NoteNode (+11 more)
 
-### Community 103 - "Profile.vue"
-Cohesion: 0.13
-Nodes (4): Props, page, user, User
+### Community 103 - "SheetContent.vue"
+Cohesion: 0.22
+Nodes (7): delegatedProps, emits, forwarded, props, SheetContentProps, delegatedProps, props
 
 ### Community 104 - "0001_01_01_000000_create_users_table.php"
 Cohesion: 0.33
@@ -578,12 +574,12 @@ Cohesion: 0.29
 Nodes (7): scripts, build, build:ssr, check, check:fix, dev, types:check
 
 ### Community 108 - "linkPreview.ts"
-Cohesion: 0.18
-Nodes (10): fetchLinkPreview(), firstUrl(), LinkPreview, loneUrl(), addLinkPreview(), chooseLink(), editor, loadLinkItems() (+2 more)
+Cohesion: 0.33
+Nodes (4): fetchLinkPreview(), firstUrl(), LinkPreview, addLinkPreview()
 
-### Community 110 - "MarkdownNoteTest.php"
-Cohesion: 0.19
-Nodes (5): {closure#11}(), {closure#5}(), {closure#8}(), {closure#9}(), markdownNote()
+### Community 110 - "cleanTitle"
+Cohesion: 0.29
+Nodes (7): cleanTitle(), firstLine(), extensions, headTitle, isBlank, tidyTitle(), titlePlaceholder
 
 ### Community 111 - "2026_12_06_000001_add_claude_permissions_and_remote_commands.php"
 Cohesion: 0.33
@@ -602,8 +598,8 @@ Cohesion: 0.40
 Nodes (5): extra, laravel, post-create-project, dont-discover, installer
 
 ### Community 117 - "Regeln"
-Cohesion: 0.18
-Nodes (8): NotesFormat, Themes, Arbeitsweise, Befehle, CLAUDE.md – Notes, graphify, Regeln, Stack
+Cohesion: 0.13
+Nodes (9): NotesFormat, {closure#1}(), Themes, Arbeitsweise, Befehle, CLAUDE.md – Notes, graphify, Regeln (+1 more)
 
 ### Community 118 - "sendJson"
 Cohesion: 0.22
@@ -613,13 +609,13 @@ Nodes (10): sendJson(), xsrfToken(), connect(), finishGesture(), onPointerDown()
 Cohesion: 0.14
 Nodes (13): @inertiajs/core, InertiaConfig, vite/client, ImportMeta, ImportMetaEnv, vue, ComponentCustomProperties, GlobalDirectives (+5 more)
 
-### Community 128 - "Security.vue"
-Cohesion: 0.15
-Nodes (7): Props, Props, Props, props, Auth, Passkey, TwoFactorConfigContent
-
 ### Community 134 - "FolderTree.vue"
 Cohesion: 0.17
 Nodes (8): blockers(), expanded, page, props, descendantIds(), folderDropBlockers(), FolderNode, subfolderBlockers()
+
+### Community 155 - "QuickNote.vue"
+Cohesion: 0.29
+Nodes (4): creating, HIDDEN_ON, page, visible
 
 ### Community 156 - "Import & Export"
 Cohesion: 0.40
@@ -633,21 +629,25 @@ Nodes (4): Drag & Drop, Verschieben-Dialog, Verschieben und Ordnen, Überordner 
 Cohesion: 0.50
 Nodes (3): Befehlspalette (Strg + K), So funktioniert die Suche, Suchen
 
+### Community 159 - "SecurityTest.php"
+Cohesion: 0.21
+Nodes (4): {closure#1}(), {closure#1}(), {closure#2}(), SecurityTest
+
+### Community 160 - "galaxy/Index.vue"
+Cohesion: 0.29
+Nodes (5): GalaxyFolder, GalaxyNote, onAppCommand(), props, version
+
 ### Community 161 - "save"
 Cohesion: 0.19
 Nodes (13): vue-sonner@^2.0.0, vue-sonner, dirty(), makeTemplate(), moveTo(), onBeforeUnload(), onHidden(), save() (+5 more)
 
-### Community 162 - "noteEditor.ts"
-Cohesion: 0.19
-Nodes (13): Checklist, isBlankNode(), joinParagraphs(), noteExtensions(), NoteLink, paragraphAround(), paragraphGroups(), ParagraphMarks (+5 more)
-
-### Community 163 - "Badge.vue"
-Cohesion: 0.10
-Nodes (13): class-variance-authority, Props, props, uniqueErrors, props, props, props, alertVariants (+5 more)
+### Community 163 - "Alert.vue"
+Cohesion: 0.28
+Nodes (5): props, props, props, alertVariants, AlertVariants
 
 ### Community 165 - "Inertia\Response"
-Cohesion: 0.11
-Nodes (4): LinkPreviewController, ShareController, {closure#1}(), ConnectorController
+Cohesion: 0.09
+Nodes (7): {closure#1}(), {closure#3}(), GalaxyController, LinkPreviewController, ShareController, {closure#1}(), ConnectorController
 
 ### Community 166 - "2026_12_08_000001_add_galaxy_board.php"
 Cohesion: 0.40
@@ -657,33 +657,13 @@ Nodes (3): {closure#1}(), {closure#2}(), up()
 Cohesion: 0.33
 Nodes (4): clsx@^2.1.1, tailwindcss@^4.1.1, clsx, tailwindcss
 
-### Community 169 - "NavMain.vue"
-Cohesion: 0.25
-Nodes (3): Props, { isCurrentUrl }, NavItem
-
-### Community 170 - "App\Http\Controllers\Transfer\TransferController"
-Cohesion: 0.08
-Nodes (6): ResetUserPassword, {closure#4}(), {closure#8}(), {closure#2}(), ImportNotes, TransferController
+### Community 170 - "App\Models\User"
+Cohesion: 0.05
+Nodes (9): ExportNotes, {closure#2}(), ImportNotes, TransferController, {closure#11}(), {closure#5}(), {closure#8}(), {closure#9}() (+1 more)
 
 ### Community 171 - "0001_01_01_000002_create_jobs_table.php"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
-
-### Community 172 - "PasskeyRegister.vue"
-Cohesion: 0.25
-Nodes (5): @laravel/passkeys, emit, name, { register, isLoading, error, isSupported }, showForm
-
-### Community 176 - "useCurrentUrl.ts"
-Cohesion: 0.33
-Nodes (8): currentUrlReactive, page, useCurrentUrl(), isCurrentOrParentUrl(), isCurrentUrl(), whenCurrentUrl(), UseCurrentUrlReturn, toUrl()
-
-### Community 177 - "Roadmap"
-Cohesion: 0.22
-Nodes (8): Als Nächstes durchplanen, Galaxie, Grundlagen, Komfort, Roadmap, Später, Verknüpfen, Wissen schnell reinbekommen
-
-### Community 179 - "NavUser.vue"
-Cohesion: 0.25
-Nodes (3): { isMobile, state }, page, user
 
 ### Community 180 - "DialogContent.vue"
 Cohesion: 0.25
@@ -693,31 +673,23 @@ Nodes (6): delegatedProps, emits, forwarded, props, delegatedProps, props
 Cohesion: 0.50
 Nodes (4): Props, props, buttonVariants, ButtonVariants
 
-### Community 184 - "Dialog.vue"
-Cohesion: 0.50
-Nodes (3): emits, forwarded, props
-
-### Community 185 - "computeRoutes"
-Cohesion: 0.67
-Nodes (3): computeRoutes(), rectOf(), scheduleRoutes()
-
 ## Knowledge Gaps
-- **62 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **56 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Regeln` connect `Regeln` to `Folder`, `ParseVoiceCommand`, `NotesServer.php`, `Board`, `Illuminate\Contracts\JsonSchema\JsonSchema`, `VoiceCommand.vue`, `SystemTest.php`, `CommandPalette.vue`, `NoteHtml`, `NotesKnowledge`, `noteEditor.ts`, `User`, `Inertia\Response`, `ClaudeFolderTest.php`, `App\Http\Controllers\Transfer\TransferController`, `ServerTasks`, `bootstrap/app.php`, `GalaxyScene`, `Note`, `PerformVoiceAction`, `TransferTest.php`, `galaxyScene.ts`, `.handle`?**
-  _High betweenness centrality (0.405) - this node is a cross-community bridge._
+- **Why does `Regeln` connect `Regeln` to `Folder`, `ParseVoiceCommand`, `Board`, `performStep`, `SystemTest.php`, `remoteCommands.ts`, `NoteHtml`, `NotesKnowledge`, `galaxy/Index.vue`, `User`, `Inertia\Response`, `ClaudeFolderTest.php`, `App\Models\User`, `ServerTasks`, `bootstrap/app.php`, `GalaxyScene`, `ParagraphReorder.vue`, `Note`, `PerformVoiceAction`, `TransferTest.php`, `WriteToolsTest.php`, `galaxyScene.ts`, `.handle`?**
+  _High betweenness centrality (0.400) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `Note` (e.g. with `.store()` and `.createClaudeFolder()`) actually correct?**
   _`Note` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Folder` be split into smaller, more focused modules?**
-  _Cohesion score 0.14204545454545456 - nodes in this community are weakly interconnected._
-- **Why does `vue` connect `vue` to `reka-ui`, `button/index.ts`, `FolderTree.vue`, `lib/utils.ts`, `@vueuse/core`, `GalaxyView.vue`, `Edit.vue`, `EditorToolbar.vue`, `VoiceCommand.vue`, `useAppearance.ts`, `boards/Show.vue`, `FolderDialog.vue`, `SelectContent.vue`, `CommandPalette.vue`, `AppSidebarLayout.vue`, `Sidebar.vue`, `notes/Index.vue`, `@inertiajs/vue3`, `dependencies`, `Badge.vue`, `package.json`, `InputOTPSlot.vue`, `transfer/Index.vue`, `PasskeyRegister.vue`, `@inertiajs/vue3`, `useCurrentUrl.ts`, `SidebarProvider.vue`, `NavUser.vue`, `DialogContent.vue`, `AppSidebar.vue`, `Button.vue`, `ParagraphReorder.vue`, `System.vue`, `dragMove.ts`, `Appearance.vue`, `@inertiajs/vue3`, `@lucide/vue`, `AvatarFallback.vue`, `SidebarMenuSkeleton.vue`, `TooltipContent.vue`, `Welcome.vue`, `UserInfo.vue`, `button/index.ts`, `Profile.vue`, `global.d.ts`?**
-  _High betweenness centrality (0.205) - this node is a cross-community bridge._
+  _Cohesion score 0.09158186864014801 - nodes in this community are weakly interconnected._
+- **Why does `vue` connect `vue` to `reka-ui`, `button/index.ts`, `FolderTree.vue`, `@vueuse/core`, `GalaxyView.vue`, `Edit.vue`, `EditorToolbar.vue`, `VoiceCommand.vue`, `useAppearance.ts`, `boards/Show.vue`, `FolderDialog.vue`, `SelectContent.vue`, `AppSidebarLayout.vue`, `Sidebar.vue`, `QuickNote.vue`, `notes/Index.vue`, `@inertiajs/vue3`, `galaxy/Index.vue`, `dependencies`, `Alert.vue`, `package.json`, `InputOTPSlot.vue`, `transfer/Index.vue`, `@inertiajs/vue3`, `SidebarProvider.vue`, `DialogContent.vue`, `AppSidebar.vue`, `Button.vue`, `ParagraphReorder.vue`, `System.vue`, `dragMove.ts`, `Appearance.vue`, `@inertiajs/vue3`, `@lucide/vue`, `AvatarFallback.vue`, `SidebarMenuSkeleton.vue`, `TooltipContent.vue`, `Welcome.vue`, `UserInfo.vue`, `button/index.ts`, `SheetContent.vue`, `global.d.ts`?**
+  _High betweenness centrality (0.210) - this node is a cross-community bridge._
 - **Should `reka-ui` be split into smaller, more focused modules?**
-  _Cohesion score 0.04295220810647308 - nodes in this community are weakly interconnected._
-- **Why does `onAppCommand()` connect `CommandPalette.vue` to `GalaxyView.vue`, `Edit.vue`, `notes/Index.vue`, `Regeln`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
+  _Cohesion score 0.041025641025641026 - nodes in this community are weakly interconnected._
+- **Why does `onAppCommand()` connect `galaxy/Index.vue` to `GalaxyView.vue`, `Edit.vue`, `Regeln`, `remoteCommands.ts`, `notes/Index.vue`?**
+  _High betweenness centrality (0.141) - this node is a cross-community bridge._
 - **Should `Illuminate\Foundation\Http\FormRequest` be split into smaller, more focused modules?**
-  _Cohesion score 0.06976744186046512 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06747638326585695 - nodes in this community are weakly interconnected._
