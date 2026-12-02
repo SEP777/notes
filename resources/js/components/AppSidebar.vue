@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowDownUp,
     BookOpen,
+    CalendarDays,
     Command,
     FolderPlus,
     NotebookText,
@@ -30,7 +31,7 @@ import {
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { paletteOpen } from '@/lib/commandPalette';
 import { buildFolderTree } from '@/lib/folders';
-import { galaxy } from '@/routes';
+import { calendar, galaxy } from '@/routes';
 import { system } from '@/routes/admin';
 import { index as helpIndex } from '@/routes/help';
 import { index as transferIndex } from '@/routes/transfer';
@@ -124,6 +125,19 @@ function openPalette() {
                             <Link :href="galaxy()">
                                 <Orbit />
                                 <span>Galaxie</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            as-child
+                            :is-active="isCurrentUrl(calendar())"
+                            tooltip="Kalender"
+                            class="h-10"
+                        >
+                            <Link :href="calendar()">
+                                <CalendarDays />
+                                <span>Kalender</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

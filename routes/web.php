@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\GalaxyController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\PaletteController;
@@ -27,6 +28,8 @@ Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('not
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('galaxie', GalaxyController::class)->name('galaxy');
+    Route::get('kalender', [CalendarController::class, 'index'])->name('calendar');
+    Route::post('kalender/termin', [CalendarController::class, 'store'])->middleware('throttle:30,1,calendar-store')->name('calendar.store');
     Route::get('galaxie/notiz/{note}', [GalaxyController::class, 'note'])->middleware('throttle:120,1,galaxy-note')->name('galaxy.note');
     Route::get('galaxie-pinwand', fn (Request $request) => to_route('boards.show', $request->user()->galaxyBoard()))->name('galaxy-board');
     Route::get('palette', PaletteController::class)->middleware('throttle:120,1,palette')->name('palette');

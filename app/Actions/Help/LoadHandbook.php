@@ -26,6 +26,7 @@ class LoadHandbook
         'ordner' => ['Ordner', 'Anlegen, Unterordner, Name und Farbe, löschen', false],
         'verschieben' => ['Verschieben und Ordnen', 'Drag & Drop, Verschieben-Dialog, Überordner erstellen', false],
         'pinwaende' => ['Pinwände', 'Notizen anordnen, Größe ändern, mit Fäden verbinden', false],
+        'kalender' => ['Kalender', 'Termine und Geburtstage im Monat, Termin anlegen', false],
         'galaxie' => ['Galaxie', 'Alle Ordner und Notizen als 3D-Sternenkarte, drehen, zoomen, suchen', false],
         'sprachbefehle' => ['Sprachbefehle', 'Per Sprache – auch mehrere Befehle in einem Satz – öffnen, anlegen, diktieren, verschieben, löschen, auf der Karte zeigen', false],
         'suche' => ['Suchen', 'In allen Notizen nach Wörtern suchen', false],

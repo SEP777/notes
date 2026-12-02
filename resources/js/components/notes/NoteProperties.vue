@@ -301,7 +301,7 @@ const chipClass =
                             :model-value="properties[key] === true"
                             @update:model-value="(v) => set(key, v === true)"
                         />
-                        <span class="text-sm">{{ field.label }}</span>
+                        <span class="text-sm">ja</span>
                     </label>
 
                     <!-- Choice(s) and lists: chips, suggestions, own values -->

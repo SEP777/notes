@@ -14,6 +14,7 @@ import {
     Orbit,
     Paperclip,
     Pin,
+    Search,
     Waypoints,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
@@ -56,6 +57,16 @@ const features = [
         icon: Download,
         title: 'Deine Daten',
         text: 'Selbst gehostet. Export als JSON, Markdown oder Text, Import jederzeit möglich.',
+    },
+    {
+        icon: CalendarDays,
+        title: 'Kalender',
+        text: 'Termine sind Notizen vom Typ Termin – der Kalender zeigt sie im Monat, dazu die Geburtstage deiner Personen.',
+    },
+    {
+        icon: Search,
+        title: 'Suchen und Befehle',
+        text: 'Die Suche findet Text, Titel und Eigenschaften. Am Rechner öffnet Strg+K alles mit wenigen Tasten.',
     },
 ];
 
@@ -204,8 +215,8 @@ function pick(note: DemoNote, path: string[]) {
 const outlook = [
     {
         icon: CalendarDays,
-        title: 'Kalender',
-        text: 'Termine sind Notizen vom Typ Termin. Der Kalender zeigt sie, durchsuchbar wie alles andere.',
+        title: 'Kalender aufs Handy',
+        text: 'Termine aus Notes im Kalender des Handys – zuerst als Abo, später in beide Richtungen.',
     },
     {
         icon: Mail,
@@ -370,7 +381,7 @@ const vReveal: Directive<HTMLElement> = {
                 >
                     Was Notes kann
                 </h2>
-                <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <li
                         v-for="(feature, i) in features"
                         :key="feature.title"

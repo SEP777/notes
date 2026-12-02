@@ -51,13 +51,14 @@ Schritte:
 
 - [x] **Step 49 – Typen und Eigenschaften:** Spalten, `NoteTypes`, Validierung je Typ, Verweise nur auf eigene Notizen (= Fäden), Eigenschaften in Suche (`properties_text`) und Notizliste.
 - [x] **Step 50 – Eigenschaften in der Notiz:** Typ wählen (Notiz-Menü), Eigenschaften-Bereich oben in der Notiz, mobil bedienbar; Verweis-Felder legen Fäden an.
-- [ ] **Step 51 – Claude:** `type`/`properties` in create-/update-note, get-note zeigt sie, Suche nach Eigenschaft; Manuskript „Personen“ im Claude-Ordner (unbekannte Person → nach Beziehung fragen → Person-Notiz anlegen, vorhandene ergänzen statt doppeln).
-- [ ] **Step 52 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.
+- [x] **Step 51 – Kalender-Ansicht:** Menüpunkt unter der Galaxie (`/kalender`, `CalendarController`): Monatsraster (ganze Wochen), Tagesliste, Termine aller Ordner und Geburtstage der Personen; „Termin“ legt eine Termin-Notiz im Eingang an.
+- [ ] **Step 52 – Claude:** `type`/`properties` in create-/update-note, get-note zeigt sie, Suche nach Eigenschaft; Manuskript „Personen“ im Claude-Ordner (unbekannte Person → nach Beziehung fragen → Person-Notiz anlegen, vorhandene ergänzen statt doppeln).
+- [ ] **Step 53 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.
 
 ## Danach
 
 - **Dateien in Notizen:** Bausteine im Editor statt neuer Speicherform – Datei-Block (Bilder, PDF, CSV, Office) mit Vorschau, Dateien in eigener Tabelle (pro Nutzer, Policy), danach Markdown-Abschnitte (der heutige Schalter „ganze Notiz als Markdown“ wird ein einzelner Markdown-Block).
-- **Kalender-Ansicht:** zeigt alle Notizen vom Typ Termin, egal in welchem Ordner; mehrere Kalender = Eigenschaft „Kalender“. iCalendar (VEVENT) wird beim Export/Abo aus den Eigenschaften erzeugt.
+- **Kalender aufs Handy:** zuerst ein Abo (geheime Adresse, iCalendar/VEVENT aus den Termin-Notizen, nur lesen; auf Android mit ICSx⁵ in den Samsung Kalender), später Zwei-Wege-Abgleich per CalDAV (DAVx⁵).
 - **E-Mail-Client:** Postfach = Ordner in Notes, seine Unterordner (Posteingang, Gesendet, eigene) = Notes-Ordner, jede Mail = Notiz vom Typ E-Mail. Zuerst Abholen (IMAP), dann Senden. Zugangsdaten verschlüsselt, Abruf im Hintergrund (Queue), HTML-Mails nur bereinigt.
 - **Ansichten/Filter** (z. B. „alle Freunde“) und **eigene Typen**.
 

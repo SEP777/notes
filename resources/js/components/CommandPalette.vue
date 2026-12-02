@@ -3,6 +3,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import {
     ArrowDownUp,
     BookOpen,
+    CalendarDays,
     FileText,
     Folder,
     Home,
@@ -24,7 +25,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { paletteOpen } from '@/lib/commandPalette';
-import { galaxy, galaxyBoard, palette } from '@/routes';
+import { calendar, galaxy, galaxyBoard, palette } from '@/routes';
 import { system } from '@/routes/admin';
 import { show as showBoard } from '@/routes/boards';
 import { show as connector } from '@/routes/connector';
@@ -77,6 +78,12 @@ const commands = computed<Item[]>(() => [
         run: go(notesIndex().url),
     },
     { key: 'galaxy', label: 'Galaxie', icon: Sparkles, run: go(galaxy().url) },
+    {
+        key: 'calendar',
+        label: 'Kalender',
+        icon: CalendarDays,
+        run: go(calendar().url),
+    },
     {
         key: 'galaxy-board',
         label: 'Galaxie-Pinwand',

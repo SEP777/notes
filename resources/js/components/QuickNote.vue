@@ -10,6 +10,7 @@ const HIDDEN_ON = [
     'notes/Edit',
     'share/Index',
     'galaxy/Index',
+    'calendar/Index',
     'boards/Show',
 ];
 
