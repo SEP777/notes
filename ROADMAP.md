@@ -61,6 +61,7 @@ Schritte:
 - [x] **Step 60 – Galaxie wie die Milchstraße:** Balken in der Mitte, zwei kräftige und zwei schwächere Spiralarme mit Abzweigungen; nah gezeichnet werden weniger Sterne (Leistung); Tempo zusätzlich 0,5×.
 - [x] **Step 61 – Strg+K überall, Termin per Doppelklick:** Strg+K öffnet immer die Befehlspalette (auch im Editor, im Galaxie-Vollbild und in Feldern der Übersicht); Doppelklick auf einen Kalendertag legt einen Termin ab jetzt (aufgerundet auf die halbe Stunde) für eine Stunde an.
 - [x] **Step 62 – Galaxie-Arme breiter und dichter:** mehr Sterne (bis 60.000, nah weiterhin weniger), größerer Anteil in den Armen, breitere Arme und breiterer Leuchtnebel.
+- [x] **Step 63 – Galaxie als volle Scheibe:** Arme mit dichtem Kern und breitem Rand, sodass sie sich berühren; bis 70.000 Sterne (nah weniger).
 
 ## Übersicht
 

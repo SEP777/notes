@@ -684,8 +684,8 @@ export class GalaxyScene {
         };
         const stars: DiscStar[] = [];
         const total = Math.min(
-            60000,
-            28000 + layout.notes.length * 20 + Math.round(r * 20),
+            70000,
+            36000 + layout.notes.length * 20 + Math.round(r * 24),
         );
         const thickness = (rr: number) =>
             (random() - 0.5) * (4 + rr * 0.04) * (random() + 0.3);
@@ -749,10 +749,12 @@ export class GalaxyScene {
                 barLength * 0.9 +
                 Math.pow(random(), 1.05) * (outer - barLength * 0.9);
             const t = rr / outer;
-            // Arm width in space (not angle): narrow inside, wider outside;
-            // the weaker arms a little thinner.
+            // Arm width in space (not angle): a dense core plus a wide skirt, so
+            // neighbouring arms touch – a full disc with dense arms.
+            const skirt = random() < 0.4;
             const width =
-                (18 + rr * 0.16) * (ARMS[arm].weight > 0.2 ? 1 : 0.75);
+                (skirt ? 30 + rr * 0.38 : 14 + rr * 0.14) *
+                (ARMS[arm].weight > 0.2 ? 1 : 0.85);
             const spread =
                 ((random() + random() + random() - 1.5) * width) / rr;
             const light =
@@ -840,7 +842,7 @@ export class GalaxyScene {
                 r: rr,
                 angle:
                     onArm(arm, rr) +
-                    ((random() + random() - 1) * (24 + rr * 0.14)) / rr,
+                    ((random() + random() - 1) * (24 + rr * 0.2)) / rr,
                 y: (random() - 0.5) * 4,
                 young: true,
                 color: (random() < 0.12 ? knotColor : youngColor)
