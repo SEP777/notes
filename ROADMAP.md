@@ -53,7 +53,8 @@ Schritte:
 - [x] **Step 50 – Eigenschaften in der Notiz:** Typ wählen (Notiz-Menü), Eigenschaften-Bereich oben in der Notiz, mobil bedienbar; Verweis-Felder legen Fäden an.
 - [x] **Step 51 – Kalender-Ansicht:** Menüpunkt unter der Galaxie (`/kalender`, `CalendarController`): Monatsraster (ganze Wochen), Tagesliste, Termine aller Ordner und Geburtstage der Personen; „Termin“ legt eine Termin-Notiz im Eingang an. Nachtrag 51.1: per Sprache und Claude öffnen, auch bei Monat/Tag.
 - [x] **Step 52 – Claude:** `type`/`properties` in create-/update-note, get-note zeigt sie, Suche nach Eigenschaft; Manuskript „Personen“ im Claude-Ordner (unbekannte Person → nach Beziehung fragen → Person-Notiz anlegen, vorhandene ergänzen statt doppeln).
-- [ ] **Step 53 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.
+- [x] **Step 53 – Fix Eingang:** fest gemerkt (`users.inbox_folder_id`), „00 Eingang“ wird übernommen statt einen neuen „Eingang“ anzulegen.
+- [ ] **Step 54 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.
 
 ## Danach
 

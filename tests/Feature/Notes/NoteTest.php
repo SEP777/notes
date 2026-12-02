@@ -240,3 +240,27 @@ it('needs a login and some content to share', function () {
         ->post(route('share.store'), ['title' => '', 'text' => ''])
         ->assertSessionHasErrors('text');
 });
+
+it('takes a renamed inbox like "00 Eingang" and keeps it when renamed again', function () {
+    $user = User::factory()->create();
+    Folder::factory()->for($user)->create(['name' => 'Eingangsrechnungen']); // not an inbox
+    $inbox = Folder::factory()->for($user)->create(['name' => '00 Eingang']);
+    Folder::factory()->create(['name' => 'Eingang']); // someone else's
+
+    $this->actingAs($user)->post(route('notes.store'), ['inbox' => 1]);
+    expect(Note::where('user_id', $user->id)->sole()->folder_id)->toBe($inbox->id)
+        ->and($user->fresh()->inbox_folder_id)->toBe($inbox->id);
+
+    $inbox->update(['name' => 'Posteingang Notizen', 'parent_id' => Folder::factory()->for($user)->create()->id]);
+    expect($user->fresh()->inbox()->id)->toBe($inbox->id)
+        ->and(Folder::where('user_id', $user->id)->where('name', 'Eingang')->exists())->toBeFalse();
+});
+
+it('never uses another account\'s folder as inbox', function () {
+    $user = User::factory()->create();
+    $foreign = Folder::factory()->create(['name' => 'Eingang']);
+    $user->forceFill(['inbox_folder_id' => $foreign->id])->save();
+
+    expect($user->fresh()->inbox()->user_id)->toBe($user->id)
+        ->and($user->fresh()->inbox()->id)->not->toBe($foreign->id);
+});

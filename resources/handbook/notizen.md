@@ -162,7 +162,7 @@ Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin). Die **S
 
 Auf den Seiten außerhalb deiner Notizliste (z. B. Anleitung, Einstellungen, Import/Export) schwebt unten rechts ein runder Knopf mit **Stift**. Ein Tipp darauf legt sofort eine neue Notiz an und öffnet sie zum Schreiben – egal, wo du gerade bist. Solche Schnellnotizen landen im Ordner **Eingang** auf der obersten Ebene; gibt es ihn noch nicht, legt Notes ihn beim ersten Mal an. So hältst du Gedanken schnell fest und sortierst sie später in Ruhe in die richtigen Ordner (z. B. per **Verschieben** oder Sprachbefehl).
 
-Benennst du den Eingang um, entsteht bei der nächsten Schnellnotiz ein neuer Ordner „Eingang“. In der Notizliste selbst legt der Knopf **Neue Notiz** wie gewohnt im gerade offenen Ordner an; im Editor, in der Galaxie und auf Pinwänden gibt es den Stift-Knopf nicht.
+Notes merkt sich deinen Eingang: Du darfst ihn umbenennen (z. B. „00 Eingang“) und verschieben, Schnellnotizen, geteilte Inhalte und neue Termine aus dem Kalender landen trotzdem dort. Gibt es noch keinen gemerkten Eingang, nimmt Notes einen Ordner ganz oben, dessen Name auf „Eingang“ endet; erst wenn keiner passt, legt es „Eingang“ neu an. Löschst du den Eingang, entsteht beim nächsten Mal ein neuer. In der Notizliste selbst legt der Knopf **Neue Notiz** wie gewohnt im gerade offenen Ordner an; im Editor, in der Galaxie und auf Pinwänden gibt es den Stift-Knopf nicht.
 
 ### Links mit Vorschau
 

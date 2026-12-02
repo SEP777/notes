@@ -30,6 +30,7 @@ use Laravel\Passport\HasApiTokens;
  * @property bool $claude_can_write
  * @property bool $claude_can_delete
  * @property int|null $claude_folder_id
+ * @property int|null $inbox_folder_id
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -70,20 +71,31 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
     /** Name of the top-level folder quick and shared notes land in. */
     public const INBOX = 'Eingang';
 
-    /** The top-level folder "Eingang" (found by name, created on demand). */
+    /**
+     * The inbox for quick notes, shares and new events. Remembered by id, so
+     * it may be renamed and moved. Without one, a top-level folder whose
+     * name ends in "Eingang" ("Eingang", "00 Eingang") is taken over;
+     * otherwise "Eingang" is created.
+     */
     public function inbox(): Folder
     {
-        $inbox = $this->folders()->whereNull('parent_id')
-            ->whereRaw('lower(name) = ?', [mb_strtolower(self::INBOX)])
-            ->orderBy('id')
-            ->first();
+        $inbox = $this->inbox_folder_id !== null ? $this->folders()->find($this->inbox_folder_id) : null;
         if ($inbox instanceof Folder) {
+            return $inbox;
+        }
+
+        $inbox = $this->folders()->whereNull('parent_id')->orderBy('id')->get(['id', 'name', 'parent_id'])
+            ->first(fn (Folder $f) => preg_match('/(?:^|[\s\d._-])'.preg_quote(mb_strtolower(self::INBOX), '/').'$/u', mb_strtolower(trim($f->name))) === 1);
+        if ($inbox instanceof Folder) {
+            $this->forceFill(['inbox_folder_id' => $inbox->id])->save();
+
             return $inbox;
         }
 
         $inbox = new Folder(['name' => self::INBOX]);
         $inbox->user_id = $this->id;
         $inbox->save();
+        $this->forceFill(['inbox_folder_id' => $inbox->id])->save();
 
         return $inbox;
     }
