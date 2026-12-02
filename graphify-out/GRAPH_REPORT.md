@@ -1,7 +1,7 @@
 # Graph Report - notes  (2026-12-02)
 
 ## Corpus Check
-- 476 files · ~143,578 words
+- 476 files · ~143,650 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 31 file(s) not represented in the graph (top: (none) 17, .service 4, .conf 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e814343d`
+- Built from commit: `e7d3ff54`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -200,12 +200,12 @@
   ROADMAP.md → app/Support/NoteHtml.php
 - `Später` --references--> `ServerTasks`  [INFERRED]
   ROADMAP.md → app/System/ServerTasks.php
+- `Regeln` --references--> `glowTexture()`  [INFERRED]
+  CLAUDE.md → resources/js/lib/galaxyScene.ts
+- `Regeln` --references--> `nebulaTexture()`  [INFERRED]
+  CLAUDE.md → resources/js/lib/galaxyScene.ts
 - `Notizen mit Typ und Eigenschaften` --references--> `CalendarController`  [INFERRED]
   ROADMAP.md → app/Http/Controllers/CalendarController.php
-- `Regeln` --references--> `SaveFolder`  [INFERRED]
-  CLAUDE.md → app/Actions/Folders/SaveFolder.php
-- `Regeln` --references--> `ParseVoiceCommand`  [INFERRED]
-  CLAUDE.md → app/Actions/Remote/ParseVoiceCommand.php
 
 ## Import Cycles
 - 2-file cycle: `resources/js/components/ui/badge/Badge.vue -> resources/js/components/ui/badge/index.ts -> resources/js/components/ui/badge/Badge.vue`
@@ -734,15 +734,15 @@ Nodes (8): Props, props, buttonVariants, ButtonVariants, previewing, props, text
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Regeln` connect `Regeln` to `Folder`, `CLAUDE.md – Notes`, `ParseVoiceCommand`, `Board`, `Illuminate\Foundation\Http\FormRequest`, `SystemTest.php`, `Attachment`, `Regeln`, `NotesKnowledge`, `galaxyLayout.ts`, `Inertia\Response`, `.handle`, `performStep`, `User`, `ServerTasks`, `GalaxyScene`, `Illuminate\Http\RedirectResponse`, `workspace.ts`, `ParagraphReorder.vue`, `Note`, `noteEditor.ts`, `TransferController.php`, `PerformVoiceAction`, `remoteCommands.ts`, `ConnectorTest.php`, `TypedNotesTest.php`, `galaxyScene.ts`?**
-  _High betweenness centrality (0.417) - this node is a cross-community bridge._
+  _High betweenness centrality (0.432) - this node is a cross-community bridge._
 - **Should `Folder` be split into smaller, more focused modules?**
   _Cohesion score 0.1206896551724138 - nodes in this community are weakly interconnected._
 - **Why does `vue` connect `vue` to `package.json`, `reka-ui`, `button/index.ts`, `UserMenuContent.vue`, `@lucide/vue`, `@vueuse/core`, `GalaxyView.vue`, `Edit.vue`, `EditorToolbar.vue`, `VoiceCommand.vue`, `useAppearance.ts`, `calendar/Index.vue`, `boards/Show.vue`, `FolderDialog.vue`, `SelectContent.vue`, `workspace/Index.vue`, `TwoFactorSetupModal.vue`, `types/index.ts`, `Sidebar.vue`, `FileBlockView.vue`, `notes/Index.vue`, `lib/utils.ts`, `galaxyLayout.ts`, `dependencies`, `Connector.vue`, `SheetContent.vue`, `TwoFactorRecoveryCodes.vue`, `InputOTPSlot.vue`, `global.d.ts`, `SidebarProvider.vue`, `Input.vue`, `dialog/index.ts`, `AppSidebar.vue`, `NoteProperties.vue`, `SidebarMenuSkeleton.vue`, `workspace.ts`, `ParagraphReorder.vue`, `CommandPalette.vue`, `button/index.ts`, `dragMove.ts`, `transfer/Index.vue`, `System.vue`, `TooltipContent.vue`, `Welcome.vue`, `UserInfo.vue`, `PasskeyRegister.vue`, `Connector.vue`, `Appearance.vue`, `Security.vue`, `AvatarFallback.vue`?**
-  _High betweenness centrality (0.188) - this node is a cross-community bridge._
+  _High betweenness centrality (0.181) - this node is a cross-community bridge._
 - **Should `ParseVoiceCommand` be split into smaller, more focused modules?**
   _Cohesion score 0.06316590563165905 - nodes in this community are weakly interconnected._
-- **Why does `onAppCommand()` connect `galaxyLayout.ts` to `Regeln`, `GalaxyView.vue`, `Edit.vue`, `remoteCommands.ts`, `workspace/Index.vue`, `notes/Index.vue`?**
-  _High betweenness centrality (0.119) - this node is a cross-community bridge._
+- **Why does `User` connect `User` to `Folder`, `ParseVoiceCommand`, `Board`, `Illuminate\Foundation\Http\FormRequest`, `PasswordResetTest.php`, `Illuminate\Contracts\JsonSchema\JsonSchema`, `Attachment`, `Regeln`, `BoardTest.php`, `Laravel\Fortify\Features`, `NotesKnowledge`, `HelpTest.php`, `NoteTest.php`, `FolderTest.php`, `VoiceWriteTest.php`, `Inertia\Response`, `GalaxyTest.php`, `Database\Factories\UserFactory`, `Illuminate\Http\RedirectResponse`, `now`, `App\Mcp\Tools\ShowInApp`, `ThemeTest.php`, `Note`, `App\Models\Board`, `TransferController.php`, `PerformVoiceAction`, `TestCase`, `ConnectorTest.php`, `TypedNotesTest.php`, `ProfileUpdateTest`, `WriteToolsTest.php`, `NotesServerTest.php`, `FolderTemplateTest.php`, `MarkdownNoteTest.php`, `DatabaseSeeder.php`?**
+  _High betweenness centrality (0.137) - this node is a cross-community bridge._
 - **Should `reka-ui` be split into smaller, more focused modules?**
   _Cohesion score 0.04716981132075472 - nodes in this community are weakly interconnected._
 - **Should `Illuminate\Foundation\Http\FormRequest` be split into smaller, more focused modules?**

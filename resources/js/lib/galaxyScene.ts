@@ -684,8 +684,8 @@ export class GalaxyScene {
         };
         const stars: DiscStar[] = [];
         const total = Math.min(
-            40000,
-            18000 + layout.notes.length * 20 + Math.round(r * 16),
+            60000,
+            28000 + layout.notes.length * 20 + Math.round(r * 20),
         );
         const thickness = (rr: number) =>
             (random() - 0.5) * (4 + rr * 0.04) * (random() + 0.3);
@@ -726,7 +726,7 @@ export class GalaxyScene {
             });
         }
         // Old disc: smooth, thins out to the edge.
-        for (let i = 0; i < total * 0.3; i++) {
+        for (let i = 0; i < total * 0.2; i++) {
             const rr = CORE_HOLE * 1.4 + Math.pow(random(), 1.5) * outer;
             const t = rr / outer;
             const light = (0.4 + random() * 0.4) * (1 - t * 0.4);
@@ -743,7 +743,7 @@ export class GalaxyScene {
             });
         }
         // Spiral arms: young stars, born in the arm and drifting out of it.
-        for (let i = 0; i < total * 0.48; i++) {
+        for (let i = 0; i < total * 0.58; i++) {
             const arm = pickArm();
             const rr =
                 barLength * 0.9 +
@@ -752,7 +752,7 @@ export class GalaxyScene {
             // Arm width in space (not angle): narrow inside, wider outside;
             // the weaker arms a little thinner.
             const width =
-                (10 + rr * 0.09) * (ARMS[arm].weight > 0.2 ? 1 : 0.75);
+                (18 + rr * 0.16) * (ARMS[arm].weight > 0.2 ? 1 : 0.75);
             const spread =
                 ((random() + random() + random() - 1.5) * width) / rr;
             const light =
@@ -831,7 +831,7 @@ export class GalaxyScene {
         // from far away (single stars are just dots there). The bulge glow
         // is the warm sprite around the core.
         const haze: DiscStar[] = [];
-        for (let i = 0; i < 5200; i++) {
+        for (let i = 0; i < 7000; i++) {
             const arm = pickArm();
             const rr =
                 barLength * 0.9 +
@@ -840,7 +840,7 @@ export class GalaxyScene {
                 r: rr,
                 angle:
                     onArm(arm, rr) +
-                    ((random() + random() - 1) * (14 + rr * 0.08)) / rr,
+                    ((random() + random() - 1) * (24 + rr * 0.14)) / rr,
                 y: (random() - 0.5) * 4,
                 young: true,
                 color: (random() < 0.12 ? knotColor : youngColor)
