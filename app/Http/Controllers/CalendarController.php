@@ -45,7 +45,11 @@ class CalendarController extends Controller
     /** New event on a day: lands in the inbox, opens in the editor. */
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate(['date' => ['required', 'date_format:Y-m-d']]);
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+            'time' => ['nullable', 'date_format:H:i'],
+        ]);
+        $start = CarbonImmutable::parse($data['date'].' '.($data['time'] ?? '09:00'));
         $user = $request->user();
 
         $note = new Note([
@@ -53,7 +57,7 @@ class CalendarController extends Controller
             'custom_title' => 'Neuer Termin',
             'folder_id' => $user->inbox()->id,
             'type' => 'event',
-            'properties' => ['start' => $data['date'].'T09:00', 'end' => $data['date'].'T10:00'],
+            'properties' => ['start' => $start->format('Y-m-d\\TH:i'), 'end' => $start->addHour()->format('Y-m-d\\TH:i')],
         ]);
         $note->user_id = $user->id;
         $note->save();

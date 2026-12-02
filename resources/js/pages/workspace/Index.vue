@@ -18,6 +18,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { togglePalette } from '@/lib/commandPalette';
 import type { AppCommand } from '@/lib/remoteCommands';
 import { onAppCommand } from '@/lib/remoteCommands';
 import type { Rect, Tile } from '@/lib/workspace';
@@ -248,6 +249,9 @@ function onMessage(event: MessageEvent) {
                 title: String(event.data.title ?? ''),
             });
         }
+    }
+    if (event.data.type === 'notes:palette') {
+        togglePalette();
     }
     if (event.data.type === 'notes:open-beside') {
         const path = appPath(String(event.data.url));

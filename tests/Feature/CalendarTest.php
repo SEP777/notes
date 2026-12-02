@@ -60,6 +60,17 @@ it('creates an event on a day and opens it', function () {
     $this->actingAs($user)->post(route('calendar.store'), ['date' => 'morgen'])->assertSessionHasErrors('date');
 });
 
+it('starts a new event at the time the app suggests, for one hour', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('calendar.store'), ['date' => '2026-12-24', 'time' => '23:30']);
+    expect(Note::where('user_id', $user->id)->sole()->properties)
+        ->toBe(['start' => '2026-12-24T23:30', 'end' => '2026-12-25T00:30']);
+
+    $this->actingAs($user)->post(route('calendar.store'), ['date' => '2026-12-24', 'time' => '25:00'])
+        ->assertSessionHasErrors('time');
+});
+
 it('is only for signed-in users', function () {
     $this->get(route('calendar'))->assertRedirect(route('login'));
 });

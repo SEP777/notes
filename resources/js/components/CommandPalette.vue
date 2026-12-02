@@ -25,7 +25,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { paletteOpen } from '@/lib/commandPalette';
+import { isPaletteKey, paletteOpen, togglePalette } from '@/lib/commandPalette';
 import { calendar, galaxy, galaxyBoard, palette, workspace } from '@/routes';
 import { system } from '@/routes/admin';
 import { show as showBoard } from '@/routes/boards';
@@ -229,15 +229,17 @@ function onKey(event: KeyboardEvent) {
     }
 }
 
-// Ctrl+K / Cmd+K anywhere opens (and closes) the palette.
+// Ctrl+K / Cmd+K anywhere opens (and closes) the palette – captured first,
+// so no page, editor or browser shortcut gets it instead.
 function onGlobalKey(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    if (isPaletteKey(event)) {
         event.preventDefault();
-        paletteOpen.value = !paletteOpen.value;
+        event.stopPropagation();
+        togglePalette();
     }
 }
-onMounted(() => window.addEventListener('keydown', onGlobalKey));
-onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey));
+onMounted(() => window.addEventListener('keydown', onGlobalKey, true));
+onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey, true));
 </script>
 
 <template>

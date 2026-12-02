@@ -7,6 +7,7 @@ import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import CommandPalette from '@/components/CommandPalette.vue';
 import QuickNote from '@/components/QuickNote.vue';
 import { Toaster } from '@/components/ui/sonner';
+import { forwardPaletteKey } from '@/lib/commandPalette';
 import { startRemotePolling } from '@/lib/remoteCommands';
 import {
     interceptBesideClicks,
@@ -27,9 +28,7 @@ withDefaults(defineProps<Props>(), {
 // – only the top window listens, not the columns of the workspace.
 const stops: Array<() => void> = [];
 onMounted(() => {
-    if (!isEmbedded) {
-        stops.push(startRemotePolling());
-    }
+    stops.push(isEmbedded ? forwardPaletteKey() : startRemotePolling());
     stops.push(interceptBesideClicks(), reportNavigation());
 });
 onBeforeUnmount(() => stops.forEach((stop) => stop()));

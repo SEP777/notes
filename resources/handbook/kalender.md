@@ -13,7 +13,7 @@ Termine sind ganz normale Notizen vom Typ **Termin** (siehe **Notizen** → „T
 
 ## Termin anlegen
 
-Wähle den Tag und tippe auf **Termin**. Notes legt eine Termin-Notiz „Neuer Termin“ im Ordner **Eingang** an (9 bis 10 Uhr an diesem Tag) und öffnet sie. Dort änderst du Titel, Uhrzeit, Ort, Kalender und Teilnehmer und schreibst darunter, was du willst. Danach kannst du die Notiz wie jede andere in einen passenden Ordner verschieben.
+Wähle den Tag und tippe auf **Termin** – oder tippe doppelt auf den Tag. Notes legt eine Termin-Notiz „Neuer Termin“ im Ordner **Eingang** an und öffnet sie. Die Uhrzeit ist die aktuelle, aufgerundet auf die nächste halbe Stunde, für eine Stunde: Um 13:34 also 14:00 bis 15:00, um 14:01 dann 14:30 bis 15:30. Dort änderst du Titel, Uhrzeit, Ort, Kalender und Teilnehmer und schreibst darunter, was du willst. Danach kannst du die Notiz wie jede andere in einen passenden Ordner verschieben.
 
 Du kannst auch jede vorhandene Notiz über **…** → **Typ** → **Termin** zu einem Termin machen.
 

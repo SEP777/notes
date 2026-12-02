@@ -163,11 +163,26 @@ function time(event: CalendarEvent, day: string): string {
     return [start, end].filter(Boolean).join(' – ') || 'ganztägig';
 }
 
+/** Now, rounded up to the next half hour (13:34 → 14:00, 14:01 → 14:30). */
+function nextHalfHour(): string {
+    const now = new Date();
+    const minutes = Math.min(
+        Math.ceil((now.getHours() * 60 + now.getMinutes()) / 30) * 30,
+        23 * 60 + 30,
+    );
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
+
 const creating = ref(false);
-function newEvent() {
+function newEvent(day = selected.value) {
+    if (creating.value) {
+        return;
+    }
     router.post(
         storeEvent().url,
-        { date: selected.value },
+        { date: day, time: nextHalfHour() },
         {
             onStart: () => (creating.value = true),
             onFinish: () => (creating.value = false),
@@ -260,6 +275,7 @@ function newEvent() {
                 "
                 :data-day="day"
                 @click="selected = day"
+                @dblclick="newEvent(day)"
             >
                 <span
                     class="inline-flex size-7 items-center justify-center self-center rounded-full text-sm tabular-nums md:self-start"
@@ -326,7 +342,7 @@ function newEvent() {
                     class="h-11 md:h-9"
                     :disabled="creating"
                     data-action="new-event"
-                    @click="newEvent"
+                    @click="newEvent()"
                 >
                     <CalendarPlus class="size-4" /> Termin
                 </Button>
