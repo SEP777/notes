@@ -50,6 +50,16 @@ Claude kennt die **Typen** Person und Termin (siehe **Notizen** → „Typ und E
 
 Willst du es anders (z. B. Personen immer in einen bestimmten Ordner), schreib es in den **Claude-Ordner** – das hat Vorrang.
 
+### Dateien in Notizen legen lassen
+
+Claude kann Bilder, PDFs, Word-, Excel-, PowerPoint- und OpenOffice-Dateien sowie CSV-, Text- und Markdown-Dateien in eine Notiz legen (dafür muss **Claude darf ändern** an sein). Die Datei erscheint unten in der Notiz als Block mit Vorschau – genauso, als hättest du sie selbst hochgeladen.
+
+- **Aus dem Netz:** „Leg das PDF unter diesem Link in meine Notiz Steuer 2026“ – Notes lädt die Datei selbst herunter (nur öffentliche Links, keine Adressen aus deinem Heimnetz).
+- **Von Claude geschrieben:** „Mach mir aus der Tabelle eine CSV-Datei in der Notiz“ – Claude erzeugt Text-, Markdown- oder CSV-Dateien direkt.
+- **Kleine Dateien aus dem Chat** kann Claude auch direkt übergeben. Große Dateien, die du in den Chat lädst, lädst du am besten selbst in Notes hoch (Büroklammer in der Notiz) – Claude kann sie dort nicht in voller Größe weiterreichen.
+
+Es gelten dieselben Regeln wie beim Hochladen: höchstens 20 MB pro Datei, 500 MB insgesamt, und ein Bild oder PDF muss auch wirklich eines sein.
+
 ### Notizen verbinden lassen
 
 Sag Claude z. B. „Verbinde meine Notiz Ölwechsel mit Werkstatt“. Claude legt den Faden so an:

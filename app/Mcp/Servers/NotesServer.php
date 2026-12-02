@@ -3,6 +3,7 @@
 namespace App\Mcp\Servers;
 
 use App\Mcp\NotesKnowledge;
+use App\Mcp\Tools\AttachFile;
 use App\Mcp\Tools\ClaudeContext;
 use App\Mcp\Tools\CreateFolder;
 use App\Mcp\Tools\CreateNote;
@@ -72,7 +73,11 @@ use Laravel\Mcp\Server\ServerContext;
     Antworte auf Grundlage der Notizen und sage dazu, aus welcher Notiz eine Angabe
     stammt. Steht etwas nicht in den Notizen, sag das, statt es zu erfinden.
 
-    Ändern (`create-note`, `update-note`, `create-folder`, `update-folder`, `link-notes`) und
+    Dateien (Bilder, PDFs, Office-Dokumente, CSV, Text) legst du mit `attach-file`
+    in eine Notiz: am besten per öffentlichem Link (`url`), Text-Dateien per
+    `text`, kleine Dateien per `base64`. Sie erscheinen unten in der Notiz.
+
+    Ändern (`create-note`, `update-note`, `attach-file`, `create-folder`, `update-folder`, `link-notes`) und
     Löschen (`delete-note`, `delete-folder`) gehen nur, wenn die Person es in Notes
     eingeschaltet hat – sonst kommt eine Fehlermeldung mit dem Weg dorthin. Ändere
     nur, worum die Person gebeten hat; vor dem Ersetzen eines Textes die Notiz lesen,
@@ -120,6 +125,7 @@ class NotesServer extends Server
         ShowInApp::class,
         CreateNote::class,
         UpdateNote::class,
+        AttachFile::class,
         DeleteNote::class,
         CreateFolder::class,
         UpdateFolder::class,

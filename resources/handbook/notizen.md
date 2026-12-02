@@ -138,7 +138,7 @@ Jede Datei steht als eigener Block im Text, mit Name, Größe und Vorschau:
 - **Texte** (Word .docx, PowerPoint .pptx, OpenOffice .odt/.odp, .txt, .md) zeigen ihren Anfang.
 - Ältere Office-Dateien (.doc, .xls, .ppt, .ods) gehen auch, aber ohne Vorschau – zum Herunterladen.
 
-Jeder Block hat **Öffnen**, **Herunterladen** und den **Papierkorb** (entfernt die Datei aus der Notiz). Eine Datei darf bis zu **20 MB** groß sein, alle Dateien deines Kontos zusammen bis zu **500 MB**. Dateien sieht nur dein Konto. Der Dateiname wird von der Suche gefunden.
+Jeder Block hat **Öffnen**, **Herunterladen** und den **Papierkorb** (entfernt die Datei aus der Notiz). Eine Datei darf bis zu **20 MB** groß sein, alle Dateien deines Kontos zusammen bis zu **500 MB**. Dateien sieht nur dein Konto. Der Dateiname wird von der Suche gefunden. Auch **Claude** kann Dateien in Notizen legen (siehe **Claude verbinden**).
 
 Entfernst du eine Datei aus dem Text, bleibt sie noch einen Tag erhalten (falls du es rückgängig machst), danach löscht Notes sie. Löschst du die Notiz, sind auch ihre Dateien weg.
 

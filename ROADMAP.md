@@ -62,6 +62,7 @@ Schritte:
 - [x] **Step 61 – Strg+K überall, Termin per Doppelklick:** Strg+K öffnet immer die Befehlspalette (auch im Editor, im Galaxie-Vollbild und in Feldern der Übersicht); Doppelklick auf einen Kalendertag legt einen Termin ab jetzt (aufgerundet auf die halbe Stunde) für eine Stunde an.
 - [x] **Step 62 – Galaxie-Arme breiter und dichter:** mehr Sterne (bis 60.000, nah weiterhin weniger), größerer Anteil in den Armen, breitere Arme und breiterer Leuchtnebel.
 - [x] **Step 63 – Galaxie als volle Scheibe:** Arme mit dichtem Kern und breitem Rand, sodass sie sich berühren; bis 70.000 Sterne (nah weniger).
+- [x] **Step 64 – Claude legt Dateien in Notizen:** Werkzeug `attach-file` – Bilder, PDFs, Office-, CSV-, Text- und Markdown-Dateien per öffentlichem Link (sicherer Download), als Text oder Base64; gleiche Prüfungen wie beim Hochladen.
 
 ## Übersicht
 

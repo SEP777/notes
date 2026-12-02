@@ -50,7 +50,7 @@ const features = [
     {
         icon: Bot,
         title: 'Claude-Connector',
-        text: 'Claude liest deine Notizen, trägt Termine ein und pflegt Personen – ändern und löschen nur, wenn du es erlaubst.',
+        text: 'Claude liest deine Notizen, trägt Termine ein, pflegt Personen und legt Dateien ab – ändern und löschen nur, wenn du es erlaubst.',
     },
     {
         icon: Download,

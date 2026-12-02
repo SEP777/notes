@@ -5,16 +5,18 @@ namespace App\Support;
 use Closure;
 use DOMDocument;
 use DOMXPath;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * Title and description of a web page, for a link pasted into a note.
+ * Title and description of a web page, for a link pasted into a note –
+ * and files Claude puts into a note from a link (download()).
  *
  * The server fetches a URL a user typed, so it must never reach internal
  * hosts (SSRF): only http(s), every hop of a redirect is checked, the host
  * must resolve to public addresses only, and the connection is pinned to
- * the checked address (no DNS rebinding). Small timeouts, at most 512 KB.
+ * the checked address (no DNS rebinding). Small timeouts, at most 512 KB (files: the given limit).
  */
 class LinkPreview
 {
@@ -27,6 +29,38 @@ class LinkPreview
 
     /** @return array{title: string|null, description: string|null}|null */
     public function fetch(string $url): ?array
+    {
+        $response = $this->open($url, 'text/html', 5);
+        if ($response === null || ! str_contains(strtolower($response->header('Content-Type')), 'html')) {
+            return null;
+        }
+        $html = $this->read($response, self::MAX_BYTES);
+
+        return $this->parse(substr($html, 0, self::MAX_BYTES), $response->header('Content-Type'));
+    }
+
+    /**
+     * A file from the web (Claude puts it into a note) – same SSRF checks as
+     * the preview. Null if unreachable or larger than $maxBytes.
+     *
+     * @return array{body: string, name: string}|null
+     */
+    public function download(string $url, int $maxBytes): ?array
+    {
+        $response = $this->open($url, '*/*', 20, $final);
+        if ($response === null) {
+            return null;
+        }
+        $body = $this->read($response, $maxBytes + 1);
+        if (strlen($body) > $maxBytes) {
+            return null;
+        }
+
+        return ['body' => $body, 'name' => rawurldecode(basename((string) parse_url($final, PHP_URL_PATH)))];
+    }
+
+    /** Follows redirects, each hop checked and pinned; the final 2xx response. */
+    private function open(string $url, string $accept, int $timeout, ?string &$final = null): ?Response
     {
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
             $parts = parse_url($url);
@@ -42,8 +76,8 @@ class LinkPreview
             }
 
             try {
-                $response = Http::timeout(5)->connectTimeout(3)
-                    ->withHeaders(['User-Agent' => 'NotesLinkPreview/1.0', 'Accept' => 'text/html'])
+                $response = Http::timeout($timeout)->connectTimeout(3)
+                    ->withHeaders(['User-Agent' => 'NotesLinkPreview/1.0', 'Accept' => $accept])
                     ->withOptions([
                         'allow_redirects' => false,
                         'stream' => true,
@@ -63,20 +97,23 @@ class LinkPreview
 
                 continue;
             }
-            if (! $response->successful() || ! str_contains(strtolower($response->header('Content-Type')), 'html')) {
-                return null;
-            }
+            $final = $url;
 
-            $body = $response->toPsrResponse()->getBody();
-            $html = '';
-            while (! $body->eof() && strlen($html) < self::MAX_BYTES) {
-                $html .= $body->read(65_536);
-            }
-
-            return $this->parse(substr($html, 0, self::MAX_BYTES), $response->header('Content-Type'));
+            return $response->successful() ? $response : null;
         }
 
         return null;
+    }
+
+    private function read(Response $response, int $limit): string
+    {
+        $body = $response->toPsrResponse()->getBody();
+        $data = '';
+        while (! $body->eof() && strlen($data) < $limit) {
+            $data .= $body->read(65_536);
+        }
+
+        return $data;
     }
 
     /** @return array{title: string|null, description: string|null}|null */
