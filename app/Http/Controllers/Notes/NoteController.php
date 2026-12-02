@@ -10,6 +10,7 @@ use App\Models\Folder;
 use App\Models\Note;
 use App\Support\NoteLinks;
 use App\Support\NoteMarkdown;
+use App\Support\NoteTypes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,7 +35,8 @@ class NoteController extends Controller
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search)).'%';
                 $query->where(fn ($q) => $q
                     ->whereRaw('LOWER(body_text) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(title) LIKE ?', [$like]));
+                    ->orWhereRaw('LOWER(title) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(properties_text) LIKE ?', [$like]));
             }, fn ($query) => $query->whereNull('folder_id'))
             ->orderByDesc('pinned')
             ->orderByDesc('updated_at')
@@ -115,6 +117,8 @@ class NoteController extends Controller
                 'markdown' => $note->markdown,
                 // Rendered view of a Markdown note (safe HTML, see NoteMarkdown).
                 'markdown_html' => $note->markdown ? NoteMarkdown::render($note) : null,
+                'type' => $note->type,
+                'properties' => $note->properties ?? (object) [],
                 'folder_id' => $note->folder_id,
                 'created_at' => $note->created_at?->toIso8601String(),
                 'updated_at' => $note->updated_at?->toIso8601String(),
@@ -143,6 +147,19 @@ class NoteController extends Controller
             $data['custom_title'] = $data['title'];
             unset($data['title']);
         }
+        // Type and properties: only the fields of the type; read-only
+        // fields (e-mail) keep their stored values.
+        if (array_key_exists('type', $data) || array_key_exists('properties', $data)) {
+            $type = $request->targetType();
+            $data['type'] = $type;
+            $data['properties'] = NoteTypes::clean(
+                $type,
+                (array) ($data['properties'] ?? ($type === $note->type ? $note->properties : []) ?? []),
+                $note->user_id,
+                $note->id,
+                keep: $note->properties ?? [],
+            );
+        }
 
         $note->fill($data)->save();
 
@@ -153,6 +170,8 @@ class NoteController extends Controller
                 'custom_title' => $note->custom_title,
                 'folder_id' => $note->folder_id,
                 'pinned' => $note->pinned,
+                'type' => $note->type,
+                'properties' => $note->properties ?? (object) [],
                 'updated_at' => $note->updated_at?->toIso8601String(),
             ]);
         }

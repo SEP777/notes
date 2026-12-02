@@ -37,6 +37,9 @@ export type NoteDetail = {
     /** Text is Markdown source, shown rendered (markdown_html). */
     markdown: boolean;
     markdown_html: string | null;
+    /** Type (person, event, email) and its properties, see App\Support\NoteTypes. */
+    type: string | null;
+    properties: Record<string, unknown>;
     folder_id: number | null;
     created_at: string | null;
     updated_at: string | null;

@@ -1,0 +1,280 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Note;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
+
+/**
+ * Typed notes: "folders say where, properties say what". A note may have a
+ * type with properties (a person: relation, birthday …). The types and
+ * their fields are fixed here, the single source: the frontend gets them as
+ * a prop (Step 50), never a second copy.
+ *
+ * Field kinds: text, email, date (Y-m-d), datetime (Y-m-d\TH:i), bool,
+ * choice (one value), choices (several), list (free values) – choice and
+ * choices take own values besides the suggested options –, note (one own
+ * note) and notes (several). Read-only fields are only set by Notes itself
+ * (e.g. the mailbox for e-mails), never from a request.
+ */
+final class NoteTypes
+{
+    /** @var array<string, array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>}> */
+    public const TYPES = [
+        'person' => [
+            'label' => 'Person',
+            'selectable' => true,
+            'fields' => [
+                'relation' => ['label' => 'Beziehung', 'kind' => 'choices', 'options' => ['Familie', 'Freund', 'Arbeitskollege', 'Bekannter', 'Dienstleister']],
+                'birthday' => ['label' => 'Geburtstag', 'kind' => 'date'],
+                'phone' => ['label' => 'Telefon', 'kind' => 'text'],
+                'email' => ['label' => 'E-Mail', 'kind' => 'email'],
+                'address' => ['label' => 'Adresse', 'kind' => 'text'],
+                'likes' => ['label' => 'Vorlieben', 'kind' => 'list'],
+                'works_at' => ['label' => 'Arbeitet bei', 'kind' => 'note'],
+            ],
+        ],
+        'event' => [
+            'label' => 'Termin',
+            'selectable' => true,
+            'fields' => [
+                'start' => ['label' => 'Beginn', 'kind' => 'datetime'],
+                'end' => ['label' => 'Ende', 'kind' => 'datetime'],
+                'all_day' => ['label' => 'Ganztägig', 'kind' => 'bool'],
+                'location' => ['label' => 'Ort', 'kind' => 'text'],
+                'calendar' => ['label' => 'Kalender', 'kind' => 'choice', 'options' => ['Privat', 'Arbeit']],
+                'attendees' => ['label' => 'Teilnehmer', 'kind' => 'notes'],
+            ],
+        ],
+        'email' => [
+            'label' => 'E-Mail',
+            // Made by the mailbox (later), not chosen by hand.
+            'selectable' => false,
+            'fields' => [
+                'from' => ['label' => 'Von', 'kind' => 'text', 'readonly' => true],
+                'to' => ['label' => 'An', 'kind' => 'list', 'readonly' => true],
+                'cc' => ['label' => 'Cc', 'kind' => 'list', 'readonly' => true],
+                'date' => ['label' => 'Datum', 'kind' => 'datetime', 'readonly' => true],
+                'message_id' => ['label' => 'Message-ID', 'kind' => 'text', 'readonly' => true],
+                'read' => ['label' => 'Gelesen', 'kind' => 'bool', 'readonly' => true],
+            ],
+        ],
+    ];
+
+    /** Longest text value and most entries of a list. */
+    private const MAX_TEXT = 500;
+
+    private const MAX_ITEMS = 50;
+
+    /** @return list<string> */
+    public static function selectable(): array
+    {
+        return array_keys(array_filter(self::TYPES, fn (array $t) => $t['selectable']));
+    }
+
+    /** @return array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}> */
+    public static function fields(?string $type): array
+    {
+        return $type !== null ? (self::TYPES[$type]['fields'] ?? []) : [];
+    }
+
+    public static function exists(?string $type): bool
+    {
+        return $type !== null && isset(self::TYPES[$type]);
+    }
+
+    /**
+     * Validation rules for the properties of a type ("properties.*").
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function rules(string $type, int $userId): array
+    {
+        $rules = ['properties' => ['sometimes', 'nullable', 'array']];
+        foreach (self::fields($type) as $key => $field) {
+            $name = "properties.{$key}";
+            $rules += match ($field['kind']) {
+                'email' => [$name => ['nullable', 'string', 'email', 'max:'.self::MAX_TEXT]],
+                'date' => [$name => ['nullable', 'date_format:Y-m-d']],
+                'datetime' => [$name => ['nullable', 'date_format:Y-m-d\TH:i']],
+                'bool' => [$name => ['nullable', 'boolean']],
+                'choices', 'list' => [$name => ['nullable', 'array', 'max:'.self::MAX_ITEMS], "{$name}.*" => ['nullable', 'string', 'max:'.self::MAX_TEXT]],
+                'note' => [$name => ['nullable', 'integer', self::ownNote($userId)]],
+                'notes' => [$name => ['nullable', 'array', 'max:'.self::MAX_ITEMS], "{$name}.*" => ['integer', self::ownNote($userId)]],
+                default => [$name => ['nullable', 'string', 'max:'.self::MAX_TEXT]],
+            };
+        }
+
+        return $rules;
+    }
+
+    /** @return array<string, string> */
+    public static function attributes(string $type): array
+    {
+        $names = [];
+        foreach (self::fields($type) as $key => $field) {
+            $names["properties.{$key}"] = $field['label'];
+            $names["properties.{$key}.*"] = $field['label'];
+        }
+
+        return $names;
+    }
+
+    /**
+     * Only the fields of the type, in their normal form, without empty
+     * values; note references only to own notes (not the note itself).
+     * $keep: earlier values of read-only fields stay (requests cannot set them).
+     *
+     * @param  array<string, mixed>  $properties
+     * @param  array<string, mixed>  $keep
+     * @return array<string, mixed>
+     */
+    public static function clean(?string $type, array $properties, int $userId, ?int $noteId = null, array $keep = [], bool $system = false): array
+    {
+        if (! self::exists($type)) {
+            return [];
+        }
+        $clean = [];
+        foreach (self::fields($type) as $key => $field) {
+            $value = ($field['readonly'] ?? false) && ! $system ? ($keep[$key] ?? null) : ($properties[$key] ?? null);
+            $value = self::normalize($field['kind'], $value);
+            if (in_array($field['kind'], ['note', 'notes'], true) && $value !== null) {
+                $ids = array_values(array_diff((array) $value, [$noteId]));
+                $ids = $ids === [] ? [] : Note::query()->where('user_id', $userId)->whereIn('id', $ids)->pluck('id')->all();
+                $value = $field['kind'] === 'note' ? ($ids[0] ?? null) : ($ids === [] ? null : array_values($ids));
+            }
+            if ($value !== null) {
+                $clean[$key] = $value;
+            }
+        }
+
+        return $clean;
+    }
+
+    private static function normalize(string $kind, mixed $value): mixed
+    {
+        if ($value === null || $value === '' || $value === []) {
+            return null;
+        }
+
+        return match ($kind) {
+            'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN) ? true : null,
+            'choices', 'list' => self::strings((array) $value) ?: null,
+            'note' => is_numeric($value) ? (int) $value : null,
+            'notes' => array_values(array_unique(array_map('intval', array_filter((array) $value, 'is_numeric')))) ?: null,
+            'date', 'datetime' => is_string($value) ? trim($value) : null,
+            default => is_scalar($value) ? (mb_substr(trim((string) $value), 0, self::MAX_TEXT) ?: null) : null,
+        };
+    }
+
+    /**
+     * @param  array<mixed>  $values
+     * @return list<string>
+     */
+    private static function strings(array $values): array
+    {
+        $out = [];
+        foreach ($values as $value) {
+            $text = is_scalar($value) ? mb_substr(trim((string) $value), 0, self::MAX_TEXT) : '';
+            if ($text !== '' && ! in_array($text, $out, true)) {
+                $out[] = $text;
+            }
+        }
+
+        return array_slice($out, 0, self::MAX_ITEMS);
+    }
+
+    /**
+     * Readable lines "Beziehung: Freund, Arbeitskollege" (search, Claude,
+     * export) – note references by title, dates German.
+     *
+     * @param  array<string, mixed>  $properties
+     * @return list<string>
+     */
+    public static function lines(?string $type, array $properties, int $userId): array
+    {
+        if (! self::exists($type)) {
+            return [];
+        }
+        $ids = [];
+        foreach (self::fields($type) as $key => $field) {
+            if (in_array($field['kind'], ['note', 'notes'], true)) {
+                $ids = [...$ids, ...(array) ($properties[$key] ?? [])];
+            }
+        }
+        $titles = $ids === [] ? [] : Note::query()->where('user_id', $userId)->whereIn('id', $ids)->pluck('title', 'id')->all();
+
+        $lines = [];
+        foreach (self::fields($type) as $key => $field) {
+            $value = $properties[$key] ?? null;
+            if ($value === null) {
+                continue;
+            }
+            $text = match ($field['kind']) {
+                'bool' => $value ? 'ja' : null,
+                'choices', 'list' => implode(', ', (array) $value),
+                'note', 'notes' => implode(', ', array_map(
+                    fn ($id) => '[['.$titles[$id].']]',
+                    array_filter((array) $value, fn ($id) => isset($titles[$id])),
+                )),
+                'date' => self::germanDate((string) $value, 'd.m.Y').($key === 'birthday' ? self::age((string) $value) : ''),
+                'datetime' => self::germanDate((string) $value, 'd.m.Y H:i'),
+                default => (string) $value,
+            };
+            if ($text !== null && $text !== '') {
+                $lines[] = "{$field['label']}: {$text}";
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Notes the properties point to (strings on the galaxy board).
+     *
+     * @param  array<string, mixed>  $properties
+     * @return list<int>
+     */
+    public static function targets(?string $type, array $properties): array
+    {
+        if (! self::exists($type)) {
+            return [];
+        }
+        $ids = [];
+        foreach (self::fields($type) as $key => $field) {
+            if (in_array($field['kind'], ['note', 'notes'], true)) {
+                $ids = [...$ids, ...array_map('intval', (array) ($properties[$key] ?? []))];
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    private static function germanDate(string $value, string $format): string
+    {
+        try {
+            return Carbon::parse($value)->format($format);
+        } catch (\Throwable) {
+            return $value;
+        }
+    }
+
+    /** " (35 Jahre)" – the age is never stored, always worked out. */
+    private static function age(string $birthday): string
+    {
+        try {
+            $years = (int) Carbon::parse($birthday)->diffInYears(now());
+
+            return $years >= 0 ? " ({$years} Jahre)" : '';
+        } catch (\Throwable) {
+            return '';
+        }
+    }
+
+    private static function ownNote(int $userId): Exists
+    {
+        return Rule::exists('notes', 'id')->where('user_id', $userId);
+    }
+}

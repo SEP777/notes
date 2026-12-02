@@ -41,7 +41,7 @@ Grundidee: **Ordner sagen „wo“, Eigenschaften sagen „was“.** Eine Notiz 
 
 Steht auch im „Ausblick“ der Startseite für Gäste (`Welcome.vue`, `outlook`) – dort zu den Funktionen verschieben, sobald gebaut.
 
-**Datenmodell:** `notes.type` (`null` | `person` | `termin` | `email`) und `notes.properties` (JSON). Die drei Typen und ihre Felder fest im Code (`App\Support\NoteTypes`, Frontend gleich), serverseitig je Typ validiert. Feldarten: Text, Zahl, Datum, Datum+Uhrzeit, Auswahl (auch mehrfach, mit eigenen Werten), Liste, Verweis auf eine Notiz (= Faden auf der Galaxie-Pinwand). Notizen ohne Typ bleiben wie heute.
+**Datenmodell:** `notes.type` (`null` | `person` | `event` | `email`), `notes.properties` (JSON) und `notes.properties_text` (lesbar, für die Suche). Die drei Typen und ihre Felder fest im Code (`App\Support\NoteTypes`, das Frontend bekommt sie als Prop), serverseitig je Typ validiert. Feldarten: Text, Zahl, Datum, Datum+Uhrzeit, Auswahl (auch mehrfach, mit eigenen Werten), Liste, Verweis auf eine Notiz (= Faden auf der Galaxie-Pinwand). Notizen ohne Typ bleiben wie heute.
 
 - **Person:** Beziehung (mehrfach: Familie, Freund, Arbeitskollege, Bekannter, Dienstleister, eigene), Geburtstag (Alter wird berechnet), Telefon, E-Mail, Adresse, Vorlieben (Liste), Arbeitet bei (Verweis).
 - **Termin:** Beginn, Ende, ganztägig, Ort, Kalender (Auswahl, z. B. Privat/Arbeit), Teilnehmer (Verweise auf Personen). Später Wiederholung und Erinnerung.
@@ -49,7 +49,7 @@ Steht auch im „Ausblick“ der Startseite für Gäste (`Welcome.vue`, `outlook
 
 Schritte:
 
-- [ ] **Step 49 – Typen und Eigenschaften:** Spalten, `NoteTypes`, Validierung, Eigenschaften in Suche (`body_text`-Ergänzung) und Notizliste.
+- [x] **Step 49 – Typen und Eigenschaften:** Spalten, `NoteTypes`, Validierung je Typ, Verweise nur auf eigene Notizen (= Fäden), Eigenschaften in Suche (`properties_text`) und Notizliste.
 - [ ] **Step 50 – Eigenschaften in der Notiz:** Typ wählen (Notiz-Menü), Eigenschaften-Bereich oben in der Notiz, mobil bedienbar; Verweis-Felder legen Fäden an.
 - [ ] **Step 51 – Claude:** `type`/`properties` in create-/update-note, get-note zeigt sie, Suche nach Eigenschaft; Manuskript „Personen“ im Claude-Ordner (unbekannte Person → nach Beziehung fragen → Person-Notiz anlegen, vorhandene ergänzen statt doppeln).
 - [ ] **Step 52 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\NoteHtml;
 use App\Support\NoteLinks;
+use App\Support\NoteTypes;
 use Database\Factories\NoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -23,11 +24,14 @@ use Illuminate\Support\Str;
  * @property string $body_text
  * @property bool $pinned
  * @property bool $markdown
+ * @property string|null $type
+ * @property array<string, mixed>|null $properties
+ * @property string|null $properties_text
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Folder|null $folder
  */
-#[Fillable(['body', 'custom_title', 'folder_id', 'pinned', 'markdown'])]
+#[Fillable(['body', 'custom_title', 'folder_id', 'pinned', 'markdown', 'type', 'properties'])]
 class Note extends Model
 {
     /** @use HasFactory<NoteFactory> */
@@ -50,6 +54,16 @@ class Note extends Model
                 NoteLinks::prepare($note);
                 $note->body_text = NoteHtml::toPlainText($note->body);
             }
+            // Typed notes: only the fields of their type, plus a readable form for search.
+            if ($note->isDirty('type') || $note->isDirty('properties')) {
+                if (! NoteTypes::exists($note->type)) {
+                    $note->type = null;
+                }
+                $properties = NoteTypes::clean($note->type, $note->properties ?? [], $note->user_id, $note->id, system: true);
+                $note->properties = $properties === [] ? null : $properties;
+                $text = implode("\n", NoteTypes::lines($note->type, $properties, $note->user_id));
+                $note->properties_text = $text === '' ? null : $text;
+            }
             $title = $note->custom_title ?? self::titleFrom($note->body_text);
             // Markdown notes: "# Plan" as first line means the title "Plan".
             $note->title = $note->custom_title === null && $note->markdown
@@ -58,7 +72,7 @@ class Note extends Model
         });
         // Links in the text are strings on the galaxy board.
         static::saved(function (Note $note) {
-            if ($note->wasChanged('body') || $note->wasRecentlyCreated) {
+            if ($note->wasChanged('body') || $note->wasChanged('properties') || $note->wasRecentlyCreated) {
                 NoteLinks::sync($note);
             }
         });
@@ -69,6 +83,7 @@ class Note extends Model
         return [
             'pinned' => 'boolean',
             'markdown' => 'boolean',
+            'properties' => 'array',
         ];
     }
 
@@ -150,6 +165,7 @@ class Note extends Model
             'title' => $this->title,
             'excerpt' => $this->excerpt(),
             'pinned' => $this->pinned,
+            'type' => $this->type,
             'folder_id' => $this->folder_id,
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

@@ -64,7 +64,11 @@ class NoteLinks
     /** Add a galaxy-board string for every link (after saving). */
     public static function sync(Note $note): void
     {
-        $targets = array_filter(self::targets($note->body), fn (int $id) => $id !== $note->id);
+        // [[Verweise]] in the text and note references in the properties.
+        $targets = array_filter(
+            array_unique([...self::targets($note->body), ...NoteTypes::targets($note->type, $note->properties ?? [])]),
+            fn (int $id) => $id !== $note->id,
+        );
         if ($targets === []) {
             return;
         }

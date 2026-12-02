@@ -44,7 +44,7 @@ class SearchNotes extends Tool
         }
         foreach ($terms as $term) {
             $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
-            $query->where(fn ($q) => $q->whereRaw('LOWER(title) LIKE ?', [$like])->orWhereRaw('LOWER(body_text) LIKE ?', [$like]));
+            $query->where(fn ($q) => $q->whereRaw('LOWER(title) LIKE ?', [$like])->orWhereRaw('LOWER(body_text) LIKE ?', [$like])->orWhereRaw('LOWER(properties_text) LIKE ?', [$like]));
         }
 
         $notes = $query->orderByDesc('updated_at')->limit((int) ($data['limit'] ?? 20))->get();
