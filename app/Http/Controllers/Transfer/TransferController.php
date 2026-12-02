@@ -6,6 +6,8 @@ use App\Actions\Transfer\ExportNotes;
 use App\Actions\Transfer\ImportNotes;
 use App\Http\Controllers\Controller;
 use App\Models\Folder;
+use App\Models\Note;
+use App\Support\NoteMarkdown;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -50,6 +52,30 @@ class TransferController extends Controller
             },
             $name,
             ['Content-Type' => 'application/json; charset=utf-8'],
+        );
+    }
+
+    /** One note as Markdown, plain text or JSON (sep7-notes, importable). */
+    public function note(Note $note, string $format, ExportNotes $export): StreamedResponse
+    {
+        Gate::authorize('view', $note);
+
+        [$content, $type] = match ($format) {
+            'md' => [NoteMarkdown::file($note), 'text/markdown'],
+            'txt' => [($note->custom_title !== null ? $note->custom_title."\n\n" : '').$note->body_text, 'text/plain'],
+            default => [
+                json_encode($export->note($note), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+                'application/json',
+            ],
+        };
+        $name = (Str::slug($note->title) ?: 'notiz').'.'.$format;
+
+        return response()->streamDownload(
+            function () use ($content) {
+                echo $content;
+            },
+            $name,
+            ['Content-Type' => "{$type}; charset=utf-8"],
         );
     }
 

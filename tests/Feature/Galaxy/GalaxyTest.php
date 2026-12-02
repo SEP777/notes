@@ -68,6 +68,6 @@ it('gives the side panel the full text of own notes only', function () {
     $foreign = Note::factory()->create();
 
     $this->actingAs($user)->getJson(route('galaxy.note', $note))
-        ->assertOk()->assertExactJson(['id' => $note->id, 'html' => '<p><strong>Motor</strong> läuft</p>']);
+        ->assertOk()->assertExactJson(['id' => $note->id, 'html' => '<p><strong>Motor</strong> läuft</p>', 'markdown' => false]);
     $this->actingAs($user)->getJson(route('galaxy.note', $foreign))->assertForbidden();
 });

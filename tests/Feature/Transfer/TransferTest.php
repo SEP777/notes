@@ -43,7 +43,7 @@ it('exports everything with folders, notes and boards', function () {
     $data = exportOf($user);
 
     expect($data['format'])->toBe('sep7-notes')
-        ->and($data['version'])->toBe(3)
+        ->and($data['version'])->toBe(4)
         ->and($data['folders'])->toHaveCount(2)
         ->and($data['folders'][0])->toBe(['id' => "f{$top->id}", 'parent' => null, 'name' => 'Audi', 'color' => '#ef4444', 'template' => null])
         ->and($data['folders'][1]['parent'])->toBe("f{$top->id}")

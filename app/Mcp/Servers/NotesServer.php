@@ -48,6 +48,10 @@ use Laravel\Mcp\Server\ServerContext;
     du selbst `[[Titel]]` (exakter Titel einer vorhandenen Notiz), wird daraus ein
     Verweis und ein violetter Faden in der Galaxie. Verweise beim Ändern erhalten.
     Checklisten: Zeilen `- [ ] offen` und `- [x] erledigt` (lesen und schreiben).
+    Markdown-Notizen (`markdown: true` bei create-note/update-note): Der Text ist
+    Markdown-Quelltext und wird in Notes gerendert (Überschriften, Listen,
+    Tabellen, Code, Links) – gut für strukturierte Notizen. get-note sagt dazu
+    „Markdown-Notiz: ja“; dann beim Ändern wieder Markdown schreiben.
     Notizen verbinden: `link-notes`. Ohne Angabe wählt Notes die nächstliegende
     Pinwand in einem Ordner, auf der beide liegen, sonst die Galaxie-Pinwand.
     Sagt die Person „in der Galaxie“ / „auf der Galaxie-Pinwand“, immer

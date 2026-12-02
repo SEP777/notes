@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BoardLink;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Support\NoteMarkdown;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -67,6 +68,10 @@ class GalaxyController extends Controller
     {
         Gate::authorize('view', $note);
 
-        return response()->json(['id' => $note->id, 'html' => $note->body]);
+        return response()->json([
+            'id' => $note->id,
+            'html' => $note->markdown ? NoteMarkdown::render($note) : $note->body,
+            'markdown' => $note->markdown,
+        ]);
     }
 }

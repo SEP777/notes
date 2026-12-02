@@ -112,6 +112,20 @@ In der verknüpften Notiz steht oben **Hier verwiesen von …** mit allen Notize
 
 Mit der **Stecknadel** oben in der Notiz heftest du sie an. Angeheftete Notizen stehen in ihrem Ordner (bzw. auf der Startseite) ganz oben unter „Angeheftet“. Ein zweites Tippen löst sie wieder.
 
+## Als Markdown interpretieren
+
+Mit dem **#-Symbol** oben in der Notiz (oder **…** → **Als Markdown interpretieren**) wird der Text als **Markdown** gelesen und fertig dargestellt. So bekommen Notizen mehr Struktur als mit der normalen Formatierung:
+
+- Überschriften: `# Groß`, `## Mittel`, `### Klein`
+- Listen: `- Punkt` oder `1. Punkt`, eingerückt verschachtelt; Aufgaben mit `- [ ]` und `- [x]`
+- Tabellen: `| Teil | Preis |`, darunter `| --- | --- |` und die Zeilen
+- `**fett**`, `*kursiv*`, `~~durchgestrichen~~`, `` `Code` `` und Code-Blöcke zwischen ` ``` `
+- Zitate mit `> `, Trennlinien mit `---`, Links als `[Text](https://…)`; `[[Verweise]]` auf Notizen funktionieren weiter
+
+Eine Markdown-Notiz öffnet sich in der **Ansicht** (oben steht „Markdown“). Mit **Bearbeiten** siehst du den Quelltext und änderst ihn wie gewohnt, mit **Ansehen** kommst du zurück zur fertigen Darstellung. Ein erneutes Tippen auf **#** schaltet zurück auf eine normale Notiz; der Text bleibt dabei, wie er ist.
+
+Claude kann Markdown-Notizen selbst anlegen (siehe **Claude verbinden**) – praktisch für Pläne, Tabellen oder Anleitungen. Auch in der Galaxie zeigt das Notiz-Panel sie fertig dargestellt. Eigenes HTML im Text wird aus Sicherheitsgründen nur als Text gezeigt.
+
 ## Weitere Aktionen
 
 Über **…** oben rechts in der Notiz:
@@ -119,6 +133,8 @@ Mit der **Stecknadel** oben in der Notiz heftest du sie an. Angeheftete Notizen 
 - **Verschieben …**: Notiz in einen anderen Ordner legen (siehe „Verschieben und Ordnen“)
 - **Überordner erstellen**: neuen Ordner anlegen und die Notiz hineinlegen
 - **Anheften / Nicht mehr anheften**
+- **Als Markdown interpretieren** (siehe oben)
+- **Exportieren als** **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**: lädt nur diese Notiz herunter. Markdown behält Formatierung, Checklisten und `[[Verweise]]`, Text ist reiner Text ohne Formatierung, JSON ist das Notes-Format und lässt sich unter **Import & Export** wieder importieren.
 - **Notiz löschen**: nach einer Rückfrage endgültig gelöscht
 
 Über den Zurück-Link oben links kommst du in den Ordner der Notiz zurück.

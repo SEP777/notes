@@ -22,11 +22,12 @@ use Illuminate\Support\Str;
  * @property string $body
  * @property string $body_text
  * @property bool $pinned
+ * @property bool $markdown
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Folder|null $folder
  */
-#[Fillable(['body', 'custom_title', 'folder_id', 'pinned'])]
+#[Fillable(['body', 'custom_title', 'folder_id', 'pinned', 'markdown'])]
 class Note extends Model
 {
     /** @use HasFactory<NoteFactory> */
@@ -37,6 +38,7 @@ class Note extends Model
         'body' => '',
         'body_text' => '',
         'pinned' => false,
+        'markdown' => false,
     ];
 
     protected static function booted(): void
@@ -48,7 +50,11 @@ class Note extends Model
                 NoteLinks::prepare($note);
                 $note->body_text = NoteHtml::toPlainText($note->body);
             }
-            $note->title = $note->custom_title ?? self::titleFrom($note->body_text);
+            $title = $note->custom_title ?? self::titleFrom($note->body_text);
+            // Markdown notes: "# Plan" as first line means the title "Plan".
+            $note->title = $note->custom_title === null && $note->markdown
+                ? (string) preg_replace('/^#{1,6}\s+/u', '', $title)
+                : $title;
         });
         // Links in the text are strings on the galaxy board.
         static::saved(function (Note $note) {
@@ -62,6 +68,7 @@ class Note extends Model
     {
         return [
             'pinned' => 'boolean',
+            'markdown' => 'boolean',
         ];
     }
 

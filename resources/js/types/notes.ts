@@ -34,6 +34,9 @@ export type NoteDetail = {
     /** Own title; null = the first line is shown as title. */
     title: string | null;
     pinned: boolean;
+    /** Text is Markdown source, shown rendered (markdown_html). */
+    markdown: boolean;
+    markdown_html: string | null;
     folder_id: number | null;
     created_at: string | null;
     updated_at: string | null;

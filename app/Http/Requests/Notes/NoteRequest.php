@@ -27,6 +27,7 @@ class NoteRequest extends FormRequest
                 Rule::exists('folders', 'id')->where('user_id', $this->user()?->id),
             ],
             'pinned' => ['sometimes', 'boolean'],
+            'markdown' => ['sometimes', 'boolean'],
         ];
     }
 

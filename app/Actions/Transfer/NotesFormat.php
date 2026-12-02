@@ -11,7 +11,7 @@ namespace App\Actions\Transfer;
  *   "folders": [{"id": "f1", "parent": null, "name": "…", "color": "#rrggbb"|null,
  *                "template": "<p>…</p>"|null}],
  *   "notes":   [{"id": "n1", "folder": "f1"|null, "title": "…"|null, "body": "<p>…</p>" or plain text,
- *                "pinned": false, "created_at": "…", "updated_at": "…"}],
+ *                "pinned": false, "markdown": false, "created_at": "…", "updated_at": "…"}],
  *   "boards":  [{"id": "b1", "folder": "f1"|null, "name": "…", "galaxy": false,
  *                "cards": [{"note": "n1", "x": 0, "y": 0, "width": 280, "height": 220}],
  *                "links": [["n1", "n2"]]}]
@@ -22,7 +22,8 @@ namespace App\Actions\Transfer;
  * exactly one, so its cards and strings are added to the existing one.
  *
  * Versions: 1 = without "galaxy" (read as false), 2 = with "galaxy",
- * 3 = with folder "template" (missing = none).
+ * 3 = with folder "template" (missing = none), 4 = with note "markdown"
+ * (missing = false).
  * Note bodies may contain links `<a data-note="ID">` with the exported note
  * ids; the importer points them to the new notes (others become text).
  */
@@ -30,8 +31,8 @@ final class NotesFormat
 {
     public const NAME = 'sep7-notes';
 
-    public const VERSION = 3;
+    public const VERSION = 4;
 
     /** Versions the importer can read. */
-    public const READABLE = [1, 2, 3];
+    public const READABLE = [1, 2, 3, 4];
 }

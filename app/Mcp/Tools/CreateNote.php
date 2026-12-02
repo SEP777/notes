@@ -31,7 +31,9 @@ class CreateNote extends WriteTool
             'title' => ['nullable', 'string', 'max:255'],
             'folder_id' => ['nullable', 'integer'],
             'pinned' => ['nullable', 'boolean'],
+            'markdown' => ['nullable', 'boolean'],
         ]);
+        $markdown = (bool) ($data['markdown'] ?? false);
 
         $knowledge = new NotesKnowledge($user);
         $folderId = isset($data['folder_id']) ? (int) $data['folder_id'] : null;
@@ -40,7 +42,9 @@ class CreateNote extends WriteTool
         }
 
         $note = new Note([
-            'body' => NoteHtml::fromMarkdown($data['text']),
+            // Markdown notes keep the text literally (it is the source).
+            'body' => $markdown ? NoteHtml::fromPlainText($data['text']) : NoteHtml::fromMarkdown($data['text']),
+            'markdown' => $markdown,
             'custom_title' => $data['title'] ?? null,
             'folder_id' => $folderId,
             'pinned' => (bool) ($data['pinned'] ?? false),
@@ -59,6 +63,7 @@ class CreateNote extends WriteTool
             'title' => $schema->string()->description('Eigener Titel. Ohne Titel gilt die erste Zeile als Titel.'),
             'folder_id' => $schema->integer()->description('Ordner-ID aus list-folders.'),
             'pinned' => $schema->boolean()->description('Oben anheften.'),
+            'markdown' => $schema->boolean()->description('Als Markdown-Notiz: text ist Markdown-Quelltext (Überschriften, Listen, Tabellen, Code, Links …) und wird in Notes gerendert angezeigt. Für strukturierte Notizen.'),
         ];
     }
 }

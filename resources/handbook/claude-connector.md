@@ -36,7 +36,7 @@ Unter **Einstellungen** → **Claude verbinden** → **Was Claude darf** gibt es
 
 Beides ist am Anfang aus. Solange es aus ist, bekommt Claude eine Fehlermeldung und sagt dir, wo du es einschalten kannst. Zusätzlich fragt Claude in der Regel vor jeder Änderung nach, bevor das Werkzeug läuft (das stellst du in Claude bei den Connector-Werkzeugen ein).
 
-Formatierung schreibt Claude so wie beim Lesen: `**fett**`, `*kursiv*`, `~~durchgestrichen~~`, `<u>unterstrichen</u>`, Checklisten als `- [ ] offen` / `- [x] erledigt` und Verweise als `[[Titel]]`. Jede Zeile wird eine Zeile in der Notiz, eine Leerzeile trennt Absätze.
+Bittest du um eine Notiz mit Überschriften, Tabellen oder verschachtelten Listen, legt Claude sie als **Markdown-Notiz** an (siehe **Notizen**); Notes zeigt sie dann fertig dargestellt. Normale Notizen schreibt Claude so wie beim Lesen. Formatierung dort: `**fett**`, `*kursiv*`, `~~durchgestrichen~~`, `<u>unterstrichen</u>`, Checklisten als `- [ ] offen` / `- [x] erledigt` und Verweise als `[[Titel]]`. Jede Zeile wird eine Zeile in der Notiz, eine Leerzeile trennt Absätze.
 
 Hast du die Notiz gerade offen, während Claude sie ändert, lädt Notes sie neu. Tippst du in dem Moment selbst, gewinnt deine Eingabe; Notes weist dich darauf hin. Löscht Claude die offene Notiz, springst du zurück in ihren Ordner.
 
@@ -83,7 +83,7 @@ Danach steht Notes in Claude als Connector bereit, im Browser, in der App und in
 | Pinwände anzeigen | alle Pinwände                                                                                           |
 | Pinwand lesen     | welche Notizen auf einer Pinwand liegen und wie sie verbunden sind; Claude erkennt die Galaxie-Pinwand  |
 | In der App zeigen | im offenen Notes-Fenster öffnen, zeigen, suchen, zurück, Galaxie zoomen/drehen                          |
-| Notiz anlegen     | neue Notiz, auf Wunsch mit Titel, in einem Ordner, angeheftet (nur mit „ändern“)                        |
+| Notiz anlegen     | neue Notiz, auf Wunsch mit Titel, in einem Ordner, angeheftet, als Markdown-Notiz (nur mit „ändern“)    |
 | Notiz ändern      | Text ersetzen oder ergänzen, Titel, Ordner, anheften (nur mit „ändern“)                                 |
 | Ordner anlegen    | neuer Ordner oder Unterordner mit Farbe (nur mit „ändern“)                                              |
 | Ordner ändern     | umbenennen, verschieben, Farbe (nur mit „ändern“)                                                       |

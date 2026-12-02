@@ -844,3 +844,80 @@ html[data-theme='xp'] {
 [data-theme='xp'] [data-sidebar='sidebar'] .bg-sidebar-primary svg {
     color: #245edb;
 }
+
+/* Notizen „als Markdown“ (App\Support\NoteMarkdown) */
+@layer components {
+    .note-markdown {
+        @apply text-base leading-relaxed break-words;
+    }
+    .note-markdown > * + * {
+        @apply mt-3;
+    }
+    .note-markdown h1 {
+        @apply mt-6 font-display text-2xl font-semibold tracking-tight first:mt-0;
+    }
+    .note-markdown h2 {
+        @apply mt-6 border-b pb-1 text-xl font-semibold tracking-tight first:mt-0;
+    }
+    .note-markdown h3 {
+        @apply mt-5 text-lg font-semibold;
+    }
+    .note-markdown h4,
+    .note-markdown h5,
+    .note-markdown h6 {
+        @apply mt-4 font-semibold;
+    }
+    .note-markdown ul {
+        @apply list-disc space-y-1 pl-6;
+    }
+    .note-markdown ol {
+        @apply list-decimal space-y-1 pl-6;
+    }
+    .note-markdown li > ul,
+    .note-markdown li > ol {
+        @apply mt-1;
+    }
+    .note-markdown li:has(> input[type='checkbox']) {
+        @apply -ml-5 list-none;
+    }
+    .note-markdown input[type='checkbox'] {
+        @apply mr-1.5 size-4 align-[-2px] accent-amber-500;
+    }
+    .note-markdown strong {
+        @apply font-semibold;
+    }
+    .note-markdown a {
+        @apply text-amber-700 underline underline-offset-4 dark:text-amber-400;
+    }
+    .note-markdown a[data-note] {
+        @apply text-violet-700 dark:text-violet-300;
+    }
+    .note-markdown blockquote {
+        @apply border-l-4 border-amber-500/50 pl-3 text-muted-foreground;
+    }
+    .note-markdown code {
+        @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em];
+    }
+    .note-markdown pre {
+        @apply overflow-x-auto rounded-lg bg-muted p-3 text-sm;
+    }
+    .note-markdown pre code {
+        @apply bg-transparent p-0;
+    }
+    .note-markdown hr {
+        @apply my-5 border-border;
+    }
+    .note-markdown img {
+        @apply max-w-full rounded-lg;
+    }
+    .note-markdown table {
+        @apply block w-full border-collapse overflow-x-auto text-sm;
+    }
+    .note-markdown th,
+    .note-markdown td {
+        @apply border px-2 py-1.5 text-left align-top;
+    }
+    .note-markdown th {
+        @apply bg-muted/50 font-semibold;
+    }
+}

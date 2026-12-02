@@ -107,6 +107,7 @@ class NotesKnowledge
             'Erstellt: '.$note->created_at?->timezone('Europe/Berlin')->format('d.m.Y H:i'),
             'Geändert: '.$note->updated_at?->timezone('Europe/Berlin')->format('d.m.Y H:i'),
             $note->pinned ? 'Angeheftet: ja' : null,
+            $note->markdown ? 'Markdown-Notiz: ja – der Text unten ist Markdown-Quelltext und wird in Notes gerendert angezeigt.' : null,
             '',
             $body !== '' ? $body : '(leer)',
         ], fn ($line) => $line !== null));

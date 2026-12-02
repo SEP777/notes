@@ -32,6 +32,7 @@ class UpdateNote extends WriteTool
             'title' => ['nullable', 'string', 'max:255'],
             'folder_id' => ['nullable', 'integer', 'min:0'],
             'pinned' => ['nullable', 'boolean'],
+            'markdown' => ['nullable', 'boolean'],
         ]);
 
         $knowledge = new NotesKnowledge($user);
@@ -43,11 +44,16 @@ class UpdateNote extends WriteTool
             return Response::error('Entweder text (ersetzen) oder append (anhängen) angeben, nicht beides.');
         }
 
+        if (isset($data['markdown'])) {
+            $note->markdown = (bool) $data['markdown'];
+        }
+        // Markdown notes keep the text literally (it is the source).
+        $convert = fn (string $text): string => $note->markdown ? NoteHtml::fromPlainText($text) : NoteHtml::fromMarkdown($text);
         if (isset($data['text'])) {
-            $note->body = NoteHtml::fromMarkdown($data['text']);
+            $note->body = $convert($data['text']);
         }
         if (isset($data['append'])) {
-            $note->body .= NoteHtml::fromMarkdown($data['append']);
+            $note->body .= $convert($data['append']);
         }
         if (array_key_exists('title', $data)) {
             $note->custom_title = $data['title'];
@@ -81,6 +87,7 @@ class UpdateNote extends WriteTool
             'title' => $schema->string()->description('Eigener Titel; leerer Text entfernt ihn.'),
             'folder_id' => $schema->integer()->description('Ziel-Ordner; 0 = Startseite (ohne Ordner).'),
             'pinned' => $schema->boolean()->description('Angeheftet ja/nein.'),
+            'markdown' => $schema->boolean()->description('Als Markdown-Notiz anzeigen ja/nein. Bei Markdown-Notizen ist text/append Markdown-Quelltext.'),
         ];
     }
 }

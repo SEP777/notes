@@ -15,6 +15,38 @@ use App\Models\User;
  */
 class ExportNotes
 {
+    /**
+     * Just one note (no folder, no boards) – importable like any export.
+     *
+     * @return array<string, mixed>
+     */
+    public function note(Note $note): array
+    {
+        return [
+            'format' => NotesFormat::NAME,
+            'version' => NotesFormat::VERSION,
+            'exported_at' => now()->toIso8601String(),
+            'folders' => [],
+            'notes' => [self::noteRow($note, null)],
+            'boards' => [],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function noteRow(Note $note, ?string $folder): array
+    {
+        return [
+            'id' => "n{$note->id}",
+            'folder' => $folder,
+            'title' => $note->custom_title,
+            'body' => $note->body,
+            'pinned' => $note->pinned,
+            'markdown' => $note->markdown,
+            'created_at' => $note->created_at?->toIso8601String(),
+            'updated_at' => $note->updated_at?->toIso8601String(),
+        ];
+    }
+
     /** @return array<string, mixed> */
     public function handle(User $user, ?Folder $root = null): array
     {
@@ -56,15 +88,7 @@ class ExportNotes
                 'color' => $folder->color,
                 'template' => $folder->template,
             ])->values()->all(),
-            'notes' => $notes->map(fn (Note $note) => [
-                'id' => "n{$note->id}",
-                'folder' => $folderRef($note->folder_id),
-                'title' => $note->custom_title,
-                'body' => $note->body,
-                'pinned' => $note->pinned,
-                'created_at' => $note->created_at?->toIso8601String(),
-                'updated_at' => $note->updated_at?->toIso8601String(),
-            ])->values()->all(),
+            'notes' => $notes->map(fn (Note $note) => self::noteRow($note, $folderRef($note->folder_id)))->values()->all(),
             'boards' => $boards->map(fn (Board $board) => [
                 'id' => "b{$board->id}",
                 'folder' => $root !== null && $board->folder_id === null ? null : $folderRef($board->folder_id),

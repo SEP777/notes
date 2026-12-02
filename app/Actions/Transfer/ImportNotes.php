@@ -78,6 +78,7 @@ class ImportNotes
                     'body' => NoteLinks::remap((string) ($row['body'] ?? ''), []),
                     'custom_title' => isset($row['title']) ? (string) $row['title'] : null,
                     'pinned' => (bool) ($row['pinned'] ?? false),
+                    'markdown' => (bool) ($row['markdown'] ?? false),
                     'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
                 ]);
                 $note->user_id = $user->id;
@@ -180,6 +181,7 @@ class ImportNotes
             'notes.*.title' => ['nullable', 'string', 'max:200'],
             'notes.*.body' => ['nullable', 'string', 'max:300000'],
             'notes.*.pinned' => ['sometimes', 'boolean'],
+            'notes.*.markdown' => ['sometimes', 'boolean'],
             'notes.*.created_at' => ['nullable', 'date'],
             'notes.*.updated_at' => ['nullable', 'date'],
             'boards' => ['sometimes', 'array', 'max:500'],
