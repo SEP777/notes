@@ -8,6 +8,11 @@ import CommandPalette from '@/components/CommandPalette.vue';
 import QuickNote from '@/components/QuickNote.vue';
 import { Toaster } from '@/components/ui/sonner';
 import { startRemotePolling } from '@/lib/remoteCommands';
+import {
+    interceptBesideClicks,
+    isEmbedded,
+    reportNavigation,
+} from '@/lib/workspace';
 import type { BreadcrumbItem } from '@/types';
 
 type Props = {
@@ -18,14 +23,27 @@ withDefaults(defineProps<Props>(), {
     breadcrumbs: () => [],
 });
 
-// Claude can open or show things in this window (see lib/remoteCommands.ts).
-let stopPolling: (() => void) | null = null;
-onMounted(() => (stopPolling = startRemotePolling()));
-onBeforeUnmount(() => stopPolling?.());
+// Claude can open or show things in this window (see lib/remoteCommands.ts)
+// – only the top window listens, not the columns of the workspace.
+const stops: Array<() => void> = [];
+onMounted(() => {
+    if (!isEmbedded) {
+        stops.push(startRemotePolling());
+    }
+    stops.push(interceptBesideClicks(), reportNavigation());
+});
+onBeforeUnmount(() => stops.forEach((stop) => stop()));
 </script>
 
 <template>
-    <AppShell variant="sidebar">
+    <!-- A column of the workspace: just the page, no sidebar or header. -->
+    <AppShell v-if="isEmbedded" variant="sidebar">
+        <AppContent variant="sidebar" class="min-w-0 overflow-x-clip">
+            <slot />
+        </AppContent>
+        <Toaster position="top-center" :duration="2500" />
+    </AppShell>
+    <AppShell v-else variant="sidebar">
         <AppSidebar />
         <AppContent variant="sidebar" class="min-w-0 overflow-x-clip">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />

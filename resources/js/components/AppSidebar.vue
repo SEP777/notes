@@ -4,6 +4,7 @@ import {
     ArrowDownUp,
     BookOpen,
     CalendarDays,
+    Columns2,
     Command,
     FolderPlus,
     NotebookText,
@@ -31,7 +32,7 @@ import {
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { paletteOpen } from '@/lib/commandPalette';
 import { buildFolderTree } from '@/lib/folders';
-import { calendar, galaxy } from '@/routes';
+import { calendar, galaxy, workspace } from '@/routes';
 import { system } from '@/routes/admin';
 import { index as helpIndex } from '@/routes/help';
 import { index as transferIndex } from '@/routes/transfer';
@@ -138,6 +139,19 @@ function openPalette() {
                             <Link :href="calendar()">
                                 <CalendarDays />
                                 <span>Kalender</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            as-child
+                            :is-active="isCurrentUrl(workspace())"
+                            tooltip="Nebeneinander"
+                            class="h-10"
+                        >
+                            <Link :href="workspace()">
+                                <Columns2 />
+                                <span>Nebeneinander</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

@@ -64,8 +64,8 @@ const features = [
     },
     {
         icon: Search,
-        title: 'Suchen und Befehle',
-        text: 'Die Suche findet Text, Titel und Eigenschaften. Am Rechner öffnet Strg+K alles mit wenigen Tasten.',
+        title: 'Suchen und Nebeneinander',
+        text: 'Die Suche findet Text, Titel und Eigenschaften; Strg+K öffnet alles. Mehrere Notizen, Ordner und den Kalender in Tabs und Spalten nebeneinander.',
     },
 ];
 

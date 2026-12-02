@@ -4,6 +4,7 @@ import {
     ArrowDownUp,
     BookOpen,
     CalendarDays,
+    Columns2,
     FileText,
     Folder,
     Home,
@@ -25,7 +26,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { paletteOpen } from '@/lib/commandPalette';
-import { calendar, galaxy, galaxyBoard, palette } from '@/routes';
+import { calendar, galaxy, galaxyBoard, palette, workspace } from '@/routes';
 import { system } from '@/routes/admin';
 import { show as showBoard } from '@/routes/boards';
 import { show as connector } from '@/routes/connector';
@@ -83,6 +84,12 @@ const commands = computed<Item[]>(() => [
         label: 'Kalender',
         icon: CalendarDays,
         run: go(calendar().url),
+    },
+    {
+        key: 'workspace',
+        label: 'Nebeneinander (Tabs und Spalten)',
+        icon: Columns2,
+        run: go(workspace().url),
     },
     {
         key: 'galaxy-board',

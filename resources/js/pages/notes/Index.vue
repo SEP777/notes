@@ -3,6 +3,7 @@ import { Head, Link, router, setLayoutProps, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     ChevronRight,
+    Columns2,
     Download,
     Ellipsis,
     FolderPlus,
@@ -40,6 +41,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { vDragMove } from '@/lib/dragMove';
 import { folderDropBlockers } from '@/lib/folders';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
+import { openBeside } from '@/lib/workspace';
 import { destroy as destroyFolder, show as showFolder } from '@/routes/folders';
 import { index as notesIndex, store as storeNote } from '@/routes/notes';
 import type {
@@ -307,6 +309,13 @@ const isEmpty = computed(
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" class="min-w-52">
+                        <DropdownMenuItem
+                            class="py-2.5"
+                            data-action="open-beside"
+                            @select="openBeside(notesIndex().url, 'Notizen')"
+                        >
+                            <Columns2 /> Nebeneinander öffnen
+                        </DropdownMenuItem>
                         <DropdownMenuItem class="py-2.5" @select="openRename">
                             <Pencil /> Name und Farbe
                         </DropdownMenuItem>

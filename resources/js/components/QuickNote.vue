@@ -11,6 +11,7 @@ const HIDDEN_ON = [
     'share/Index',
     'galaxy/Index',
     'calendar/Index',
+    'workspace/Index',
     'boards/Show',
 ];
 

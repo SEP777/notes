@@ -235,6 +235,8 @@ if [ ! -f /etc/apache2/sites-available/notes-le-ssl.conf ]; then
 fi
 # Sprachbefehle brauchen das Mikrofon (ältere Installationen hatten es gesperrt).
 sed -i 's/microphone=()/microphone=(self)/' /etc/apache2/sites-available/notes*.conf
+# Nebeneinander und PDF-Vorschau betten eigene Seiten ein.
+sed -i 's/X-Frame-Options "DENY"/X-Frame-Options "SAMEORIGIN"/' /etc/apache2/sites-available/notes*.conf
 apache2ctl configtest
 systemctl reload apache2
 

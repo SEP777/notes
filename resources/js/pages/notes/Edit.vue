@@ -4,6 +4,7 @@ import {
     ArrowLeft,
     Check,
     CloudAlert,
+    Columns2,
     Download,
     Ellipsis,
     Eye,
@@ -51,6 +52,7 @@ import { sendJson } from '@/lib/http';
 import { editorText, noteExtensions } from '@/lib/noteEditor';
 import { cleanTitle, firstLine } from '@/lib/noteTitle';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
+import { openBeside } from '@/lib/workspace';
 import { show as showFolder } from '@/routes/folders';
 import {
     destroy,
@@ -714,6 +716,12 @@ async function attachFiles(files: File[]) {
     uploading.value = null;
 }
 
+/** This note in the workspace, the folder explorer beside it. */
+async function openBesideNote() {
+    await save();
+    openBeside(folderHref.value.url, folder.value?.name ?? 'Notizen');
+}
+
 const exportFormats = [
     { format: 'md', label: 'Markdown (.md)' },
     { format: 'txt', label: 'Text (.txt)' },
@@ -918,6 +926,13 @@ const headTitle = computed(
                         <PinOff v-if="note.pinned" />
                         <Pin v-else />
                         {{ note.pinned ? 'Nicht mehr anheften' : 'Anheften' }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                        class="py-2.5"
+                        data-action="open-beside"
+                        @select="openBesideNote"
+                    >
+                        <Columns2 /> Nebeneinander öffnen
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         v-if="folder"

@@ -56,6 +56,10 @@ Schritte:
 - [x] **Step 53 – Fix Eingang:** fest gemerkt (`users.inbox_folder_id`), „00 Eingang“ wird übernommen statt einen neuen „Eingang“ anzulegen.
 - [x] **Step 54 – Export/Import (Format v5), Galaxie** (Typ erkennbar, z. B. Symbol/Farbe in der Karte), Startseite und Anleitung.
 
+## Nebeneinander
+
+- [x] **Step 56 – Nebeneinander (Tabs und Spalten):** `/nebeneinander`, Zustand pro Gerät (`lib/workspace.ts`, localStorage); Spalten = normale Seiten in iframes ohne Seitenleiste (`AppSidebarLayout` erkennt `isEmbedded`), am PC bis 3 Spalten, am Handy Tabs; Tabs per Ziehen umsortieren, + für Ordner/Kalender/Galaxie, Strg+Klick/Mittelklick und „Nebeneinander öffnen“. Server: `X-Frame-Options: SAMEORIGIN` (einmalig, `deploy/README.md`).
+
 ## Danach
 
 - [x] **Step 55 – Dateien in Notizen:** Datei-Block `<figure data-file>` im Editor (Büroklammer, Kamera, Einfügen, Ziehen), Dateien privat in `attachments` (20 MB je Datei, 500 MB je Konto), Vorschau: Bilder, PDF, CSV/XLSX als Tabelle, DOCX/PPTX/ODT/ODP/TXT als Text; Aufräumen täglich.
