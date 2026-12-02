@@ -4,6 +4,8 @@ Notes ist deine Notiz-App: Notizen schreiben, in Ordnern sortieren, schnell wied
 
 ## Anmelden
 
+Wer nicht angemeldet ist, sieht unter der Adresse von Notes zuerst eine kurze **Vorstellungsseite**: was Notes kann und womit es gebaut ist. Oben rechts geht es mit **Anmelden** weiter.
+
 Melde dich mit E-Mail und Passwort an, oder mit einem Passkey, wenn du einen eingerichtet hast. Das **erste Konto**, das sich registriert, wird automatisch Admin. Danach ist die Registrierung geschlossen; ein Admin kann sie unter **System** wieder öffnen.
 
 ## Die Startseite

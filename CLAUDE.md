@@ -17,6 +17,7 @@ Intuitive Notiz-App, mobil optimiert. Läuft neben FinSight, Hexaria und BuildLo
 
 ## Regeln
 
+- **Startseite für Gäste mitpflegen:** `resources/js/pages/Welcome.vue` (Route `/` ohne Anmeldung) stellt Notes kurz vor – Funktionen (`features`) und Technik (`stack`). Kommt eine Funktion dazu, ändert sich oder entfällt, die Seite im selben Commit anpassen, falls sie dort erwähnt ist oder erwähnt gehört. Texte kurz, professionell, nur Wahres; Animationen dezent und nur ohne „Bewegung reduzieren“.
 - **Anleitung immer mitpflegen:** Jede neue oder geänderte Funktion wird im selben Commit in der Anleitung beschrieben (`resources/handbook/*.md`, Kapitel-Liste in `App\Actions\Help\LoadHandbook::CHAPTERS`). Entfällt eine Funktion, fliegt sie auch aus der Anleitung. Neue Kapitel brauchen Datei **und** Eintrag in `CHAPTERS` (der Test `HelpTest` prüft beides). Seiten können ihr Kapitel über `<Heading help="…">` verlinken.
 - Notizen und Ordner gehören immer einem Nutzer (`user_id`). Zugriff serverseitig über Policies (`NotePolicy`, `FolderPolicy`) absichern, nie nur im Frontend. Fremdschlüssel aus Anfragen (`folder_id`, `parent_id`, `note_id`) per `Rule::exists(...)->where('user_id', …)` auf den Nutzer begrenzen. Zu jeder Ressource Tests, die fremde Daten als gesperrt nachweisen.
 - `user_id` ist nie massenzuweisbar.
