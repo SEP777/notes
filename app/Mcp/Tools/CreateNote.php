@@ -5,6 +5,7 @@ namespace App\Mcp\Tools;
 use App\Mcp\NotesKnowledge;
 use App\Models\Note;
 use App\Support\NoteHtml;
+use App\Support\NoteTypes;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -27,12 +28,26 @@ class CreateNote extends WriteTool
         }
 
         $data = $request->validate([
-            'text' => ['required', 'string', 'max:100000'],
+            'text' => ['nullable', 'string', 'max:100000'],
             'title' => ['nullable', 'string', 'max:255'],
             'folder_id' => ['nullable', 'integer'],
             'pinned' => ['nullable', 'boolean'],
             'markdown' => ['nullable', 'boolean'],
+            'type' => ['nullable', 'string', 'in:'.implode(',', NoteTypes::selectable())],
+            'properties' => ['nullable', 'array'],
         ]);
+        $text = (string) ($data['text'] ?? '');
+        $type = $data['type'] ?? null;
+        $properties = (array) ($data['properties'] ?? []);
+        if ($text === '' && ($data['title'] ?? '') === '') {
+            return Response::error('Bitte text oder title angeben.');
+        }
+        if ($type === null && $properties !== []) {
+            return Response::error('Eigenschaften gehen nur mit type (person oder event).');
+        }
+        if ($type !== null && ($error = NoteTypes::error($type, $properties, $user->id)) !== null) {
+            return Response::error($error);
+        }
         $markdown = (bool) ($data['markdown'] ?? false);
 
         $knowledge = new NotesKnowledge($user);
@@ -43,11 +58,13 @@ class CreateNote extends WriteTool
 
         $note = new Note([
             // Markdown notes keep the text literally (it is the source).
-            'body' => $markdown ? NoteHtml::fromPlainText($data['text']) : NoteHtml::fromMarkdown($data['text']),
+            'body' => $markdown ? NoteHtml::fromPlainText($text) : NoteHtml::fromMarkdown($text),
             'markdown' => $markdown,
             'custom_title' => $data['title'] ?? null,
             'folder_id' => $folderId,
             'pinned' => (bool) ($data['pinned'] ?? false),
+            'type' => $type,
+            'properties' => NoteTypes::clean($type, $properties, $user->id),
         ]);
         $note->user_id = $user->id;
         $note->save();
@@ -59,7 +76,9 @@ class CreateNote extends WriteTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'text' => $schema->string()->description('Inhalt der Notiz.')->required(),
+            'text' => $schema->string()->description('Inhalt der Notiz (bei Terminen/Personen optional, dann title angeben).'),
+            'type' => $schema->string()->enum(NoteTypes::selectable())->description('Typ der Notiz: person (Person) oder event (Termin). Ohne = normale Notiz.'),
+            'properties' => $schema->object()->description('Eigenschaften des Typs, z. B. {"relation": ["Freund"], "birthday": "1991-03-12"} oder {"start": "2026-12-11T15:00", "end": "2026-12-11T16:00", "location": "Praxis"}. Felder siehe Server-Anweisungen.'),
             'title' => $schema->string()->description('Eigener Titel. Ohne Titel gilt die erste Zeile als Titel.'),
             'folder_id' => $schema->integer()->description('Ordner-ID aus list-folders.'),
             'pinned' => $schema->boolean()->description('Oben anheften.'),

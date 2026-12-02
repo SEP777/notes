@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Note;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
@@ -229,6 +230,44 @@ final class NoteTypes
         }
 
         return $lines;
+    }
+
+    /**
+     * First validation error for these properties (German), null = fine.
+     * For callers outside a form request (Claude).
+     *
+     * @param  array<string, mixed>  $properties
+     */
+    public static function error(string $type, array $properties, int $userId): ?string
+    {
+        $validator = Validator::make(['properties' => $properties], self::rules($type, $userId), [], self::attributes($type));
+
+        return $validator->fails() ? $validator->errors()->first() : null;
+    }
+
+    /**
+     * The types and their fields as text for Claude (server instructions).
+     */
+    public static function describe(): string
+    {
+        $formats = [
+            'text' => 'Text', 'email' => 'E-Mail-Adresse', 'date' => 'Datum JJJJ-MM-TT',
+            'datetime' => 'Datum und Uhrzeit JJJJ-MM-TTTHH:MM (Ortszeit)', 'bool' => 'true/false',
+            'choice' => 'ein Wert', 'choices' => 'Liste von Werten', 'list' => 'Liste von Texten',
+            'note' => 'Notiz-ID', 'notes' => 'Liste von Notiz-IDs',
+        ];
+        $lines = [];
+        foreach (self::TYPES as $key => $type) {
+            $fields = [];
+            foreach ($type['fields'] as $name => $field) {
+                $fields[] = $name.' ('.$field['label'].': '.$formats[$field['kind']]
+                    .(isset($field['options']) ? ', Vorschläge '.implode('/', $field['options']).', eigene erlaubt' : '')
+                    .(($field['readonly'] ?? false) ? ', nur lesen' : '').')';
+            }
+            $lines[] = "- {$key} = {$type['label']}".($type['selectable'] ? '' : ' (nur lesen, nicht anlegen)').': '.implode('; ', $fields);
+        }
+
+        return implode("\n", $lines);
     }
 
     /**

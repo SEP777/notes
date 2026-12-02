@@ -5,6 +5,7 @@ namespace App\Mcp\Tools;
 use App\Mcp\NotesKnowledge;
 use App\Models\Note;
 use App\Models\User;
+use App\Support\NoteTypes;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -21,7 +22,8 @@ class SearchNotes extends Tool
     public function handle(Request $request): Response
     {
         $data = $request->validate([
-            'query' => ['required', 'string', 'max:200'],
+            'query' => ['nullable', 'string', 'max:200'],
+            'type' => ['nullable', 'string', 'in:'.implode(',', array_keys(NoteTypes::TYPES))],
             'folder_id' => ['nullable', 'integer'],
             'limit' => ['nullable', 'integer', 'between:1,50'],
         ]);
@@ -30,12 +32,15 @@ class SearchNotes extends Tool
         $user = $request->user();
         $knowledge = new NotesKnowledge($user);
 
-        $terms = array_values(array_filter(preg_split('/\s+/u', mb_strtolower(trim($data['query']))) ?: []));
-        if ($terms === []) {
-            return Response::error('Bitte mindestens ein Suchwort angeben.');
+        $terms = array_values(array_filter(preg_split('/\s+/u', mb_strtolower(trim((string) ($data['query'] ?? '')))) ?: []));
+        if ($terms === [] && ! isset($data['type'])) {
+            return Response::error('Bitte mindestens ein Suchwort oder einen type angeben.');
         }
 
         $query = $knowledge->notes();
+        if (isset($data['type'])) {
+            $query->where('type', $data['type']);
+        }
         if (isset($data['folder_id'])) {
             if ($knowledge->folder((int) $data['folder_id']) === null) {
                 return Response::error("Ordner {$data['folder_id']} gibt es nicht.");
@@ -49,19 +54,27 @@ class SearchNotes extends Tool
 
         $notes = $query->orderByDesc('updated_at')->limit((int) ($data['limit'] ?? 20))->get();
 
+        $what = trim(($data['query'] ?? '').(isset($data['type']) ? ' (Typ '.$data['type'].')' : ''));
         if ($notes->isEmpty()) {
-            return Response::text("Keine Notiz enthält „{$data['query']}“.");
+            return Response::text("Keine Notiz gefunden für „{$what}“.");
         }
 
-        $lines = $notes->map(fn (Note $note) => $knowledge->line($note, NotesKnowledge::snippet($note->body_text, $terms[0])));
+        // Snippet from text and properties (persons are found by what they like …).
+        $lines = $notes->map(fn (Note $note) => $knowledge->line(
+            $note,
+            $terms === []
+                ? ($note->properties_text !== null ? str_replace("\n", ' · ', $note->properties_text) : null)
+                : NotesKnowledge::snippet(trim($note->body_text.' '.str_replace("\n", ' · ', (string) $note->properties_text)), $terms[0]),
+        ));
 
-        return Response::text("{$notes->count()} Treffer für „{$data['query']}“:\n".$lines->implode("\n"));
+        return Response::text("{$notes->count()} Treffer für „{$what}“:\n".$lines->implode("\n"));
     }
 
     public function schema(JsonSchema $schema): array
     {
         return [
-            'query' => $schema->string()->description('Suchwörter, z. B. "Ölwechsel Filter".')->required(),
+            'query' => $schema->string()->description('Suchwörter, z. B. "Ölwechsel Filter". Durchsucht auch Eigenschaften (Beziehung, Vorlieben, Ort …).'),
+            'type' => $schema->string()->enum(array_keys(NoteTypes::TYPES))->description('Nur Notizen dieses Typs, z. B. person (ohne query = alle Personen).'),
             'folder_id' => $schema->integer()->description('Optional: nur in diesem Ordner und seinen Unterordnern suchen (ID aus list-folders).'),
             'limit' => $schema->integer()->description('Höchstzahl Treffer (1–50, Standard 20).'),
         ];

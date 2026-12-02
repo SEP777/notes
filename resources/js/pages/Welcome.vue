@@ -51,7 +51,7 @@ const features = [
     {
         icon: Bot,
         title: 'Claude-Connector',
-        text: 'Claude liest deine Notizen und legt auf Wunsch neue an – ändern und löschen nur, wenn du es erlaubst.',
+        text: 'Claude liest deine Notizen, trägt Termine ein und pflegt Personen – ändern und löschen nur, wenn du es erlaubst.',
     },
     {
         icon: Download,

@@ -6,6 +6,7 @@ use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
 use App\Support\NoteHtml;
+use App\Support\NoteTypes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -85,6 +86,9 @@ class NotesKnowledge
         if ($note->pinned) {
             $parts[] = 'angeheftet';
         }
+        if ($note->type !== null) {
+            $parts[] = 'Typ: '.(NoteTypes::TYPES[$note->type]['label'] ?? $note->type);
+        }
         $text = $snippet ?? Str::limit($note->excerpt(160), 160);
         if ($text !== '') {
             $parts[] = $text;
@@ -107,6 +111,7 @@ class NotesKnowledge
             'Erstellt: '.$note->created_at?->timezone('Europe/Berlin')->format('d.m.Y H:i'),
             'Geändert: '.$note->updated_at?->timezone('Europe/Berlin')->format('d.m.Y H:i'),
             $note->pinned ? 'Angeheftet: ja' : null,
+            ...$this->typeLines($note),
             $note->markdown ? 'Markdown-Notiz: ja – der Text unten ist Markdown-Quelltext und wird in Notes gerendert angezeigt.' : null,
             '',
             $body !== '' ? $body : '(leer)',
@@ -152,6 +157,26 @@ class NotesKnowledge
         }
 
         return $text;
+    }
+
+    /**
+     * "Typ: Person (person)" plus the properties – readable and as JSON
+     * (the form update-note expects), so Claude can change them exactly.
+     *
+     * @return list<string>
+     */
+    private function typeLines(Note $note): array
+    {
+        if ($note->type === null) {
+            return [];
+        }
+        $lines = ['Typ: '.(NoteTypes::TYPES[$note->type]['label'] ?? $note->type)." ({$note->type})"];
+        foreach (NoteTypes::lines($note->type, $note->properties ?? [], $this->user->id) as $line) {
+            $lines[] = "- {$line}";
+        }
+        $lines[] = 'Eigenschaften (JSON): '.json_encode((object) ($note->properties ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        return $lines;
     }
 
     /** Short piece of text around the first match. */

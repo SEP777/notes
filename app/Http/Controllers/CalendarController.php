@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Note;
+use App\Support\Calendar;
 use App\Support\NoteHtml;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -27,46 +28,9 @@ class CalendarController extends Controller
         $to = $month->copy()->endOfMonth()->endOfWeek(CarbonImmutable::SUNDAY);
         $user = $request->user();
 
-        $events = $user->notes()->where('type', 'event')->get(['id', 'title', 'folder_id', 'properties'])
-            ->map(function (Note $note) {
-                $p = $note->properties ?? [];
-                $start = is_string($p['start'] ?? null) ? $p['start'] : null;
-
-                return $start === null ? null : [
-                    'id' => $note->id,
-                    'title' => $note->title,
-                    'start' => $start,
-                    'end' => is_string($p['end'] ?? null) && $p['end'] >= $start ? $p['end'] : null,
-                    'all_day' => (bool) ($p['all_day'] ?? false),
-                    'location' => $p['location'] ?? null,
-                    'calendar' => $p['calendar'] ?? null,
-                ];
-            })
-            ->filter(fn (?array $e) => $e !== null
-                && substr($e['start'], 0, 10) <= $to->toDateString()
-                && substr($e['end'] ?? $e['start'], 0, 10) >= $from->toDateString())
-            ->sortBy('start')->values();
-
-        // Birthdays of persons, in every year shown.
-        $birthdays = $user->notes()->where('type', 'person')->get(['id', 'title', 'properties'])
-            ->flatMap(function (Note $note) use ($from, $to) {
-                $birthday = $note->properties['birthday'] ?? null;
-                if (! is_string($birthday) || ! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $birthday, $m)) {
-                    return [];
-                }
-                $out = [];
-                foreach (array_unique([$from->year, $to->year]) as $year) {
-                    if (! checkdate((int) $m[2], (int) $m[3], $year)) {
-                        continue; // 29 February in other years
-                    }
-                    $date = sprintf('%04d-%s-%s', $year, $m[2], $m[3]);
-                    if ($date >= $from->toDateString() && $date <= $to->toDateString() && $year >= (int) $m[1]) {
-                        $out[] = ['id' => $note->id, 'title' => $note->title, 'date' => $date, 'age' => $year - (int) $m[1]];
-                    }
-                }
-
-                return $out;
-            })->values();
+        $events = Calendar::events($user, $from->toDateString(), $to->toDateString())
+            ->map(fn (array $e) => array_diff_key($e, ['folder_id' => true]));
+        $birthdays = Calendar::birthdays($user, $from->toDateString(), $to->toDateString());
 
         return Inertia::render('calendar/Index', [
             'month' => $month->format('Y-m'),

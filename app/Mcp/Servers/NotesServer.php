@@ -12,6 +12,7 @@ use App\Mcp\Tools\GetBoard;
 use App\Mcp\Tools\GetNote;
 use App\Mcp\Tools\LinkNotes;
 use App\Mcp\Tools\ListBoards;
+use App\Mcp\Tools\ListEvents;
 use App\Mcp\Tools\ListFolders;
 use App\Mcp\Tools\ListNotes;
 use App\Mcp\Tools\SearchNotes;
@@ -19,6 +20,8 @@ use App\Mcp\Tools\ShowInApp;
 use App\Mcp\Tools\UpdateFolder;
 use App\Mcp\Tools\UpdateNote;
 use App\Models\User;
+use App\Support\Calendar;
+use App\Support\NoteTypes;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -72,9 +75,28 @@ use Laravel\Mcp\Server\ServerContext;
     nur, worum die Person gebeten hat; vor dem Ersetzen eines Textes die Notiz lesen,
     vor dem Löschen nachfragen.
 
-    Termine sind Notizen vom Typ event (Beginn, Ende, Ort …); der Kalender in
-    Notes zeigt sie. „Zeig mir meine Termine (am …)“: `show-in-app` mit
-    type="calendar" und optional text = Monat (2026-12) oder Tag (2026-12-24).
+    Notizen mit Typ: „Ordner sagen wo, Eigenschaften sagen was.“ Eine Notiz kann
+    eine Person (person) oder ein Termin (event) sein und hat dann Eigenschaften
+    (create-note/update-note mit type und properties; get-note zeigt sie, auch
+    als JSON). Die Typen und Felder stehen unten. Beziehungen wie Freund oder
+    Arbeitskollege sind Eigenschaften, keine Ordner.
+
+    Personen: Nennt die Person jemanden namentlich, such zuerst mit
+    search-notes (type=person, query=Name). Gibt es ihn, ergänze die Person-Notiz
+    mit update-note (properties werden ergänzt) statt eine zweite anzulegen.
+    Gibt es ihn nicht und soll er festgehalten werden, frag kurz nach der
+    Beziehung (Familie, Freund, Arbeitskollege, Bekannter, Dienstleister –
+    mehrere möglich) und lege dann eine Person-Notiz an (title = Name,
+    type=person) – in einen Ordner für Personen, wenn es einen gibt, sonst frag.
+    Was die Person über jemanden erzählt (Alter → Geburtstag nur, wenn genau
+    bekannt; Vorlieben, Arbeitgeber), gehört in die Eigenschaften.
+
+    Termine: Notizen vom Typ event mit start/end (JJJJ-MM-TTTHH:MM, Ortszeit).
+    „Trag mir … ein“: create-note mit title, type=event und properties – ohne
+    Ende eine Stunde ansetzen, Teilnehmer als Personen-Notiz-IDs. „Was habe
+    ich …?“: list-events. Der Kalender in Notes zeigt alle Termine; „Zeig mir
+    meine Termine (am …)“: show-in-app mit type="calendar" und optional
+    text = Monat (2026-12) oder Tag (2026-12-24).
 
     Mit `show-in-app` öffnest oder zeigst du etwas in der gerade geöffneten
     Notes-App der Person (z. B. „Zeig mir den Ordner Technik“ – in der Galaxie
@@ -91,6 +113,7 @@ class NotesServer extends Server
         ListNotes::class,
         ListBoards::class,
         GetBoard::class,
+        ListEvents::class,
         ShowInApp::class,
         CreateNote::class,
         UpdateNote::class,
@@ -111,7 +134,9 @@ class NotesServer extends Server
         $context = parent::createContext();
         $user = auth()->user();
         if ($user instanceof User) {
-            $context->instructions .= "\n\n## Inhalt des Claude-Ordners\n\n"
+            $context->instructions .= "\n\n## Typen und Felder\n\n".NoteTypes::describe()
+                ."\nHeute ist ".Calendar::germanDay(now()->toDateString(), long: true).'.'
+                ."\n\n## Inhalt des Claude-Ordners\n\n"
                 .(new NotesKnowledge($user))->claudeContext(12000);
         }
 

@@ -4,6 +4,7 @@ namespace App\Mcp\Tools;
 
 use App\Mcp\NotesKnowledge;
 use App\Support\NoteHtml;
+use App\Support\NoteTypes;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -33,6 +34,8 @@ class UpdateNote extends WriteTool
             'folder_id' => ['nullable', 'integer', 'min:0'],
             'pinned' => ['nullable', 'boolean'],
             'markdown' => ['nullable', 'boolean'],
+            'type' => ['nullable', 'string'],
+            'properties' => ['nullable', 'array'],
         ]);
 
         $knowledge = new NotesKnowledge($user);
@@ -44,6 +47,31 @@ class UpdateNote extends WriteTool
             return Response::error('Entweder text (ersetzen) oder append (anhängen) angeben, nicht beides.');
         }
 
+        // Type: "" removes it; the e-mail type can only stay as it is.
+        if (array_key_exists('type', $data)) {
+            $type = in_array($data['type'], ['', null], true) ? null : $data['type'];
+            if ($type !== null && $type !== $note->type && ! in_array($type, NoteTypes::selectable(), true)) {
+                return Response::error('Typ nur person, event oder "" (keiner).');
+            }
+            if ($type !== $note->type) {
+                $note->type = $type;
+                $note->properties = null;
+            }
+        }
+        // Properties are merged: given fields change, null removes one.
+        if (isset($data['properties'])) {
+            if ($note->type === null) {
+                return Response::error('Die Notiz hat keinen Typ – erst type setzen (person oder event).');
+            }
+            $merged = array_filter(
+                array_replace($note->properties ?? [], (array) $data['properties']),
+                fn ($value) => $value !== null,
+            );
+            if (($error = NoteTypes::error($note->type, $merged, $user->id)) !== null) {
+                return Response::error($error);
+            }
+            $note->properties = NoteTypes::clean($note->type, $merged, $user->id, $note->id, keep: $note->getOriginal('properties') ?? []);
+        }
         if (isset($data['markdown'])) {
             $note->markdown = (bool) $data['markdown'];
         }
@@ -87,6 +115,8 @@ class UpdateNote extends WriteTool
             'title' => $schema->string()->description('Eigener Titel; leerer Text entfernt ihn.'),
             'folder_id' => $schema->integer()->description('Ziel-Ordner; 0 = Startseite (ohne Ordner).'),
             'pinned' => $schema->boolean()->description('Angeheftet ja/nein.'),
+            'type' => $schema->string()->description('Typ ändern: person, event oder "" (keiner). Beim Wechsel fallen die alten Eigenschaften weg.'),
+            'properties' => $schema->object()->description('Eigenschaften ändern (werden ergänzt, nicht ersetzt; null entfernt ein Feld). Listen werden als ganze Liste gesetzt – vorher get-note lesen.'),
             'markdown' => $schema->boolean()->description('Als Markdown-Notiz anzeigen ja/nein. Bei Markdown-Notizen ist text/append Markdown-Quelltext.'),
         ];
     }

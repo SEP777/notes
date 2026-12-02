@@ -40,6 +40,16 @@ Bittest du um eine Notiz mit Überschriften, Tabellen oder verschachtelten Liste
 
 Hast du die Notiz gerade offen, während Claude sie ändert, lädt Notes sie neu. Tippst du in dem Moment selbst, gewinnt deine Eingabe; Notes weist dich darauf hin. Löscht Claude die offene Notiz, springst du zurück in ihren Ordner.
 
+### Personen und Termine
+
+Claude kennt die **Typen** Person und Termin (siehe **Notizen** → „Typ und Eigenschaften“) und füllt ihre Eigenschaften selbst aus:
+
+- **Personen:** Erzählst du von jemandem („Max ist ein Freund und Arbeitskollege, er mag Autos“), sucht Claude zuerst, ob es Max schon gibt. Wenn ja, ergänzt Claude seine Notiz, statt eine zweite anzulegen. Wenn nicht, fragt Claude kurz nach der Beziehung und legt eine Person-Notiz an – in deinem Ordner für Personen, falls es einen gibt.
+- **Termine eintragen:** „Trag mir Freitag 15 Uhr Zahnarzt ein“ legt eine Termin-Notiz mit Beginn, Ende (ohne Angabe eine Stunde später), Ort und Teilnehmern an. Sie erscheint sofort im **Kalender**.
+- **Termine abfragen:** „Was habe ich nächste Woche?“ oder „Wann ist der Zahnarzt?“ – Claude liest dafür deine Termine und die Geburtstage deiner Personen.
+
+Willst du es anders (z. B. Personen immer in einen bestimmten Ordner), schreib es in den **Claude-Ordner** – das hat Vorrang.
+
 ### Notizen verbinden lassen
 
 Sag Claude z. B. „Verbinde meine Notiz Ölwechsel mit Werkstatt“. Claude legt den Faden so an:
@@ -74,23 +84,24 @@ Danach steht Notes in Claude als Connector bereit, im Browser, in der App und in
 
 ## Die Werkzeuge im Überblick
 
-| Werkzeug          | Wozu                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------- |
-| Claude-Ordner     | den Claude-Ordner lesen (Claude bekommt ihn ohnehin in jedem Chat; das frischt ihn auf)                 |
-| Notizen suchen    | Titel und Text aller Notizen nach Stichworten durchsuchen, auch nur in einem Ordner                     |
-| Notiz lesen       | eine Notiz vollständig mit Ordner und Datum                                                             |
-| Ordner anzeigen   | den Ordnerbaum mit der Zahl der Notizen                                                                 |
-| Notizen auflisten | die Notizen eines Ordners, auf Wunsch mit Unterordnern                                                  |
-| Pinwände anzeigen | alle Pinwände                                                                                           |
-| Pinwand lesen     | welche Notizen auf einer Pinwand liegen und wie sie verbunden sind; Claude erkennt die Galaxie-Pinwand  |
-| In der App zeigen | im offenen Notes-Fenster öffnen, zeigen, suchen, zurück, Galaxie zoomen/drehen                          |
-| Notiz anlegen     | neue Notiz, auf Wunsch mit Titel, in einem Ordner, angeheftet, als Markdown-Notiz (nur mit „ändern“)    |
-| Notiz ändern      | Text ersetzen oder ergänzen, Titel, Ordner, anheften (nur mit „ändern“)                                 |
-| Ordner anlegen    | neuer Ordner oder Unterordner mit Farbe (nur mit „ändern“)                                              |
-| Ordner ändern     | umbenennen, verschieben, Farbe (nur mit „ändern“)                                                       |
-| Notizen verbinden | Faden zwischen zwei Notizen: Galaxie-Pinwand, eine genannte Pinwand oder automatisch (nur mit „ändern“) |
-| Notiz löschen     | endgültig löschen (nur mit „löschen“)                                                                   |
-| Ordner löschen    | Ordner weg, Inhalt eine Ebene nach oben (nur mit „löschen“)                                             |
+| Werkzeug          | Wozu                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| Claude-Ordner     | den Claude-Ordner lesen (Claude bekommt ihn ohnehin in jedem Chat; das frischt ihn auf)                  |
+| Notizen suchen    | Titel, Text und Eigenschaften durchsuchen, auch nur in einem Ordner oder nur einen Typ (z. B. Personen)  |
+| Termine auflisten | Termine und Geburtstage in einem Zeitraum (ohne Angabe: die nächsten 14 Tage)                            |
+| Notiz lesen       | eine Notiz vollständig mit Ordner und Datum                                                              |
+| Ordner anzeigen   | den Ordnerbaum mit der Zahl der Notizen                                                                  |
+| Notizen auflisten | die Notizen eines Ordners, auf Wunsch mit Unterordnern                                                   |
+| Pinwände anzeigen | alle Pinwände                                                                                            |
+| Pinwand lesen     | welche Notizen auf einer Pinwand liegen und wie sie verbunden sind; Claude erkennt die Galaxie-Pinwand   |
+| In der App zeigen | im offenen Notes-Fenster öffnen, zeigen, suchen, zurück, Galaxie zoomen/drehen                           |
+| Notiz anlegen     | neue Notiz, auf Wunsch mit Titel, Ordner, angeheftet, als Markdown, als Person/Termin (nur mit „ändern“) |
+| Notiz ändern      | Text ersetzen oder ergänzen, Titel, Ordner, anheften (nur mit „ändern“)                                  |
+| Ordner anlegen    | neuer Ordner oder Unterordner mit Farbe (nur mit „ändern“)                                               |
+| Ordner ändern     | umbenennen, verschieben, Farbe (nur mit „ändern“)                                                        |
+| Notizen verbinden | Faden zwischen zwei Notizen: Galaxie-Pinwand, eine genannte Pinwand oder automatisch (nur mit „ändern“)  |
+| Notiz löschen     | endgültig löschen (nur mit „löschen“)                                                                    |
+| Ordner löschen    | Ordner weg, Inhalt eine Ebene nach oben (nur mit „löschen“)                                              |
 
 ## Verbindung trennen
 
