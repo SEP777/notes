@@ -48,6 +48,9 @@ Die schmale Zeile zeigt jeden Schritt kurz an; im aufgeklappten Sprachfeld siehs
 | „Öffne Motor auf der Karte“                      | öffnet die Galaxie (Karte) und fliegt zu Motor – von überall aus |
 | „Suche Ölwechsel“                                | sucht in allen Notizen (in der Galaxie im Galaxie-Suchfeld)      |
 | „Öffne die Galaxie“ / „Öffne die Karte“          | öffnet die Galaxie                                               |
+| „Öffne den Kalender“ / „Zeig mir meine Termine“  | öffnet den Kalender beim heutigen Tag                            |
+| „Kalender im Januar“ / „Termine nächsten Monat“  | öffnet den Kalender in diesem Monat                              |
+| „Termine morgen“ / „Kalender am 24. Dezember“    | öffnet den Kalender und wählt den Tag (auch „24.12.2027“)        |
 | „Geh zur Startseite“                             | öffnet die Startseite                                            |
 | „Zurück“                                         | eine Seite zurück                                                |
 | „Stopp“ / „Fertig“                               | hört auf zuzuhören und schließt das Feld                         |

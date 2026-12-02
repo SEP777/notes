@@ -88,6 +88,11 @@ it('understands spoken commands', function (string $said, array $expected) {
     'speech error' => ['Öffne Notiz Moto DS.', ['open', 'note', 'motor']],
     'board' => ['Öffne die Pinwand Ermittlung', ['open', 'board', 'board']],
     'galaxy' => ['Öffne die Galaxie', ['open', 'galaxy']],
+    'calendar' => ['Öffne den Kalender', ['open', 'calendar']],
+    'my appointments' => ['Zeig mir meine Termine', ['open', 'calendar']],
+    'calendar in a month with year' => ['Kalender im Januar 2027', ['open', 'calendar', null, '2027-01']],
+    'calendar on a day' => ['Zeig mir den Kalender am 24. Dezember 2026', ['open', 'calendar', null, '2026-12-24']],
+    'calendar on a numeric day' => ['Kalender 3.1.2027', ['open', 'calendar', null, '2027-01-03']],
     'home' => ['Geh zur Startseite', ['open', 'home']],
     'search' => ['Suche nach Ölwechsel', ['search', null, null, 'ölwechsel']],
     'polite' => ['Hey Claude, kannst du mir bitte Notiz Motor DS zeigen', ['show', 'note', 'motor']],
@@ -159,3 +164,39 @@ it('opens the galaxy board by its name, not the 3D view', function (string $said
         ->assertJsonPath('command.type', 'board')
         ->assertJsonPath('command.target_id', $user->galaxyBoard()->id);
 })->with(['Öffne die Galaxie-Pinwand', 'Öffne Galaxie Pinnwand', 'zeig mir die Galaxie Pinwand']);
+
+it('understands relative days and months for the calendar', function () {
+    $this->travelTo('2026-12-02 10:00');
+    $user = User::factory()->create();
+    $said = fn (string $text) => $this->actingAs($user)->postJson(route('remote.voice'), ['text' => $text])->json('command.text');
+
+    expect($said('Termine morgen'))->toBe('2026-12-03')
+        ->and($said('Kalender heute'))->toBe('2026-12-02')
+        ->and($said('Kalender nächsten Monat'))->toBe('2027-01')
+        ->and($said('Kalender im März'))->toBe('2027-03') // past month = next year
+        ->and($said('Kalender im Dezember'))->toBe('2026-12');
+});
+
+it('opens a folder called „Kalender 1“ instead of the calendar', function () {
+    $user = User::factory()->create();
+    $folder = Folder::factory()->for($user)->create(['name' => 'Kalender 1']);
+
+    $this->actingAs($user)->postJson(route('remote.voice'), ['text' => 'öffne kalender 1'])
+        ->assertJsonPath('command.type', 'folder')
+        ->assertJsonPath('command.target_id', $folder->id);
+});
+
+it('lets Claude open the calendar at a month or day', function () {
+    $user = User::factory()->create();
+
+    NotesServer::actingAs($user)->tool(ShowInApp::class, ['action' => 'open', 'type' => 'calendar'])->assertOk()->assertSee('den Kalender');
+    NotesServer::actingAs($user)->tool(ShowInApp::class, ['action' => 'open', 'type' => 'calendar', 'text' => '2026-12-24'])->assertOk()->assertSee('24.12.2026');
+    NotesServer::actingAs($user)->tool(ShowInApp::class, ['action' => 'show', 'type' => 'calendar', 'text' => '2027-01'])->assertOk()->assertSee('Januar 2027');
+    NotesServer::actingAs($user)->tool(ShowInApp::class, ['action' => 'open', 'type' => 'calendar', 'text' => '2026-02-30'])->assertHasErrors();
+
+    expect($user->remoteCommands()->get(['action', 'target_type', 'text'])->toArray())->toBe([
+        ['action' => 'open', 'target_type' => 'calendar', 'text' => null],
+        ['action' => 'open', 'target_type' => 'calendar', 'text' => '2026-12-24'],
+        ['action' => 'show', 'target_type' => 'calendar', 'text' => '2027-01'],
+    ]);
+});

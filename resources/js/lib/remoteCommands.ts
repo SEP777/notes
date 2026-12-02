@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/vue3';
-import { galaxy } from '@/routes';
+import { calendar, galaxy } from '@/routes';
 import { poll as remotePoll } from '@/routes/remote';
 import { show as showBoard } from '@/routes/boards';
 import { show as showFolder } from '@/routes/folders';
@@ -21,7 +21,7 @@ export type AppCommand = {
         | 'stop'
         | 'append'
         | 'changed';
-    type: 'note' | 'folder' | 'board' | 'galaxy' | 'home' | null;
+    type: 'note' | 'folder' | 'board' | 'galaxy' | 'home' | 'calendar' | null;
     target_id: number | null;
     text: string | null;
 };
@@ -130,6 +130,18 @@ export function runCommand(command: AppCommand): boolean {
             break;
         case 'home':
             router.visit(notesIndex());
+            break;
+        case 'calendar':
+            // text: a month (2026-12) or a day (2026-12-24), or nothing.
+            router.visit(
+                calendar({
+                    query: !command.text
+                        ? {}
+                        : command.text.length === 7
+                          ? { monat: command.text }
+                          : { tag: command.text },
+                }),
+            );
             break;
         default:
             return false;

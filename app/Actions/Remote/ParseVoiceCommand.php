@@ -168,6 +168,14 @@ class ParseVoiceCommand
         if (preg_match('/^(?:galaxie|galaxy)[\s-]*(?:pinn?wand|board)$/u', $said)) {
             return $this->ok('Öffne die Galaxie-Pinwand', 'open', 'board', $user->galaxyBoard()->id);
         }
+        // Calendar, optionally at a month or day: „Kalender im Januar“, „Termine morgen“.
+        if (preg_match('/^(?:(?:mein(?:en)?\s+)?(?:kalender|terminkalender|termine))(?:\s+(.+))?$/u', $said, $m)) {
+            $when = isset($m[1]) ? self::calendarDate($m[1]) : null;
+            if (! isset($m[1]) || $when !== null) {
+                return $this->ok('Öffne den Kalender'.($when !== null ? ' ('.self::calendarLabel($when).')' : ''), 'open', 'calendar', null, $when);
+            }
+            // „Kalender 1“ etc.: maybe a folder of that name – go on below.
+        }
         if (preg_match('/^(?:galaxie|galaxy|karte|sternenkarte|3d[- ]?ansicht)$/u', $said)) {
             return $this->ok('Öffne die Galaxie', 'open', 'galaxy');
         }
@@ -802,6 +810,61 @@ class ParseVoiceCommand
     private function result(bool $ok, string $message, ?array $command = null, ?array $perform = null, ?string $confirm = null, array $choices = []): array
     {
         return ['ok' => $ok, 'message' => $message, 'command' => $command, 'perform' => $perform, 'confirm' => $confirm, 'choices' => $choices];
+    }
+
+    private const MONTHS = ['januar' => 1, 'jänner' => 1, 'februar' => 2, 'märz' => 3, 'maerz' => 3, 'april' => 4, 'mai' => 5, 'juni' => 6, 'juli' => 7, 'august' => 8, 'september' => 9, 'oktober' => 10, 'november' => 11, 'dezember' => 12];
+
+    /**
+     * „im Januar“, „Dezember 2027“, „am 24. Dezember“, „24.12.“, „heute“,
+     * „morgen“, „nächsten Monat“ → "Y-m" or "Y-m-d" (null = not a date).
+     * Months without a year: this year, or the next if already past.
+     */
+    public static function calendarDate(string $said): ?string
+    {
+        $said = trim((string) preg_replace('/^(?:im|in|für|fuer|am|vom|ab|zum|zu|an|den|der)\s+/u', '', mb_strtolower(trim($said))));
+        $today = now();
+        $simple = [
+            'heute' => $today->format('Y-m-d'),
+            'morgen' => $today->addDay()->format('Y-m-d'),
+            'übermorgen' => $today->addDays(2)->format('Y-m-d'),
+            'gestern' => $today->subDay()->format('Y-m-d'),
+            'diesen monat' => $today->format('Y-m'),
+            'nächsten monat' => $today->startOfMonth()->addMonth()->format('Y-m'),
+            'nächster monat' => $today->startOfMonth()->addMonth()->format('Y-m'),
+            'letzten monat' => $today->startOfMonth()->subMonth()->format('Y-m'),
+            'vorigen monat' => $today->startOfMonth()->subMonth()->format('Y-m'),
+        ];
+        if (isset($simple[$said])) {
+            return $simple[$said];
+        }
+        $months = implode('|', array_keys(self::MONTHS));
+        $year = fn (?string $y, int $month) => $y !== null && $y !== '' ? (int) $y : ($month < $today->month ? $today->year + 1 : $today->year);
+        if (preg_match('/^('.$months.')(?:\s+(\d{4}))?$/u', $said, $m)) {
+            $month = self::MONTHS[$m[1]];
+
+            return sprintf('%04d-%02d', $year($m[2] ?? null, $month), $month);
+        }
+        if (preg_match('/^(\d{1,2})\.?\s*('.$months.')(?:\s+(\d{4}))?$/u', $said, $m)
+            || preg_match('/^(\d{1,2})[.\s]+(\d{1,2})(?:[.\s]+(\d{4}))?\.?$/u', $said, $m)) { // „3.1.2027“ (the dots may be spaces by now)
+            $month = is_numeric($m[2]) ? (int) $m[2] : self::MONTHS[$m[2]];
+            $y = $year($m[3] ?? null, $month);
+
+            return checkdate($month, (int) $m[1], $y) ? sprintf('%04d-%02d-%02d', $y, $month, (int) $m[1]) : null;
+        }
+
+        return null;
+    }
+
+    /** "2026-12" → "Dezember 2026", "2026-12-24" → "24.12.2026". */
+    public static function calendarLabel(string $when): string
+    {
+        if (strlen($when) === 7) {
+            $name = array_search((int) substr($when, 5, 2), self::MONTHS, true);
+
+            return $name !== false ? mb_convert_case($name, MB_CASE_TITLE).' '.substr($when, 0, 4) : $when;
+        }
+
+        return substr($when, 8, 2).'.'.substr($when, 5, 2).'.'.substr($when, 0, 4);
     }
 
     /** @return array<string, mixed> */

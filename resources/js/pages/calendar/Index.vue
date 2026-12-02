@@ -7,7 +7,7 @@ import {
     ChevronRight,
     MapPin,
 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { calendar } from '@/routes';
@@ -27,6 +27,8 @@ type Birthday = { id: number; title: string; date: string; age: number };
 
 const props = defineProps<{
     month: string;
+    /** Day to select (voice/Claude: „Kalender am 24. Dezember“). */
+    day: string | null;
     from: string;
     to: string;
     events: CalendarEvent[];
@@ -59,7 +61,14 @@ const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 /** Initially today (in this month), otherwise the 1st. */
 const selected = ref(
-    today.startsWith(props.month) ? today : `${props.month}-01`,
+    props.day ?? (today.startsWith(props.month) ? today : `${props.month}-01`),
+);
+// A new visit (e.g. a voice command while the calendar is open) picks its day.
+watch(
+    () => [props.month, props.day] as const,
+    ([month, day]) =>
+        (selected.value =
+            day ?? (today.startsWith(month) ? today : `${month}-01`)),
 );
 
 /** Events and birthdays per day (multi-day events on every day). */

@@ -63,3 +63,12 @@ it('creates an event on a day and opens it', function () {
 it('is only for signed-in users', function () {
     $this->get(route('calendar'))->assertRedirect(route('login'));
 });
+
+it('opens a given day', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('calendar', ['tag' => '2027-01-03']))
+        ->assertInertia(fn ($page) => $page->where('month', '2027-01')->where('day', '2027-01-03'));
+    $this->actingAs($user)->get(route('calendar', ['tag' => '2027-02-30']))
+        ->assertInertia(fn ($page) => $page->where('day', null));
+});

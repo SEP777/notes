@@ -18,7 +18,10 @@ class CalendarController extends Controller
 {
     public function index(Request $request): Response
     {
-        $month = $this->month((string) $request->query('monat', ''));
+        // ?tag=2026-12-24 opens that day (voice, Claude), ?monat=2026-12 a month.
+        $day = (string) $request->query('tag', '');
+        $day = preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) && checkdate((int) substr($day, 5, 2), (int) substr($day, 8, 2), (int) substr($day, 0, 4)) ? $day : null;
+        $month = $this->month($day !== null ? substr($day, 0, 7) : (string) $request->query('monat', ''));
         // The grid shows whole weeks (Monday to Sunday) around the month.
         $from = $month->copy()->startOfMonth()->startOfWeek(CarbonImmutable::MONDAY);
         $to = $month->copy()->endOfMonth()->endOfWeek(CarbonImmutable::SUNDAY);
@@ -67,6 +70,7 @@ class CalendarController extends Controller
 
         return Inertia::render('calendar/Index', [
             'month' => $month->format('Y-m'),
+            'day' => $day,
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
             'events' => $events,

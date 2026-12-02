@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools;
 
+use App\Actions\Remote\ParseVoiceCommand;
 use App\Actions\Remote\RemoteControl;
 use App\Mcp\NotesKnowledge;
 use App\Models\RemoteCommand;
@@ -16,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('show-in-app')]
-#[Description('Steuert die gerade geöffnete Notes-App der Person (Handy oder Rechner): öffnet eine Notiz, einen Ordner, eine Pinwand, die Galaxie oder die Startseite (action "open"), zeigt sie (action "show": ist die Galaxie offen, fliegt sie zu dem Punkt, sonst wird geöffnet), startet eine Suche (action "search" mit text), bedient die Galaxie (action "view" mit text zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close) oder geht eine Seite zurück (action "back"). Ändert keine Daten.')]
+#[Description('Steuert die gerade geöffnete Notes-App der Person (Handy oder Rechner): öffnet eine Notiz, einen Ordner, eine Pinwand, die Galaxie, den Kalender (type "calendar", optional text = Monat 2026-12 oder Tag 2026-12-24) oder die Startseite (action "open"), zeigt sie (action "show": ist die Galaxie offen, fliegt sie zu dem Punkt, sonst wird geöffnet), startet eine Suche (action "search" mit text), bedient die Galaxie (action "view" mit text zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close) oder geht eine Seite zurück (action "back"). Ändert keine Daten.')]
 #[IsReadOnly(false)]
 #[IsDestructive(false)]
 class ShowInApp extends Tool
@@ -25,7 +26,7 @@ class ShowInApp extends Tool
     {
         $data = $request->validate([
             'action' => ['required', 'string', 'in:open,show,search,view,back'],
-            'type' => ['nullable', 'string', 'in:note,folder,board,galaxy,home'],
+            'type' => ['nullable', 'string', 'in:note,folder,board,galaxy,home,calendar'],
             'id' => ['nullable', 'integer'],
             'text' => ['nullable', 'string', 'max:200'],
         ]);
@@ -35,6 +36,7 @@ class ShowInApp extends Tool
         $knowledge = new NotesKnowledge($user);
         $type = $data['type'] ?? null;
         $id = isset($data['id']) ? (int) $data['id'] : null;
+        $when = null;
 
         if ($data['action'] === 'back') {
             $type = null;
@@ -65,16 +67,24 @@ class ShowInApp extends Tool
             $label = 'die Suche nach „'.trim((string) $data['text']).'“';
         } else {
             if ($type === null) {
-                return Response::error('Bitte type angeben (note, folder, board, galaxy oder home).');
+                return Response::error('Bitte type angeben (note, folder, board, galaxy, calendar oder home).');
             }
             if (in_array($type, ['note', 'folder', 'board'], true) && $id === null) {
                 return Response::error('Bitte die id angeben.');
+            }
+            // Calendar: text may name a month (Y-m) or a day (Y-m-d).
+            if ($type === 'calendar' && trim((string) ($data['text'] ?? '')) !== '') {
+                $when = trim((string) $data['text']);
+                if (! preg_match('/^\d{4}-(0[1-9]|1[0-2])(-\d{2})?$/', $when) || (strlen($when) === 10 && ! checkdate((int) substr($when, 5, 2), (int) substr($when, 8, 2), (int) substr($when, 0, 4)))) {
+                    return Response::error('Für den Kalender text als Monat (2026-12) oder Tag (2026-12-24) angeben.');
+                }
             }
             $label = match ($type) {
                 'note' => ($note = $knowledge->notes()->find($id)) ? 'die Notiz „'.($note->title ?: '(ohne Titel)').'“' : null,
                 'folder' => ($folder = $knowledge->folder((int) $id)) ? "den Ordner „{$knowledge->path($folder->id)}“" : null,
                 'board' => ($board = $user->boards()->find($id)) ? "die Pinwand „{$board->name}“" : null,
                 'galaxy' => 'die Galaxie',
+                'calendar' => 'den Kalender'.($when !== null ? ' ('.ParseVoiceCommand::calendarLabel($when).')' : ''),
                 default => 'die Startseite',
             };
             if ($label === null) {
@@ -86,7 +96,7 @@ class ShowInApp extends Tool
         }
 
         $online = $remote->isOnline($user);
-        $remote->send($user, $data['action'], $type, $id, in_array($data['action'], ['search', 'view'], true) ? trim((string) $data['text']) : null);
+        $remote->send($user, $data['action'], $type, $id, in_array($data['action'], ['search', 'view'], true) ? trim((string) $data['text']) : ($type === 'calendar' ? $when : null));
 
         return Response::text($online
             ? "Erledigt: Notes zeigt jetzt {$label}."
@@ -97,9 +107,9 @@ class ShowInApp extends Tool
     {
         return [
             'action' => $schema->string()->enum(['open', 'show', 'search', 'view', 'back'])->description('open = öffnen, show = zeigen (Galaxie fliegt hin), search = suchen, view = Galaxie bedienen, back = eine Seite zurück.')->required(),
-            'type' => $schema->string()->enum(['note', 'folder', 'board', 'galaxy', 'home'])->description('Art des Ziels (nur bei open und show).'),
+            'type' => $schema->string()->enum(['note', 'folder', 'board', 'galaxy', 'calendar', 'home'])->description('Art des Ziels (nur bei open und show). calendar: Kalender, optional text = Monat (2026-12) oder Tag (2026-12-24).'),
             'id' => $schema->integer()->description('ID von Notiz, Ordner oder Pinwand.'),
-            'text' => $schema->string()->description('Suchbegriff bei search; bei view: zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close, fullscreen-on (Galaxie im Vollbild, öffnet sie bei Bedarf) oder fullscreen-off (normale Ansicht).'),
+            'text' => $schema->string()->description('Suchbegriff bei search; bei open/show calendar optional Monat (2026-12) oder Tag (2026-12-24); bei view: zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close, fullscreen-on (Galaxie im Vollbild, öffnet sie bei Bedarf) oder fullscreen-off (normale Ansicht).'),
         ];
     }
 }

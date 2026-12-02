@@ -21,4 +21,8 @@ Du kannst auch jede vorhandene Notiz über **…** → **Typ** → **Termin** zu
 
 Hat eine Notiz vom Typ **Person** einen Geburtstag, steht er jedes Jahr im Kalender – mit dem Alter, das die Person an diesem Tag wird.
 
+## Per Sprache oder über Claude
+
+Mit dem **Mikrofon** (siehe **Sprachbefehle**) oder über Claude öffnest du den Kalender auch mit Worten: „Öffne den Kalender“, „Zeig mir meine Termine“, „Kalender im Januar“, „Termine nächsten Monat“, „Termine morgen“ oder „Kalender am 24. Dezember“. Ein Monat ohne Jahr meint den nächsten solchen Monat – „im März“ im Dezember also den kommenden März. Heißt ein Ordner z. B. „Kalender 1“, öffnet „Öffne Kalender 1“ diesen Ordner.
+
 Ein Abgleich mit dem Kalender deines Handys (z. B. Samsung Kalender) ist geplant, aber noch nicht da.

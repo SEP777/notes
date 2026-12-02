@@ -72,6 +72,10 @@ use Laravel\Mcp\Server\ServerContext;
     nur, worum die Person gebeten hat; vor dem Ersetzen eines Textes die Notiz lesen,
     vor dem Löschen nachfragen.
 
+    Termine sind Notizen vom Typ event (Beginn, Ende, Ort …); der Kalender in
+    Notes zeigt sie. „Zeig mir meine Termine (am …)“: `show-in-app` mit
+    type="calendar" und optional text = Monat (2026-12) oder Tag (2026-12-24).
+
     Mit `show-in-app` öffnest oder zeigst du etwas in der gerade geöffneten
     Notes-App der Person (z. B. „Zeig mir den Ordner Technik“ – in der Galaxie
     fliegt die Ansicht dorthin). Die nötige ID vorher per Suche oder Liste holen.
