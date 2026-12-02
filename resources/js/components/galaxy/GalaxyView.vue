@@ -37,7 +37,8 @@ import type { GalaxyScene, Pick } from '@/lib/galaxyScene';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
 import { formatListDate } from '@/lib/date';
 import { show as showFolder } from '@/routes/folders';
-import { note as galaxyNote } from '@/routes/galaxy';
+import { note as galaxyNote, speed as galaxySpeed } from '@/routes/galaxy';
+import { sendJson } from '@/lib/http';
 import { index as notesIndex, show as showNote } from '@/routes/notes';
 
 const props = defineProps<{
@@ -46,6 +47,8 @@ const props = defineProps<{
     links: Array<[number, number, boolean?]>;
     /** Rebuilt after a change: keep camera and toggles. */
     keepView?: boolean;
+    /** Tempo of the orbits, saved with the account (1, 2, 5, 10). */
+    speed?: number;
 }>();
 
 const layout = buildLayout(props.folders, props.notes);
@@ -279,6 +282,7 @@ onMounted(async () => {
         }
         s.setAutoRotate(autoRotate.value);
         s.setOrbits(motion.value);
+        s.setSpeed(speed.value);
         s.setLinksVisible(showLinks.value);
         s.onFrame = updateLabels;
         scene.value = s;
@@ -630,6 +634,16 @@ watch(motion, (on) => {
     scene.value?.setOrbits(on);
 });
 watch(showLinks, (on) => scene.value?.setLinksVisible(on));
+// Tempo button: 1× → 2× → 5× → 10× → 1×, saved with the account.
+const SPEEDS = [1, 2, 5, 10];
+const speed = ref(SPEEDS.includes(props.speed ?? 1) ? (props.speed ?? 1) : 1);
+function nextSpeed() {
+    speed.value = SPEEDS[(SPEEDS.indexOf(speed.value) + 1) % SPEEDS.length];
+    scene.value?.setSpeed(speed.value);
+    void sendJson(galaxySpeed().url, 'PATCH', { speed: speed.value }).catch(
+        () => {},
+    );
+}
 
 function overview() {
     selected.value = null;
@@ -887,22 +901,37 @@ const iconButton =
                         <Maximize2 v-else class="size-5" />
                     </button>
                 </div>
-                <button
-                    type="button"
-                    data-galaxy-timetravel
-                    :class="[
-                        iconButton,
-                        travelDay !== null
-                            ? 'border-amber-400/70 text-amber-300'
-                            : '',
-                    ]"
-                    :aria-pressed="travelDay !== null"
-                    aria-label="Zeitreise"
-                    title="Zeitreise: die Galaxie an einem früheren Tag"
-                    @click="toggleTimeTravel"
-                >
-                    <History class="size-5" />
-                </button>
+                <div class="flex shrink-0 gap-2">
+                    <button
+                        type="button"
+                        data-galaxy-speed
+                        :class="[
+                            iconButton,
+                            'text-sm font-semibold tabular-nums',
+                        ]"
+                        :aria-label="`Tempo: ${speed}-fach`"
+                        :title="`Tempo: ${speed}-fach (tippen zum Ändern)`"
+                        @click="nextSpeed"
+                    >
+                        {{ speed }}×
+                    </button>
+                    <button
+                        type="button"
+                        data-galaxy-timetravel
+                        :class="[
+                            iconButton,
+                            travelDay !== null
+                                ? 'border-amber-400/70 text-amber-300'
+                                : '',
+                        ]"
+                        :aria-pressed="travelDay !== null"
+                        aria-label="Zeitreise"
+                        title="Zeitreise: die Galaxie an einem früheren Tag"
+                        @click="toggleTimeTravel"
+                    >
+                        <History class="size-5" />
+                    </button>
+                </div>
             </div>
         </div>
 

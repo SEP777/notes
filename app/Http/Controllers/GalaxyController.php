@@ -9,6 +9,7 @@ use App\Support\NoteMarkdown;
 use App\Support\NoteTypes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -62,7 +63,17 @@ class GalaxyController extends Controller
             'folders' => $folders,
             'notes' => $notes,
             'links' => $links,
+            'speed' => $user->galaxy_speed,
         ]);
+    }
+
+    /** Tempo of the orbits, saved with the account. */
+    public function speed(Request $request): HttpResponse
+    {
+        $data = $request->validate(['speed' => ['required', 'integer', 'in:1,2,5,10']]);
+        $request->user()->forceFill(['galaxy_speed' => (int) $data['speed']])->save();
+
+        return response()->noContent();
     }
 
     /** Full text of one note for the side panel (desktop). */

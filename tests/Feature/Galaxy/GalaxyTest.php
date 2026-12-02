@@ -88,3 +88,31 @@ it('keeps the first line in the excerpt of notes with their own title', function
     $this->actingAs($user)->get(route('galaxy'))
         ->assertInertia(fn ($page) => $page->where('notes.0.excerpt', 'Kennen uns vom Fußball.'));
 });
+
+it('saves the tempo with the account and delivers it', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('galaxy'))
+        ->assertInertia(fn ($page) => $page->where('speed', 1));
+
+    $this->actingAs($user)->patchJson(route('galaxy.speed'), ['speed' => 5])->assertNoContent();
+    expect($user->fresh()->galaxy_speed)->toBe(5);
+
+    $this->actingAs($user)->get(route('galaxy'))
+        ->assertInertia(fn ($page) => $page->where('speed', 5));
+});
+
+it('rejects an invalid tempo', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->patchJson(route('galaxy.speed'), ['speed' => 3])->assertUnprocessable();
+    expect($user->fresh()->galaxy_speed)->toBe(1);
+});
+
+it('does not let guests set the tempo', function () {
+    $this->patch(route('galaxy.speed'), ['speed' => 2])->assertRedirect(route('login'));
+});
+
+it('never mass assigns the tempo', function () {
+    expect((new User)->isFillable('galaxy_speed'))->toBeFalse();
+});

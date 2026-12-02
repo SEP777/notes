@@ -31,6 +31,7 @@ use Laravel\Passport\HasApiTokens;
  * @property bool $claude_can_delete
  * @property int|null $claude_folder_id
  * @property int|null $inbox_folder_id
+ * @property int $galaxy_speed
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -44,6 +45,9 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /** @var array<string, mixed> Defaults also before a fresh load (same as the columns). */
+    protected $attributes = ['galaxy_speed' => 1];
 
     /**
      * Get the attributes that should be cast.
@@ -59,6 +63,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
             'is_admin' => 'boolean',
             'claude_can_write' => 'boolean',
             'claude_can_delete' => 'boolean',
+            'galaxy_speed' => 'integer',
         ];
     }
 
