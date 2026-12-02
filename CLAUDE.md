@@ -48,6 +48,13 @@ Intuitive Notiz-App, mobil optimiert. Läuft neben FinSight, Hexaria und BuildLo
 - Vor dem Commit: Tests, Pint, PHPStan, `npm run check:fix`, `npm run types:check`, `npm run build` grün.
 - Oberflächenänderungen im Browser in Handygröße prüfen (Playwright, iPhone-Profil).
 - Commit-Nachrichten auf Deutsch, pro Schritt ein Commit („Step N: …“).
+- **Features mit Subagenten umsetzen**, in dieser Reihenfolge:
+  1. **Kontext holen:** zuerst `graphify query`/`explain`/`path` zu den betroffenen Stellen.
+  2. **Aufteilen:** Nur wenn es sinnvoll und nötig ist, auf mehrere Agenten aufteilen (Agent-Tool, `isolation: "worktree"`, im Hintergrund). Pro Agent ein abgegrenzter Teil mit möglichst eigenen Dateien. Kleine oder eng verzahnte Änderungen erledige ich selbst. Jeder Prompt enthält die graphify-Regel, die passenden Regeln aus dieser Datei, die Checks vor dem Commit und die Ansage, dass der Agent **kein** `graphify update` ausführt.
+  3. **Losschicken:** alle unabhängigen Agenten gleichzeitig starten.
+  4. **Ergebnisse prüfen:** Diff jedes Agenten lesen und gegen die Regeln hier prüfen, dann auf den Arbeitsbranch zusammenführen und Konflikte lösen (typisch: `Welcome.vue`, `resources/handbook/*.md`, `lang/de.json`).
+  5. **Integrationstests:** auf dem zusammengeführten Stand alle Checks von oben ausführen; bei Oberflächenänderungen im Browser prüfen (Handygröße).
+  6. **Graph zuletzt:** erst jetzt `graphify update .` ausführen, und nur wenn sich Code geändert hat. Den Graphen im selben oder im letzten Commit mitnehmen.
 
 ## graphify
 
