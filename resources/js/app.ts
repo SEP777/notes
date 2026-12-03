@@ -11,6 +11,9 @@ import { resolvePage } from '@/lib/addons';
 import { initializeFlashToast } from '@/lib/flashToast';
 import { initializeThemes } from '@/lib/themes';
 
+// Themes of addons bring their CSS (addons/<id>/resources/css), bundled at build time.
+import.meta.glob('../../addons/*/resources/css/*.css', { eager: true });
+
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 void createInertiaApp({

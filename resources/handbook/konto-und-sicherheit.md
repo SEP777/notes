@@ -21,7 +21,11 @@ Für diese Seite fragt Notes dein Passwort noch einmal ab.
 - **Standard:** schlicht mit Bernstein-Akzenten, hell und dunkel.
 - **Windows XP:** Notes im Stil von 2001 – die Seite ist ein blaues Fenster mit Titelleiste, die Seitenleiste ein blauer Aufgabenbereich, Flächen in Beige, Knöpfe mit Verlauf (orange umrandet, wenn die Maus darüber ist), Dialoge als kleine Fenster und „Neue Notiz“ als grüner Start-Knopf. Ordner ohne eigene Farbe sind gelb. Dieses Theme gibt es nur hell.
 
-**Hell oder dunkel** – gilt nur für das Gerät, auf dem du es einstellst: Hell, Dunkel oder wie das System. Beim Theme „Windows XP“ ist diese Wahl ausgeblendet.
+- **Themes aus Erweiterungen** erscheinen hier, wenn du die Erweiterung unter Einstellungen → Erweiterungen eingeschaltet hast.
+
+**Eigenes Theme** – unter den Themes auf **Eigenes Theme** tippen, einen Namen geben und sechs Farben wählen: Hintergrund, Text, Karten und Felder, Knöpfe, Seitenleiste und Akzent (Links, Markierungen, Bernstein-Stellen). Die kleine Vorschau zeigt sofort, wie es wirkt; Notes errechnet daraus alle übrigen Farben (Ränder, graue Texte, gut lesbare Schrift auf Knöpfen und in der Seitenleiste). Mit **Auch eine dunkle Variante** legst du zusätzlich dunkle Farben fest – dann folgt das Theme der Einstellung Hell/Dunkel, sonst gibt es es nur hell. Nach dem Speichern ist es gleich eingestellt. **Bearbeiten** und **Löschen** stehen an jedem eigenen Theme; wird das eingestellte gelöscht, gilt wieder „Standard“. Eigene Themes sieht nur dein Konto (höchstens 20).
+
+**Hell oder dunkel** – gilt nur für das Gerät, auf dem du es einstellst: Hell, Dunkel oder wie das System. Bei Themes, die es nur hell gibt (z. B. „Windows XP“), ist diese Wahl ausgeblendet.
 
 Die Anmeldeseite zeigt immer das Standard-Theme; dein Theme greift, sobald du angemeldet bist.
 

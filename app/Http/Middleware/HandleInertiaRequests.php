@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Addons\Addons;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Support\Themes;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -64,6 +65,9 @@ class HandleInertiaRequests extends Middleware
             ] : ['folders' => [], 'notes' => []],
             // What switched-on addons add to named places in the UI (AddonSlot.vue).
             'addonSlots' => fn () => $request->user() ? (object) app(Addons::class)->slotsFor($request->user()) : (object) [],
+            // Light-only themes (Windows XP, own themes without dark colours) ignore the dark mode;
+            // own themes bring their CSS (lib/themes.ts).
+            'theme' => fn () => Themes::current($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -5,6 +5,7 @@ namespace Addons\Hello;
 use App\Actions\Help\LoadHandbook;
 use App\Addons\Addon;
 use App\Support\NoteTypes;
+use App\Support\Themes;
 
 class HelloAddon extends Addon
 {
@@ -20,5 +21,6 @@ class HelloAddon extends Addon
         $this->slot('galaxy-card', ['label' => 'Grüßen', 'href' => '/hallo']);
         $this->voice('hallo', '/hallo/seite', 'Hallo');
         $this->feature('Grüße', 'Sagt Hallo.');
+        Themes::register('hallo-theme', 'Hallo-Theme', 'Grün wie Hallo');
     }
 }

@@ -82,6 +82,12 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
         }
     }
 
+    /** @return HasMany<UserTheme, $this> */
+    public function themes(): HasMany
+    {
+        return $this->hasMany(UserTheme::class);
+    }
+
     /** @return HasMany<Folder, $this> */
     public function folders(): HasMany
     {

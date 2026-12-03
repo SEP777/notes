@@ -26,8 +26,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:6,1,password')
         ->name('user-password.update');
 
-    Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
+    Route::get('settings/appearance', [ThemeController::class, 'edit'])->name('appearance.edit');
     Route::patch('settings/appearance/theme', [ThemeController::class, 'update'])->name('appearance.theme');
+    Route::post('settings/appearance/themes', [ThemeController::class, 'store'])->middleware('throttle:30,1,themes')->name('appearance.themes.store');
+    Route::patch('settings/appearance/themes/{theme}', [ThemeController::class, 'save'])->middleware('throttle:30,1,themes')->name('appearance.themes.update');
+    Route::delete('settings/appearance/themes/{theme}', [ThemeController::class, 'destroy'])->name('appearance.themes.destroy');
 
     Route::get('settings/erweiterungen', [AddonController::class, 'show'])->name('addons.show');
     Route::patch('settings/erweiterungen/{addon}', [AddonController::class, 'update'])->name('addons.update');

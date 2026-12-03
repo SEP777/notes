@@ -49,10 +49,10 @@ it('adds note types without replacing the core ones', function () {
 });
 
 it('adds themes and handbook chapters', function () {
-    Themes::register('sea', lightOnly: true);
+    Themes::register('sea', 'Meer', lightOnly: true);
     expect(Themes::all())->toBe(['default', 'xp', 'sea'])
-        ->and(Themes::lightOnly('sea'))->toBeTrue()
-        ->and(Themes::lightOnly('default'))->toBeFalse();
+        ->and(Themes::current(User::factory()->create(['theme' => 'sea']))['lightOnly'])->toBeTrue()
+        ->and(Themes::current(null)['lightOnly'])->toBeFalse();
 
     $file = tempnam(sys_get_temp_dir(), 'chapter');
     file_put_contents($file, "# Rezepte\n\n## Anlegen\n\nSo geht's.");

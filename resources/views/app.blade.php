@@ -1,7 +1,6 @@
 <!DOCTYPE html>
-@php($theme = auth()->user()?->theme ?? \App\Support\Themes::DEFAULT)
-@php($lightOnly = \App\Support\Themes::lightOnly($theme))
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $theme }}" @class(['dark' => ! $lightOnly && ($appearance ?? 'system') == 'dark'])>
+@php(['id' => $theme, 'lightOnly' => $lightOnly, 'css' => $themeCss] = \App\Support\Themes::current(auth()->user()))
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $theme }}" data-light-only="{{ $lightOnly ? '1' : '0' }}" @class(['dark' => ! $lightOnly && ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -38,6 +37,9 @@
                 background-color: oklch(0.145 0 0);
             }
         </style>
+
+        {{-- Own theme of the account: only checked colour values (App\Support\Themes::css). --}}
+        <style id="user-themes">{!! $themeCss !!}</style>
 
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">

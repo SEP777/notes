@@ -3,46 +3,28 @@ import { updateTheme } from '@/composables/useAppearance';
 import type { Appearance } from '@/types';
 
 /**
- * Looks of the app (per account, App\Support\Themes on the server).
- * The CSS for each lives in resources/css/app.css under [data-theme="…"].
+ * Looks of the app (per account). The list comes from the server
+ * (App\Support\Themes: core, addons, own themes); core and addon CSS lives
+ * under [data-theme="…"], own themes get their CSS from the server.
  */
-export type ThemeId = 'default' | 'xp';
-
-export const THEMES: Array<{
-    id: ThemeId;
+export type ThemeInfo = {
+    id: string;
     name: string;
     description: string;
     /** Only a light version exists. */
     lightOnly: boolean;
-}> = [
-    {
-        id: 'default',
-        name: 'Standard',
-        description: 'Schlicht mit Bernstein-Akzenten, hell und dunkel.',
-        lightOnly: false,
-    },
-    {
-        id: 'xp',
-        name: 'Windows XP',
-        description:
-            'Blaue Fenster mit Titelleiste, beige Flächen, grüner Start-Knopf – im Stil von 2001.',
-        lightOnly: true,
-    },
-];
-
-export function isLightOnly(theme: string | undefined): boolean {
-    return THEMES.some((t) => t.id === theme && t.lightOnly);
-}
+    own: boolean;
+    light?: Record<string, string>;
+    dark?: Record<string, string> | null;
+};
 
 /** Switches the look right away (the server stores it separately). */
-export function applyTheme(theme: string | undefined): void {
+export function applyTheme(theme: string | undefined, lightOnly = false): void {
     if (typeof document === 'undefined') {
         return;
     }
-    const id = THEMES.some((t) => t.id === theme)
-        ? (theme as ThemeId)
-        : 'default';
-    document.documentElement.dataset.theme = id;
+    document.documentElement.dataset.theme = theme || 'default';
+    document.documentElement.dataset.lightOnly = lightOnly ? '1' : '0';
 
     let appearance: Appearance = 'system';
     try {
@@ -54,16 +36,34 @@ export function applyTheme(theme: string | undefined): void {
     updateTheme(appearance);
 }
 
+/** CSS of the user's own themes (made by the server, colour values only). */
+export function setOwnThemeCss(css: string): void {
+    const style = document.getElementById('user-themes');
+    if (style && style.textContent !== css) {
+        style.textContent = css;
+    }
+}
+
 /** After login/logout Inertia does not reload the page: follow the account's theme. */
 export function initializeThemes(): void {
     router.on('navigate', (event) => {
-        const user = event.detail.page.props.auth?.user as
-            | { theme?: string }
-            | null
+        const current = event.detail.page.props.theme as
+            | { id: string; lightOnly: boolean; css: string }
             | undefined;
-        const theme = user?.theme ?? 'default';
-        if (document.documentElement.dataset.theme !== theme) {
-            applyTheme(theme);
+        if (!current) {
+            return;
+        }
+        const { id: theme, lightOnly, css } = current;
+        // The settings page puts the CSS of all own themes there itself.
+        const style = document.getElementById('user-themes');
+        if (style && css && !style.textContent?.includes(css)) {
+            style.textContent = css;
+        }
+        if (
+            document.documentElement.dataset.theme !== theme ||
+            (document.documentElement.dataset.lightOnly === '1') !== lightOnly
+        ) {
+            applyTheme(theme, lightOnly);
         }
     });
 }

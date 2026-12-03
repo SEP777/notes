@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { Check } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { Check, Palette, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { computed, ref, watch, watchEffect } from 'vue';
 import { toast } from 'vue-sonner';
 import ThemeController from '@/actions/App/Http/Controllers/Settings/ThemeController';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import Heading from '@/components/Heading.vue';
-import { applyTheme, isLightOnly, THEMES } from '@/lib/themes';
-import type { ThemeId } from '@/lib/themes';
+import ThemeEditor from '@/components/settings/ThemeEditor.vue';
+import { Button } from '@/components/ui/button';
+import { applyTheme, setOwnThemeCss } from '@/lib/themes';
+import type { ThemeInfo } from '@/lib/themes';
 import { edit } from '@/routes/appearance';
 
 defineOptions({
@@ -21,18 +24,38 @@ defineOptions({
     },
 });
 
+const props = defineProps<{
+    themes: ThemeInfo[];
+    tokens: Record<string, string>;
+    /** CSS of all own themes, so switching shows them right away. */
+    css: string;
+}>();
+
+watchEffect(() => setOwnThemeCss(props.css));
+
 const page = usePage();
 const current = computed<string>(
     () => (page.props.auth.user?.theme as string | undefined) ?? 'default',
 );
-const saving = ref<ThemeId | null>(null);
+const currentTheme = computed(() =>
+    props.themes.find((t) => t.id === current.value),
+);
+const saving = ref<string | null>(null);
+// A new own theme is chosen by the server: show it once it is there.
+watch(
+    () => currentTheme.value?.id,
+    () =>
+        currentTheme.value &&
+        applyTheme(currentTheme.value.id, currentTheme.value.lightOnly),
+);
 
-function choose(id: ThemeId) {
+function choose(theme: ThemeInfo) {
+    const id = theme.id;
     if (id === current.value) {
         return;
     }
-    const previous = current.value;
-    applyTheme(id);
+    const previous = currentTheme.value;
+    applyTheme(id, theme.lightOnly);
     router.patch(
         ThemeController.update.url(),
         { theme: id },
@@ -41,9 +64,30 @@ function choose(id: ThemeId) {
             onStart: () => (saving.value = id),
             onFinish: () => (saving.value = null),
             onError: () => {
-                applyTheme(previous);
+                applyTheme(previous?.id, previous?.lightOnly);
                 toast.error('Theme konnte nicht gespeichert werden.');
             },
+        },
+    );
+}
+
+const editing = ref<ThemeInfo | null>(null);
+const editorOpen = ref(false);
+function openEditor(theme: ThemeInfo | null) {
+    editing.value = theme;
+    editorOpen.value = true;
+}
+
+const removing = ref<ThemeInfo | null>(null);
+function remove() {
+    if (!removing.value) {
+        return;
+    }
+    router.delete(
+        ThemeController.destroy.url(Number(removing.value.id.slice(1))),
+        {
+            preserveScroll: true,
+            onFinish: () => (removing.value = null),
         },
     );
 }
@@ -67,7 +111,7 @@ function choose(id: ThemeId) {
                 class="grid gap-3 sm:grid-cols-2"
             >
                 <button
-                    v-for="theme in THEMES"
+                    v-for="theme in themes"
                     :key="theme.id"
                     type="button"
                     role="radio"
@@ -79,7 +123,7 @@ function choose(id: ThemeId) {
                             ? 'border-amber-500 ring-2 ring-amber-500/40'
                             : ''
                     "
-                    @click="choose(theme.id)"
+                    @click="choose(theme)"
                 >
                     <!-- Small preview of the look -->
                     <div
@@ -101,6 +145,38 @@ function choose(id: ThemeId) {
                                 class="absolute right-2 bottom-2 h-4 w-12 rounded-full bg-[#f59e0b]"
                             />
                         </div>
+                    </div>
+                    <div
+                        v-else-if="theme.own && theme.light"
+                        class="flex h-24 overflow-hidden rounded-lg border"
+                        aria-hidden="true"
+                        :style="{ background: theme.light.background }"
+                    >
+                        <div
+                            class="w-1/4"
+                            :style="{ background: theme.light.sidebar }"
+                        />
+                        <div class="relative flex-1 p-2">
+                            <div
+                                class="mb-2 h-3 w-1/2 rounded"
+                                :style="{ background: theme.light.foreground }"
+                            />
+                            <div
+                                class="h-5 w-full rounded"
+                                :style="{ background: theme.light.card }"
+                            />
+                            <div
+                                class="absolute right-2 bottom-2 h-4 w-12 rounded-full"
+                                :style="{ background: theme.light.accent }"
+                            />
+                        </div>
+                    </div>
+                    <div
+                        v-else-if="theme.id !== 'xp'"
+                        class="flex h-24 items-center justify-center rounded-lg border bg-muted text-muted-foreground"
+                        aria-hidden="true"
+                    >
+                        <Palette class="size-8" />
                     </div>
                     <div
                         v-else
@@ -179,8 +255,35 @@ function choose(id: ThemeId) {
                             <Check v-if="current === theme.id" class="size-4" />
                         </span>
                     </div>
+                    <div v-if="theme.own" class="flex gap-1" @click.stop>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            class="min-h-11 md:min-h-8"
+                            :data-edit-theme="theme.id"
+                            @click="openEditor(theme)"
+                        >
+                            <Pencil /> Bearbeiten
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            class="min-h-11 text-destructive md:min-h-8"
+                            @click="removing = theme"
+                        >
+                            <Trash2 /> Löschen
+                        </Button>
+                    </div>
                 </button>
             </div>
+            <Button
+                variant="outline"
+                class="min-h-11"
+                data-action="new-theme"
+                @click="openEditor(null)"
+            >
+                <Plus /> Eigenes Theme
+            </Button>
         </section>
 
         <section class="space-y-4">
@@ -189,15 +292,24 @@ function choose(id: ThemeId) {
                 title="Hell oder dunkel"
                 description="Farbschema auf diesem Gerät"
             />
-            <AppearanceTabs v-if="!isLightOnly(current)" />
+            <AppearanceTabs v-if="!currentTheme?.lightOnly" />
             <p
                 v-else
                 class="rounded-lg border border-dashed p-3 text-sm text-muted-foreground"
             >
-                Das Theme „{{ THEMES.find((t) => t.id === current)?.name }}“
-                gibt es nur hell. Mit „Standard“ kannst du wieder zwischen hell
-                und dunkel wählen.
+                Das Theme „{{ currentTheme?.name }}“ gibt es nur hell. Mit
+                „Standard“ kannst du wieder zwischen hell und dunkel wählen.
             </p>
         </section>
     </div>
+
+    <ThemeEditor v-model:open="editorOpen" :tokens="tokens" :theme="editing" />
+    <ConfirmDialog
+        :open="removing !== null"
+        :title="`Theme „${removing?.name}“ löschen?`"
+        description="Ist es gerade eingestellt, gilt danach wieder „Standard“."
+        confirm-label="Löschen"
+        @update:open="(v) => !v && (removing = null)"
+        @confirm="remove"
+    />
 </template>
