@@ -218,6 +218,23 @@ export const CORE_HOLE = 12;
 const CORE_CLEAR = CORE_HOLE * 5 + 12;
 
 /**
+ * The largest wormhole: half the black hole as it is seen (horizon with its
+ * photon ring, drawn CORE_HOLE * 3.1 wide).
+ */
+export const WORMHOLE_MAX = (CORE_HOLE * 3.1) / 2;
+
+/**
+ * Diameter of a wormhole by what lies behind it (folders + notes), in four
+ * steps – never larger than WORMHOLE_MAX.
+ */
+export function wormholeSize(behind: number): number {
+    const step =
+        behind < 25 ? 0.45 : behind < 250 ? 0.6 : behind < 2500 ? 0.8 : 1;
+
+    return WORMHOLE_MAX * step;
+}
+
+/**
  * Nested systems: every folder is a small "solar system" – its notes form a
  * cloud around it, its subfolders circle it on its own orbit, their
  * subfolders circle them, and so on. The core is the top level with the
@@ -476,6 +493,19 @@ export const savedGalaxyView: {
     autoRotate: boolean;
     showLinks: boolean;
 } = { position: null, target: null, autoRotate: true, showLinks: true };
+
+/**
+ * A seamless switch to another galaxy: 'in' arrives through a wormhole (the
+ * new galaxy grows out of the dark), 'out' comes back out of the wormhole of
+ * `from`. `trail` holds the galaxies (root folder, null = all) the user came
+ * through, so zooming far out leads back the same way.
+ */
+export const galaxyPassage: {
+    mode: 'in' | 'out' | null;
+    from: number | null;
+    fullscreen: boolean;
+    trail: Array<number | null>;
+} = { mode: null, from: null, fullscreen: false, trail: [] };
 
 /**
  * How brightly a note glows by its last change: 1 within the last day,

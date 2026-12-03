@@ -26,7 +26,11 @@ import {
     shallowRef,
     watch,
 } from 'vue';
-import { buildLayout, savedGalaxyView } from '@/lib/galaxyLayout';
+import {
+    buildLayout,
+    galaxyPassage,
+    savedGalaxyView,
+} from '@/lib/galaxyLayout';
 import type {
     GalaxyFolder,
     GalaxyNote,
@@ -72,6 +76,99 @@ const beyondOf = new Map(
         list.map((n) => [n.id, gate] as const),
     ),
 );
+const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+).matches;
+// The top galaxy needs no way back.
+if (rootId === null) {
+    galaxyPassage.trail = [];
+}
+/** Arrived through a wormhole (or back out of one): the view starts dark. */
+const arriving = galaxyPassage.mode;
+/** The dark veil while switching galaxies. */
+const veil = ref(arriving !== null);
+let passing = false;
+
+/**
+ * Switch to another galaxy without loading the page: the view darkens, the
+ * new galaxy is built behind the veil and appears ('in': from afar, 'out':
+ * out of the wormhole we came through).
+ */
+function passTo(root: number | null, mode: 'in' | 'out', show?: string) {
+    if (passing) {
+        return;
+    }
+    passing = true;
+    if (mode === 'in') {
+        galaxyPassage.trail.push(rootId);
+    }
+    galaxyPassage.mode = mode;
+    galaxyPassage.from = rootId;
+    galaxyPassage.fullscreen = fullscreen.value;
+    veil.value = true;
+    const query: Record<string, string | number> = {};
+    if (root !== null) {
+        query.ordner = root;
+    }
+    if (show) {
+        query.zeige = show;
+    }
+    window.setTimeout(
+        () => router.push({ url: galaxy({ query }).url, preserveState: true }),
+        reducedMotion ? 0 : 450,
+    );
+}
+
+/** Zoomed far out of a folder's galaxy: back the way we came. */
+function leave() {
+    let back = galaxyPassage.trail.pop();
+    // Only a galaxy above this one (the trail may be from other visits).
+    const above = new Set<number | null>([null]);
+    let id = rootFolder?.parent_id ?? null;
+    while (id !== null && !above.has(id)) {
+        above.add(id);
+        id = treeById.get(id)?.parent_id ?? null;
+    }
+    if (back === undefined || !above.has(back)) {
+        galaxyPassage.trail = [];
+        back = rootFolder?.parent_id ?? null;
+    }
+    passTo(back, 'out');
+}
+
+/** Wormhole to pass when the dive arrives, and what to show behind it. */
+let diving: { gate: number; show?: string } | null = null;
+
+/**
+ * Into a folder's own galaxy. A wormhole is flown into first (zooming into
+ * it does the rest), other folders just switch.
+ */
+function enter(gate: number, show?: string) {
+    const folder = folderById.get(gate);
+    const s = scene.value;
+    if (folder && folder.mergedCount > 0 && s && !reducedMotion) {
+        diving = { gate, show };
+        s.focus(folder.position, 1, 0, 1600);
+
+        return;
+    }
+    passTo(gate, 'in', show);
+}
+
+/** „Durch das Wurmloch“ / „Als eigene Galaxie“: a plain click passes. */
+function onDrill(event: MouseEvent, gate: number) {
+    if (
+        event.button !== 0 ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+    ) {
+        return;
+    }
+    event.preventDefault();
+    enter(gate);
+}
+
 /**
  * Something behind a wormhole: fly through it, i.e. open the folder as its
  * own galaxy and show it there (it may lie behind the next wormhole).
@@ -80,9 +177,7 @@ function throughWormhole(
     gate: number,
     pick: { type: 'note' | 'folder'; id: number },
 ) {
-    router.visit(
-        galaxy({ query: { ordner: gate, zeige: `${pick.type}-${pick.id}` } }),
-    );
+    enter(gate, `${pick.type}-${pick.id}`);
 }
 
 function path(folderId: number | null): string {
@@ -196,7 +291,11 @@ const card = ref<HTMLElement | null>(null);
 // --- Full screen: covers sidebar and header; uses the browser's full screen
 // where it exists (not on iPhone), otherwise just fills the window.
 const root = ref<HTMLElement | null>(null);
-const fullscreen = ref(false);
+// Kept when passing to another galaxy (in-page; the browser's full screen
+// ends with the old view).
+const fullscreen = ref(arriving !== null && galaxyPassage.fullscreen);
+/** Until then the old view's full screen ending is not ours to follow. */
+const ignoreExitUntil = arriving !== null ? performance.now() + 2000 : 0;
 async function setFullscreen(on: boolean) {
     fullscreen.value = on;
     try {
@@ -215,7 +314,11 @@ async function setFullscreen(on: boolean) {
 }
 function onFullscreenChange() {
     // Left with the browser's own gesture (Esc, back): leave ours too.
-    if (!document.fullscreenElement && fullscreen.value) {
+    if (
+        !document.fullscreenElement &&
+        fullscreen.value &&
+        performance.now() > ignoreExitUntil
+    ) {
         fullscreen.value = false;
     }
 }
@@ -320,7 +423,27 @@ onMounted(async () => {
         s.setSpeed(speed.value);
         s.setLinksVisible(showLinks.value);
         s.onFrame = updateLabels;
+        s.onWormhole = (id) =>
+            passTo(id, 'in', diving?.gate === id ? diving.show : undefined);
+        if (rootId !== null) {
+            s.onLeave = leave;
+        }
         scene.value = s;
+
+        galaxyPassage.mode = null;
+        if (arriving === 'in') {
+            s.arrive();
+        } else if (arriving === 'out' && galaxyPassage.from !== null) {
+            const from = galaxyPassage.from;
+            const folder = folderById.get(layout.mergedInto.get(from) ?? from);
+            if (folder) {
+                selected.value = { type: 'folder', folder };
+                s.select(folder.position, 6);
+                s.emerge(folder.position);
+            }
+        }
+        // Lift the veil once the new galaxy is drawn.
+        requestAnimationFrame(() => (veil.value = false));
 
         // „Vollbild“ from another page: ?vollbild=1
         const params = new URLSearchParams(window.location.search);
@@ -820,6 +943,18 @@ const iconButton =
             @pointerup="onPointerUp"
         />
 
+        <!-- Darkness while passing to another galaxy -->
+        <div
+            class="pointer-events-none absolute inset-0 z-40 bg-[radial-gradient(circle_at_50%_50%,#000_0%,#020109_55%,#0b0726_100%)] transition-opacity ease-in-out motion-reduce:transition-none"
+            :class="
+                veil
+                    ? 'opacity-100 duration-500'
+                    : 'opacity-0 duration-[1400ms]'
+            "
+            data-galaxy-veil
+            aria-hidden="true"
+        />
+
         <!-- Folder names, moved by the scene each frame -->
         <div
             class="pointer-events-none absolute inset-0 overflow-hidden"
@@ -1143,15 +1278,17 @@ const iconButton =
                     >
                         Ordner öffnen
                     </Link>
-                    <Link
+                    <a
                         v-if="
                             selected.folder.childCount > 0 ||
                             selected.folder.mergedCount > 0
                         "
                         :href="
                             galaxy({ query: { ordner: selected.folder.id } })
+                                .url
                         "
                         data-galaxy-drill
+                        @click="onDrill($event, selected.folder.id)"
                         class="inline-flex h-11 items-center gap-1.5 rounded-full border border-white/20 px-4 text-sm text-white hover:bg-white/10"
                     >
                         <Sparkles class="size-4" />
@@ -1160,7 +1297,7 @@ const iconButton =
                                 ? 'Durch das Wurmloch'
                                 : 'Als eigene Galaxie'
                         }}
-                    </Link>
+                    </a>
                     <button
                         v-if="notesBelow(selected.folder.id) > 0"
                         type="button"

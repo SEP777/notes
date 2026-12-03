@@ -3,7 +3,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { DEFAULT_FOLDER_COLOR } from '@/lib/folderColors';
 import { folderSystem, milkyWay } from '@/lib/galaxyDust';
 import type { DiscMotion, DiscStar } from '@/lib/galaxyDust';
-import { advance, ageGlow, CORE_HOLE, seeded } from '@/lib/galaxyLayout';
+import {
+    advance,
+    ageGlow,
+    CORE_HOLE,
+    seeded,
+    wormholeSize,
+} from '@/lib/galaxyLayout';
 import type { GalaxyLayout, Vec3 } from '@/lib/galaxyLayout';
 
 export type Pick =
@@ -185,52 +191,62 @@ function glowTexture(): THREE.CanvasTexture {
 }
 
 /**
- * A wormhole seen from the front (drawn once, 256 px): a dark throat, a
- * bright ring around it and faint arms swirling in – it turns with the
- * orbits. Behind it lie folders too deep for this galaxy.
+ * A wormhole, always facing the camera. Through the throat lies the sky of
+ * the other side: lensing squeezes it towards the rim, so its stars crowd
+ * and stretch there. A thin Einstein ring of bent light (a little brighter
+ * on one side), a fainter second image of it and a soft glow of lensed
+ * light around. Turns with the orbits (time = orbitTime).
  */
-let wormholeCache: THREE.CanvasTexture | null = null;
-function wormholeTexture(): THREE.CanvasTexture {
-    if (wormholeCache) {
-        return wormholeCache;
+const WORMHOLE_VERTEX = /* glsl */ `
+    uniform float size;
+    varying vec2 vUv;
+    void main() {
+        vUv = position.xy * 2.0;
+        vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        mv.xy += position.xy * size;
+        gl_Position = projectionMatrix * mv;
     }
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 256;
-    const ctx = canvas.getContext('2d')!;
-    const ring = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    ring.addColorStop(0, 'rgba(1,1,6,1)');
-    ring.addColorStop(0.3, 'rgba(3,2,14,1)');
-    ring.addColorStop(0.36, 'rgba(150,120,255,1)');
-    ring.addColorStop(0.42, 'rgba(140,215,255,0.95)');
-    ring.addColorStop(0.55, 'rgba(110,80,230,0.4)');
-    ring.addColorStop(0.8, 'rgba(70,40,170,0.1)');
-    ring.addColorStop(1, 'rgba(40,20,120,0)');
-    ctx.fillStyle = ring;
-    ctx.fillRect(0, 0, 256, 256);
-    // Arms spiralling into the throat.
-    ctx.lineCap = 'round';
-    for (let arm = 0; arm < 3; arm++) {
-        ctx.beginPath();
-        for (let i = 0; i <= 40; i++) {
-            const t = i / 40;
-            const r = 118 - t * 72;
-            const a = arm * ((Math.PI * 2) / 3) + t * 2.6;
-            const x = 128 + Math.cos(a) * r;
-            const y = 128 + Math.sin(a) * r;
-            if (i === 0) {
-                ctx.moveTo(x, y);
-            } else {
-                ctx.lineTo(x, y);
-            }
-        }
-        ctx.strokeStyle = 'rgba(170,200,255,0.22)';
-        ctx.lineWidth = 7;
-        ctx.stroke();
+`;
+const WORMHOLE_FRAGMENT = /* glsl */ `
+    uniform float time;
+    uniform vec3 tint;
+    varying vec2 vUv;
+    float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
     }
-    wormholeCache = new THREE.CanvasTexture(canvas);
+    void main() {
+        float r = length(vUv);
+        if (r > 1.0) discard;
+        float a = atan(vUv.y, vUv.x);
+        const float throat = 0.45;
+        float q = min(r / throat, 0.999);
+        // The other side: depth grows without end towards the rim.
+        float depth = q / sqrt(1.0 - q * q);
+        float turn = a + time * 0.12 + depth * 0.25;
+        vec2 sky = vec2(cos(turn), sin(turn)) * depth * 6.0;
+        vec2 cell = floor(sky);
+        vec2 f = fract(sky) - 0.5;
+        float h = hash(cell);
+        vec2 off = vec2(hash(cell + 3.1), hash(cell + 7.7)) - 0.5;
+        float star = step(0.8, h) * smoothstep(0.22, 0.0, length(f - off * 0.5)) * (h - 0.8) * 6.0;
+        float core = exp(-depth * depth * 2.5);
+        vec3 far = vec3(0.008, 0.01, 0.025) + (tint * 0.12 + vec3(0.1, 0.1, 0.15)) * core;
+        vec3 inside = (far + vec3(star) * (0.5 + 0.5 * core)) * (0.35 + 0.65 * smoothstep(1.0, 0.75, q));
+        float isInside = step(r, throat);
 
-    return wormholeCache;
-}
+        float ring = exp(-pow((r - throat) / 0.03, 2.0));
+        float second = exp(-pow((r - throat * 1.13) / 0.014, 2.0)) * 0.3;
+        float doppler = 0.5 + 0.5 * cos(a - 0.7);
+        float outer = (1.0 - isInside) * pow(1.0 - (r - throat) / (1.0 - throat), 3.0);
+        vec3 ringCol = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.96, 0.88), doppler);
+        vec3 glowCol = tint * 0.35 + vec3(0.25, 0.3, 0.45);
+        vec3 col = inside * isInside
+            + ringCol * (ring * (0.5 + 1.3 * doppler) + second)
+            + glowCol * outer * 0.3;
+        float alpha = max(isInside, clamp(ring + second + outer * 0.25, 0.0, 1.0));
+        gl_FragColor = vec4(col, alpha);
+    }
+`;
 
 /**
  * A wispy nebula cloud (drawn once per look, 256 px): domain-warped value
@@ -369,9 +385,22 @@ export class GalaxyScene {
     private notePositions = new Map<number, Vec3>();
     private links: Array<[number, number, boolean?]> = [];
     /** Soft coloured clouds around folders (hidden with the folder). */
-    private nebulae = new Map<number, THREE.Sprite[]>();
-    /** Wormholes (folders with merged deeper levels): they turn with the orbits. */
-    private wormholes: THREE.Sprite[] = [];
+    private nebulae = new Map<number, THREE.Object3D[]>();
+    /** Wormholes (folders with merged deeper levels): zoom in to pass. */
+    private wormholes: Array<{
+        mesh: THREE.Mesh;
+        material: THREE.ShaderMaterial;
+        folder: number;
+        size: number;
+        /** Only after the camera was away: no pass right after coming out. */
+        armed: boolean;
+    }> = [];
+    /** Zoomed far out (only set for a folder's own galaxy): leave it. */
+    private leaveArmed = false;
+    /** The camera came close enough to pass through this folder's wormhole. */
+    onWormhole: ((folderId: number) => void) | null = null;
+    /** The camera went far out of the galaxy. */
+    onLeave: (() => void) | null = null;
     /** Spiral-arm dust around the core and its dark lanes. */
     private galaxyDust: THREE.Points | null = null;
     /** Haze and dark lanes of the galaxy (fade like its dust). */
@@ -420,7 +449,7 @@ export class GalaxyScene {
     /** Live positions in the order of the pickable stars. */
     private starRefs: Vec3[] = [];
     private nebulaRefs: Array<{
-        sprite: THREE.Sprite;
+        sprite: THREE.Object3D;
         at: Vec3;
         dx: number;
         dy: number;
@@ -877,14 +906,17 @@ export class GalaxyScene {
                 .get(folder.id)!
                 .clone()
                 .lerp(new THREE.Color(1, 1, 1), 0.25);
+            // A wormhole's star is only a faint glint in its throat.
+            const hole = folder.mergedCount > 0 ? 0.3 : 1;
             pos.push(folder.position.x, folder.position.y, folder.position.z);
-            col.push(c.r, c.g, c.b);
+            col.push(c.r * hole, c.g * hole, c.b * hole);
             size.push(
-                Math.max(11, 22 - folder.depth * 3) +
+                (Math.max(11, 22 - folder.depth * 3) +
                     Math.min(
                         8,
                         Math.sqrt(folder.noteCount + folder.childCount) * 1.6,
-                    ),
+                    )) *
+                    (hole < 1 ? 0.5 : 1),
             );
             phase.push(folder.id);
             picks.push({ type: 'folder', id: folder.id });
@@ -954,7 +986,10 @@ export class GalaxyScene {
                     size: size * (i === 0 ? 1 : 1.6),
                     folder: folder.id,
                     color: c,
-                    opacity: i === 0 ? 0.2 : 0.12,
+                    // Dimmer around a wormhole, so its dark throat shows.
+                    opacity:
+                        (i === 0 ? 0.2 : 0.12) *
+                        (folder.mergedCount > 0 ? 0.35 : 1),
                 });
             }
             // Globular cluster: a warm halo of old stars around the ball.
@@ -972,18 +1007,30 @@ export class GalaxyScene {
             }
             // Wormhole: the way to the levels too deep for this galaxy.
             if (folder.mergedCount > 0) {
-                const hole = new THREE.Sprite(
-                    new THREE.SpriteMaterial({
-                        map: wormholeTexture(),
-                        transparent: true,
-                        depthWrite: false,
-                    }),
+                const size = wormholeSize(
+                    folder.beyondCount + folder.mergedCount,
                 );
-                hole.scale.setScalar(
-                    14 +
-                        Math.sqrt(folder.beyondCount + folder.mergedCount) *
-                            2.5,
+                const material = new THREE.ShaderMaterial({
+                    uniforms: {
+                        time: { value: this.orbitTime },
+                        size: { value: size },
+                        tint: { value: c.clone() },
+                    },
+                    vertexShader: WORMHOLE_VERTEX,
+                    fragmentShader: WORMHOLE_FRAGMENT,
+                    transparent: true,
+                    premultipliedAlpha: true,
+                    depthWrite: false,
+                });
+                const hole = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1, 1),
+                    material,
                 );
+                // The plane is only 1 wide, the shader makes it `size`.
+                hole.frustumCulled = false;
+                // Over the stars (they write no depth): the folder's own
+                // star must not shine out of the throat.
+                hole.renderOrder = 5;
                 hole.position.set(
                     folder.position.x,
                     folder.position.y,
@@ -998,7 +1045,13 @@ export class GalaxyScene {
                 });
                 this.scene.add(hole);
                 this.nebulae.set(folder.id, [hole]);
-                this.wormholes.push(hole);
+                this.wormholes.push({
+                    mesh: hole,
+                    material,
+                    folder: folder.id,
+                    size,
+                    armed: false,
+                });
             }
         }
         if (glows.length) {
@@ -1590,7 +1643,7 @@ export class GalaxyScene {
             material.uniforms.spin.value = this.orbitTime;
         }
         for (const hole of this.wormholes) {
-            hole.material.rotation = -this.orbitTime * 0.5;
+            hole.material.uniforms.time.value = this.orbitTime;
         }
 
         if (this.stars) {
@@ -1714,7 +1767,12 @@ export class GalaxyScene {
      * cursor), so dragging always circles the star. null releases the anchor:
      * the centre of the galaxy becomes the pivot again.
      */
-    focus(position: Vec3 | null, distance = 40, atLeast = 0): void {
+    focus(
+        position: Vec3 | null,
+        distance = 40,
+        atLeast = 0,
+        duration = 1100,
+    ): void {
         this.anchor = position
             ? new THREE.Vector3(position.x, position.y, position.z)
             : null;
@@ -1730,6 +1788,7 @@ export class GalaxyScene {
             this.flyTo(
                 position,
                 Math.max(Math.min(current, distance), atLeast),
+                duration,
             );
 
             return;
@@ -1765,7 +1824,7 @@ export class GalaxyScene {
     }
 
     /** Smooth flight to a point, keeping the current viewing direction. */
-    flyTo(position: Vec3, distance: number): void {
+    flyTo(position: Vec3, distance: number, duration = 1100): void {
         const target = new THREE.Vector3(position.x, position.y, position.z);
         const direction = this.camera.position
             .clone()
@@ -1777,8 +1836,70 @@ export class GalaxyScene {
             fromTarget: this.controls.target.clone(),
             toTarget: target,
             start: performance.now(),
-            duration: this.reducedMotion ? 1 : 1100,
+            duration: this.reducedMotion ? 1 : duration,
         };
+    }
+
+    /**
+     * Arrived through a wormhole: the galaxy starts small in the dark and
+     * the camera slowly comes closer to the overview.
+     */
+    arrive(): void {
+        const to = new THREE.Vector3(0, this.radius * 0.75, this.radius * 1.2);
+        this.camera.position.copy(to).multiplyScalar(5.5 / 1.42);
+        this.controls.target.set(0, 0, 0);
+        this.flight = {
+            from: this.camera.position.clone(),
+            to,
+            fromTarget: new THREE.Vector3(),
+            toTarget: new THREE.Vector3(),
+            start: performance.now(),
+            duration: this.reducedMotion ? 1 : 3600,
+        };
+    }
+
+    /** Came back out of a wormhole: start in its throat and back away. */
+    emerge(position: Vec3): void {
+        const direction = this.camera.position
+            .clone()
+            .sub(this.controls.target)
+            .normalize();
+        this.controls.target.set(position.x, position.y, position.z);
+        this.camera.position
+            .copy(this.controls.target)
+            .add(direction.multiplyScalar(2));
+        this.focus(position, 70, 70, 2600);
+    }
+
+    /** Pass through a wormhole or out of the galaxy, by zooming. */
+    private checkPassages(): void {
+        const camera = this.camera.position;
+        for (const hole of this.wormholes) {
+            if (!hole.mesh.visible) {
+                continue;
+            }
+            const distance = camera.distanceTo(hole.mesh.position);
+            // About where the throat fills the view.
+            const near = Math.max(hole.size * 0.45, 3.5);
+            if (distance > near * 3) {
+                hole.armed = true;
+            } else if (hole.armed && distance < near && this.onWormhole) {
+                hole.armed = false;
+                this.onWormhole(hole.folder);
+
+                return;
+            }
+        }
+        if (!this.onLeave) {
+            return;
+        }
+        const distance = camera.distanceTo(this.controls.target);
+        if (distance < this.radius * 4) {
+            this.leaveArmed = true;
+        } else if (this.leaveArmed && distance > this.radius * 5.2) {
+            this.leaveArmed = false;
+            this.onLeave();
+        }
     }
 
     /** Screen position of a world point, or null when behind the camera. */
@@ -1860,6 +1981,7 @@ export class GalaxyScene {
         this.skyNebulae?.position.copy(this.camera.position);
         this.selection.lookAt(this.camera.position);
         this.renderer.render(this.scene, this.camera);
+        this.checkPassages();
         this.onFrame?.();
     };
 
