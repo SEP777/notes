@@ -1,14 +1,54 @@
 # Roadmap
 
-Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Commit „Step N: …“).
+Gebündelt in **Meilensteine**, die nacheinander abgearbeitet werden. Schritte innerhalb eines Meilensteins werden fortlaufend nummeriert (Commit „Step N: …“) und abgehakt; Punkte ohne Nummer werden erst beim Start des Meilensteins in Schritte zerlegt.
 
-## Grundlagen
+## Meilenstein 1 – System-Architektur (vorgezogen)
+
+Ziel: verstehen, absichern, schneller und aufgeräumter machen, bevor neue Funktionen dazukommen. Nach außen ändert sich nichts – nur der Admin-Bereich bekommt eine neue Seite.
+
+- [ ] **Step 66 – Architektur-Doku im Admin-Bereich:** wie Notes unter der Haube funktioniert – Aufbau (Laravel/Inertia/Vue), Datenmodell, Weg eines Notiztexts (Editor → Bereinigung → Datenbank → Suche), Rechte und Policies, Claude-Connector, Fernsteuerung/Sprache, Galaxie, Import/Export, Deployment und Update. Als Seite unter **System**, nur für Admins, aus Markdown-Dateien wie die Anleitung.
+- [ ] **Step 67 – Sicherheitsprüfung:** alle Routen und Claude-Werkzeuge auf Zugriffsprüfung (Policies, fremde IDs), Eingabeprüfung, HTML-/Markdown-Bereinigung, Datei-Uploads und Upload-Link, SSRF-Schutz, OAuth, Rate-Limits, Sicherheits-Header (CSP), Abhängigkeiten (`composer audit`, `npm audit`). Ergebnis als Liste, Funde direkt beheben.
+- [ ] **Step 68 – Pentest:** gezielte Angriffe gegen eine lokale Instanz – fremde Daten (IDOR), XSS über Notiztext/Markdown/Dateinamen/Eigenschaften, CSRF, Upload-Tricks, SSRF-Umgehung, OAuth-Rücksprung, Brute-Force. Jede gefundene Lücke bekommt einen Test, der sie dauerhaft absichert.
+- [ ] **Step 69 – Aufräumen, zusammenlegen, trennen:** toten Code entfernen, doppelte Logik zusammenführen, zu große Klassen und Komponenten aufteilen. Verhalten bleibt gleich, die Tests sind das Netz.
+- [ ] **Step 70 – Leistung:** erst messen (Abfragen pro Seite/N+1, Antwortzeiten, Bundle-Größe, Galaxie am Handy), dann gezielt verbessern (Indizes, Eager Loading, Caching, Code-Splitting).
+
+## Meilenstein 2 – Dateien vollständig
+
+- Dateien im Export (ZIP) und Import.
+- PDF-Vorschau am Handy (pdf.js).
+- Claude kann Dateiinhalte lesen.
+- Markdown-Abschnitte: der Schalter „ganze Notiz als Markdown“ wird ein Markdown-Block.
+
+## Meilenstein 3 – Kalender aufs Handy
+
+- Abo: geheime Adresse, iCalendar/VEVENT aus den Termin-Notizen, nur lesen (Android: ICSx⁵ → Samsung Kalender).
+- Später Zwei-Wege-Abgleich per CalDAV (DAVx⁵); Termine mit Wiederholung und Erinnerung.
+
+## Meilenstein 4 – Ansichten und Übersichten
+
+- Ansichten/Filter über Eigenschaften (z. B. „alle Freunde“).
+- Eigene Typen.
+- Mehrere benannte Übersichten, auf dem Server gespeichert (geräteübergreifend).
+
+## Meilenstein 5 – E-Mail
+
+- Postfach = Ordner in Notes, seine Unterordner (Posteingang, Gesendet, eigene) = Notes-Ordner, jede Mail = Notiz vom Typ E-Mail.
+- Zuerst Abholen (IMAP), dann Senden. Zugangsdaten verschlüsselt, Abruf im Hintergrund (Queue), HTML-Mails nur bereinigt.
+
+## Später
+
+- **Admin-Galaxie „Server“:** eigene Galaxie nur für Admins mit allen Anwendungen auf dem Server (Notes, FinSight, Hexaria, BuildLog …) als Sterne – öffnen per Antippen, dazu Laufzeit, Prozesse, Benutzer, RAM, CPU und Speicher. Daten nur über eine feste Allowlist (wie `ServerTasks`), die Web-App führt selbst keine Shell-Befehle aus.
+- Web-Suche direkt in Notes per Mikrofon (braucht Claude-API-Schlüssel). Bis dahin über die Claude-App mit dem Connector.
+
+## Erledigt (Step 19–65)
+
+### Grundlagen
 
 - [x] **Step 19 – Update-Meldung:** Während eines Updates eine deutsche Wartungsseite mit Fortschrittsbalken statt HTTP-Fehler auf weißem Grund; lädt danach von selbst neu.
 - [x] **Step 20 – Registrierung ein/aus** im Admin-Bereich.
 - [x] **Step 21 – Fix Update-Knopf (429):** Rate-Limits zählen pro Route statt gemeinsam.
 
-## Galaxie
+### Galaxie
 
 - [x] **Step 22 – Nachbarn zeigen:** Angetippte Notiz – Fäden und verbundene Notizen leuchten, Rest gedimmt, Nachbarn in der Karte zum Weiterspringen. Dazu Fix: Drehpunkt bleibt nicht im leeren Raum hängen, wenn man direkt nach dem Abwählen zieht.
 - [x] **Step 23 – Zeit-Leuchten:** Kürzlich bearbeitete Notizen leuchten heller, alte verblassen (`updated_at`).
@@ -16,27 +56,27 @@ Geplante Schritte, in dieser Reihenfolge. Erledigte Schritte werden abgehakt (Co
 - [x] **Step 25 – Vollbildmodus:** Sidebar und Kopfzeile ausgeblendet, Werkzeuge schweben über der Galaxie, Knopf zum Verlassen. Nachtrag 25.1: Vollbild/normale Ansicht auch per Sprache und über Claude.
 - [x] **Step 26 – Zeitreise-Regler:** Galaxie zu einem früheren Datum (nach `created_at`; gelöschte Notizen nicht darstellbar).
 
-## Wissen schnell reinbekommen
+### Wissen schnell reinbekommen
 
 - [x] **Step 27 – Eingang-Ordner + Schnellnotiz-Knopf:** schwebendes „+“, neue Notiz sofort im Eingang.
 - [x] **Step 28 – Teilen an Notes (PWA Share Target):** Notes im Android-Teilen-Menü; geteilte Links/Texte landen im Eingang.
 - [x] **Step 29 – Link-Vorschau:** eingefügter Link holt Titel und Beschreibung der Seite.
 
-## Verknüpfen
+### Verknüpfen
 
 - [x] **Step 30 – Galaxie-Pinwand:** Jedes Konto hat auf oberster Ebene eine feste, unlöschbare Pinwand mit allen Notizen; ihre Fäden sind die Galaxie-Verbindungen (keine neue Verbindungsart). Weitere eigene Pinwände auf oberster Ebene bleiben möglich. Export/Import beachten. Farben überall (Galaxie, Pinwände): Fäden der Galaxie-Pinwand immer **violett**, Fäden normaler Pinwände in einem dazu passenden **Rot**.
 - [x] **Step 31 – Pinwand-Hintergrund:** kein Muster mehr, sondern eine je nach Theme ansprechend gefärbte Fläche (in allen Themes prüfen).
 - [x] **Step 32 – `[[Notiz]]`-Verweise** im Editor: legt einen Faden auf der Galaxie-Pinwand an; Rückverweise („Hier verwiesen von …“).
 - [x] **Step 33 – Claude verbindet Notizen:** Liegen beide Notizen auf einer gemeinsamen eigenen Pinwand → Faden dort, sonst auf der Galaxie-Pinwand. Sagt man ausdrücklich „in der Galaxie“ / „auf der Galaxie-Pinwand“ (oder nennt eine bestimmte Pinwand), gilt das immer vor der Automatik.
 
-## Komfort
+### Komfort
 
 - [x] **Step 34 – Checklisten** im Editor (Editor, `NoteHtml`, Anleitung).
 - [x] **Step 35 – Vorlagen pro Ordner** (z. B. Rezepte: Zutaten / Zubereitung).
 - [x] **Step 36 – Befehlspalette (Strg+K)** am PC.
 - [x] **Step 58 – Seitenleiste: Ordner mit Angehefteten:** statt des langen Ordner-Baums ein Menüpunkt „Ordner“ (oberste Ebene), aufklappbar mit angehefteten Ordnern (neu: `folders.pinned`, „Anheften“ im Ordner-Menü) und Notizen; Ordner dort bleiben Ablageziele. Export/Import Format v6, Claude `update-folder` `pinned`.
 
-## Notizen mit Typ und Eigenschaften
+### Notizen mit Typ und Eigenschaften
 
 Grundidee: **Ordner sagen „wo“, Eigenschaften sagen „was“.** Eine Notiz bleibt immer das Hauptobjekt und liegt in genau einem Ordner. Optional hat sie einen **Typ** mit **Eigenschaften** (z. B. Person: Beziehung = Freund, Arbeitskollege). Erst Daten erfassen – Ansichten/Filter („alle Freunde“) kommen später. Kein „Notiz in mehreren Ordnern“.
 
@@ -65,25 +105,14 @@ Schritte:
 - [x] **Step 64 – Claude legt Dateien in Notizen:** Werkzeug `attach-file` – Bilder, PDFs, Office-, CSV-, Text- und Markdown-Dateien per öffentlichem Link (sicherer Download), als Text oder Base64; gleiche Prüfungen wie beim Hochladen.
 - [x] **Step 65 – Upload-Link für Claude:** Ohne Quelle gibt `attach-file` einen einmaligen, signierten Upload-Link (30 Minuten, nur diese Notiz): Claude lädt per curl hoch oder gibt der Person den Link zum Antippen.
 
-## Übersicht
+### Übersicht
 
 - [x] **Step 56 – Übersicht:** erst als Tabs/Spalten gebaut, dann (56.1) zur Übersicht umgebaut: Raster mit 9 Feldern unter `/uebersicht`, jedes Feld eine App-Seite (Notiz, Ordner, Kalender, Galaxie, Pinwand) in einem iframe; Titel ziehen verschiebt, Ecke ziehen ändert die Größe, Einrasten mit Vorschau, Tauschen; pro Gerät gemerkt; am Handy untereinander. Server: `X-Frame-Options: SAMEORIGIN` (einmalig, `deploy/README.md`).
-- Später: mehrere benannte Übersichten, auf dem Server gespeichert (geräteübergreifend).
 
-## Bedienung
+### Bedienung
 
 - [x] **Step 57 – Werkzeugleiste bleibt sichtbar:** in langen Notizen klebt sie unter der Kopfleiste (`sticky`, Höhe der Kopfleiste per ResizeObserver).
 
-## Danach
+### Dateien
 
 - [x] **Step 55 – Dateien in Notizen:** Datei-Block `<figure data-file>` im Editor (Büroklammer, Kamera, Einfügen, Ziehen), Dateien privat in `attachments` (20 MB je Datei, 500 MB je Konto), Vorschau: Bilder, PDF, CSV/XLSX als Tabelle, DOCX/PPTX/ODT/ODP/TXT als Text; Aufräumen täglich.
-- **Danach zu Dateien:** Dateien im Export (ZIP), Markdown-Abschnitte (der Schalter „ganze Notiz als Markdown“ wird ein Markdown-Block), PDF-Vorschau am Handy (pdf.js), Claude kann Dateiinhalte lesen.
-- **Kalender aufs Handy:** zuerst ein Abo (geheime Adresse, iCalendar/VEVENT aus den Termin-Notizen, nur lesen; auf Android mit ICSx⁵ in den Samsung Kalender), später Zwei-Wege-Abgleich per CalDAV (DAVx⁵).
-- **E-Mail-Client:** Postfach = Ordner in Notes, seine Unterordner (Posteingang, Gesendet, eigene) = Notes-Ordner, jede Mail = Notiz vom Typ E-Mail. Zuerst Abholen (IMAP), dann Senden. Zugangsdaten verschlüsselt, Abruf im Hintergrund (Queue), HTML-Mails nur bereinigt.
-- **Ansichten/Filter** (z. B. „alle Freunde“) und **eigene Typen**.
-
-## Später
-
-- **Admin-Galaxie „Server“:** eigene Galaxie nur für Admins mit allen Anwendungen auf dem Server (Notes, FinSight, Hexaria, BuildLog …) als Sterne – öffnen per Antippen, dazu Laufzeit, Prozesse, Benutzer, RAM, CPU und Speicher. Daten nur über eine feste Allowlist (wie `ServerTasks`), die Web-App führt selbst keine Shell-Befehle aus.
-
-- Web-Suche direkt in Notes per Mikrofon (braucht Claude-API-Schlüssel). Bis dahin über die Claude-App mit dem Connector.
