@@ -45,6 +45,7 @@ Intuitive Notiz-App, mobil optimiert. Läuft neben FinSight, Hexaria und BuildLo
 - Wartungsmodus beim Update: `resources/views/errors/503.blade.php` ist eigenständig (kein Vite, das Frontend wird gerade gebaut) und fragt `/update-status` ab; der Fortschritt zählt die `== …`-Zeilen aus `deploy/bin/notes-update` (`ServerTasks::progress()`, `UPDATE_STEPS` mitpflegen, wenn sich die Schritte ändern). `update-status` und `admin/system/status` sind vom Wartungsmodus ausgenommen; Inertia-GETs im Wartungsmodus laden die ganze Seite neu.
 - UI auf Deutsch, Datum im Format de-DE. Mobil zuerst: große Tippflächen (min. 44 px), Eingaben mit 16 px Schrift (kein Zoom auf iOS), Listen statt Tabellen, tastaturbedienbar, ausreichende Kontraste, Hell- und Dunkelmodus.
 - Rate-Limits immer mit eigenem Schlüssel: `throttle:N,1,<name>` – ohne den dritten Wert teilen sich alle Routen einen Zähler pro Konto, und z. B. das Polling sperrt den Update-Knopf (429).
+- Content-Security-Policy (`App\Http\Middleware\ContentSecurityPolicy`, Gruppe `web`): Skripte nur aus eigenen Dateien; jedes Inline-`<script>` in Blade braucht `nonce="{{ Vite::cspNonce() }}"`, kein `eval`, keine Inline-Handler (`onclick=`), keine fremden Hosts (sonst die Policy bewusst erweitern). Nach Änderungen daran die Seiten im Browser auf CSP-Fehler in der Konsole prüfen.
 - Keine Passwörter oder Notizinhalte in Logs. Geheimnisse nur in `.env` (nie committen).
 
 ## Arbeitsweise

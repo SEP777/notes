@@ -68,8 +68,8 @@ Nicht mehr benutzte Dateien löscht `notes:prune-attachments` täglich um 4:10 U
 - **Anmeldung:** Fortify mit Passwort, Zwei-Faktor und Passkeys. Das erste Konto wird Admin, danach ist die Registrierung zu (umschaltbar unter **System**).
 - **Admin-Bereich:** Middleware `EnsureAdmin`; die Seite **System** fragt das Passwort erneut ab.
 - **Rate-Limits:** jede Route mit eigenem Zähler (`throttle:N,1,<name>`).
-- **Externe Abrufe** (Link-Vorschau, Dateien per Link) nur über `App\Support\LinkPreview`: nur http/https, nur öffentliche IP-Adressen, jede Weiterleitung neu geprüft, Verbindung fest auf die geprüfte IP, 5 Sekunden, 512 KB.
-- **Header** (Apache, `deploy/apache/notes.conf`): `nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN` (nötig für die Übersicht), `Permissions-Policy`, HSTS.
+- **Externe Abrufe** (Link-Vorschau, Dateien per Link) nur über `App\Support\LinkPreview`: nur http/https, nur öffentliche IP-Adressen (`FILTER_FLAG_GLOBAL_RANGE`, also auch kein `::ffff:127.0.0.1` oder `100.64.0.0/10`), jede Weiterleitung neu geprüft, Verbindung fest auf die geprüfte IP, 5 Sekunden, 512 KB.
+- **Header** (Apache, `deploy/apache/notes.conf`): `nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN` (nötig für die Übersicht), `Permissions-Policy`, HSTS. Dazu setzt die App selbst eine **Content-Security-Policy** (`App\Http\Middleware\ContentSecurityPolicy`): Skripte nur aus eigenen Dateien oder mit dem Nonce der Anfrage, keine fremden Adressen, keine Plugins. Ausgelieferte Dateien behalten ihre eigene, strengere Policy.
 - **Logs** enthalten weder Passwörter noch Notizinhalte; erkannte Sprache wird nie gespeichert.
 
 ## Claude-Connector

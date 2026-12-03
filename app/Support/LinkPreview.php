@@ -167,7 +167,8 @@ class LinkPreview
             return null;
         }
         foreach ($ips as $ip) {
-            if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            // GLOBAL_RANGE also rejects ::ffff:127.0.0.1 and 100.64.0.0/10, which the other two flags let through.
+            if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
                 return null;
             }
         }

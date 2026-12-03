@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         (function () {
             const appearance = '{{ $appearance ?? "system" }}';
             if (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -91,7 +91,7 @@
         </div>
     </div>
 </main>
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     document.getElementById('approve').addEventListener('submit', function (event) {
         const button = event.target.querySelector('button');
         button.disabled = true;

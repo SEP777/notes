@@ -8,7 +8,8 @@ use Laravel\Mcp\Facades\Mcp;
 | Claude connector. OAuth discovery and dynamic client registration for
 | MCP clients (only redirect URIs of Claude, see config/mcp.php), then the
 | server itself behind Passport's api guard: every tool works on the notes
-| of the signed-in account only, read-only.
+| of the signed-in account only; writing and deleting only when the user
+| allowed it (WriteTool).
 */
 Route::middleware('throttle:10,1,mcp-oauth')->group(function () {
     Mcp::oauthRoutes();
