@@ -8,8 +8,10 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -50,6 +52,26 @@ return Application::configure(basePath: dirname(__DIR__))
             return $request->expectsJson()
                 ? response()->json(['message' => $message], 503)
                 : back()->withInput($request->only('email'))->withErrors(['email' => $message]);
+        });
+
+        // Verification link from the mail: say what is wrong instead of a bare 403.
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if ($e->getStatusCode() !== 403 || ! $request->routeIs('verification.verify') || ! $request->user()) {
+                return null;
+            }
+
+            // Link for another account (e.g. still logged in as admin): log in as that one, then it verifies.
+            if ((string) $request->user()->getKey() !== (string) $request->route('id')) {
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                $request->session()->put('url.intended', $request->fullUrl());
+
+                return to_route('login')->with('status', 'Dieser Bestätigungslink gehört zu einem anderen Konto. Melde dich mit diesem Konto an, dann wird die E-Mail bestätigt.');
+            }
+
+            // Expired, or the address changed since: a new link helps.
+            return to_route('verification.notice')->with('status', 'verification-link-invalid');
         });
 
         // Inertia would show the maintenance page in a modal; a full page load

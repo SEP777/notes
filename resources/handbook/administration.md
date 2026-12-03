@@ -25,6 +25,8 @@ Auf dem Server:
 
 Kann Notes eine E-Mail nicht senden (Mailserver nicht erreichbar, falsches Passwort), bricht nichts ab: Die Registrierung wird trotzdem abgeschlossen, und die Seite sagt „Die Bestätigungs-Mail konnte gerade nicht gesendet werden“ bzw. beim Passwort-Zurücksetzen „Die E-Mail konnte gerade nicht gesendet werden“. Der genaue Fehler steht im Log (`storage/logs`). Dann die `MAIL_`-Werte in `/etc/notes/notes.env` prüfen und danach `sudo -u notes php8.4 /var/www/notes/artisan config:cache` ausführen.
 
+Öffnet jemand den Bestätigungslink in einem Browser, in dem noch ein anderes Konto angemeldet ist (z. B. das Admin-Konto), meldet Notes dieses ab und bittet um die Anmeldung mit dem richtigen Konto; danach ist die E-Mail bestätigt. Ein abgelaufener Link führt zur Bitte, einen neuen anzufordern.
+
 ## Claude-Connector auf dem Server
 
 Der Connector (`/mcp`) braucht ein Schlüsselpaar, mit dem Notes die Zugänge signiert: `storage/oauth-private.key` und `storage/oauth-public.key`. Es entsteht beim ersten Update automatisch und bleibt bei allen weiteren Updates erhalten.

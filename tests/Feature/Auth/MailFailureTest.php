@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 
 // A mail server that refuses the connection, like one with a wrong password.
 beforeEach(function () {
@@ -46,4 +47,30 @@ it('shows a message instead of an error when the reset mail fails', function () 
         ->assertSessionHasErrors(['email' => 'Die E-Mail konnte gerade nicht gesendet werden. Bitte später erneut versuchen.']);
 
     $this->postJson(route('password.email'), ['email' => User::factory()->create()->email])->assertStatus(503);
+});
+
+it('sends someone with a link for another account to the login, then verifies', function () {
+    $admin = User::factory()->create();
+    $new = User::factory()->unverified()->create();
+    $url = URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $new->id, 'hash' => sha1($new->email)]);
+
+    $this->actingAs($admin)->get($url)->assertRedirect(route('login'))
+        ->assertSessionHas('status', fn ($s) => str_contains($s, 'anderen Konto'));
+    $this->assertGuest();
+
+    $this->post(route('login.store'), ['email' => $new->email, 'password' => 'password'])->assertRedirect($url);
+    $this->get($url);
+    expect($new->fresh()->hasVerifiedEmail())->toBeTrue();
+});
+
+it('asks for a new link when the verification link is outdated', function () {
+    $user = User::factory()->unverified()->create();
+    $expired = URL::temporarySignedRoute('verification.verify', now()->subMinute(), ['id' => $user->id, 'hash' => sha1($user->email)]);
+    $stale = URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1('alt@example.com')]);
+
+    foreach ([$expired, $stale] as $url) {
+        $this->actingAs($user)->get($url)
+            ->assertRedirect(route('verification.notice'))->assertSessionHas('status', 'verification-link-invalid');
+    }
+    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
 });

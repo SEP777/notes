@@ -33,6 +33,15 @@ defineProps<{
     </div>
 
     <div
+        v-else-if="status === 'verification-link-invalid'"
+        role="alert"
+        class="mb-4 text-center text-sm font-medium text-red-600 dark:text-red-400"
+    >
+        Dieser Bestätigungslink ist abgelaufen oder veraltet. Fordere unten
+        einen neuen an.
+    </div>
+
+    <div
         v-else-if="status === 'verification-link-sent'"
         class="mb-4 text-center text-sm font-medium text-green-600"
     >
