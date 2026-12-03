@@ -285,6 +285,8 @@ function notesBelow(folderId: number): number {
 const container = ref<HTMLElement | null>(null);
 const scene = shallowRef<GalaxyScene | null>(null);
 const failed = ref(false);
+/** What went wrong (shown small, helps to tell WebGL from other causes). */
+const failure = ref('');
 const labelEls = ref<HTMLElement[]>([]);
 const card = ref<HTMLElement | null>(null);
 
@@ -429,6 +431,7 @@ onMounted(async () => {
             s.onLeave = leave;
         }
         scene.value = s;
+        sessionStorage.removeItem('notes.galaxy.reloaded');
 
         galaxyPassage.mode = null;
         if (arriving === 'in') {
@@ -476,6 +479,21 @@ onMounted(async () => {
         }
     } catch (error) {
         console.error(error);
+        const message = error instanceof Error ? error.message : String(error);
+        // After an update an open tab may ask for files that are gone: load
+        // the page once more (only once, so a real fault does not loop).
+        if (
+            /dynamically imported module|Importing a module script failed|Failed to fetch/i.test(
+                message,
+            ) &&
+            !sessionStorage.getItem('notes.galaxy.reloaded')
+        ) {
+            sessionStorage.setItem('notes.galaxy.reloaded', '1');
+            window.location.reload();
+
+            return;
+        }
+        failure.value = message;
         failed.value = true;
     }
 });
@@ -1414,6 +1432,13 @@ const iconButton =
                 <p v-if="failed" class="text-sm text-white/80">
                     Die 3D-Ansicht konnte nicht geladen werden. Meist fehlt
                     WebGL oder ist im Browser abgeschaltet.
+                </p>
+                <p
+                    v-if="failed && failure"
+                    class="mt-2 text-xs break-words text-white/50"
+                    data-galaxy-failure
+                >
+                    Fehler: {{ failure }}
                 </p>
                 <p v-else class="text-sm text-white/80">
                     Noch leer. Sobald du Ordner und Notizen anlegst, entsteht

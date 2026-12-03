@@ -234,8 +234,11 @@ const WORMHOLE_FRAGMENT = /* glsl */ `
         vec3 inside = (far + vec3(star) * (0.5 + 0.5 * core)) * (0.35 + 0.65 * smoothstep(1.0, 0.75, q));
         float isInside = step(r, throat);
 
-        float ring = exp(-pow((r - throat) / 0.03, 2.0));
-        float second = exp(-pow((r - throat * 1.13) / 0.014, 2.0)) * 0.3;
+        // x * x, not pow(): pow of a negative number is undefined in GLSL.
+        float dr = (r - throat) / 0.03;
+        float ring = exp(-dr * dr);
+        float dr2 = (r - throat * 1.13) / 0.014;
+        float second = exp(-dr2 * dr2) * 0.3;
         float doppler = 0.5 + 0.5 * cos(a - 0.7);
         float outer = (1.0 - isInside) * pow(1.0 - (r - throat) / (1.0 - throat), 3.0);
         vec3 ringCol = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.96, 0.88), doppler);
