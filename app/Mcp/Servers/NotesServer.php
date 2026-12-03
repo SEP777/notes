@@ -23,6 +23,7 @@ use App\Mcp\Tools\UpdateNote;
 use App\Models\User;
 use App\Support\Calendar;
 use App\Support\NoteTypes;
+use App\Support\Registry;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -132,6 +133,19 @@ class NotesServer extends Server
         DeleteFolder::class,
         LinkNotes::class,
     ];
+
+    /** Further tools, e.g. from an addon; each must check the user's rights itself (see WriteTool). */
+    public static function register(string $tool): void
+    {
+        Registry::add('mcp-tools', $tool, $tool);
+    }
+
+    protected function boot(): void
+    {
+        /** @var array<string, class-string<Server\Tool>> $added */
+        $added = Registry::get('mcp-tools');
+        $this->tools = array_values(array_unique([...$this->tools, ...array_values($added)]));
+    }
 
     /**
      * The instructions carry the current Claude folder, so Claude knows the

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\FolderDeleted;
 use Database\Factories\FolderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -35,6 +36,11 @@ class Folder extends Model
     protected function casts(): array
     {
         return ['pinned' => 'boolean'];
+    }
+
+    protected static function booted(): void
+    {
+        static::deleted(fn (Folder $folder) => FolderDeleted::dispatch($folder));
     }
 
     /** @return BelongsTo<User, $this> */

@@ -65,6 +65,31 @@ final class NoteTypes
     ];
 
     /** Longest text value and most entries of a list. */
+    /**
+     * All types: the core's own and those added with register().
+     *
+     * @return array<string, array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>}>
+     */
+    public static function all(): array
+    {
+        /** @var array<string, array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>}> $added */
+        $added = Registry::get('note-types');
+
+        return [...self::TYPES, ...array_diff_key($added, self::TYPES)];
+    }
+
+    /** @param array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>} $type */
+    public static function register(string $key, array $type): void
+    {
+        Registry::add('note-types', $key, $type);
+    }
+
+    /** The label of a type, or null. */
+    public static function label(?string $type): ?string
+    {
+        return $type !== null ? (self::all()[$type]['label'] ?? null) : null;
+    }
+
     private const MAX_TEXT = 500;
 
     private const MAX_ITEMS = 50;
@@ -72,18 +97,18 @@ final class NoteTypes
     /** @return list<string> */
     public static function selectable(): array
     {
-        return array_keys(array_filter(self::TYPES, fn (array $t) => $t['selectable']));
+        return array_keys(array_filter(self::all(), fn (array $t) => $t['selectable']));
     }
 
     /** @return array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}> */
     public static function fields(?string $type): array
     {
-        return $type !== null ? (self::TYPES[$type]['fields'] ?? []) : [];
+        return $type !== null ? (self::all()[$type]['fields'] ?? []) : [];
     }
 
     public static function exists(?string $type): bool
     {
-        return $type !== null && isset(self::TYPES[$type]);
+        return $type !== null && isset(self::all()[$type]);
     }
 
     /**
@@ -257,7 +282,7 @@ final class NoteTypes
             'note' => 'Notiz-ID', 'notes' => 'Liste von Notiz-IDs',
         ];
         $lines = [];
-        foreach (self::TYPES as $key => $type) {
+        foreach (self::all() as $key => $type) {
             $fields = [];
             foreach ($type['fields'] as $name => $field) {
                 $fields[] = $name.' ('.$field['label'].': '.$formats[$field['kind']]

@@ -87,7 +87,7 @@ class NotesKnowledge
             $parts[] = 'angeheftet';
         }
         if ($note->type !== null) {
-            $parts[] = 'Typ: '.(NoteTypes::TYPES[$note->type]['label'] ?? $note->type);
+            $parts[] = 'Typ: '.(NoteTypes::label($note->type) ?? $note->type);
         }
         $text = $snippet ?? Str::limit($note->excerpt(160), 160);
         if ($text !== '') {
@@ -170,7 +170,7 @@ class NotesKnowledge
         if ($note->type === null) {
             return [];
         }
-        $lines = ['Typ: '.(NoteTypes::TYPES[$note->type]['label'] ?? $note->type)." ({$note->type})"];
+        $lines = ['Typ: '.(NoteTypes::label($note->type) ?? $note->type)." ({$note->type})"];
         foreach (NoteTypes::lines($note->type, $note->properties ?? [], $this->user->id) as $line) {
             $lines[] = "- {$line}";
         }

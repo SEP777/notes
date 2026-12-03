@@ -152,6 +152,11 @@ Notes wird addon-fähig (Meilenstein 2 in `ROADMAP.md`). Der Plan:
 - **Was im Kern bleibt:** Rechte (Policies, `user_id`), die Bereinigung des Notiztexts (`NoteHtml`), Server-Aufgaben (`ServerTasks`) und die Content-Security-Policy. Addons halten sich an dieselben Regeln, haben eigene Tabellen und ändern keine Kerntabellen.
 - **E-Mail** wird das erste Code-Addon; an ihm entsteht die Schnittstelle (`notes ^1.0`).
 
+**Schon gebaut:**
+
+- **Registries:** Notiztypen (`NoteTypes::register`), Themes (`Themes::register`), Anleitungs-Kapitel (`LoadHandbook::register`, mit eigener Markdown-Datei) und Claude-Werkzeuge (`NotesServer::register`) lassen sich erweitern. Die Einträge des Kerns stehen immer vorn und können nicht überschrieben werden; jede Anfrage beginnt nur mit ihnen (`App\Support\Registry` hält Zusätze im Service-Container).
+- **Ereignisse des Kerns:** `NoteSaved` (nach Bereinigung und Verweisen), `NoteDeleted`, `FolderDeleted` (Inhalt ist schon eine Ebene höher) und `ImportFinished` (nach der Transaktion, mit den Anzahlen). Addons hören darauf mit normalen Laravel-Listenern.
+
 Dieser Abschnitt wird mit jedem Schritt zur Beschreibung dessen, was gebaut ist.
 
 ## Qualität und Werkzeuge

@@ -29,7 +29,7 @@ class HelpController extends Controller
      */
     public function show(Request $request, string $chapter): Response
     {
-        abort_unless(isset(LoadHandbook::CHAPTERS[$chapter]), 404);
+        abort_unless(isset(LoadHandbook::all()[$chapter]), 404);
 
         $content = $this->loadHandbook->chapter($request->user(), $chapter);
 

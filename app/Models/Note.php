@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Events\NoteDeleted;
+use App\Events\NoteSaved;
 use App\Support\Like;
 use App\Support\NoteHtml;
 use App\Support\NoteLinks;
@@ -91,7 +93,9 @@ class Note extends Model
             if ($note->wasChanged('body') || $note->wasChanged('properties') || $note->wasRecentlyCreated) {
                 NoteLinks::sync($note);
             }
+            NoteSaved::dispatch($note);
         });
+        static::deleted(fn (Note $note) => NoteDeleted::dispatch($note));
     }
 
     protected function casts(): array
@@ -193,7 +197,7 @@ class Note extends Model
             'excerpt' => $this->excerpt(),
             'pinned' => $this->pinned,
             'type' => $this->type,
-            'type_label' => $this->type !== null ? (NoteTypes::TYPES[$this->type]['label'] ?? null) : null,
+            'type_label' => NoteTypes::label($this->type),
             'folder_id' => $this->folder_id,
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

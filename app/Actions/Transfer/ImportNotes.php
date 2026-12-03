@@ -2,6 +2,7 @@
 
 namespace App\Actions\Transfer;
 
+use App\Events\ImportFinished;
 use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
@@ -55,7 +56,7 @@ class ImportNotes
 
         $order = $this->folderOrder($folders);
 
-        return DB::transaction(function () use ($user, $target, $folders, $notes, $boards, $order) {
+        $counts = DB::transaction(function () use ($user, $target, $folders, $notes, $boards, $order) {
             /** @var array<string, Folder> $folderMap */
             $folderMap = [];
             foreach ($order as $index) {
@@ -179,6 +180,9 @@ class ImportNotes
 
             return ['folders' => count($folderMap), 'notes' => count($noteMap), 'boards' => count($boards)];
         });
+        ImportFinished::dispatch($user, $counts);
+
+        return $counts;
     }
 
     /** @param  array<mixed>  $data */
@@ -212,7 +216,7 @@ class ImportNotes
             'notes.*.body' => ['nullable', 'string', 'max:300000'],
             'notes.*.pinned' => ['sometimes', 'boolean'],
             'notes.*.markdown' => ['sometimes', 'boolean'],
-            'notes.*.type' => ['nullable', 'string', 'in:'.implode(',', array_keys(NoteTypes::TYPES))],
+            'notes.*.type' => ['nullable', 'string', 'in:'.implode(',', array_keys(NoteTypes::all()))],
             'notes.*.properties' => ['nullable', 'array'],
             'notes.*.created_at' => ['nullable', 'date'],
             'notes.*.updated_at' => ['nullable', 'date'],

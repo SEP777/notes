@@ -3,6 +3,7 @@
 namespace App\Actions\Help;
 
 use App\Models\User;
+use App\Support\Registry;
 use Illuminate\Support\Str;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
 use League\CommonMark\Extension\Table\TableExtension;
@@ -39,6 +40,25 @@ class LoadHandbook
     ];
 
     /**
+     * Alle Kapitel: die des Kerns, dahinter die per register() hinzugefügten.
+     *
+     * @return array<string, array{0: string, 1: string, 2: bool, 3?: string}>
+     */
+    public static function all(): array
+    {
+        /** @var array<string, array{0: string, 1: string, 2: bool, 3: string}> $added */
+        $added = Registry::get('handbook');
+
+        return [...self::CHAPTERS, ...array_diff_key($added, self::CHAPTERS)];
+    }
+
+    /** Ein weiteres Kapitel, z. B. aus einem Addon: $file ist der Pfad zur Markdown-Datei. */
+    public static function register(string $slug, string $title, string $description, string $file, bool $adminOnly = false): void
+    {
+        Registry::add('handbook', $slug, [$title, $description, $adminOnly, $file]);
+    }
+
+    /**
      * Kapitel, die der Nutzer sehen darf – mit reinem Text für die Suche.
      *
      * @return list<array{slug: string, title: string, description: string, text: string}>
@@ -47,7 +67,7 @@ class LoadHandbook
     {
         $chapters = [];
 
-        foreach (self::CHAPTERS as $slug => [$title, $description, $adminOnly]) {
+        foreach (self::all() as $slug => [$title, $description, $adminOnly]) {
             if ($adminOnly && ! $user->is_admin) {
                 continue;
             }
@@ -71,7 +91,7 @@ class LoadHandbook
      */
     public function chapter(User $user, string $slug): ?array
     {
-        $meta = self::CHAPTERS[$slug] ?? null;
+        $meta = self::all()[$slug] ?? null;
 
         if ($meta === null || ($meta[2] && ! $user->is_admin)) {
             return null;
@@ -95,7 +115,7 @@ class LoadHandbook
     private function html(string $slug): string
     {
         return Str::markdown(
-            (string) file_get_contents(resource_path("handbook/{$slug}.md")),
+            (string) file_get_contents(self::all()[$slug][3] ?? resource_path("handbook/{$slug}.md")),
             [
                 'html_input' => 'strip',
                 'allow_unsafe_links' => false,

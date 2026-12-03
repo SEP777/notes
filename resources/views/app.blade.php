@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 @php($theme = auth()->user()?->theme ?? \App\Support\Themes::DEFAULT)
-@php($lightOnly = in_array($theme, \App\Support\Themes::LIGHT_ONLY, true))
+@php($lightOnly = \App\Support\Themes::lightOnly($theme))
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $theme }}" @class(['dark' => ! $lightOnly && ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">

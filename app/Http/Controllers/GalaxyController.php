@@ -40,7 +40,7 @@ class GalaxyController extends Controller
                 'folder_id' => $note->folder_id,
                 'excerpt' => $note->excerpt(120),
                 'pinned' => $note->pinned,
-                'type_label' => $note->type !== null ? (NoteTypes::TYPES[$note->type]['label'] ?? null) : null,
+                'type_label' => NoteTypes::label($note->type),
                 'created_at' => $note->created_at?->toIso8601String(),
                 'updated_at' => $note->updated_at?->toIso8601String(),
             ]);

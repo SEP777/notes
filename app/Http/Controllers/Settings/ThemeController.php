@@ -13,7 +13,7 @@ class ThemeController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'theme' => ['required', 'string', Rule::in(Themes::ALL)],
+            'theme' => ['required', 'string', Rule::in(Themes::all())],
         ], [], ['theme' => 'Theme']);
 
         $request->user()->forceFill(['theme' => $data['theme']])->save();
