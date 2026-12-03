@@ -532,11 +532,33 @@ function onPointerUp(event: PointerEvent) {
         return;
     }
     const rect = container.value.getBoundingClientRect();
-    choose(
-        scene.value.pick(event.clientX - rect.left, event.clientY - rect.top),
-        true,
+    const pick = scene.value.pick(
+        event.clientX - rect.left,
+        event.clientY - rect.top,
     );
+    // Double tap / double click: into a wormhole, or out at the black hole.
+    const now = performance.now();
+    const twice =
+        lastTap !== null &&
+        now - lastTap.t < 400 &&
+        Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 30;
+    lastTap = twice ? null : { x: event.clientX, y: event.clientY, t: now };
+    if (twice && pick?.type === 'folder') {
+        const gate = layout.mergedInto.get(pick.id) ?? pick.id;
+        if ((folderById.get(gate)?.mergedCount ?? 0) > 0) {
+            enter(gate);
+
+            return;
+        }
+    }
+    if (twice && pick?.type === 'core' && rootId !== null) {
+        leave();
+
+        return;
+    }
+    choose(pick, true);
 }
+let lastTap: { x: number; y: number; t: number } | null = null;
 
 /** A flight asked for before the 3D scene was ready. */
 let pendingFly: Pick | null = null;

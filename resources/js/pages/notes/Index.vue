@@ -43,6 +43,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { vDragMove } from '@/lib/dragMove';
 import { folderDropBlockers } from '@/lib/folders';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
+import { onSwipeBack } from '@/lib/swipeBack';
 import { isEmbedded, openBeside } from '@/lib/workspace';
 import { destroy as destroyFolder, show as showFolder } from '@/routes/folders';
 import { index as notesIndex, store as storeNote } from '@/routes/notes';
@@ -126,6 +127,14 @@ const backHref = computed(() => {
         ? showFolder(props.folder.parent_id)
         : notesIndex();
 });
+// Phone: swipe right = one folder up.
+onBeforeUnmount(
+    onSwipeBack(() => {
+        if (backHref.value) {
+            router.visit(backHref.value);
+        }
+    }),
+);
 /** Dropping on the back link moves an item one level up. */
 const backDropKey = computed(() => props.folder?.parent_id ?? 'root');
 

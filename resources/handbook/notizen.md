@@ -173,11 +173,11 @@ Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin). Die **S
 - **Exportieren als** **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**: lädt nur diese Notiz herunter. Markdown behält Formatierung, Checklisten und `[[Verweise]]`, Text ist reiner Text ohne Formatierung – bei Personen und Terminen stehen die Eigenschaften jeweils oben –, JSON ist das Notes-Format und lässt sich unter **Import & Export** wieder importieren.
 - **Notiz löschen**: nach einer Rückfrage endgültig gelöscht
 
-Über den Zurück-Link oben links kommst du in den Ordner der Notiz zurück.
+Über den Zurück-Link oben links kommst du in den Ordner der Notiz zurück. Am Handy geht das auch mit einem Wisch von links nach rechts über die Notiz (nicht ganz vom Bildschirmrand aus, der gehört dem Browser); der Text wird vorher gespeichert.
 
 ## Schnellnotiz (Eingang)
 
-Auf den Seiten außerhalb deiner Notizliste (z. B. Anleitung, Einstellungen, Import/Export) schwebt unten rechts ein runder Knopf mit **Stift**. Ein Tipp darauf legt sofort eine neue Notiz an und öffnet sie zum Schreiben – egal, wo du gerade bist. Solche Schnellnotizen landen im Ordner **Eingang** auf der obersten Ebene; gibt es ihn noch nicht, legt Notes ihn beim ersten Mal an. So hältst du Gedanken schnell fest und sortierst sie später in Ruhe in die richtigen Ordner (z. B. per **Verschieben** oder Sprachbefehl).
+Auf den Seiten außerhalb deiner Notizliste (z. B. Anleitung, Einstellungen, Import/Export) schwebt unten rechts ein runder Knopf mit **Stift**. Ein Tipp darauf legt sofort eine neue Notiz an und öffnet sie zum Schreiben – egal, wo du gerade bist. Solche Schnellnotizen landen im Ordner **Eingang** auf der obersten Ebene; gibt es ihn noch nicht, legt Notes ihn beim ersten Mal an. So hältst du Gedanken schnell fest und sortierst sie später in Ruhe in die richtigen Ordner (z. B. per **Verschieben** oder Sprachbefehl). In der neuen Notiz führt **Zurück** (Pfeil) wieder auf die Seite, von der du gekommen bist – etwa zurück in die Anleitung; **Zurück im Ordner** (Ordner-Symbol) öffnet den Eingang.
 
 Notes merkt sich deinen Eingang: Du darfst ihn umbenennen (z. B. „00 Eingang“) und verschieben, Schnellnotizen, geteilte Inhalte und neue Termine aus dem Kalender landen trotzdem dort. Gibt es noch keinen gemerkten Eingang, nimmt Notes einen Ordner ganz oben, dessen Name auf „Eingang“ endet; erst wenn keiner passt, legt es „Eingang“ neu an. Löschst du den Eingang, entsteht beim nächsten Mal ein neuer. In der Notizliste selbst legt der Knopf **Neue Notiz** wie gewohnt im gerade offenen Ordner an; im Editor, in der Galaxie und auf Pinwänden gibt es den Stift-Knopf nicht.
 

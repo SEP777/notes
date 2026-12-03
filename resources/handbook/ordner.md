@@ -12,7 +12,7 @@ Gib einen Namen ein und tippe auf **Anlegen**. Du landest direkt im neuen Ordner
 
 ## Unterordner
 
-Ordner lassen sich beliebig tief verschachteln. In einem Ordner siehst du zuerst seine Unterordner, darunter seine Notizen. Der Zurück-Link oben führt eine Ebene höher. Am Rechner zeigt zusätzlich die Pfadleiste ganz oben, wo du gerade bist.
+Ordner lassen sich beliebig tief verschachteln. In einem Ordner siehst du zuerst seine Unterordner, darunter seine Notizen. Der Zurück-Link oben führt eine Ebene höher – am Handy auch ein Wisch von links nach rechts. Am Rechner zeigt zusätzlich die Pfadleiste ganz oben, wo du gerade bist.
 
 ## Name und Farbe
 

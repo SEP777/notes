@@ -21,12 +21,29 @@ const creating = ref(false);
 
 /** One tap: a new note in the folder "Eingang", straight into the editor. */
 function quickNote() {
+    // „Zurück“ in the new note leads back here, not into the inbox folder.
+    const suffix = ` - ${import.meta.env.VITE_APP_NAME || 'Laravel'}`;
+    const title = document.title.endsWith(suffix)
+        ? document.title.slice(0, -suffix.length)
+        : document.title;
+    // The new note claims it (notes/Edit), only right after this tap.
+    try {
+        sessionStorage.setItem(
+            'notes.back.pending',
+            JSON.stringify({ url: page.url, title, t: Date.now() }),
+        );
+    } catch {
+        // Private mode: „Zurück“ leads into the folder.
+    }
     router.post(
         storeNote(),
         { inbox: true },
         {
             onStart: () => (creating.value = true),
-            onFinish: () => (creating.value = false),
+            onFinish: () => {
+                creating.value = false;
+                sessionStorage.removeItem('notes.back.pending');
+            },
         },
     );
 }

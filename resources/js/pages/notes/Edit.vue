@@ -62,6 +62,7 @@ import {
     update,
 } from '@/routes/notes';
 import { note as exportNote } from '@/routes/transfer';
+import { onSwipeBack } from '@/lib/swipeBack';
 import type { FolderRef, NoteDetail, NoteTypeDefinition } from '@/types';
 
 const props = defineProps<{
@@ -95,9 +96,40 @@ const folderColor = computed(
         (page.props.folders ?? []).find((f) => f.id === props.note.folder_id)
             ?.color ?? null,
 );
+/**
+ * Page a quick note was just started from (QuickNote): only for this visit,
+ * opened later from its folder the note leads back there as usual.
+ */
+const quickBack = (() => {
+    try {
+        const pending = JSON.parse(
+            sessionStorage.getItem('notes.back.pending') ?? 'null',
+        );
+        sessionStorage.removeItem('notes.back.pending');
+
+        return pending &&
+            Date.now() - Number(pending.t) < 15000 &&
+            typeof pending.url === 'string' &&
+            pending.url.startsWith('/')
+            ? { url: pending.url as string, title: String(pending.title ?? '') }
+            : null;
+    } catch {
+        return null;
+    }
+})();
 const boardHref = computed(() =>
-    props.board ? BoardController.show(props.board.id) : null,
+    props.board
+        ? BoardController.show(props.board.id).url
+        : (quickBack?.url ?? null),
 );
+const backLabel = computed(() =>
+    props.board
+        ? `Zurück zur Pinwand „${props.board.name}“`
+        : `Zurück zu „${quickBack?.title || 'vorherige Seite'}“`,
+);
+
+// Phone: swipe right = back to the folder (the text is saved on leaving).
+onBeforeUnmount(onSwipeBack(() => router.visit(folderHref.value)));
 
 // --- Title, text + autosave ------------------------------------------------
 /** HTML from the editor (paragraphs + bold/italic/underline/strike). */
@@ -823,12 +855,13 @@ const headTitle = computed(
             class="sticky top-0 z-20 flex items-center gap-1 border-b bg-background/90 px-2 py-1.5 backdrop-blur md:px-4"
         >
             <template v-if="boardHref">
-                <!-- From a pinboard: back to it, or to the note's folder -->
+                <!-- From a pinboard or a quick note: back there, or to the
+                     note's folder -->
                 <Link
                     :href="boardHref"
                     class="flex h-11 min-w-0 shrink-0 items-center gap-1 rounded-md pr-2 pl-1 text-amber-700 hover:bg-accent md:h-9 dark:text-amber-400"
-                    :aria-label="`Zurück zur Pinwand „${board!.name}“`"
-                    :title="`Zurück zur Pinwand „${board!.name}“`"
+                    :aria-label="backLabel"
+                    :title="backLabel"
                 >
                     <ArrowLeft class="size-5 shrink-0" />
                     <span class="hidden sm:inline">Zurück</span>
