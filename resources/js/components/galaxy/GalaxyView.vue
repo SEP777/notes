@@ -38,6 +38,7 @@ import type {
     NoteNode,
 } from '@/lib/galaxyLayout';
 import type { GalaxyScene, Pick } from '@/lib/galaxyScene';
+import { typeOut } from '@/lib/typeOut';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
 import { formatListDate } from '@/lib/date';
 import { show as showFolder } from '@/routes/folders';
@@ -715,6 +716,22 @@ watch(selected, async (current) => {
     }
 });
 
+// The note's text appears as if typed (phone: excerpt, desktop: panel).
+const typedExcerpt = ref<HTMLElement | null>(null);
+const typedHtml = ref<HTMLElement | null>(null);
+let stopTyping = () => {};
+watch([typedExcerpt, typedHtml, noteHtml], async () => {
+    stopTyping();
+    await nextTick();
+    const el =
+        typedHtml.value ??
+        (window.matchMedia('(max-width: 767px)').matches
+            ? typedExcerpt.value
+            : null);
+    stopTyping = el ? typeOut(el) : () => {};
+});
+onBeforeUnmount(() => stopTyping());
+
 /** A [[link]] in the panel flies to that note instead of leaving the page. */
 function onPanelClick(event: MouseEvent) {
     const link = (event.target as HTMLElement).closest('a[data-note]');
@@ -1222,6 +1239,13 @@ const iconButton =
         <!-- Details of the selected star -->
         <div
             v-if="selected"
+            :key="
+                selected.type === 'core'
+                    ? 'core'
+                    : selected.type === 'folder'
+                      ? `f${selected.folder.id}`
+                      : `n${selected.note.id}`
+            "
             ref="card"
             :class="[
                 travelDay !== null
@@ -1231,7 +1255,7 @@ const iconButton =
                     ? 'md:top-20 md:flex md:w-[26rem] md:max-w-none md:flex-col'
                     : '',
             ]"
-            class="absolute inset-x-3 mx-auto max-w-md rounded-2xl border border-white/15 bg-black/70 p-4 backdrop-blur md:inset-x-auto md:right-4 md:bottom-4"
+            class="absolute inset-x-3 mx-auto max-w-md animate-in rounded-2xl border border-white/15 bg-black/70 p-4 backdrop-blur duration-300 zoom-in-95 fade-in slide-in-from-bottom-3 motion-reduce:animate-none md:inset-x-auto md:right-4 md:bottom-4"
             data-galaxy-card
         >
             <button
@@ -1370,7 +1394,10 @@ const iconButton =
                 <p class="truncate pr-8 font-display text-lg font-semibold">
                     {{ selected.note.title || 'Neue Notiz' }}
                 </p>
-                <p class="mt-1 line-clamp-3 text-sm text-white/70 md:hidden">
+                <p
+                    ref="typedExcerpt"
+                    class="mt-1 line-clamp-3 text-sm text-white/70 md:hidden"
+                >
                     {{ selected.note.excerpt || 'Kein weiterer Text' }}
                 </p>
                 <!-- Desktop: the whole note, read-only (server-cleaned HTML) -->
@@ -1381,6 +1408,7 @@ const iconButton =
                 >
                     <div
                         v-if="noteHtml !== null"
+                        ref="typedHtml"
                         v-html="noteHtml || '<p>Leer</p>'"
                     />
                     <p v-else class="text-white/40">Lädt …</p>

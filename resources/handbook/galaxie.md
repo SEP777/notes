@@ -37,7 +37,7 @@ Ist auf deinem Gerät „Bewegung reduzieren“ eingestellt, dreht und funkelt d
 
 ## Antippen
 
-Tippe auf einen Stern (oder klicke ihn an): Die Kamera **fliegt zu ihm** und unten erscheint eine Karte.
+Tippe auf einen Stern (oder klicke ihn an): Die Kamera **fliegt zu ihm** und unten erscheint eine Karte. Bei einer Notiz läuft ihr Text darin Zeichen für Zeichen ein, als würde er gerade schnell getippt (mit „Bewegung reduzieren“ sofort ganz).
 
 Solange der Stern markiert ist (weißer Ring), ist er der **Drehpunkt**: Ziehst du mit dem Finger oder der Maus, kreist die Kamera um ihn herum, und Zoomen geht auf ihn zu bzw. von ihm weg. Verschieben ist dann aus, damit der Stern in der Mitte bleibt. Bist du schon näher dran, bleibt die Entfernung so. Tippst du auf eine leere Stelle oder schließt die Karte, wird wieder die Mitte der Galaxie zum Drehpunkt.
 
