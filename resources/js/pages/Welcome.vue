@@ -13,6 +13,7 @@ import {
     Mic,
     Orbit,
     Pin,
+    Puzzle,
     Search,
     Waypoints,
 } from '@lucide/vue';
@@ -218,9 +219,14 @@ const outlook = [
         text: 'Termine aus Notes im Kalender des Handys – zuerst als Abo, später in beide Richtungen.',
     },
     {
+        icon: Puzzle,
+        title: 'Erweiterungen',
+        text: 'Addons ergänzen Notes um neue Funktionen und Themes, ohne den Kern umzubauen.',
+    },
+    {
         icon: Mail,
         title: 'E-Mail',
-        text: 'Postfach-Ordner werden Ordner in Notes, jede Mail eine Notiz vom Typ E-Mail.',
+        text: 'Als erstes Addon: Postfach-Ordner werden Ordner in Notes, jede Mail eine Notiz vom Typ E-Mail.',
     },
 ];
 

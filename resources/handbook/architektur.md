@@ -142,6 +142,18 @@ Gemessen in Step 70 (Konten mit 40 bis 3.000 Notizen):
 - **Übertragung:** `public/.htaccess` komprimiert auch JSON (Inertia-Seitenwechsel; Debians Standard lässt JSON aus) und lässt die Build-Dateien ein Jahr im Browser-Cache (Dateinamen mit Hash, ändern sich bei jedem Build).
 - **Bundles:** Schwere Teile werden nur dort geladen, wo sie gebraucht werden: three.js nur in der Galaxie, der Editor nur in der Notiz.
 
+## Erweiterbarkeit (im Aufbau)
+
+Notes wird addon-fähig (Meilenstein 2 in `ROADMAP.md`). Der Plan:
+
+- **Deklarative Addons** bestehen nur aus Daten, zum Beispiel ein Theme als Satz von Farbwerten. Das CSS erzeugt der Server, darum dürfen solche Addons auch von Nutzern kommen.
+- **Code-Addons** sind Laravel-Pakete unter `addons/<name>/` (Manifest `addon.json`, ServiceProvider, eigene Migrationen, Routen, Vue-Seiten, Anleitung). Sie laufen mit vollen Rechten im selben Prozess – PHP kennt keine Sandbox –, darum installiert sie nur der Admin; Nutzer schalten sie für sich ein und aus.
+- **Andockstellen:** Feste Listen des Kerns (Notiztypen, Themes, Anleitungs-Kapitel, Claude-Werkzeuge, Seitenleiste, Befehlspalette, Sprachbefehle) werden Registries, an denen sich Kern und Addons gleich anmelden. Dazu Ereignisse des Kerns und benannte Slots in der Oberfläche.
+- **Was im Kern bleibt:** Rechte (Policies, `user_id`), die Bereinigung des Notiztexts (`NoteHtml`), Server-Aufgaben (`ServerTasks`) und die Content-Security-Policy. Addons halten sich an dieselben Regeln, haben eigene Tabellen und ändern keine Kerntabellen.
+- **E-Mail** wird das erste Code-Addon; an ihm entsteht die Schnittstelle (`notes ^1.0`).
+
+Dieser Abschnitt wird mit jedem Schritt zur Beschreibung dessen, was gebaut ist.
+
 ## Qualität und Werkzeuge
 
 - **Tests:** Pest (`php artisan test`, SQLite im Speicher), zu jeder Ressource auch Tests, dass fremde Daten gesperrt sind.

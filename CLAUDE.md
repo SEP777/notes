@@ -48,6 +48,7 @@ Intuitive Notiz-App, mobil optimiert. Läuft neben FinSight, Hexaria und BuildLo
 - Leistung: keine Abfragen pro Datensatz (N+1) – `QueryCountTest` vergleicht die Abfragen pro Seite bei kleinem und großem Konto, neue Seiten dort aufnehmen; jeder neue Fremdschlüssel bekommt einen eigenen Index (PostgreSQL legt keinen an). `public/.htaccess` komprimiert auch JSON und cached `/build/assets` ein Jahr (eine `AddOutputFilterByType`-Liste dort ersetzt die des Servers, darum stehen alle Typen drin).
 - Rate-Limits immer mit eigenem Schlüssel: `throttle:N,1,<name>` – ohne den dritten Wert teilen sich alle Routen einen Zähler pro Konto, und z. B. das Polling sperrt den Update-Knopf (429).
 - Content-Security-Policy (`App\Http\Middleware\ContentSecurityPolicy`, Gruppe `web`): Skripte nur aus eigenen Dateien; jedes Inline-`<script>` in Blade braucht `nonce="{{ Vite::cspNonce() }}"`, kein `eval`, keine Inline-Handler (`onclick=`), keine fremden Hosts (sonst die Policy bewusst erweitern). Nach Änderungen daran die Seiten im Browser auf CSP-Fehler in der Konsole prüfen.
+- Addons (Meilenstein 2, im Aufbau – Plan in `ROADMAP.md` und `architektur.md`): neue Funktionen, die nicht zum Kern gehören (E-Mail, später weitere), werden Addons unter `addons/<name>/`, nicht Kern-Code. Keine neuen festen Listen im Kern, wo Addons beitragen sollen – stattdessen die Registries (sobald gebaut) nutzen. Code-Addons installiert nur der Admin; Themes von Nutzern nur als Farbwerte, CSS erzeugt der Server. Addons haben eigene Tabellen mit Präfix und ändern keine Kerntabellen; Rechte, `NoteHtml`, `ServerTasks` und CSP bleiben im Kern und gelten für Addons genauso.
 - Keine Passwörter oder Notizinhalte in Logs. Geheimnisse nur in `.env` (nie committen).
 
 ## Arbeitsweise
@@ -55,6 +56,7 @@ Intuitive Notiz-App, mobil optimiert. Läuft neben FinSight, Hexaria und BuildLo
 - Vor dem Commit: Tests, Pint, PHPStan, `npm run check:fix`, `npm run types:check`, `npm run build` grün.
 - Oberflächenänderungen im Browser in Handygröße prüfen (Playwright, iPhone-Profil).
 - Commit-Nachrichten auf Deutsch, pro Schritt ein Commit („Step N: …“).
+- Arbeit mit Agents (Subagents, parallele Sitzungen): jeder Auftrag enthält die Regeln aus dieser Datei (inkl. graphify-Regel für alles, was Code erkundet). Parallel nur mit getrennten Dateien und eigenem Worktree; Änderungen an gemeinsamen Schnittstellen (Registries, Addon-Manifest, Slots, `NotesFormat`) macht nur ein Agent zur Zeit. Ergebnisse von Agents vor dem Commit selbst prüfen (Diff lesen, alle Prüfungen grün).
 
 ## graphify
 

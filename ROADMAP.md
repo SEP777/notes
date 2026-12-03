@@ -28,26 +28,50 @@ Ziel: verstehen, absichern, schneller und aufgeräumter machen, bevor neue Funkt
     - Große Datenmengen: zu tiefe Ordner als Wurmloch (Notizen dahinter werden erst nach dem Hindurchfliegen gezeichnet, die Suche findet sie), Ordner ab 150 Notizen als Kugelsternhaufen.
     - Bewusst gelassen: Zoomstufen wie eine Karte (erst nötig, wenn einzelne Ebenen sehr breit werden), das gemeinsame Routen-Paket (51 KB gzip, jetzt ein Jahr gecacht), Export großer Konten (1,9 s bei 3.000 Notizen, selten).
 
-## Meilenstein 2 – Dateien vollständig
+## Meilenstein 2 – Addon-Fähigkeit
+
+Ziel: Notes wird erweiterbar, ohne dass der Kern für jede neue Funktion umgebaut werden muss. Vorbild sind die „Contribution Points“ von VS Code und die Paket-Addons im Laravel-Umfeld (Filament, Statamic): Ein Addon erklärt in einem Manifest, was es beisteuert, der Kern bietet dafür feste Andockstellen. Die Schnittstelle entsteht am ersten echten Addon (E-Mail), nicht auf Vorrat.
+
+Entschieden:
+
+- **Drei Arten:** deklarative Addons (nur Daten, z. B. Themes als Farbwerte – sicher, dürfen auch von Nutzern kommen), Code-Addons (Laravel-Paket mit ServiceProvider unter `addons/<name>/` – voller Zugriff, darum nur vom Admin installiert) und externe Anbindungen (Claude-Connector/MCP, später Webhooks).
+- **Wer:** Code-Addons installiert nur der Admin (Seite „Erweiterungen“ unter **System**), Nutzer schalten sie für sich ein und aus.
+- **Woher:** zuerst nur der Ordner `addons/` im Repository, Composer-Pakete später.
+- **Themes von Nutzern:** ja, aber nur als Farbwerte (Tokens); das CSS erzeugt der Server, nie freies CSS (kein `url()`, keine Lücke in der Content-Security-Policy).
+- **Regeln gelten weiter:** Policies und `user_id`-Scope, Bereinigung des Notiztexts bleibt im Kern (`NoteHtml`), eigene Tabellen mit Präfix statt Änderungen an Kerntabellen, Server-Aufgaben nur über `ServerTasks`, Addon-Schnittstelle versioniert (`notes ^1.0`).
+
+Schritte:
+
+- [ ] **Step 71 – Andockstellen im Kern (ohne sichtbare Änderung):** feste Listen werden zu Registries, an denen sich der Kern selbst anmeldet – zuerst serverseitig: Notiztypen (`NoteTypes`), Themes (`Themes`), Anleitungs-Kapitel (`LoadHandbook`), Claude-Werkzeuge (MCP). Dazu Ereignisse des Kerns (Notiz gespeichert/gelöscht, Ordner gelöscht, Import fertig).
+- [ ] **Step 72 – Addon-Lader:** Manifest `addon.json` (ID, Version, benötigte Kern-Version, Rechte, Beiträge), Basisklasse `App\Addons\Addon`, Tabelle `addons` (eingeschaltet, Version), Migrationen je Addon, Seite „Erweiterungen“ unter **System**, Einschalten pro Nutzer.
+- [ ] **Step 73 – Andockstellen in der Oberfläche:** Addon-Seiten beim Bauen einbinden (`import.meta.glob` über `addons/*/resources/js`), benannte Slots (Seitenleiste, Befehlspalette, Notiz-Werkzeugleiste, Notiz-Menü, Galaxie-Karte, Einstellungen), Sprachbefehle und Startseiten-Funktionen aus der Registry.
+- [ ] **Step 74 – Themes als Addons:** die vorhandenen Themes ziehen in ein mitgeliefertes Theme-Addon um; Themes bestehen aus Farbwerten, das CSS erzeugt der Server; Nutzer können eigene Themes anlegen.
+- [ ] **Step 75 – Export/Import und Prüfungen mit Addons:** eigener Datenblock pro Addon im Format `sep7-notes`, `QueryCountTest`, Sicherheits- und CSP-Prüfungen laufen mit eingeschalteten Addons.
+- [ ] **Step 76 – Für Entwickler:** Beispiel-Addon, Anleitungskapitel „Eigenes Addon entwickeln“ (nur Admins), Testhilfen.
+
+Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel arbeitende Agents bekommen nur Aufgaben mit getrennten Dateien (eigener Worktree), jeder Auftrag enthält die Regeln aus `CLAUDE.md` – auch die graphify-Regel für alles, was Code erkundet. Änderungen an der Addon-Schnittstelle (Registries, Manifest, Slots) macht nur ein Agent zur Zeit; zusammengeführt wird erst, wenn Tests, Pint, PHPStan, Typprüfung und Build grün sind.
+
+## Meilenstein 3 – Dateien vollständig
 
 - Dateien im Export (ZIP) und Import.
 - PDF-Vorschau am Handy (pdf.js).
 - Claude kann Dateiinhalte lesen.
 - Markdown-Abschnitte: der Schalter „ganze Notiz als Markdown“ wird ein Markdown-Block.
 
-## Meilenstein 3 – Kalender aufs Handy
+## Meilenstein 4 – Kalender aufs Handy
 
 - Abo: geheime Adresse, iCalendar/VEVENT aus den Termin-Notizen, nur lesen (Android: ICSx⁵ → Samsung Kalender).
 - Später Zwei-Wege-Abgleich per CalDAV (DAVx⁵); Termine mit Wiederholung und Erinnerung.
 
-## Meilenstein 4 – Ansichten und Übersichten
+## Meilenstein 5 – Ansichten und Übersichten
 
 - Ansichten/Filter über Eigenschaften (z. B. „alle Freunde“).
-- Eigene Typen.
+- Eigene Typen (über die Registry für Notiztypen aus Meilenstein 2).
 - Mehrere benannte Übersichten, auf dem Server gespeichert (geräteübergreifend).
 
-## Meilenstein 5 – E-Mail
+## Meilenstein 6 – E-Mail (erstes Code-Addon)
 
+- Als Addon `addons/mail` auf den Andockstellen aus Meilenstein 2; der Notiztyp E-Mail zieht aus dem Kern ins Addon.
 - Postfach = Ordner in Notes, seine Unterordner (Posteingang, Gesendet, eigene) = Notes-Ordner, jede Mail = Notiz vom Typ E-Mail.
 - Zuerst Abholen (IMAP), dann Senden. Zugangsdaten verschlüsselt, Abruf im Hintergrund (Queue), HTML-Mails nur bereinigt.
 
