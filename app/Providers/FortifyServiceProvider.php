@@ -5,12 +5,15 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\IntendedRedirect;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
@@ -47,6 +50,20 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+
+        // Fortify's route has no limit: with a stolen session the password
+        // could be guessed here without end.
+        Fortify::confirmPasswordsUsing(function (User $user, ?string $password): bool {
+            $key = 'password-confirm:'.$user->id;
+            if (RateLimiter::tooManyAttempts($key, 6)) {
+                throw ValidationException::withMessages([
+                    'password' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($key)]),
+                ]);
+            }
+            RateLimiter::hit($key);
+
+            return is_string($password) && Hash::check($password, $user->password);
+        });
     }
 
     /**
