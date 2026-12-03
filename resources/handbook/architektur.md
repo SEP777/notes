@@ -99,6 +99,8 @@ Die Galaxie ist nur lesend. `GalaxyController` liefert Ordner, Notizen und Fäde
 - `lib/galaxyDust.ts` – die Sterne von Milchstraße und Ordner-Systemen als reine Daten (fester Zufalls-Startwert: gleiche Notizen, gleicher Himmel).
 - `lib/galaxyScene.ts` – Darstellung mit three.js: Sterne und Staub als Shader, schwarzes Loch, Nebel, Fäden mit Lichtimpulsen. Wird nur auf dieser Seite nachgeladen.
 
+**Große Datenmengen:** Jede Ordnerebene verdoppelt etwa den Platzbedarf. Ab einer Größe (`MAX_RADIUS`) fasst das Layout die tiefsten Ebenen zusammen; der Ordner davor wird zum **Wurmloch**, seine tieferen Notizen liegen „dahinter“ (`layout.beyond`) und werden erst gezeichnet, wenn man den Ordner als eigene Galaxie öffnet (`/galaxie?ordner=ID`). Ordner ab 150 Notizen werden **Kugelsternhaufen** (Kugel statt Scheibe, ohne Staubscheibe). Für das Handy zählt vor allem die Zahl der Zeichenaufrufe: Alle Ordner-Nebel liegen in einem einzigen instanzierten Mesh, unsichtbarer Staub wird gar nicht gezeichnet, und auf scharfen Displays entfällt die Kantenglättung.
+
 „Bewegung reduzieren“ im System schaltet alle Animationen ab.
 
 ## Import und Export
@@ -131,6 +133,14 @@ Alles für den Server steht in `deploy/` (Anleitung: `deploy/README.md`):
 9. Wartungsmodus aus
 
 Während des Updates zeigt jede Seite die eigenständige Wartungsseite (`resources/views/errors/503.blade.php`, ohne Vite) mit Fortschritt aus `/update-status`.
+
+## Leistung
+
+Gemessen in Step 70 (Konten mit 40 bis 3.000 Notizen):
+
+- **Datenbank:** Jede Seite braucht gleich viele Abfragen, egal wie viele Notizen es gibt – der Test `QueryCountTest` hält das fest (N+1 fällt sofort auf). Alle Fremdschlüssel haben einen eigenen Index; PostgreSQL legt die nicht selbst an, ohne sie durchsucht jedes Löschen einer Notiz oder eines Ordners ganze Tabellen.
+- **Übertragung:** `public/.htaccess` komprimiert auch JSON (Inertia-Seitenwechsel; Debians Standard lässt JSON aus) und lässt die Build-Dateien ein Jahr im Browser-Cache (Dateinamen mit Hash, ändern sich bei jedem Build).
+- **Bundles:** Schwere Teile werden nur dort geladen, wo sie gebraucht werden: three.js nur in der Galaxie, der Editor nur in der Notiz.
 
 ## Qualität und Werkzeuge
 

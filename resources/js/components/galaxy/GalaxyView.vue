@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { isEmbedded } from '@/lib/workspace';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import {
     ChevronsDownUp,
     ChevronsUpDown,
@@ -66,9 +66,24 @@ const rootFolder = rootId !== null ? treeById.get(rootId)! : null;
 const layout = buildLayout(props.folders, props.notes, rootId);
 const folderById = new Map(layout.folders.map((f) => [f.id, f]));
 const noteById = new Map(layout.notes.map((n) => [n.id, n]));
-/** The system showing this folder (itself, or the one it was merged into). */
-const systemOf = (id: number) =>
-    folderById.get(id) ?? folderById.get(layout.mergedInto.get(id) ?? -1);
+/** Notes behind a wormhole → the folder whose wormhole leads to them. */
+const beyondOf = new Map(
+    [...layout.beyond].flatMap(([gate, list]) =>
+        list.map((n) => [n.id, gate] as const),
+    ),
+);
+/**
+ * Something behind a wormhole: fly through it, i.e. open the folder as its
+ * own galaxy and show it there (it may lie behind the next wormhole).
+ */
+function throughWormhole(
+    gate: number,
+    pick: { type: 'note' | 'folder'; id: number },
+) {
+    router.visit(
+        galaxy({ query: { ordner: gate, zeige: `${pick.type}-${pick.id}` } }),
+    );
+}
 
 function path(folderId: number | null): string {
     const names: string[] = [];
@@ -81,6 +96,11 @@ function path(folderId: number | null): string {
         }
         names.unshift(folder.name);
         id = folder.parent_id;
+    }
+
+    // Deep trees: first / … / the last two, so the card stays readable.
+    if (names.length > 4) {
+        names.splice(1, names.length - 3, '…');
     }
 
     return names.length ? names.join(' / ') : 'Notizen';
@@ -403,7 +423,13 @@ function choose(pick: Pick | null, fly: boolean) {
             s?.focus({ x: 0, y: 0, z: 0 }, layout.radius * 1.2);
         }
     } else if (pick.type === 'folder') {
-        const folder = systemOf(pick.id);
+        const gate = layout.mergedInto.get(pick.id);
+        if (gate !== undefined && fly) {
+            throughWormhole(gate, pick);
+
+            return;
+        }
+        const folder = folderById.get(gate ?? pick.id);
         if (!folder) {
             return;
         }
@@ -414,6 +440,12 @@ function choose(pick: Pick | null, fly: boolean) {
         }
     } else {
         const note = noteById.get(pick.id);
+        const gate = beyondOf.get(pick.id);
+        if (!note && gate !== undefined) {
+            throughWormhole(gate, pick);
+
+            return;
+        }
         if (!note) {
             return;
         }
@@ -455,7 +487,9 @@ const results = computed(() => {
     if (t.length < 2) {
         return [];
     }
-    const folders = layout.folders
+    // Also what lies behind wormholes: choosing it flies through.
+    const merged = [...layout.mergedInto.keys()].map((id) => treeById.get(id)!);
+    const folders = [...layout.folders, ...merged]
         .filter((f) => f.name.toLocaleLowerCase('de-DE').includes(t))
         .map((f) => ({
             key: `f${f.id}`,
@@ -464,7 +498,7 @@ const results = computed(() => {
             sub: path(f.parent_id),
             folder: true,
         }));
-    const notes = layout.notes
+    const notes = [...layout.notes, ...[...layout.beyond.values()].flat()]
         .filter((n) =>
             `${n.title} ${n.excerpt}`.toLocaleLowerCase('de-DE').includes(t),
         )
@@ -734,12 +768,20 @@ const stopCommands = onAppCommand((command) => {
         return true;
     }
     const id = command.target_id;
-    if (command.type === 'folder' && id !== null && systemOf(id)) {
+    if (
+        command.type === 'folder' &&
+        id !== null &&
+        (folderById.has(id) || layout.mergedInto.has(id))
+    ) {
         choose({ type: 'folder', id }, true);
 
         return true;
     }
-    if (command.type === 'note' && id !== null && noteById.has(id)) {
+    if (
+        command.type === 'note' &&
+        id !== null &&
+        (noteById.has(id) || beyondOf.has(id))
+    ) {
         choose({ type: 'note', id }, true);
 
         return true;
@@ -1056,23 +1098,31 @@ const iconButton =
             </template>
             <template v-else-if="selected.type === 'folder'">
                 <p class="text-xs tracking-wide text-white/50 uppercase">
-                    Ordner · Ebene {{ selected.folder.depth }}
+                    {{
+                        selected.folder.mergedCount > 0
+                            ? 'Wurmloch'
+                            : selected.folder.cluster
+                              ? 'Kugelsternhaufen'
+                              : 'Ordner'
+                    }}
+                    · Ebene {{ selected.folder.depth }}
                 </p>
                 <p class="truncate pr-8 font-display text-lg font-semibold">
                     {{ selected.folder.name }}
                 </p>
                 <p class="mt-1 text-sm text-white/70">
                     {{ path(selected.folder.parent_id) }} ·
-                    {{ selected.folder.noteCount }} Notizen ·
-                    {{ selected.folder.childCount }} Unterordner
+                    {{ selected.folder.noteCount }}
+                    {{ selected.folder.noteCount === 1 ? 'Notiz' : 'Notizen' }}
+                    · {{ selected.folder.childCount }} Unterordner
                 </p>
                 <p
                     v-if="selected.folder.mergedCount > 0"
                     class="mt-1 text-xs text-white/50"
                 >
-                    Sehr tief verschachtelt: {{ selected.folder.mergedCount }}
-                    tiefere Ordner sind hier zusammengefasst. Als eigene Galaxie
-                    zeigt der Ordner alle Ebenen.
+                    Dahinter liegen {{ selected.folder.mergedCount }} tiefere
+                    Ordner mit {{ selected.folder.beyondCount }} Notizen – zu
+                    tief für diese Galaxie. Flieg hindurch, um sie zu sehen.
                 </p>
                 <p
                     v-if="isCollapsed(selected.folder.id)"
@@ -1105,7 +1155,11 @@ const iconButton =
                         class="inline-flex h-11 items-center gap-1.5 rounded-full border border-white/20 px-4 text-sm text-white hover:bg-white/10"
                     >
                         <Sparkles class="size-4" />
-                        Als eigene Galaxie
+                        {{
+                            selected.folder.mergedCount > 0
+                                ? 'Durch das Wurmloch'
+                                : 'Als eigene Galaxie'
+                        }}
                     </Link>
                     <button
                         v-if="notesBelow(selected.folder.id) > 0"

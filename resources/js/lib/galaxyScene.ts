@@ -11,6 +11,35 @@ export type Pick =
     | { type: 'folder'; id: number }
     | { type: 'note'; id: number };
 
+/**
+ * Many soft glows (folder nebulae, cluster halos) in one draw call: one
+ * camera-facing quad per instance, sized in world units like a sprite.
+ */
+const GLOW_VERTEX = /* glsl */ `
+attribute vec3 center;
+attribute float size;
+attribute vec4 tint;
+varying vec2 vUv;
+varying vec4 vTint;
+void main() {
+    vUv = uv;
+    vTint = tint;
+    vec4 mv = modelViewMatrix * vec4(center, 1.0);
+    mv.xy += position.xy * size;
+    gl_Position = projectionMatrix * mv;
+}
+`;
+const GLOW_FRAGMENT = /* glsl */ `
+uniform sampler2D map;
+varying vec2 vUv;
+varying vec4 vTint;
+void main() {
+    vec4 t = texture2D(map, vUv);
+    gl_FragColor = vec4(vTint.rgb * t.rgb, t.a * vTint.a);
+    #include <colorspace_fragment>
+}
+`;
+
 const STAR_VERTEX = /* glsl */ `
     attribute float size;
     attribute vec3 color;
@@ -156,6 +185,54 @@ function glowTexture(): THREE.CanvasTexture {
 }
 
 /**
+ * A wormhole seen from the front (drawn once, 256 px): a dark throat, a
+ * bright ring around it and faint arms swirling in – it turns with the
+ * orbits. Behind it lie folders too deep for this galaxy.
+ */
+let wormholeCache: THREE.CanvasTexture | null = null;
+function wormholeTexture(): THREE.CanvasTexture {
+    if (wormholeCache) {
+        return wormholeCache;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    const ctx = canvas.getContext('2d')!;
+    const ring = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    ring.addColorStop(0, 'rgba(1,1,6,1)');
+    ring.addColorStop(0.3, 'rgba(3,2,14,1)');
+    ring.addColorStop(0.36, 'rgba(150,120,255,1)');
+    ring.addColorStop(0.42, 'rgba(140,215,255,0.95)');
+    ring.addColorStop(0.55, 'rgba(110,80,230,0.4)');
+    ring.addColorStop(0.8, 'rgba(70,40,170,0.1)');
+    ring.addColorStop(1, 'rgba(40,20,120,0)');
+    ctx.fillStyle = ring;
+    ctx.fillRect(0, 0, 256, 256);
+    // Arms spiralling into the throat.
+    ctx.lineCap = 'round';
+    for (let arm = 0; arm < 3; arm++) {
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+            const t = i / 40;
+            const r = 118 - t * 72;
+            const a = arm * ((Math.PI * 2) / 3) + t * 2.6;
+            const x = 128 + Math.cos(a) * r;
+            const y = 128 + Math.sin(a) * r;
+            if (i === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        }
+        ctx.strokeStyle = 'rgba(170,200,255,0.22)';
+        ctx.lineWidth = 7;
+        ctx.stroke();
+    }
+    wormholeCache = new THREE.CanvasTexture(canvas);
+
+    return wormholeCache;
+}
+
+/**
  * A wispy nebula cloud (drawn once per look, 256 px): domain-warped value
  * noise with a ridged part for filaments, two colours mixed by the warp,
  * fading out to the edge. No images – all generated here.
@@ -293,6 +370,8 @@ export class GalaxyScene {
     private links: Array<[number, number, boolean?]> = [];
     /** Soft coloured clouds around folders (hidden with the folder). */
     private nebulae = new Map<number, THREE.Sprite[]>();
+    /** Wormholes (folders with merged deeper levels): they turn with the orbits. */
+    private wormholes: THREE.Sprite[] = [];
     /** Spiral-arm dust around the core and its dark lanes. */
     private galaxyDust: THREE.Points | null = null;
     /** Haze and dark lanes of the galaxy (fade like its dust). */
@@ -304,6 +383,8 @@ export class GalaxyScene {
         number,
         {
             group: THREE.Group;
+            stars: THREE.Points;
+            haze: THREE.Points;
             materials: THREE.ShaderMaterial[];
             extent: number;
         }
@@ -345,6 +426,18 @@ export class GalaxyScene {
         dy: number;
         dz: number;
     }> = [];
+    /** Folder nebulae and cluster halos, all in one instanced mesh. */
+    private glows: {
+        mesh: THREE.Mesh;
+        refs: Array<{
+            at: Vec3;
+            dx: number;
+            dy: number;
+            dz: number;
+            size: number;
+            folder: number;
+        }>;
+    } | null = null;
     private dustRefs: Array<{ group: THREE.Group; at: Vec3 }> = [];
     /** The selected star's live position (ring and pivot follow it). */
     private selectedRef: Vec3 | null = null;
@@ -376,9 +469,12 @@ export class GalaxyScene {
             '(prefers-reduced-motion: reduce)',
         ).matches;
         this.orbitsRunning = !this.reducedMotion;
+        // On sharp screens (phones) edge smoothing is invisible but costs the
+        // phone GPUs a lot of memory and bandwidth.
         this.renderer = new THREE.WebGLRenderer({
-            antialias: true,
+            antialias: window.devicePixelRatio < 2,
             alpha: true,
+            powerPreference: 'high-performance',
         });
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         // Transparent: the deep-space gradient behind comes from CSS.
@@ -627,6 +723,10 @@ export class GalaxyScene {
         );
         const scale = Math.min(1, 20000 / Math.max(1, totalWanted));
         for (const folder of layout.folders) {
+            // A globular cluster is its own notes, no dust disc around it.
+            if (folder.cluster) {
+                continue;
+            }
             const system = folderSystem(
                 folder,
                 folderColor.get(folder.id) ?? new THREE.Color(1, 1, 1),
@@ -648,6 +748,8 @@ export class GalaxyScene {
             this.dustRefs.push({ group, at: folder.position });
             this.folderDust.set(folder.id, {
                 group,
+                stars: points,
+                haze: hazePoints,
                 materials: [points, hazePoints].map(
                     (p) => p.material as THREE.ShaderMaterial,
                 ),
@@ -826,45 +928,124 @@ export class GalaxyScene {
 
         // --- Atmosphere: nebula per folder, glowing core ------------------------
         const glow = glowTexture();
+        const glows: Array<{
+            at: Vec3;
+            dx: number;
+            dy: number;
+            dz: number;
+            size: number;
+            folder: number;
+            color: THREE.Color;
+            opacity: number;
+        }> = [];
         for (const folder of layout.folders) {
             const c = folderColor.get(folder.id)!;
             const size =
                 (34 + Math.sqrt(folder.noteCount + folder.childCount) * 14) /
                 Math.max(1, folder.depth * 0.7);
             const rnd = seeded(folder.id * 7 + 3);
-            const sprites: THREE.Sprite[] = [];
             // Two overlapping clouds, slightly apart: looks less like a disc.
             for (let i = 0; i < 2; i++) {
-                const sprite = new THREE.Sprite(
+                glows.push({
+                    at: folder.position,
+                    dx: (rnd() - 0.5) * size * 0.35,
+                    dy: (rnd() - 0.5) * size * 0.15,
+                    dz: (rnd() - 0.5) * size * 0.35,
+                    size: size * (i === 0 ? 1 : 1.6),
+                    folder: folder.id,
+                    color: c,
+                    opacity: i === 0 ? 0.2 : 0.12,
+                });
+            }
+            // Globular cluster: a warm halo of old stars around the ball.
+            if (folder.cluster) {
+                glows.push({
+                    at: folder.position,
+                    dx: 0,
+                    dy: 0,
+                    dz: 0,
+                    size: folder.extent * 2.6,
+                    folder: folder.id,
+                    color: c.clone().lerp(new THREE.Color(1, 0.85, 0.6), 0.6),
+                    opacity: 0.32,
+                });
+            }
+            // Wormhole: the way to the levels too deep for this galaxy.
+            if (folder.mergedCount > 0) {
+                const hole = new THREE.Sprite(
                     new THREE.SpriteMaterial({
-                        map: glow,
-                        color: c,
+                        map: wormholeTexture(),
                         transparent: true,
-                        opacity: i === 0 ? 0.2 : 0.12,
                         depthWrite: false,
-                        blending: THREE.AdditiveBlending,
                     }),
                 );
-                const dx = (rnd() - 0.5) * size * 0.35;
-                const dy = (rnd() - 0.5) * size * 0.15;
-                const dz = (rnd() - 0.5) * size * 0.35;
-                sprite.position.set(
-                    folder.position.x + dx,
-                    folder.position.y + dy,
-                    folder.position.z + dz,
+                hole.scale.setScalar(
+                    14 +
+                        Math.sqrt(folder.beyondCount + folder.mergedCount) *
+                            2.5,
+                );
+                hole.position.set(
+                    folder.position.x,
+                    folder.position.y,
+                    folder.position.z,
                 );
                 this.nebulaRefs.push({
-                    sprite,
+                    sprite: hole,
                     at: folder.position,
-                    dx,
-                    dy,
-                    dz,
+                    dx: 0,
+                    dy: 0,
+                    dz: 0,
                 });
-                sprite.scale.setScalar(size * (i === 0 ? 1 : 1.6));
-                this.scene.add(sprite);
-                sprites.push(sprite);
+                this.scene.add(hole);
+                this.nebulae.set(folder.id, [hole]);
+                this.wormholes.push(hole);
             }
-            this.nebulae.set(folder.id, sprites);
+        }
+        if (glows.length) {
+            const geometry = new THREE.InstancedBufferGeometry();
+            const quad = new THREE.PlaneGeometry(1, 1);
+            geometry.index = quad.index;
+            geometry.setAttribute('position', quad.getAttribute('position'));
+            geometry.setAttribute('uv', quad.getAttribute('uv'));
+            geometry.instanceCount = glows.length;
+            const centers = new Float32Array(glows.length * 3);
+            const tints = new Float32Array(glows.length * 4);
+            glows.forEach((g, i) => {
+                centers.set(
+                    [g.at.x + g.dx, g.at.y + g.dy, g.at.z + g.dz],
+                    i * 3,
+                );
+                tints.set([g.color.r, g.color.g, g.color.b, g.opacity], i * 4);
+            });
+            geometry.setAttribute(
+                'center',
+                new THREE.InstancedBufferAttribute(centers, 3),
+            );
+            geometry.setAttribute(
+                'size',
+                new THREE.InstancedBufferAttribute(
+                    new Float32Array(glows.map((g) => g.size)),
+                    1,
+                ),
+            );
+            geometry.setAttribute(
+                'tint',
+                new THREE.InstancedBufferAttribute(tints, 4),
+            );
+            const mesh = new THREE.Mesh(
+                geometry,
+                new THREE.ShaderMaterial({
+                    uniforms: { map: { value: glow } },
+                    vertexShader: GLOW_VERTEX,
+                    fragmentShader: GLOW_FRAGMENT,
+                    transparent: true,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                }),
+            );
+            mesh.frustumCulled = false;
+            this.scene.add(mesh);
+            this.glows = { mesh, refs: glows };
         }
         const coreGlow = new THREE.Sprite(
             new THREE.SpriteMaterial({
@@ -1030,6 +1211,13 @@ export class GalaxyScene {
         this.hiddenFolders = folders;
         for (const [id, sprites] of this.nebulae) {
             sprites.forEach((s) => (s.visible = !folders.has(id)));
+        }
+        if (this.glows) {
+            const size = this.glows.mesh.geometry.getAttribute('size');
+            this.glows.refs.forEach((g, i) =>
+                size.setX(i, folders.has(g.folder) ? 0 : g.size),
+            );
+            size.needsUpdate = true;
         }
         for (const [id, dust] of this.folderDust) {
             dust.group.visible = !folders.has(id);
@@ -1270,6 +1458,9 @@ export class GalaxyScene {
             haze.uniforms.dim.value =
                 Math.max(comeCloser, 0.5) *
                 THREE.MathUtils.smoothstep(d, e * 1.5, e * 5);
+            // Faded out completely: not drawn at all (two draw calls per folder).
+            dust.stars.visible = stars.uniforms.dim.value > 0.001;
+            dust.haze.visible = haze.uniforms.dim.value > 0.001;
         }
     }
 
@@ -1398,6 +1589,9 @@ export class GalaxyScene {
         for (const material of this.discMaterials) {
             material.uniforms.spin.value = this.orbitTime;
         }
+        for (const hole of this.wormholes) {
+            hole.material.rotation = -this.orbitTime * 0.5;
+        }
 
         if (this.stars) {
             const position =
@@ -1411,6 +1605,13 @@ export class GalaxyScene {
         }
         for (const n of this.nebulaRefs) {
             n.sprite.position.set(n.at.x + n.dx, n.at.y + n.dy, n.at.z + n.dz);
+        }
+        if (this.glows) {
+            const center = this.glows.mesh.geometry.getAttribute('center');
+            this.glows.refs.forEach((g, i) =>
+                center.setXYZ(i, g.at.x + g.dx, g.at.y + g.dy, g.at.z + g.dz),
+            );
+            center.needsUpdate = true;
         }
         for (const d of this.dustRefs) {
             d.group.position.set(d.at.x, d.at.y, d.at.z);

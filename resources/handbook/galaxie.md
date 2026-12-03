@@ -65,7 +65,13 @@ Zugeklappte Ordner merkt sich dein Browser auf diesem Gerät. Fliegst du zu eine
 
 Tippe einen Ordner mit Unterordnern an und wähle **Als eigene Galaxie**: Dann steht dieser Ordner im Zentrum, und du siehst nur seinen Inhalt mit allen Ebenen darunter. Oben links zeigt **Galaxie von …**, wo du bist; ein Tipp darauf führt zurück zur ganzen Galaxie. Die Adresse (`/galaxie?ordner=…`) kannst du dir als Lesezeichen merken.
 
-Sehr tief verschachtelte Ordner (zum Beispiel ein ganzes Laufwerk mit vielen Ebenen) passen nicht alle in eine Galaxie: Jede Ebene braucht etwa doppelt so viel Platz wie die darunter. Wird es zu groß, fasst Notes die tiefsten Ebenen im nächsthöheren Ordner zusammen. Keine Notiz geht dabei verloren, sie kreisen dann um diesen Ordner, und seine Karte sagt, wie viele Ordner zusammengefasst sind. **Als eigene Galaxie** zeigt sie wieder einzeln.
+## Wurmlöcher und Kugelsternhaufen
+
+Notes zeigt auch sehr große Ablagen, zum Beispiel ein ganzes Laufwerk mit vielen Ebenen und Tausenden Notizen:
+
+- **Wurmloch:** Jede Ordnerebene braucht etwa doppelt so viel Platz wie die darunter, darum passen sehr tief verschachtelte Ordner nicht alle in eine Galaxie. Wird es zu groß, wird der tiefste noch gezeigte Ordner zu einem Wurmloch – einem leuchtenden Ring mit dunklem Schlund. Die tieferen Ordner und ihre Notizen liegen dahinter; die Karte sagt, wie viele es sind. **Durch das Wurmloch** öffnet den Ordner als eigene Galaxie, dort sind die Ebenen wieder einzeln zu sehen (wenn nötig mit dem nächsten Wurmloch).
+- **Suche hinter Wurmlöcher:** Die Suche oben findet auch Ordner und Notizen hinter einem Wurmloch. Tippst du sie an, fliegt die Galaxie hindurch und zeigt sie.
+- **Kugelsternhaufen:** Ein Ordner mit sehr vielen Notizen (ab 150) wird keine flache Scheibe mehr, sondern eine dichte, warm leuchtende Kugel – wie ein Kugelsternhaufen am Himmel. Die einzelnen Notizen siehst du, wenn du näher heranfliegst.
 
 ## Zeitreise
 

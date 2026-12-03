@@ -44,8 +44,15 @@ export type FolderNode = GalaxyFolder & {
     childCount: number;
     /** Mass of the whole system (notes, subfolders …): how strongly it pulls. */
     mass: number;
-    /** Deeper folders merged into this system (very deep trees, see buildLayout). */
+    /**
+     * Deeper folders merged into this system (very deep trees, see
+     * buildLayout): it is drawn as a wormhole, their notes lie behind it.
+     */
     mergedCount: number;
+    /** Notes behind the wormhole (in the merged folders). */
+    beyondCount: number;
+    /** So many notes that they form a globular cluster (a ball), not a disc. */
+    cluster: boolean;
 };
 export type NoteNode = GalaxyNote & {
     position: Vec3;
@@ -85,7 +92,12 @@ export type GalaxyLayout = {
     mass: number;
     /** Folders too deep for an own system → the folder they were merged into. */
     mergedInto: Map<number, number>;
+    /** Notes of merged folders, behind the wormhole of this folder (not drawn). */
+    beyond: Map<number, GalaxyNote[]>;
 };
+
+/** From this many notes a folder's cloud becomes a globular cluster. */
+export const CLUSTER_NOTES = 150;
 
 /**
  * Every folder level doubles a system's size (its children circle outside
@@ -189,9 +201,16 @@ export function advance(layout: GalaxyLayout, t: number): void {
 
 const ORIGIN: Vec3 = { x: 0, y: 0, z: 0 };
 
-/** Radius of the note cloud around a folder (or the core). */
+/**
+ * Radius of the note cloud around a folder (or the core). A globular
+ * cluster packs its notes into a ball, so it grows with the cube root.
+ */
 const cloudRadius = (count: number, core = false) =>
-    core ? CORE_CLEAR + 20 + Math.sqrt(count) * 3 : 7 + Math.sqrt(count) * 2.4;
+    core
+        ? CORE_CLEAR + 20 + Math.sqrt(count) * 3
+        : count >= CLUSTER_NOTES
+          ? 6 + Math.cbrt(count) * 3.2
+          : 7 + Math.sqrt(count) * 2.4;
 
 /** Radius of the black hole at the centre (its disc reaches 5× as far). */
 export const CORE_HOLE = 12;
@@ -264,12 +283,16 @@ export function buildLayout(
             }
         }
         const notesIn = new Map<number | null, GalaxyNote[]>();
+        const beyond = new Map<number, GalaxyNote[]>();
         for (const note of notes) {
-            const key =
+            const own =
                 note.folder_id !== null && byId.has(note.folder_id)
-                    ? shownAs(note.folder_id, limit)
+                    ? note.folder_id
                     : null;
-            notesIn.set(key, [...(notesIn.get(key) ?? []), note]);
+            const key = own !== null ? shownAs(own, limit) : null;
+            // In a merged folder: behind the wormhole, not in the cloud.
+            const into = key !== own && key !== null ? beyond : notesIn;
+            into.set(key!, [...(into.get(key!) ?? []), note]);
         }
         const systemR = new Map<number | null, number>();
         const orbitR = new Map<number | null, number>();
@@ -284,7 +307,9 @@ export function buildLayout(
             // black hole in the middle weighs as much as a big folder.
             massOf.set(
                 id,
-                (id === null ? 30 : 2) + (notesIn.get(id)?.length ?? 0),
+                (id === null ? 30 : 2) +
+                    (notesIn.get(id)?.length ?? 0) +
+                    (id !== null ? (beyond.get(id)?.length ?? 0) : 0),
             );
             if (kids.length === 0) {
                 const r = cloud + 4;
@@ -313,7 +338,7 @@ export function buildLayout(
         };
         measure(null);
 
-        return { limit, children, notesIn, systemR, orbitR, massOf };
+        return { limit, children, notesIn, beyond, systemR, orbitR, massOf };
     };
     let measured = measureAll(Math.max(1, ...depthOf.values()));
     while (
@@ -322,7 +347,8 @@ export function buildLayout(
     ) {
         measured = measureAll(measured.limit - 1);
     }
-    const { limit, children, notesIn, systemR, orbitR, massOf } = measured;
+    const { limit, children, notesIn, beyond, systemR, orbitR, massOf } =
+        measured;
     const mergedInto = new Map<number, number>();
     const mergedCount = new Map<number, number>();
     for (const folder of folders) {
@@ -382,6 +408,8 @@ export function buildLayout(
                 childCount: children.get(folder.id)?.length ?? 0,
                 mass: massOf.get(folder.id) ?? 1,
                 mergedCount: mergedCount.get(folder.id) ?? 0,
+                beyondCount: beyond.get(folder.id)?.length ?? 0,
+                cluster: (notesIn.get(folder.id)?.length ?? 0) >= CLUSTER_NOTES,
             });
             place(folder.id, position, depth + 1);
         });
@@ -398,20 +426,27 @@ export function buildLayout(
                 : positionOf.get(folderId)!;
         const cloud = cloudRadius(list.length, folderId === null);
         const mass = massOf.get(folderId) ?? 1;
+        const cluster = folderId !== null && list.length >= CLUSTER_NOTES;
         for (const note of list) {
             const random = seeded(note.id * 104729 + 17);
             const angle = random() * Math.PI * 2;
             const distance =
                 folderId === null
                     ? CORE_CLEAR + random() * (cloud - CORE_CLEAR)
-                    : cloud * Math.sqrt(0.08 + random() * 0.92);
+                    : cluster
+                      ? // A ball, denser towards the middle.
+                        cloud * (0.15 + 0.85 * Math.pow(random(), 0.6))
+                      : cloud * Math.sqrt(0.08 + random() * 0.92);
             // Each note on its own slightly tilted orbit: inner notes run
-            // faster than outer ones, all pulled by the folder's mass.
+            // faster than outer ones, all pulled by the folder's mass. In a
+            // globular cluster the orbits are tilted every which way.
             const orbit = {
                 distance,
                 angle,
-                lift: (random() - 0.5) * cloud * 0.12,
-                tilt: (random() - 0.5) * 0.7,
+                lift: cluster ? 0 : (random() - 0.5) * cloud * 0.12,
+                tilt: cluster
+                    ? Math.acos(2 * random() - 1) - Math.PI / 2
+                    : (random() - 0.5) * 0.7,
                 speed: -Math.min(0.35, kepler(G_NOTES, mass, distance)),
             };
             const position = { x: 0, y: 0, z: 0 };
@@ -427,6 +462,7 @@ export function buildLayout(
         radius: Math.max(105, systemR.get(null) ?? 0),
         mass: massOf.get(null) ?? 30,
         mergedInto,
+        beyond,
     };
 }
 

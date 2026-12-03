@@ -40,7 +40,7 @@ const features = [
     {
         icon: Orbit,
         title: 'Galaxie',
-        text: 'Alle Ordner und Notizen als 3D-Sternenkarte: Systeme kreisen um ihre Ordner, Verbindungen leuchten.',
+        text: 'Alle Ordner und Notizen als 3D-Sternenkarte: Systeme kreisen um ihre Ordner, Verbindungen leuchten – auch für große Ablagen mit Wurmlöchern und Kugelsternhaufen.',
     },
     {
         icon: Mic,

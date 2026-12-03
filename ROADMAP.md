@@ -2,7 +2,7 @@
 
 Gebündelt in **Meilensteine**, die nacheinander abgearbeitet werden. Schritte innerhalb eines Meilensteins werden fortlaufend nummeriert (Commit „Step N: …“) und abgehakt; Punkte ohne Nummer werden erst beim Start des Meilensteins in Schritte zerlegt.
 
-## Meilenstein 1 – System-Architektur (vorgezogen)
+## Meilenstein 1 – System-Architektur (vorgezogen, abgeschlossen)
 
 Ziel: verstehen, absichern, schneller und aufgeräumter machen, bevor neue Funktionen dazukommen. Nach außen ändert sich nichts – nur der Admin-Bereich bekommt eine neue Seite.
 
@@ -21,7 +21,12 @@ Ziel: verstehen, absichern, schneller und aufgeräumter machen, bevor neue Funkt
     - Getrennt: die Sternen-Erzeugung der Galaxie (Milchstraße, Ordner-Systeme) aus `galaxyScene.ts` in `lib/galaxyDust.ts` – reine Daten statt three.js; per Screenshot-Vergleich pixelgleich.
     - `npm run check` läuft wieder grün (`graphify-out` ist vom Formatieren ausgenommen).
     - Bewusst gelassen: `notes/Edit.vue`, `GalaxyView.vue`, `ParseVoiceCommand.php` sind groß, aber ohne klare Trennlinie, die das Risiko lohnt; ungenutzte Pakete (`laravel/chisel`, `laravel/sail`, alte native Build-Binaries) erst, wenn ohnehin Abhängigkeiten aktualisiert werden.
-- [ ] **Step 70 – Leistung:** erst messen (Abfragen pro Seite/N+1, Antwortzeiten, Bundle-Größe, Galaxie am Handy), dann gezielt verbessern (Indizes, Eager Loading, Caching, Code-Splitting). Galaxie für große Datenmengen: zu tiefe Ordner als Wurmloch (Antippen = als eigene Galaxie hindurchfliegen), Ordner mit sehr vielen Notizen als Kugelsternhaufen (einzelne Sterne erst von nah); später ggf. Zoomstufen wie eine Karte.
+- [x] **Step 70 – Leistung:** erst gemessen (Konten mit 40, 800 und 3.000 Notizen), dann gezielt verbessert.
+    - Datenbank: keine N+1-Abfragen gefunden – jede Seite braucht unabhängig von der Datenmenge gleich viele Abfragen; `QueryCountTest` hält das jetzt fest. Fehlende Indizes auf allen Fremdschlüsseln ergänzt (Konto mit 2.700 Notizen löschen: 146 → 23 ms).
+    - Übertragung: JSON (Inertia-Seitenwechsel, Galaxie-Daten) wurde nicht komprimiert, Build-Dateien nicht lange gecacht – beides in `public/.htaccess` (20 KB JSON → 67 Byte im Test).
+    - Galaxie am Handy: Zeichenaufrufe bei 800 Notizen 461 → 198, Bilder pro Sekunde etwa verdoppelt (Messung mit Software-Rendering, nur relativ). Ordner-Nebel in einem Mesh, unsichtbarer Staub wird nicht gezeichnet, keine Kantenglättung auf scharfen Displays; Optik per Screenshot-Vergleich unverändert.
+    - Große Datenmengen: zu tiefe Ordner als Wurmloch (Notizen dahinter werden erst nach dem Hindurchfliegen gezeichnet, die Suche findet sie), Ordner ab 150 Notizen als Kugelsternhaufen.
+    - Bewusst gelassen: Zoomstufen wie eine Karte (erst nötig, wenn einzelne Ebenen sehr breit werden), das gemeinsame Routen-Paket (51 KB gzip, jetzt ein Jahr gecacht), Export großer Konten (1,9 s bei 3.000 Notizen, selten).
 
 ## Meilenstein 2 – Dateien vollständig
 
