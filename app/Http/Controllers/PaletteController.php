@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Support\Like;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,16 +19,15 @@ class PaletteController extends Controller
     {
         $term = trim((string) $request->validate(['q' => ['nullable', 'string', 'max:100']])['q']);
         $user = $request->user();
-        $like = '%'.mb_strtolower(addcslashes($term, '%_\\')).'%';
 
         $notes = $user->notes()
-            ->when($term !== '', fn ($q) => $q->whereRaw('lower(title) like ?', [$like]))
+            ->when($term !== '', fn ($q) => Like::where($q, ['title'], $term))
             ->where('title', '!=', '')
             ->orderByDesc('updated_at')->limit(6)->get(['id', 'title']);
         $folders = $term === '' ? collect() : $user->folders()
-            ->whereRaw('lower(name) like ?', [$like])->orderBy('name')->limit(4)->get(['id', 'name']);
+            ->where(fn ($q) => Like::where($q, ['name'], $term))->orderBy('name')->limit(4)->get(['id', 'name']);
         $boards = $term === '' ? collect() : $user->boards()
-            ->whereRaw('lower(name) like ?', [$like])->orderBy('name')->limit(3)->get(['id', 'name']);
+            ->where(fn ($q) => Like::where($q, ['name'], $term))->orderBy('name')->limit(3)->get(['id', 'name']);
 
         return response()->json([
             'notes' => $notes->map(fn (Note $n) => ['id' => $n->id, 'title' => $n->title])->values(),

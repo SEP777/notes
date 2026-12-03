@@ -48,6 +48,19 @@ it('searches across all folders, case-insensitive', function () {
             ->where('notes.0.title', 'Einkauf'));
 });
 
+it('takes % and _ in the search literally', function () {
+    $user = User::factory()->create();
+    Note::factory()->for($user)->create(['body' => 'Rabatt 50% auf alles']);
+    Note::factory()->for($user)->create(['body' => 'Rabatt 500 Euro']);
+    Note::factory()->for($user)->create(['body' => 'datei_neu']);
+    Note::factory()->for($user)->create(['body' => 'dateixneu']);
+
+    $this->actingAs($user)->get(route('notes.index', ['q' => '50%']))
+        ->assertInertia(fn ($page) => $page->has('notes', 1)->where('notes.0.title', 'Rabatt 50% auf alles'));
+    $this->get(route('notes.index', ['q' => 'datei_']))
+        ->assertInertia(fn ($page) => $page->has('notes', 1)->where('notes.0.title', 'datei_neu'));
+});
+
 it('creates a note in a folder and opens the editor', function () {
     $folder = Folder::factory()->create();
 

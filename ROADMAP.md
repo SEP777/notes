@@ -15,7 +15,12 @@ Ziel: verstehen, absichern, schneller und aufgeräumter machen, bevor neue Funkt
     - Durchgeführt mit zwei Konten (Opfer/Angreifer) gegen eine lokale Instanz, per HTTP und im Browser: 45 Routen mit fremden IDs, Sprachbefehle, Massenzuweisung, XSS in allen Textfeldern, Eigenschaften, Markdown, Dateinamen und Teilen (alle Seiten im Browser geöffnet), CSRF, Upload-Link (fremde Notiz, Signatur, Ablauf, Wiederverwendung), Uploads (SVG, HTML, PHP, Polyglot, Pfad im Namen), SSRF über 20 Adress-Schreibweisen, OAuth-Registrierung und -Rücksprung, MCP ohne/mit fremdem Token, Brute-Force, Pfad-Tricks, Gast-Zugriffe.
     - Gefunden und behoben: Passwort-Bestätigung (`/user/confirm-password`) und Konto-Löschen ohne Versuchs-Limit – mit einer offenen Sitzung ließ sich das Passwort beliebig oft raten. Jetzt 6 pro Minute.
     - Neue Dauer-Tests: `tests/Feature/SecurityTest.php` (Limits), `tests/Feature/Mcp/ForeignAccessTest.php` (jedes Claude-Werkzeug gegen fremde Daten).
-- [ ] **Step 69 – Aufräumen, zusammenlegen, trennen:** toten Code entfernen, doppelte Logik zusammenführen, zu große Klassen und Komponenten aufteilen. Verhalten bleibt gleich, die Tests sind das Netz.
+- [x] **Step 69 – Aufräumen, zusammenlegen, trennen:** toten Code entfernen, doppelte Logik zusammenführen, zu große Klassen und Komponenten aufteilen. Verhalten bleibt gleich, die Tests sind das Netz.
+    - Entfernt: 5 ungenutzte Komponenten/Layouts aus dem Starter-Kit (`PlaceholderPattern`, `NavMain`, `NavFooter`, `AuthCardLayout`, `AuthSplitLayout`) und 4 ungenutzte UI-Bausteine (`badge`, `collapsible`, `navigation-menu`, `select`).
+    - Zusammengelegt: die Notiz-Suche (Titel/Text/Eigenschaften) stand dreimal im Code, das LIKE-Escapen fünfmal – jetzt `Note::containing` und `App\Support\Like`. Nebenbei behoben: `%` und `_` im Suchbegriff wurden lokal (SQLite) nicht als Zeichen gefunden.
+    - Getrennt: die Sternen-Erzeugung der Galaxie (Milchstraße, Ordner-Systeme) aus `galaxyScene.ts` in `lib/galaxyDust.ts` – reine Daten statt three.js; per Screenshot-Vergleich pixelgleich.
+    - `npm run check` läuft wieder grün (`graphify-out` ist vom Formatieren ausgenommen).
+    - Bewusst gelassen: `notes/Edit.vue`, `GalaxyView.vue`, `ParseVoiceCommand.php` sind groß, aber ohne klare Trennlinie, die das Risiko lohnt; ungenutzte Pakete (`laravel/chisel`, `laravel/sail`, alte native Build-Binaries) erst, wenn ohnehin Abhängigkeiten aktualisiert werden.
 - [ ] **Step 70 – Leistung:** erst messen (Abfragen pro Seite/N+1, Antwortzeiten, Bundle-Größe, Galaxie am Handy), dann gezielt verbessern (Indizes, Eager Loading, Caching, Code-Splitting).
 
 ## Meilenstein 2 – Dateien vollständig

@@ -48,8 +48,7 @@ class SearchNotes extends Tool
             $query->whereIn('folder_id', $knowledge->subtree((int) $data['folder_id']));
         }
         foreach ($terms as $term) {
-            $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
-            $query->where(fn ($q) => $q->whereRaw('LOWER(title) LIKE ?', [$like])->orWhereRaw('LOWER(body_text) LIKE ?', [$like])->orWhereRaw('LOWER(properties_text) LIKE ?', [$like]));
+            $query->containing($term);
         }
 
         $notes = $query->orderByDesc('updated_at')->limit((int) ($data['limit'] ?? 20))->get();

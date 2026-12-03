@@ -47,7 +47,7 @@ Grundsätze:
 2. **Speichern:** `NoteController` validiert. Der Notiztext wird nie getrimmt (Ausnahme in `bootstrap/app.php`).
 3. **Bereinigung:** Der Model-Hook `saving` von `Note` schickt jeden Text durch `App\Support\NoteHtml::sanitize` – alles außerhalb der Teilmenge fliegt raus. Dazu kommen `NoteTypes::clean` (nur Felder des Typs, Verweise nur auf eigene Notizen) und `NoteLinks` (`[[Titel]]` wird zum Verweis, jeder Verweis zum Faden auf der Galaxie-Pinwand).
 4. **Ableitungen:** `body_text` (Klartext), `title` (eigener Titel oder erste Zeile) und `properties_text` entstehen beim Speichern.
-5. **Suche:** Die Suche vergleicht `title`, `body_text` und `properties_text` per `LIKE` (ohne Groß/Klein).
+5. **Suche:** Die Suche vergleicht `title`, `body_text` und `properties_text` per `LIKE` (ohne Groß/Klein), überall über `Note::containing` bzw. `App\Support\Like`.
 6. **Anzeige:** Gespeichertes HTML ist bereits bereinigt. Markdown-Notizen werden nur auf dem Server gerendert (`NoteMarkdown`, HTML im Markdown wird maskiert).
 
 Neue Formatierungen kommen immer an drei Stellen gleichzeitig dazu: Editor, `NoteHtml`, Anleitung.
@@ -96,6 +96,7 @@ Sprache wird im Browser zu Text (Web Speech API). Den Text deutet `ParseVoiceCom
 Die Galaxie ist nur lesend. `GalaxyController` liefert Ordner, Notizen und Fäden des eigenen Kontos; die Berechnung läuft vollständig im Browser:
 
 - `lib/galaxyLayout.ts` – Anordnung: verschachtelte Systeme (jeder Ordner mit eigener Umlaufbahn für Unterordner), Umlaufgeschwindigkeit nach Masse (Kepler), Leuchten nach Alter.
+- `lib/galaxyDust.ts` – die Sterne von Milchstraße und Ordner-Systemen als reine Daten (fester Zufalls-Startwert: gleiche Notizen, gleicher Himmel).
 - `lib/galaxyScene.ts` – Darstellung mit three.js: Sterne und Staub als Shader, schwarzes Loch, Nebel, Fäden mit Lichtimpulsen. Wird nur auf dieser Seite nachgeladen.
 
 „Bewegung reduzieren“ im System schaltet alle Animationen ab.

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Support\Like;
 use App\Support\NoteHtml;
 use App\Support\NoteLinks;
 use App\Support\NoteTypes;
 use Database\Factories\NoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -168,6 +171,17 @@ class Note extends Model
         }
 
         return Str::limit(implode(' ', $rest), $length, '…');
+    }
+
+    /**
+     * Notes whose title, text or properties contain the term (the search everywhere).
+     *
+     * @param  Builder<Note>  $query
+     */
+    #[Scope]
+    protected function containing(Builder $query, string $term): void
+    {
+        Like::where($query, ['title', 'body_text', 'properties_text'], $term);
     }
 
     /** @return array<string, mixed> */

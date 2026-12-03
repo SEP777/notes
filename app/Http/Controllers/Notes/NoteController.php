@@ -8,6 +8,7 @@ use App\Http\Requests\Notes\NoteRequest;
 use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Support\Like;
 use App\Support\NoteLinks;
 use App\Support\NoteMarkdown;
 use App\Support\NoteTypes;
@@ -31,13 +32,7 @@ class NoteController extends Controller
         $search = trim((string) $request->query('q', ''));
 
         $notes = $user->notes()
-            ->when($search !== '', function ($query) use ($search) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search)).'%';
-                $query->where(fn ($q) => $q
-                    ->whereRaw('LOWER(body_text) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(title) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(properties_text) LIKE ?', [$like]));
-            }, fn ($query) => $query->whereNull('folder_id'))
+            ->when($search !== '', fn ($query) => $query->containing($search), fn ($query) => $query->whereNull('folder_id'))
             ->orderByDesc('pinned')
             ->orderByDesc('updated_at')
             ->limit($search !== '' ? 100 : 500)
@@ -86,7 +81,7 @@ class NoteController extends Controller
         $term = trim((string) ($data['q'] ?? ''));
 
         $notes = $request->user()->notes()
-            ->when($term !== '', fn ($q) => $q->whereRaw('lower(title) like ?', ['%'.mb_strtolower(addcslashes($term, '%_\\')).'%']))
+            ->when($term !== '', fn ($q) => Like::where($q, ['title'], $term))
             ->when(isset($data['except']), fn ($q) => $q->whereKeyNot((int) $data['except']))
             ->where('title', '!=', '')
             ->orderByDesc('updated_at')

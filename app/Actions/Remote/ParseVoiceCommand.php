@@ -683,8 +683,7 @@ class ParseVoiceCommand
 
         $notes = $user->notes();
         foreach (array_slice($words, 0, 6) as $word) {
-            $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word).'%';
-            $notes->where(fn ($q) => $q->whereRaw('lower(body_text) like ?', [$like])->orWhereRaw('lower(title) like ?', [$like])->orWhereRaw('lower(properties_text) like ?', [$like]));
+            $notes->containing($word);
         }
 
         $matches = [];
