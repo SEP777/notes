@@ -16,6 +16,7 @@ defineOptions({
 
 defineProps<{
     status?: string;
+    mailFailed?: boolean;
 }>();
 </script>
 
@@ -23,7 +24,16 @@ defineProps<{
     <Head title="E-Mail bestätigen" />
 
     <div
-        v-if="status === 'verification-link-sent'"
+        v-if="mailFailed"
+        role="alert"
+        class="mb-4 text-center text-sm font-medium text-red-600 dark:text-red-400"
+    >
+        Die Bestätigungs-Mail konnte gerade nicht gesendet werden. Bitte
+        versuche es in ein paar Minuten erneut.
+    </div>
+
+    <div
+        v-else-if="status === 'verification-link-sent'"
         class="mb-4 text-center text-sm font-medium text-green-600"
     >
         Wir haben dir einen neuen Bestätigungslink geschickt.

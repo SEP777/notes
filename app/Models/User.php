@@ -18,6 +18,7 @@ use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * @property int $id
@@ -65,6 +66,20 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
             'claude_can_delete' => 'boolean',
             'galaxy_speed' => 'float',
         ];
+    }
+
+    /**
+     * A broken mail server must not break registration halfway (account
+     * created, but not logged in): the verify page says what went wrong.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        try {
+            parent::sendEmailVerificationNotification();
+        } catch (TransportExceptionInterface $e) {
+            report($e);
+            session()->put('mail_failed', true);
+        }
     }
 
     /** @return HasMany<Folder, $this> */

@@ -89,6 +89,7 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::verifyEmailView(fn (Request $request) => Inertia::render('auth/VerifyEmail', [
             'status' => $request->session()->get('status'),
+            'mailFailed' => (bool) $request->session()->pull('mail_failed'),
         ]));
 
         Fortify::registerView(fn () => CreateNewUser::registrationOpen()
