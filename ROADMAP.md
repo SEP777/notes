@@ -21,7 +21,7 @@ Ziel: verstehen, absichern, schneller und aufgeräumter machen, bevor neue Funkt
     - Getrennt: die Sternen-Erzeugung der Galaxie (Milchstraße, Ordner-Systeme) aus `galaxyScene.ts` in `lib/galaxyDust.ts` – reine Daten statt three.js; per Screenshot-Vergleich pixelgleich.
     - `npm run check` läuft wieder grün (`graphify-out` ist vom Formatieren ausgenommen).
     - Bewusst gelassen: `notes/Edit.vue`, `GalaxyView.vue`, `ParseVoiceCommand.php` sind groß, aber ohne klare Trennlinie, die das Risiko lohnt; ungenutzte Pakete (`laravel/chisel`, `laravel/sail`, alte native Build-Binaries) erst, wenn ohnehin Abhängigkeiten aktualisiert werden.
-- [ ] **Step 70 – Leistung:** erst messen (Abfragen pro Seite/N+1, Antwortzeiten, Bundle-Größe, Galaxie am Handy), dann gezielt verbessern (Indizes, Eager Loading, Caching, Code-Splitting).
+- [ ] **Step 70 – Leistung:** erst messen (Abfragen pro Seite/N+1, Antwortzeiten, Bundle-Größe, Galaxie am Handy), dann gezielt verbessern (Indizes, Eager Loading, Caching, Code-Splitting). Galaxie für große Datenmengen: zu tiefe Ordner als Wurmloch (Antippen = als eigene Galaxie hindurchfliegen), Ordner mit sehr vielen Notizen als Kugelsternhaufen (einzelne Sterne erst von nah); später ggf. Zoomstufen wie eine Karte.
 
 ## Meilenstein 2 – Dateien vollständig
 
