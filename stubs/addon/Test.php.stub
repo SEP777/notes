@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\User;
+
+// Läuft mit `php artisan test` in Notes (Testsuite „Addons“).
+it('shows the page only to users who switched {{name}} on', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    useAddon('{{id}}', $user);
+
+    $this->actingAs($user)->post('/{{id}}', ['text' => 'Erster Eintrag'])->assertRedirect();
+    $this->actingAs($user)->get('/{{id}}')
+        ->assertInertia(fn ($page) => $page->component('{{id}}::Index', false)->where('items', ['Erster Eintrag']));
+
+    $this->actingAs($other)->get('/{{id}}')->assertNotFound();
+});

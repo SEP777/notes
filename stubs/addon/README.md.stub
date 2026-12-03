@@ -1,0 +1,20 @@
+# {{name}}
+
+Ein Addon für [Notes](https://notes.sep-7.de). Eigenes Git-Repository; auf dem Server liegt es unter `addons/{{id}}`.
+
+## Installieren
+
+```bash
+sudo -u notes git clone <Repository-Adresse> /var/www/notes/addons/{{id}}
+```
+
+Danach unter **System** aktualisieren (baut die Oberfläche neu) und das Addon unter **System → Erweiterungen** einschalten.
+
+## Entwickeln
+
+In einer lokalen Notes-Installation nach `addons/{{id}}` klonen, dann:
+
+- `php artisan test` – Notes-Tests samt `tests/` dieses Addons
+- `npm run build` bzw. `composer run dev` – bindet `resources/js` und `resources/css` mit ein
+
+Aufbau und Regeln: Kapitel „Eigenes Addon entwickeln“ in der Notes-Anleitung.

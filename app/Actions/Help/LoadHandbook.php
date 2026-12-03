@@ -38,6 +38,7 @@ class LoadHandbook
         'konto-und-sicherheit' => ['Konto und Sicherheit', 'Profil, Passwort, Passkeys, 2FA, Theme und Darstellung', false],
         'administration' => ['Administration', 'Updates per Knopfdruck, Admin-Rechte, Backups', true],
         'architektur' => ['System-Architektur', 'Wie Notes unter der Haube funktioniert: Aufbau, Datenmodell, Sicherheit, Claude, Server', true],
+        'addon-entwicklung' => ['Eigenes Addon entwickeln', 'Gerüst anlegen, Manifest, Andockstellen, Regeln, Tests, veröffentlichen', true],
     ];
 
     /**

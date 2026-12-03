@@ -1,0 +1,34 @@
+<?php
+
+namespace Addons\{{Studly}};
+
+use App\Addons\Addon;
+
+/**
+ * Startpunkt des Addons: ein normaler Laravel-Service-Provider. Notes lädt
+ * ihn nur, solange der Admin das Addon eingeschaltet hat; was er beisteuert,
+ * sieht nur, wer es unter Einstellungen → Erweiterungen eingeschaltet hat.
+ * Anleitung: Kapitel „Eigenes Addon entwickeln“.
+ */
+class {{Studly}}Addon extends Addon
+{
+    public function boot(): void
+    {
+        // Eigene Seite in der Seitenleiste und der Befehlspalette (Strg + K).
+        $this->slot('sidebar', ['label' => '{{name}}', 'href' => '/{{id}}']);
+        $this->slot('palette', ['label' => '{{name}} öffnen', 'href' => '/{{id}}']);
+
+        // „Öffne {{name}}“ per Sprache.
+        $this->voice('{{voice}}', '/{{id}}', '{{name}}');
+
+        // Weitere Andockstellen (siehe Anleitung):
+        // $this->slot('note-menu', ['component' => 'NoteMenuItem']);   // resources/js/components/NoteMenuItem.vue
+        // $this->feature('{{name}}', 'Ein Satz für die Startseite.');
+        // \App\Support\NoteTypes::register('{{id}}', ['label' => '…', 'selectable' => true, 'fields' => []]);
+        // \App\Support\Themes::register('{{id}}-theme', '…');           // CSS in resources/css/theme.css
+        // \App\Actions\Help\LoadHandbook::register('{{id}}', '{{name}}', '…', $this->manifest->path.'/resources/handbook/{{id}}.md');
+        // \App\Mcp\Servers\NotesServer::register(Tools\MyTool::class);
+        // \App\Actions\Transfer\NotesFormat::register('{{id}}', $export, $import);
+        // \Illuminate\Support\Facades\Event::listen(\App\Events\NoteSaved::class, fn ($e) => …);
+    }
+}

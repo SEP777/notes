@@ -110,8 +110,7 @@ it('turns addons off for everyone when the admin switches them off', function ()
 });
 
 it('starts without any query when there are no addons', function () {
-    config(['notes.addons_path' => base_path('addons')]);
-    app()->forgetInstance(Addons::class);
+    withoutAddons();
     DB::enableQueryLog();
     app(Addons::class)->load();
 

@@ -1,0 +1,17 @@
+<?php
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+// Läuft schon hinter web, auth, verified und addon:{{id}} (nur wer es eingeschaltet hat).
+Route::get('{{id}}', fn () => Inertia::render('{{id}}::Index', [
+    'items' => DB::table('{{prefix}}items')->where('user_id', auth()->id())->orderBy('id')->pluck('text'),
+]))->name('{{id}}.index');
+
+Route::post('{{id}}', function () {
+    $data = request()->validate(['text' => ['required', 'string', 'max:200']]);
+    DB::table('{{prefix}}items')->insert(['user_id' => auth()->id(), 'text' => $data['text'], 'created_at' => now(), 'updated_at' => now()]);
+
+    return back();
+})->middleware('throttle:30,1,{{id}}')->name('{{id}}.store');

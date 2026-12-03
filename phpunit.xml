@@ -11,6 +11,10 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <!-- Tests of installed addons (addons/<id>/tests, own repositories). -->
+        <testsuite name="Addons">
+            <directory>addons</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

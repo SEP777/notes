@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import { Form, Head } from '@inertiajs/vue3';
+import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+
+defineProps<{ items: string[] }>();
+</script>
+
+<template>
+    <Head title="{{name}}" />
+
+    <div class="mx-auto grid w-full max-w-3xl gap-6 p-4">
+        <Heading title="{{name}}" description="Ein Addon für Notes." />
+
+        <Form
+            action="/{{id}}"
+            method="post"
+            reset-on-success
+            class="flex gap-2"
+            #default="{ errors, processing }"
+        >
+            <div class="grid flex-1 gap-1">
+                <Input name="text" placeholder="Neuer Eintrag" required />
+                <InputError :message="errors.text" />
+            </div>
+            <Button type="submit" class="min-h-11" :disabled="processing"
+                >Hinzufügen</Button
+            >
+        </Form>
+
+        <ul class="divide-y rounded-xl border">
+            <li v-for="(item, i) in items" :key="i" class="px-4 py-3 text-sm">
+                {{ item }}
+            </li>
+            <li
+                v-if="items.length === 0"
+                class="px-4 py-3 text-sm text-muted-foreground"
+            >
+                Noch nichts da.
+            </li>
+        </ul>
+    </div>
+</template>

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 function queriesPerPage(int $notes, int $folders, bool $addon = false): array
 {
+    withoutAddons();
     $user = User::factory()->create();
     if ($addon) {
         useFixtureAddon('hello', $user);
