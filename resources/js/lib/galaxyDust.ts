@@ -183,7 +183,7 @@ export function milkyWay(
         });
     }
     // Star-forming knots: little pink clumps along the arms.
-    const knots = Math.round(24 + r / 10);
+    const knots = Math.round(Math.min(150, 24 + r / 10));
     for (let k = 0; k < knots; k++) {
         const arm = pickArm();
         const rr = barLength + random() * (outer - barLength) * 0.95;

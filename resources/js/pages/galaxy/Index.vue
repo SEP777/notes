@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, setLayoutProps } from '@inertiajs/vue3';
+import { Head, router, setLayoutProps, usePage } from '@inertiajs/vue3';
 import { onBeforeUnmount, ref } from 'vue';
 import GalaxyView from '@/components/galaxy/GalaxyView.vue';
 import type { GalaxyFolder, GalaxyNote } from '@/lib/galaxyLayout';
@@ -18,6 +18,7 @@ setLayoutProps({ breadcrumbs: [{ title: 'Galaxie', href: galaxy() }] });
 // Something changed (voice command, Claude): load the data again and rebuild
 // the galaxy where the camera was.
 const version = ref(0);
+const page = usePage();
 onBeforeUnmount(
     onAppCommand((command) => {
         if (command.action !== 'changed') {
@@ -36,7 +37,7 @@ onBeforeUnmount(
 <template>
     <Head title="Galaxie" />
     <GalaxyView
-        :key="version"
+        :key="`${version}:${page.url}`"
         :folders="props.folders"
         :notes="props.notes"
         :links="props.links"

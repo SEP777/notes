@@ -61,6 +61,12 @@ Wird es dir zu voll, tippe einen Ordner an und wähle in der Karte **Zuklappen**
 
 Zugeklappte Ordner merkt sich dein Browser auf diesem Gerät. Fliegst du zu einer ausgeblendeten Notiz (über die Suche, eine Verbindung oder einen Sprachbefehl), klappt ihr Ordner von selbst wieder auf.
 
+## Ordner als eigene Galaxie
+
+Tippe einen Ordner mit Unterordnern an und wähle **Als eigene Galaxie**: Dann steht dieser Ordner im Zentrum, und du siehst nur seinen Inhalt mit allen Ebenen darunter. Oben links zeigt **Galaxie von …**, wo du bist; ein Tipp darauf führt zurück zur ganzen Galaxie. Die Adresse (`/galaxie?ordner=…`) kannst du dir als Lesezeichen merken.
+
+Sehr tief verschachtelte Ordner (zum Beispiel ein ganzes Laufwerk mit vielen Ebenen) passen nicht alle in eine Galaxie: Jede Ebene braucht etwa doppelt so viel Platz wie die darunter. Wird es zu groß, fasst Notes die tiefsten Ebenen im nächsthöheren Ordner zusammen. Keine Notiz geht dabei verloren, sie kreisen dann um diesen Ordner, und seine Karte sagt, wie viele Ordner zusammengefasst sind. **Als eigene Galaxie** zeigt sie wieder einzeln.
+
 ## Zeitreise
 
 Mit dem **Uhr-Symbol** unter den Knöpfen oben rechts startest du die **Zeitreise**: Unten erscheint ein Schieberegler vom Tag deiner ersten Notiz bis heute. Ziehst du ihn zurück, zeigt die Galaxie nur, was es an diesem Tag schon gab – Ordner und Notizen erscheinen in der Reihenfolge, in der du sie angelegt hast, Fäden zwischen sichtbaren Notizen bleiben. Über dem Regler stehen das Datum und die Zahl der Notizen an diesem Tag.

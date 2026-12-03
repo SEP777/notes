@@ -40,6 +40,7 @@ import { show as showFolder } from '@/routes/folders';
 import { note as galaxyNote, speed as galaxySpeed } from '@/routes/galaxy';
 import { sendJson } from '@/lib/http';
 import { index as notesIndex, show as showNote } from '@/routes/notes';
+import { galaxy } from '@/routes';
 
 const props = defineProps<{
     folders: GalaxyFolder[];
@@ -51,16 +52,30 @@ const props = defineProps<{
     speed?: number;
 }>();
 
-const layout = buildLayout(props.folders, props.notes);
+// The whole tree (also folders merged into a system or outside the root).
+const treeById = new Map(props.folders.map((f) => [f.id, f]));
+// A folder as its own galaxy (/galaxie?ordner=12): for very deep trees.
+const rootId = (() => {
+    const id = Number(
+        new URLSearchParams(window.location.search).get('ordner'),
+    );
+
+    return treeById.has(id) ? id : null;
+})();
+const rootFolder = rootId !== null ? treeById.get(rootId)! : null;
+const layout = buildLayout(props.folders, props.notes, rootId);
 const folderById = new Map(layout.folders.map((f) => [f.id, f]));
 const noteById = new Map(layout.notes.map((n) => [n.id, n]));
+/** The system showing this folder (itself, or the one it was merged into). */
+const systemOf = (id: number) =>
+    folderById.get(id) ?? folderById.get(layout.mergedInto.get(id) ?? -1);
 
 function path(folderId: number | null): string {
     const names: string[] = [];
     let id = folderId;
     let guard = 0;
     while (id !== null && guard++ < 50) {
-        const folder = folderById.get(id);
+        const folder = treeById.get(id);
         if (!folder) {
             break;
         }
@@ -78,7 +93,7 @@ function loadCollapsed(): Set<number> {
         const ids = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]');
 
         return new Set(
-            Array.isArray(ids) ? ids.filter((id) => folderById.has(id)) : [],
+            Array.isArray(ids) ? ids.filter((id) => treeById.has(id)) : [],
         );
     } catch {
         return new Set();
@@ -101,7 +116,7 @@ function isCollapsed(folderId: number | null): boolean {
         if (collapsed.value.has(id)) {
             return true;
         }
-        id = folderById.get(id)?.parent_id ?? null;
+        id = treeById.get(id)?.parent_id ?? null;
     }
 
     return false;
@@ -130,7 +145,7 @@ function expandTo(folderId: number | null) {
     let guard = 0;
     while (id !== null && guard++ < 50) {
         next.delete(id);
-        id = folderById.get(id)?.parent_id ?? null;
+        id = treeById.get(id)?.parent_id ?? null;
     }
     collapsed.value = next;
 }
@@ -144,7 +159,7 @@ function notesBelow(folderId: number): number {
             if (id === folderId) {
                 return true;
             }
-            id = folderById.get(id)?.parent_id ?? null;
+            id = treeById.get(id)?.parent_id ?? null;
         }
 
         return false;
@@ -289,13 +304,15 @@ onMounted(async () => {
 
         // „Vollbild“ from another page: ?vollbild=1
         const params = new URLSearchParams(window.location.search);
+        // Drop the one-off parameters, keep ?ordner=.
+        const dropParam = (name: string) => {
+            const url = new URL(window.location.href);
+            url.searchParams.delete(name);
+            window.history.replaceState(window.history.state, '', url);
+        };
         if (params.get('vollbild') === '1') {
             void setFullscreen(true);
-            window.history.replaceState(
-                window.history.state,
-                '',
-                window.location.pathname,
-            );
+            dropParam('vollbild');
         }
 
         // „Öffne Motor auf der Karte“ from another page: ?zeige=note-12
@@ -307,18 +324,15 @@ onMounted(async () => {
                 match[1] === 'note'
                     ? { type: 'note', id }
                     : { type: 'folder', id };
-            window.history.replaceState(
-                window.history.state,
-                '',
-                window.location.pathname,
-            );
+            dropParam('zeige');
         }
         if (pendingFly) {
             const pick = pendingFly;
             pendingFly = null;
             choose(pick, true);
         }
-    } catch {
+    } catch (error) {
+        console.error(error);
         failed.value = true;
     }
 });
@@ -389,7 +403,7 @@ function choose(pick: Pick | null, fly: boolean) {
             s?.focus({ x: 0, y: 0, z: 0 }, layout.radius * 1.2);
         }
     } else if (pick.type === 'folder') {
-        const folder = folderById.get(pick.id);
+        const folder = systemOf(pick.id);
         if (!folder) {
             return;
         }
@@ -720,7 +734,7 @@ const stopCommands = onAppCommand((command) => {
         return true;
     }
     const id = command.target_id;
-    if (command.type === 'folder' && id !== null && folderById.has(id)) {
+    if (command.type === 'folder' && id !== null && systemOf(id)) {
         choose({ type: 'folder', id }, true);
 
         return true;
@@ -782,6 +796,18 @@ const iconButton =
                 >{{ folder.name }}</span
             >
         </div>
+
+        <!-- A folder as its own galaxy: say which, and the way back -->
+        <Link
+            v-if="rootFolder"
+            :href="galaxy()"
+            data-galaxy-root-chip
+            class="absolute top-[4.25rem] left-3 z-10 inline-flex h-11 max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-4 text-sm text-white/85 backdrop-blur hover:bg-white/15 md:top-[4.75rem] md:left-4"
+            :class="fullscreen ? 'mt-[env(safe-area-inset-top)]' : ''"
+        >
+            <X class="size-4 shrink-0" />
+            <span class="truncate">Galaxie von {{ rootFolder.name }}</span>
+        </Link>
 
         <!-- Search and controls -->
         <div
@@ -1003,12 +1029,25 @@ const iconButton =
                 <p class="text-xs tracking-wide text-white/50 uppercase">
                     Zentrum
                 </p>
-                <p class="font-display text-lg font-semibold">Notizen</p>
+                <p class="font-display text-lg font-semibold">
+                    {{ rootFolder?.name ?? 'Notizen' }}
+                </p>
                 <p class="mt-1 text-sm text-white/70">
-                    {{ folders.length }} Ordner · {{ notes.length }} Notizen ·
-                    {{ links.length }} Verbindungen
+                    {{ layout.folders.length }} Ordner ·
+                    {{ layout.notes.length }} Notizen
+                    <template v-if="!rootFolder">
+                        · {{ links.length }} Verbindungen</template
+                    >
                 </p>
                 <Link
+                    v-if="rootFolder"
+                    :href="galaxy()"
+                    class="mt-3 inline-flex h-10 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"
+                >
+                    Ganze Galaxie zeigen
+                </Link>
+                <Link
+                    v-else
                     :href="notesIndex()"
                     class="mt-3 inline-flex h-10 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"
                 >
@@ -1028,6 +1067,14 @@ const iconButton =
                     {{ selected.folder.childCount }} Unterordner
                 </p>
                 <p
+                    v-if="selected.folder.mergedCount > 0"
+                    class="mt-1 text-xs text-white/50"
+                >
+                    Sehr tief verschachtelt: {{ selected.folder.mergedCount }}
+                    tiefere Ordner sind hier zusammengefasst. Als eigene Galaxie
+                    zeigt der Ordner alle Ebenen.
+                </p>
+                <p
                     v-if="isCollapsed(selected.folder.id)"
                     class="mt-1 text-xs text-white/50"
                 >
@@ -1045,6 +1092,20 @@ const iconButton =
                         class="inline-flex h-11 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"
                     >
                         Ordner öffnen
+                    </Link>
+                    <Link
+                        v-if="
+                            selected.folder.childCount > 0 ||
+                            selected.folder.mergedCount > 0
+                        "
+                        :href="
+                            galaxy({ query: { ordner: selected.folder.id } })
+                        "
+                        data-galaxy-drill
+                        class="inline-flex h-11 items-center gap-1.5 rounded-full border border-white/20 px-4 text-sm text-white hover:bg-white/10"
+                    >
+                        <Sparkles class="size-4" />
+                        Als eigene Galaxie
                     </Link>
                     <button
                         v-if="notesBelow(selected.folder.id) > 0"
@@ -1160,8 +1221,8 @@ const iconButton =
             >
                 <Sparkles class="mx-auto mb-3 size-8 text-amber-300" />
                 <p v-if="failed" class="text-sm text-white/80">
-                    Dein Browser kann die 3D-Ansicht nicht darstellen (WebGL
-                    fehlt oder ist abgeschaltet).
+                    Die 3D-Ansicht konnte nicht geladen werden. Meist fehlt
+                    WebGL oder ist im Browser abgeschaltet.
                 </p>
                 <p v-else class="text-sm text-white/80">
                     Noch leer. Sobald du Ordner und Notizen anlegst, entsteht

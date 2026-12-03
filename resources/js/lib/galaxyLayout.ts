@@ -44,9 +44,13 @@ export type FolderNode = GalaxyFolder & {
     childCount: number;
     /** Mass of the whole system (notes, subfolders …): how strongly it pulls. */
     mass: number;
+    /** Deeper folders merged into this system (very deep trees, see buildLayout). */
+    mergedCount: number;
 };
 export type NoteNode = GalaxyNote & {
     position: Vec3;
+    /** Folder whose cloud it circles: its own, or the system it was merged into. */
+    system: number | null;
     /**
      * Its own little orbit around its folder (or the core), in a plane
      * tilted by tilt: speed from the folder's mass (Kepler, inner = faster).
@@ -79,7 +83,16 @@ export type GalaxyLayout = {
     radius: number;
     /** Mass of everything (plus the black hole): pulls the loose notes. */
     mass: number;
+    /** Folders too deep for an own system → the folder they were merged into. */
+    mergedInto: Map<number, number>;
 };
+
+/**
+ * Every folder level doubles a system's size (its children circle outside
+ * it), so a deep tree would grow beyond what the scene can show. Above this
+ * radius the deepest levels are merged into their parents, level by level.
+ */
+export const MAX_RADIUS = 1200;
 
 /**
  * Gravity, tuned for calm motion: angular speed of a body at distance r
@@ -161,7 +174,7 @@ export function advance(layout: GalaxyLayout, t: number): void {
     }
     for (const note of layout.notes) {
         const center =
-            note.folder_id !== null ? folderPos.get(note.folder_id) : undefined;
+            note.system !== null ? folderPos.get(note.system) : undefined;
         const o = note.orbit;
         onOrbit(
             note.position,
@@ -197,70 +210,134 @@ const CORE_CLEAR = CORE_HOLE * 5 + 12;
  * their orbit – and everything around them – further out.
  */
 export function buildLayout(
-    folders: GalaxyFolder[],
-    notes: GalaxyNote[],
+    allFolders: GalaxyFolder[],
+    allNotes: GalaxyNote[],
+    /** Show only this folder's content, the folder itself as the core. */
+    root: number | null = null,
 ): GalaxyLayout {
+    const tree = new Map(allFolders.map((f) => [f.id, f]));
+    const inRoot = (id: number | null): boolean => {
+        for (let guard = 0; id !== null && guard < 60; guard++) {
+            if (id === root) {
+                return true;
+            }
+            id = tree.get(id)?.parent_id ?? null;
+        }
+
+        return root === null;
+    };
+    const folders = allFolders.filter(
+        (f) => f.id !== root && inRoot(f.parent_id),
+    );
+    const notes = allNotes.filter((n) => inRoot(n.folder_id));
     const byId = new Map(folders.map((f) => [f.id, f]));
-    const children = new Map<number | null, GalaxyFolder[]>();
+    // A parent that does not exist (or the root) counts as top level.
+    const parentOf = (f: GalaxyFolder) =>
+        f.parent_id !== null && byId.has(f.parent_id) ? f.parent_id : null;
+    const depthOf = new Map<number, number>();
     for (const folder of folders) {
-        // A parent that does not exist (should not happen) counts as top level.
-        const parent =
-            folder.parent_id !== null && byId.has(folder.parent_id)
-                ? folder.parent_id
-                : null;
-        children.set(parent, [...(children.get(parent) ?? []), folder]);
+        let depth = 1;
+        let id = parentOf(folder);
+        while (id !== null && depth < 60) {
+            depth++;
+            id = parentOf(byId.get(id)!);
+        }
+        depthOf.set(folder.id, depth);
     }
-    const notesIn = new Map<number | null, GalaxyNote[]>();
-    for (const note of notes) {
-        const key =
-            note.folder_id !== null && byId.has(note.folder_id)
-                ? note.folder_id
-                : null;
-        notesIn.set(key, [...(notesIn.get(key) ?? []), note]);
-    }
+    // The folder that stands for this one when only `limit` levels are shown.
+    const shownAs = (id: number, limit: number): number => {
+        let folder = byId.get(id)!;
+        while ((depthOf.get(folder.id) ?? 1) > limit) {
+            folder = byId.get(parentOf(folder)!)!;
+        }
+
+        return folder.id;
+    };
 
     // --- Measure: system radius and orbit radius per folder (null = core) ---
-    const systemR = new Map<number | null, number>();
-    const orbitR = new Map<number | null, number>();
-    const massOf = new Map<number | null, number>();
-    const measure = (id: number | null, guard = 0): number => {
-        const kids = guard > 40 ? [] : (children.get(id) ?? []);
-        const cloud = cloudRadius(notesIn.get(id)?.length ?? 0, id === null);
-        // Mass: the folder itself, its notes and everything below it; the
-        // black hole in the middle weighs as much as a big folder.
-        massOf.set(id, (id === null ? 30 : 2) + (notesIn.get(id)?.length ?? 0));
-        if (kids.length === 0) {
-            const r = cloud + 4;
-            systemR.set(id, r);
-
-            return r;
+    const measureAll = (limit: number) => {
+        const children = new Map<number | null, GalaxyFolder[]>();
+        for (const folder of folders) {
+            if ((depthOf.get(folder.id) ?? 1) <= limit) {
+                const parent = parentOf(folder);
+                children.set(parent, [...(children.get(parent) ?? []), folder]);
+            }
         }
-        const gap = id === null ? CORE_GAP : SYSTEM_GAP;
-        const sizes = kids.map((k) => measure(k.id, guard + 1));
-        massOf.set(
-            id,
-            (massOf.get(id) ?? 0) +
-                kids.reduce((sum, k) => sum + (massOf.get(k.id) ?? 0), 0),
-        );
-        const biggest = Math.max(...sizes);
-        // Wide enough to clear the cloud, and so that the wedges the child
-        // systems take (seen from the folder) fit around without overlap.
-        let orbit = cloud + biggest + gap;
-        while (wedges(sizes, gap, orbit) > Math.PI * 2) {
-            orbit *= 1.05;
+        const notesIn = new Map<number | null, GalaxyNote[]>();
+        for (const note of notes) {
+            const key =
+                note.folder_id !== null && byId.has(note.folder_id)
+                    ? shownAs(note.folder_id, limit)
+                    : null;
+            notesIn.set(key, [...(notesIn.get(key) ?? []), note]);
         }
-        orbitR.set(id, orbit);
-        systemR.set(id, orbit + biggest);
+        const systemR = new Map<number | null, number>();
+        const orbitR = new Map<number | null, number>();
+        const massOf = new Map<number | null, number>();
+        const measure = (id: number | null): number => {
+            const kids = children.get(id) ?? [];
+            const cloud = cloudRadius(
+                notesIn.get(id)?.length ?? 0,
+                id === null,
+            );
+            // Mass: the folder itself, its notes and everything below it; the
+            // black hole in the middle weighs as much as a big folder.
+            massOf.set(
+                id,
+                (id === null ? 30 : 2) + (notesIn.get(id)?.length ?? 0),
+            );
+            if (kids.length === 0) {
+                const r = cloud + 4;
+                systemR.set(id, r);
 
-        return orbit + biggest;
+                return r;
+            }
+            const gap = id === null ? CORE_GAP : SYSTEM_GAP;
+            const sizes = kids.map((k) => measure(k.id));
+            massOf.set(
+                id,
+                (massOf.get(id) ?? 0) +
+                    kids.reduce((sum, k) => sum + (massOf.get(k.id) ?? 0), 0),
+            );
+            const biggest = Math.max(...sizes);
+            // Wide enough to clear the cloud, and so that the wedges the child
+            // systems take (seen from the folder) fit around without overlap.
+            let orbit = cloud + biggest + gap;
+            while (wedges(sizes, gap, orbit) > Math.PI * 2) {
+                orbit *= 1.05;
+            }
+            orbitR.set(id, orbit);
+            systemR.set(id, orbit + biggest);
+
+            return orbit + biggest;
+        };
+        measure(null);
+
+        return { limit, children, notesIn, systemR, orbitR, massOf };
     };
-    measure(null);
+    let measured = measureAll(Math.max(1, ...depthOf.values()));
+    while (
+        (measured.systemR.get(null) ?? 0) > MAX_RADIUS &&
+        measured.limit > 1
+    ) {
+        measured = measureAll(measured.limit - 1);
+    }
+    const { limit, children, notesIn, systemR, orbitR, massOf } = measured;
+    const mergedInto = new Map<number, number>();
+    const mergedCount = new Map<number, number>();
+    for (const folder of folders) {
+        const into = shownAs(folder.id, limit);
+        if (into !== folder.id) {
+            mergedInto.set(folder.id, into);
+            mergedCount.set(into, (mergedCount.get(into) ?? 0) + 1);
+        }
+    }
 
     // --- Place: children on their parent's orbit, each its share of the circle ---
     const folderNodes: FolderNode[] = [];
     const orbits: GalaxyLayout['orbits'] = [];
     const place = (id: number | null, center: Vec3, depth: number) => {
-        const kids = depth > 40 ? [] : (children.get(id) ?? []);
+        const kids = children.get(id) ?? [];
         if (kids.length === 0) {
             return;
         }
@@ -304,6 +381,7 @@ export function buildLayout(
                 noteCount: notesIn.get(folder.id)?.length ?? 0,
                 childCount: children.get(folder.id)?.length ?? 0,
                 mass: massOf.get(folder.id) ?? 1,
+                mergedCount: mergedCount.get(folder.id) ?? 0,
             });
             place(folder.id, position, depth + 1);
         });
@@ -338,7 +416,7 @@ export function buildLayout(
             };
             const position = { x: 0, y: 0, z: 0 };
             onOrbit(position, center, distance, angle, orbit.tilt, orbit.lift);
-            noteNodes.push({ ...note, orbit, position });
+            noteNodes.push({ ...note, system: folderId, orbit, position });
         }
     }
 
@@ -348,6 +426,7 @@ export function buildLayout(
         orbits,
         radius: Math.max(105, systemR.get(null) ?? 0),
         mass: massOf.get(null) ?? 30,
+        mergedInto,
     };
 }
 
