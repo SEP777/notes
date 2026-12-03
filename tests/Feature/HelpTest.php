@@ -11,8 +11,9 @@ it('requires a login', function () {
     $this->get(route('help.show', 'notizen'))->assertRedirect(route('login'));
 });
 
-it('shows all chapters except administration to users, everything to admins', function () {
-    $userChapters = count(LoadHandbook::CHAPTERS) - 1;
+it('shows admin chapters only to admins', function () {
+    $adminChapters = collect(LoadHandbook::CHAPTERS)->filter(fn (array $chapter) => $chapter[2])->count();
+    $userChapters = count(LoadHandbook::CHAPTERS) - $adminChapters;
 
     $this->actingAs(User::factory()->create())->get(route('help.index'))
         ->assertOk()
@@ -23,11 +24,13 @@ it('shows all chapters except administration to users, everything to admins', fu
             ->where('chapters', fn ($chapters) => collect($chapters)->doesntContain('slug', 'administration')));
 
     $this->get(route('help.show', 'administration'))->assertForbidden();
+    $this->get(route('help.show', 'architektur'))->assertForbidden();
 
     $this->actingAs(User::factory()->create(['is_admin' => true]))->get(route('help.index'))
-        ->assertInertia(fn ($page) => $page->has('chapters', $userChapters + 1));
+        ->assertInertia(fn ($page) => $page->has('chapters', $userChapters + $adminChapters));
 
     $this->get(route('help.show', 'administration'))->assertOk();
+    $this->get(route('help.show', 'architektur'))->assertOk();
 });
 
 it('renders a chapter with sections and neighbours', function () {

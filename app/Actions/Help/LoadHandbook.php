@@ -35,6 +35,7 @@ class LoadHandbook
         'claude-connector' => ['Claude verbinden', 'Claude lesen, ändern und in der App zeigen lassen, Rechte, Verbindung trennen', false],
         'konto-und-sicherheit' => ['Konto und Sicherheit', 'Profil, Passwort, Passkeys, 2FA, Theme und Darstellung', false],
         'administration' => ['Administration', 'Updates per Knopfdruck, Admin-Rechte, Backups', true],
+        'architektur' => ['System-Architektur', 'Wie Notes unter der Haube funktioniert: Aufbau, Datenmodell, Sicherheit, Claude, Server', true],
     ];
 
     /**

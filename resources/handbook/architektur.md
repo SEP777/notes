@@ -1,0 +1,138 @@
+# System-Architektur
+
+Dieses Kapitel sehen nur Admins. Es beschreibt, wie Notes unter der Haube funktioniert – als Einstieg in den Code. Die verbindlichen Regeln für Änderungen stehen in `CLAUDE.md` im Repository.
+
+## Überblick
+
+Notes ist eine klassische Server-App mit modernem Frontend:
+
+| Schicht    | Technik                                           | Wo im Code                                      |
+| ---------- | ------------------------------------------------- | ----------------------------------------------- |
+| Server     | PHP 8.4, Laravel 13                               | `app/`, `routes/`                               |
+| Anmeldung  | Fortify (Passwort, 2FA, Passkeys)                 | `app/Actions/Fortify`, `FortifyServiceProvider` |
+| Brücke     | Inertia 3, Wayfinder (typisierte Routen)          | `HandleInertiaRequests`, `resources/js/routes`  |
+| Oberfläche | Vue 3.5, TypeScript, Tailwind 4, shadcn-vue       | `resources/js/pages`, `components`, `lib`       |
+| Editor     | Tiptap                                            | `resources/js/lib/noteEditor.ts`                |
+| 3D         | three.js (nur auf der Galaxie-Seite geladen)      | `lib/galaxyLayout.ts`, `lib/galaxyScene.ts`     |
+| Datenbank  | PostgreSQL 16 (Produktion), SQLite (lokal, Tests) | `database/migrations`                           |
+
+Es gibt keine eigene API für die Oberfläche: Ein Seitenaufruf geht an einen Laravel-Controller, der Daten als **Props** an eine Vue-Seite gibt (`Inertia::render('notes/Index', …)`). Inertia tauscht danach beim Klicken nur noch die Seite aus, ohne komplettes Neuladen. Daten, die jede Seite braucht (angemeldeter Nutzer, Ordnerliste, Angeheftetes), kommen als **geteilte Props** aus `HandleInertiaRequests`.
+
+Die Routen sind nach Bereichen aufgeteilt: `routes/web.php` (Galaxie, Kalender, Übersicht, Sprache, Anleitung), `notes.php`, `boards.php`, `transfer.php`, `settings.php`, `admin.php` und `ai.php` (Claude-Connector).
+
+## Datenmodell
+
+| Tabelle                                | Inhalt                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `users`                                | Konto, Admin-Flag, Theme, Claude-Rechte, Eingang- und Claude-Ordner, Galaxie-Tempo                |
+| `folders`                              | Ordnerbaum über `parent_id`, Farbe, Vorlage, angeheftet                                           |
+| `notes`                                | Text (`body` als HTML, `body_text` als Klartext), Titel, Typ und Eigenschaften, Markdown-Schalter |
+| `attachments`                          | Dateien in Notizen (die Datei selbst liegt unter `storage/app/private/attachments/{user}/`)       |
+| `boards`, `board_notes`, `board_links` | Pinwände: nur Position/Größe der Karten und die Fäden                                             |
+| `remote_commands`                      | Kommandos der Fernsteuerung (30 s gültig)                                                         |
+| `settings`                             | Systemweite Schalter, z. B. offene Registrierung                                                  |
+| `oauth_*`                              | Zugänge des Claude-Connectors (Passport)                                                          |
+| `sessions`, `cache`, `jobs`            | Laravel-intern, alles in der Datenbank                                                            |
+
+Grundsätze:
+
+- **Alles gehört einem Nutzer** (`user_id`). Zugriff prüfen die Policies (`NotePolicy`, `FolderPolicy`, `BoardPolicy`, `AttachmentPolicy`); IDs aus Anfragen werden per `Rule::exists(...)->where('user_id', …)` auf eigene Daten begrenzt. `user_id`, `is_admin` und ähnliche Felder sind nie massenzuweisbar.
+- **Ordner sagen wo, Eigenschaften sagen was:** Eine Notiz liegt in genau einem Ordner. Typen (Person, Termin, E-Mail) und ihre Felder stehen nur in `App\Support\NoteTypes`.
+- **Ordner löschen löscht nie Notizen** – der Inhalt wandert eine Ebene nach oben (`DeleteFolder`).
+- **Pinwände speichern keine Notizen:** Sie zeigen live alles aus ihrem Ordner (`Board::notesQuery()`). Die Galaxie-Pinwand gibt es genau einmal pro Konto; ihre Fäden sind die Verbindungen in der Galaxie.
+
+## Weg eines Notiztexts
+
+1. **Editor:** Tiptap erzeugt HTML, aber nur eine feste Teilmenge (Absätze, fett, kursiv, unterstrichen, durchgestrichen, Checklisten, Notiz-Verweise, Datei-Blöcke). Die Erweiterungen stehen in `lib/noteEditor.ts`.
+2. **Speichern:** `NoteController` validiert. Der Notiztext wird nie getrimmt (Ausnahme in `bootstrap/app.php`).
+3. **Bereinigung:** Der Model-Hook `saving` von `Note` schickt jeden Text durch `App\Support\NoteHtml::sanitize` – alles außerhalb der Teilmenge fliegt raus. Dazu kommen `NoteTypes::clean` (nur Felder des Typs, Verweise nur auf eigene Notizen) und `NoteLinks` (`[[Titel]]` wird zum Verweis, jeder Verweis zum Faden auf der Galaxie-Pinwand).
+4. **Ableitungen:** `body_text` (Klartext), `title` (eigener Titel oder erste Zeile) und `properties_text` entstehen beim Speichern.
+5. **Suche:** Die Suche vergleicht `title`, `body_text` und `properties_text` per `LIKE` (ohne Groß/Klein).
+6. **Anzeige:** Gespeichertes HTML ist bereits bereinigt. Markdown-Notizen werden nur auf dem Server gerendert (`NoteMarkdown`, HTML im Markdown wird maskiert).
+
+Neue Formatierungen kommen immer an drei Stellen gleichzeitig dazu: Editor, `NoteHtml`, Anleitung.
+
+## Dateien
+
+Hochladen, das Claude-Werkzeug `attach-file` und der einmalige Upload-Link laufen alle über `App\Actions\Notes\StoreAttachment`:
+
+- erlaubte Endungen in `Attachment::KINDS`, Inhalt zusätzlich per `finfo` geprüft (ein Bild muss ein echtes Bild sein), nie SVG oder HTML;
+- 20 MB je Datei, 500 MB je Konto;
+- ausgeliefert nur über `AttachmentController` mit `AttachmentPolicy`; nur Bilder und PDF werden direkt angezeigt, alles andere als Download mit `nosniff` und CSP-Sandbox;
+- Vorschauen (Tabellen, Text aus Office-Dateien) baut `App\Support\FilePreview` ohne externe Programme.
+
+Nicht mehr benutzte Dateien löscht `notes:prune-attachments` täglich um 4:10 Uhr (nach einem Tag, damit Rückgängig noch geht).
+
+## Rechte und Sicherheit
+
+- **Anmeldung:** Fortify mit Passwort, Zwei-Faktor und Passkeys. Das erste Konto wird Admin, danach ist die Registrierung zu (umschaltbar unter **System**).
+- **Admin-Bereich:** Middleware `EnsureAdmin`; die Seite **System** fragt das Passwort erneut ab.
+- **Rate-Limits:** jede Route mit eigenem Zähler (`throttle:N,1,<name>`).
+- **Externe Abrufe** (Link-Vorschau, Dateien per Link) nur über `App\Support\LinkPreview`: nur http/https, nur öffentliche IP-Adressen, jede Weiterleitung neu geprüft, Verbindung fest auf die geprüfte IP, 5 Sekunden, 512 KB.
+- **Header** (Apache, `deploy/apache/notes.conf`): `nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN` (nötig für die Übersicht), `Permissions-Policy`, HSTS.
+- **Logs** enthalten weder Passwörter noch Notizinhalte; erkannte Sprache wird nie gespeichert.
+
+## Claude-Connector
+
+Claude spricht Notes über das Model Context Protocol an (`/mcp`, `routes/ai.php`, Server `App\Mcp\Servers\NotesServer`):
+
+- **Anmeldung per OAuth** (Laravel Passport). Rücksprung nur an die Adressen in `NOTES_MCP_REDIRECT_DOMAINS`; eine Browser-Sitzung reicht nie.
+- **Werkzeuge** in `app/Mcp/Tools`: lesen (Notizen, Ordner, Pinwände, Termine, Suche), in der App zeigen, schreiben und löschen. Alle Abfragen laufen über `App\Mcp\NotesKnowledge` und sehen nur das eigene Konto.
+- **Rechte:** Schreibende Werkzeuge erben von `WriteTool` und prüfen `claude_can_write`, löschende zusätzlich `claude_can_delete`. Beides ist aus, bis der Nutzer es unter „Claude verbinden“ einschaltet.
+- **Claude-Ordner:** Sein Inhalt wird jedem Chat als Anweisung mitgegeben (`NotesKnowledge::claudeContext`).
+
+## Fernsteuerung und Sprache
+
+Claude, Sprachbefehle und andere Geräte steuern offene Fenster über **Kommandos** (`open`, `show`, `search`, `view`, `back`, `changed`):
+
+1. `App\Actions\Remote\RemoteControl` legt ein Kommando in `remote_commands` ab (30 s gültig).
+2. Jedes sichtbare Fenster fragt regelmäßig nach (`lib/remoteCommands.ts`, Route `fernsteuerung`).
+3. Die Seite übernimmt das Kommando selbst (`onAppCommand`, z. B. die Galaxie fliegt hin) oder es wird navigiert.
+
+Sprache wird im Browser zu Text (Web Speech API). Den Text deutet `ParseVoiceCommand` auf dem Server – nur mit eigenen Daten. Änderungen führt ausschließlich `PerformVoiceAction` aus und prüft dabei alles erneut; Löschen immer erst nach Rückfrage.
+
+## Galaxie
+
+Die Galaxie ist nur lesend. `GalaxyController` liefert Ordner, Notizen und Fäden des eigenen Kontos; die Berechnung läuft vollständig im Browser:
+
+- `lib/galaxyLayout.ts` – Anordnung: verschachtelte Systeme (jeder Ordner mit eigener Umlaufbahn für Unterordner), Umlaufgeschwindigkeit nach Masse (Kepler), Leuchten nach Alter.
+- `lib/galaxyScene.ts` – Darstellung mit three.js: Sterne und Staub als Shader, schwarzes Loch, Nebel, Fäden mit Lichtimpulsen. Wird nur auf dieser Seite nachgeladen.
+
+„Bewegung reduzieren“ im System schaltet alle Animationen ab.
+
+## Import und Export
+
+Das Format `sep7-notes` (`App\Actions\Transfer\NotesFormat`, derzeit Version 6) enthält Ordner, Notizen, Pinwände und Fäden. Ältere Versionen bleiben lesbar. Der Import legt immer neu an, überschreibt nie, läuft in einer Transaktion und prüft jede Referenz. Dateien selbst werden noch nicht exportiert, nur ihre Blöcke.
+
+## Server und Betrieb
+
+Alles für den Server steht in `deploy/` (Anleitung: `deploy/README.md`):
+
+| Baustein                | Aufgabe                                                 |
+| ----------------------- | ------------------------------------------------------- |
+| Apache-vHost            | HTTPS, Sicherheits-Header, leitet PHP an PHP-FPM        |
+| PHP-FPM-Pool `notes`    | eigener Systemnutzer, Upload-Limit 20 MB                |
+| `notes-queue.service`   | Warteschlange (`queue:work`, Datenbank)                 |
+| `notes-scheduler.timer` | Laravel-Scheduler jede Minute (z. B. Dateien aufräumen) |
+| `notes-backup.timer`    | Datenbank-Backup jede Nacht nach `/var/backups/notes/`  |
+| `notes-tasks.path`      | startet den Aufgaben-Runner, sobald ein Auftrag da ist  |
+
+**Die Web-App führt nie selbst Shell-Befehle aus.** Der Knopf **Jetzt aktualisieren** schreibt nur eine Auftragsdatei (`App\System\ServerTasks`, feste Allowlist). systemd bemerkt sie und startet den Runner (`deploy/bin/notes-run-tasks`, als root), der `deploy/bin/notes-update` ausführt:
+
+1. Wartungsmodus an
+2. Code von `origin/main` holen
+3. Composer-Pakete
+4. Caches leeren
+5. Frontend bauen
+6. Datenbank migrieren
+7. Caches neu aufbauen
+8. Dienste neu starten
+9. Wartungsmodus aus
+
+Während des Updates zeigt jede Seite die eigenständige Wartungsseite (`resources/views/errors/503.blade.php`, ohne Vite) mit Fortschritt aus `/update-status`.
+
+## Qualität und Werkzeuge
+
+- **Tests:** Pest (`php artisan test`, SQLite im Speicher), zu jeder Ressource auch Tests, dass fremde Daten gesperrt sind.
+- **Code-Stil und Analyse:** Pint, Larastan (Level 7), Vite+ (`npm run check:fix`), `vue-tsc` (`npm run types:check`).
+- **Oberfläche:** mobil zuerst, im Browser in Handygröße geprüft, alle Themes und Hell/Dunkel.
