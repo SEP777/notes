@@ -1,5 +1,6 @@
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
+import type { AddonSlots } from '@/lib/addons';
 import type { SharedFolder, SharedPinned } from '@/types/notes';
 
 // Extend ImportMeta interface for Vite...
@@ -23,6 +24,7 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             folders: SharedFolder[];
             pinned: SharedPinned;
+            addonSlots: AddonSlots;
             [key: string]: unknown;
         };
     }

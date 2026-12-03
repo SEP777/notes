@@ -33,7 +33,7 @@ class CreateNote extends WriteTool
             'folder_id' => ['nullable', 'integer'],
             'pinned' => ['nullable', 'boolean'],
             'markdown' => ['nullable', 'boolean'],
-            'type' => ['nullable', 'string', 'in:'.implode(',', NoteTypes::selectable())],
+            'type' => ['nullable', 'string', 'in:'.implode(',', NoteTypes::selectable($user))],
             'properties' => ['nullable', 'array'],
         ]);
         $text = (string) ($data['text'] ?? '');

@@ -12,6 +12,7 @@ import {
     Orbit,
     PenLine,
     Presentation,
+    Puzzle,
     Search,
     Settings,
     Sparkles,
@@ -131,6 +132,15 @@ const commands = computed<Item[]>(() => [
               },
           ]
         : []),
+    // Commands of switched-on addons (slot "palette").
+    ...(page.props.addonSlots?.palette ?? [])
+        .filter((entry) => entry.href && entry.label)
+        .map((entry, i) => ({
+            key: `addon-${entry.addon}-${i}`,
+            label: entry.label!,
+            icon: Puzzle,
+            run: go(entry.href!),
+        })),
 ]);
 
 const items = computed<Item[]>(() => {

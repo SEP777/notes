@@ -32,7 +32,7 @@ class NoteRequest extends FormRequest
             'markdown' => ['sometimes', 'boolean'],
             // A type can be chosen (or removed); one that is not selectable
             // (e-mail) may only stay as it is.
-            'type' => ['sometimes', 'nullable', 'string', Rule::in([...NoteTypes::selectable(), ...($this->currentType() !== null ? [$this->currentType()] : [])])],
+            'type' => ['sometimes', 'nullable', 'string', Rule::in([...NoteTypes::selectable($this->user()), ...($this->currentType() !== null ? [$this->currentType()] : [])])],
             ...$this->propertyRules(),
         ];
     }

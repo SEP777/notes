@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Servers;
 
+use App\Addons\Addons;
 use App\Mcp\NotesKnowledge;
 use App\Mcp\Tools\AttachFile;
 use App\Mcp\Tools\ClaudeContext;
@@ -144,7 +145,10 @@ class NotesServer extends Server
     {
         /** @var array<string, class-string<Server\Tool>> $added */
         $added = Registry::get('mcp-tools');
-        $this->tools = array_values(array_unique([...$this->tools, ...array_values($added)]));
+        $user = auth()->user();
+        $addons = app(Addons::class);
+        $mine = array_filter($added, fn (string $tool) => $addons->allows($user instanceof User ? $user : null, Registry::owner('mcp-tools', $tool)));
+        $this->tools = array_values(array_unique([...$this->tools, ...array_values($mine)]));
     }
 
     /**

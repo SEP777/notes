@@ -21,7 +21,15 @@ export type AppCommand = {
         | 'stop'
         | 'append'
         | 'changed';
-    type: 'note' | 'folder' | 'board' | 'galaxy' | 'home' | 'calendar' | null;
+    type:
+        | 'note'
+        | 'folder'
+        | 'board'
+        | 'galaxy'
+        | 'home'
+        | 'calendar'
+        | 'page'
+        | null;
     target_id: number | null;
     text: string | null;
 };
@@ -142,6 +150,13 @@ export function runCommand(command: AppCommand): boolean {
                           : { tag: command.text },
                 }),
             );
+            break;
+        case 'page':
+            // An addon's page: only paths inside Notes.
+            if (!command.text?.match(/^\/(?!\/)/)) {
+                return false;
+            }
+            router.visit(command.text);
             break;
         default:
             return false;

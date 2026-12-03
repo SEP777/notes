@@ -2,6 +2,7 @@
 
 namespace App\Actions\Help;
 
+use App\Addons\Addons;
 use App\Models\User;
 use App\Support\Registry;
 use Illuminate\Support\Str;
@@ -68,7 +69,7 @@ class LoadHandbook
         $chapters = [];
 
         foreach (self::all() as $slug => [$title, $description, $adminOnly]) {
-            if ($adminOnly && ! $user->is_admin) {
+            if (($adminOnly && ! $user->is_admin) || ! self::allowed($user, $slug)) {
                 continue;
             }
 
@@ -93,7 +94,7 @@ class LoadHandbook
     {
         $meta = self::all()[$slug] ?? null;
 
-        if ($meta === null || ($meta[2] && ! $user->is_admin)) {
+        if ($meta === null || ($meta[2] && ! $user->is_admin) || ! self::allowed($user, $slug)) {
             return null;
         }
 
@@ -110,6 +111,12 @@ class LoadHandbook
                 'title' => html_entity_decode(strip_tags($match[2])),
             ], $matches),
         ];
+    }
+
+    /** Chapters of addons only for users who switched the addon on. */
+    private static function allowed(User $user, string $slug): bool
+    {
+        return app(Addons::class)->allows($user, Registry::owner('handbook', $slug));
     }
 
     private function html(string $slug): string

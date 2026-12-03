@@ -13,6 +13,7 @@ use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
 use App\Support\NoteTypes;
+use App\Support\Registry;
 use App\Support\Themes;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\Event;
@@ -74,6 +75,15 @@ it('offers registered Claude tools', function () {
     NotesServer::actingAs(User::factory()->create())->tool(RegistryEchoTool::class)
         ->assertOk()
         ->assertSee('Echo aus einem Addon');
+});
+
+it('hides tools of addons the user has not switched on', function () {
+    Registry::$owner = 'ghost';
+    NotesServer::register(RegistryEchoTool::class);
+    Registry::$owner = null;
+
+    NotesServer::actingAs(User::factory()->create())->tool(RegistryEchoTool::class)
+        ->assertDontSee('Echo aus einem Addon');
 });
 
 it('announces core events', function () {

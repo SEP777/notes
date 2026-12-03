@@ -13,6 +13,7 @@ import {
     Mail,
     NotebookText,
     Orbit,
+    Puzzle,
     Settings2,
     UserRound,
 } from '@lucide/vue';
@@ -51,6 +52,9 @@ const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 const { setOpenMobile } = useSidebar();
 
 const pinned = computed(() => page.props.pinned ?? { folders: [], notes: [] });
+const addonLinks = computed(() =>
+    (page.props.addonSlots?.sidebar ?? []).filter((entry) => entry.href),
+);
 
 /** Small symbol for typed notes (as in NoteList). */
 const typeIcons: Record<string, typeof NotebookText> = {
@@ -312,6 +316,23 @@ const iconButton =
                             <Link :href="workspace()">
                                 <LayoutDashboard />
                                 <span>Übersicht</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <!-- Pages of switched-on addons (slot "sidebar"). -->
+                    <SidebarMenuItem
+                        v-for="entry in addonLinks"
+                        :key="`${entry.addon}-${entry.href}`"
+                    >
+                        <SidebarMenuButton
+                            as-child
+                            :is-active="isCurrentUrl(entry.href!)"
+                            :tooltip="entry.label"
+                            class="h-10"
+                        >
+                            <Link :href="entry.href!" data-addon-slot="sidebar">
+                                <Puzzle />
+                                <span>{{ entry.label }}</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

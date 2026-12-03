@@ -24,6 +24,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import BoardController from '@/actions/App/Http/Controllers/Boards/BoardController';
 import FolderController from '@/actions/App/Http/Controllers/Notes/FolderController';
+import AddonSlot from '@/components/AddonSlot.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EditorToolbar from '@/components/notes/EditorToolbar.vue';
 import FolderIcon from '@/components/notes/FolderIcon.vue';
@@ -1051,6 +1052,11 @@ const headTitle = computed(
                             <Download /> {{ item.label }}
                         </a>
                     </DropdownMenuItem>
+                    <AddonSlot
+                        name="note-menu"
+                        :context="{ note: { id: note.id, title: headTitle } }"
+                        link-class="relative flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-2.5 text-sm outline-hidden select-none hover:bg-accent focus:bg-accent md:min-h-0"
+                    />
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                         class="py-2.5 text-destructive focus:text-destructive"

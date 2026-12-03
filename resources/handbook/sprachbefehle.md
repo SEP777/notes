@@ -96,6 +96,7 @@ Die schmale Zeile zeigt jeden Schritt kurz an; im aufgeklappten Sprachfeld siehs
 - Das Wort **Notiz**, **Ordner**/**Cluster** oder **Pinwand** kannst du weglassen. Dann nimmt Notes den besten Treffer.
 - Der Name muss nicht exakt stimmen: Groß- und Kleinschreibung, Akzente und kleine Hörfehler macht Notes wett, und ein Teil des Namens reicht („Notiz Motor“ findet „Motor DS“). Passt kein Name, sucht Notes im Text der Notizen.
 - **Mehrere Treffer:** Passen mehrere gleich gut, zeigt Notes eine nummerierte Auswahl. Tippe einen an oder sag „die erste“, „die zweite“ oder „Nummer 3“ – danach läuft der Satz weiter.
+- **Erweiterungen** können eigene Sprachbefehle mitbringen, z. B. „öffne Posteingang“ – nur wenn du sie unter Einstellungen → Erweiterungen eingeschaltet hast.
 - Höflichkeiten stören nicht: „Hey Claude, kannst du mir bitte den Ordner Technik zeigen“ funktioniert auch.
 - Findet Notes nichts Passendes, sagt es dir das, und die restlichen Schritte des Satzes werden nicht ausgeführt.
 

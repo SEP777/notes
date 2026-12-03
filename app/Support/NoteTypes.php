@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Addons\Addons;
 use App\Models\Note;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -84,6 +86,25 @@ final class NoteTypes
         Registry::add('note-types', $key, $type);
     }
 
+    /**
+     * The types for a user's UI: types of addons the user has not switched on
+     * stay readable but cannot be chosen.
+     *
+     * @return array<string, array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>}>
+     */
+    public static function forUser(User $user): array
+    {
+        $addons = app(Addons::class);
+        $types = self::all();
+        foreach ($types as $key => $type) {
+            if (! $addons->allows($user, Registry::owner('note-types', $key))) {
+                $types[$key]['selectable'] = false;
+            }
+        }
+
+        return $types;
+    }
+
     /** The label of a type, or null. */
     public static function label(?string $type): ?string
     {
@@ -94,10 +115,14 @@ final class NoteTypes
 
     private const MAX_ITEMS = 50;
 
-    /** @return list<string> */
-    public static function selectable(): array
+    /**
+     * Types that can be chosen – with a user, only those of addons they use.
+     *
+     * @return list<string>
+     */
+    public static function selectable(?User $user = null): array
     {
-        return array_keys(array_filter(self::all(), fn (array $t) => $t['selectable']));
+        return array_keys(array_filter($user !== null ? self::forUser($user) : self::all(), fn (array $t) => $t['selectable']));
     }
 
     /** @return array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}> */

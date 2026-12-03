@@ -22,12 +22,15 @@ import type { Directive } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { login, register } from '@/routes';
 
-defineProps<{ canRegister?: boolean }>();
+const props = defineProps<{
+    canRegister?: boolean;
+    addonFeatures?: Array<{ title: string; text: string }>;
+}>();
 
 // Public landing page for guests (see CLAUDE.md: keep it in step with the
 // features). Texts short and true; motion only without "reduce motion".
 
-const features = [
+const coreFeatures = [
     {
         icon: FolderTree,
         title: 'Ordner und Notizen',
@@ -69,6 +72,11 @@ const features = [
         text: 'Die Suche findet Text, Titel und Eigenschaften; Strg+K öffnet alles. Eine Übersicht zeigt Notizen, Ordner und Kalender in einem frei anordenbaren Raster.',
     },
 ];
+// Plus what the addons the admin switched on bring along.
+const features = computed(() => [
+    ...coreFeatures,
+    ...(props.addonFeatures ?? []).map((f) => ({ ...f, icon: Puzzle })),
+]);
 
 // --- Interactive example tree (made-up sample content) ----------------------
 type DemoNote = {

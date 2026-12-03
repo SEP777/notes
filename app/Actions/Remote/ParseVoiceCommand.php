@@ -2,8 +2,10 @@
 
 namespace App\Actions\Remote;
 
+use App\Addons\Addons;
 use App\Mcp\NotesKnowledge;
 use App\Models\User;
+use App\Support\Registry;
 use Illuminate\Support\Str;
 
 /**
@@ -163,6 +165,12 @@ class ParseVoiceCommand
 
         // Articles and fillers between verb and name.
         $said = trim((string) preg_replace('/^(?:(?:mir|mal|bitte|den|die|das|dem|der|zum|zur|meine?[nrm]?)\s+)+/u', '', $said));
+
+        // Pages of addons the user switched on („öffne Hallo“).
+        $page = Registry::get('voice')[$said] ?? null;
+        if (is_array($page) && app(Addons::class)->allows($user, Registry::owner('voice', $said))) {
+            return $this->ok('Öffne '.$page['label'], 'open', 'page', null, $page['href']);
+        }
 
         // The fixed galaxy board („Galaxie-Pinwand“), not the 3D view.
         if (preg_match('/^(?:galaxie|galaxy)[\s-]*(?:pinn?wand|board)$/u', $said)) {

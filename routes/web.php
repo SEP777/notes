@@ -6,6 +6,7 @@ use App\Http\Controllers\GalaxyController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\PaletteController;
 use App\Http\Controllers\RemoteController;
+use App\Support\Registry;
 use App\System\ServerTasks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -13,7 +14,11 @@ use Inertia\Inertia;
 
 Route::get('/', fn (Request $request) => $request->user()
     ? to_route('notes.index')
-    : Inertia::render('Welcome', ['canRegister' => CreateNewUser::registrationOpen()])
+    : Inertia::render('Welcome', [
+        'canRegister' => CreateNewUser::registrationOpen(),
+        // Features of the addons the admin switched on.
+        'addonFeatures' => array_values(Registry::get('features')),
+    ])
 )->name('home');
 
 // Read by the maintenance page while an update runs (allowed in maintenance

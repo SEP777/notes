@@ -50,7 +50,7 @@ class UpdateNote extends WriteTool
         // Type: "" removes it; the e-mail type can only stay as it is.
         if (array_key_exists('type', $data)) {
             $type = in_array($data['type'], ['', null], true) ? null : $data['type'];
-            if ($type !== null && $type !== $note->type && ! in_array($type, NoteTypes::selectable(), true)) {
+            if ($type !== null && $type !== $note->type && ! in_array($type, NoteTypes::selectable($user), true)) {
                 return Response::error('Typ nur person, event oder "" (keiner).');
             }
             if ($type !== $note->type) {

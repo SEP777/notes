@@ -7,6 +7,7 @@ import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
+import { resolvePage } from '@/lib/addons';
 import { initializeFlashToast } from '@/lib/flashToast';
 import { initializeThemes } from '@/lib/themes';
 
@@ -14,6 +15,7 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
+    resolve: resolvePage,
     layout: (name) => {
         switch (true) {
             case name === 'Welcome':

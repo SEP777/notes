@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AddonSlot from '@/components/AddonSlot.vue';
 import { isEmbedded } from '@/lib/workspace';
 import { Link, router } from '@inertiajs/vue3';
 import {
@@ -1455,12 +1456,24 @@ const iconButton =
                         </li>
                     </ul>
                 </div>
-                <Link
-                    :href="showNote(selected.note.id)"
-                    class="mt-3 inline-flex h-10 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"
-                >
-                    Notiz öffnen
-                </Link>
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                    <Link
+                        :href="showNote(selected.note.id)"
+                        class="inline-flex h-10 items-center rounded-full bg-amber-500 px-4 text-sm font-medium text-zinc-950 hover:bg-amber-400"
+                    >
+                        Notiz öffnen
+                    </Link>
+                    <AddonSlot
+                        name="galaxy-card"
+                        :context="{
+                            note: {
+                                id: selected.note.id,
+                                title: selected.note.title,
+                            },
+                        }"
+                        link-class="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/10 px-4 text-sm text-white hover:bg-white/20"
+                    />
+                </div>
             </template>
         </div>
 

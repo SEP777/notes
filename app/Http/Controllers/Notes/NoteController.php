@@ -124,7 +124,7 @@ class NoteController extends Controller
             'board' => $board ? ['id' => $board->id, 'name' => $board->name] : null,
             // Types and their fields (single source: NoteTypes) and the titles
             // of notes the properties point to.
-            'noteTypes' => NoteTypes::all(),
+            'noteTypes' => NoteTypes::forUser($note->user),
             'refs' => (object) $note->user->notes()
                 ->whereIn('id', NoteTypes::targets($note->type, $note->properties ?? []))
                 ->pluck('title', 'id')->all(),

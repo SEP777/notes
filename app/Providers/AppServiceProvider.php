@@ -30,7 +30,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureConnector();
-        $this->app->make(Addons::class)->load();
+        // After all providers booted: an addon's provider then boots right away.
+        $this->app->booted(fn () => $this->app->make(Addons::class)->load());
     }
 
     /**

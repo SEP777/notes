@@ -31,7 +31,7 @@ Hier richtest du den Claude-Connector ein und siehst, welche Anwendungen gerade 
 
 ## Erweiterungen
 
-Unter **Einstellungen → Erweiterungen** stehen die Zusatzfunktionen, die der Admin installiert hat. Setze das Häkchen bei allem, was du nutzen möchtest – das gilt nur für dein Konto. Dazu steht jeweils, was die Erweiterung darf (z. B. „Notizen und Ordner lesen“). Ausschalten geht jederzeit; ist noch nichts installiert, steht dort „Noch keine Erweiterungen verfügbar“.
+Unter **Einstellungen → Erweiterungen** stehen die Zusatzfunktionen, die der Admin installiert hat. Setze das Häkchen bei allem, was du nutzen möchtest – das gilt nur für dein Konto. Dazu steht jeweils, was die Erweiterung darf (z. B. „Notizen und Ordner lesen“). Eingeschaltete Erweiterungen können eigene Seiten in der Seitenleiste, Befehle in der Befehlspalette (Strg + K), Einträge im Notiz-Menü, in der Werkzeugleiste und auf der Galaxie-Karte, Sprachbefehle („öffne …“) und Kapitel in dieser Anleitung mitbringen – das alles siehst nur du, solange du sie eingeschaltet hast. Ausschalten geht jederzeit; ist noch nichts installiert, steht dort „Noch keine Erweiterungen verfügbar“.
 
 ## Datenschutz
 

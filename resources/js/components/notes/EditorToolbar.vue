@@ -25,6 +25,7 @@ import { selectedText, smartRanges } from '@/lib/noteEditor';
 import { createRecognition, noSpeechHint, Recognizer } from '@/lib/speech';
 import type { Recognition } from '@/lib/speech';
 import type { Range, SmartRanges } from '@/lib/noteEditor';
+import AddonSlot from '@/components/AddonSlot.vue';
 
 const props = defineProps<{
     editor: Editor | undefined;
@@ -479,6 +480,11 @@ const iconButton =
             >
                 <Paperclip class="size-5" />
             </button>
+            <AddonSlot
+                name="note-toolbar"
+                :context="{ editor }"
+                :link-class="`${iconButton} w-auto gap-1.5 px-2.5 text-sm`"
+            />
         </div>
 
         <div

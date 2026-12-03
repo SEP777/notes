@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Actions\Remote\ParseVoiceCommand;
 use App\Addons\Addons;
+use App\Models\Note;
 use App\Models\User;
 use App\Support\NoteTypes;
 use Illuminate\Support\Facades\DB;
@@ -114,4 +116,42 @@ it('starts without any query when there are no addons', function () {
     app(Addons::class)->load();
 
     expect(DB::getQueryLog())->toBe([]);
+});
+
+it('shows what an addon adds only to users who switched it on', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    $addons = app(Addons::class);
+    $addons->setEnabled('hello', true);
+    $addons->setMine($user, 'hello', true);
+    reloadAddons();
+
+    $this->actingAs($user)->get(route('notes.index'))->assertInertia(fn ($page) => $page
+        ->where('addonSlots.sidebar.0', ['addon' => 'hello', 'slot' => 'sidebar', 'label' => 'Hallo', 'href' => '/hallo/seite'])
+        ->where('addonSlots.note-menu.0.component', 'NoteGreeting')
+        ->has('addonSlots.palette', 1));
+    $this->actingAs($other)->get(route('notes.index'))->assertInertia(fn ($page) => $page->where('addonSlots', []));
+
+    // Handbook chapter
+    $this->actingAs($user)->get(route('help.show', 'hallo'))->assertOk();
+    $this->actingAs($other)->get(route('help.show', 'hallo'))->assertStatus(403);
+
+    // Note type: readable for everyone, choosable only with the addon
+    $note = Note::factory()->for($other)->create();
+    $this->actingAs($other)->patchJson(route('notes.update', $note), ['type' => 'hello'])->assertUnprocessable();
+    $mine = Note::factory()->for($user)->create();
+    $this->actingAs($user)->patchJson(route('notes.update', $mine), ['type' => 'hello'])->assertSuccessful();
+    expect($mine->fresh()->type)->toBe('hello');
+
+    // Voice
+    expect(app(ParseVoiceCommand::class)->handle($user, 'öffne hallo')['command'])
+        ->toMatchArray(['action' => 'open', 'type' => 'page', 'text' => '/hallo/seite'])
+        ->and(app(ParseVoiceCommand::class)->handle($other, 'öffne hallo')['command']['type'] ?? null)->not->toBe('page');
+
+    // The addon's own Inertia page
+    $this->actingAs($user)->get('/hallo/seite')->assertInertia(fn ($page) => $page->component('hello::Index', false)->where('greeting', 'Hallo aus dem Addon'));
+
+    // Welcome page for guests
+    auth()->logout();
+    $this->get('/')->assertInertia(fn ($page) => $page->where('addonFeatures', [['title' => 'Grüße', 'text' => 'Sagt Hallo.']]));
 });

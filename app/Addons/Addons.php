@@ -3,6 +3,7 @@
 namespace App\Addons;
 
 use App\Models\User;
+use App\Support\Registry;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\Artisan;
@@ -137,6 +138,30 @@ class Addons
         return ! $manifest->perUser || in_array($id, $this->mine($user), true);
     }
 
+    /** May the user see what this registry entry's owner added? The core (null) always. */
+    public function allows(?User $user, ?string $owner): bool
+    {
+        return $owner === null || ($user !== null && $this->enabledFor($user, $owner));
+    }
+
+    /**
+     * What the user's switched-on addons add to the UI: slot name => entries.
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public function slotsFor(User $user): array
+    {
+        $slots = [];
+        foreach (Registry::get('slots') as $name => $entry) {
+            $owner = Registry::owner('slots', $name);
+            if (is_array($entry) && $this->allows($user, $owner)) {
+                $slots[(string) $entry['slot']][] = ['addon' => $owner] + $entry;
+            }
+        }
+
+        return $slots;
+    }
+
     /**
      * Addons the user can switch on for themselves.
      *
@@ -187,7 +212,12 @@ class Addons
             Route::middleware(['web', 'auth', 'verified', 'addon:'.$manifest->id])->group($routes);
         }
 
-        $this->app->register($provider);
+        Registry::$owner = $manifest->id;
+        try {
+            $this->app->register($provider);
+        } finally {
+            Registry::$owner = null;
+        }
     }
 
     private function autoload(Manifest $manifest): void

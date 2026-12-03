@@ -43,7 +43,9 @@
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <link rel="manifest" href="/manifest.webmanifest">
 
-        @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
+        {{-- Addon pages are named "<id>::<Page>" (resources/js/lib/addons.ts). --}}
+        @php([$addonId, $addonPage] = str_contains($page['component'], '::') ? explode('::', $page['component'], 2) : [null, null])
+        @vite(['resources/css/app.css', 'resources/js/app.ts', $addonId !== null ? "addons/{$addonId}/resources/js/pages/{$addonPage}.vue" : "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>
             <title>{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>
