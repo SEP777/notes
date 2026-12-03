@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Addons\Addons;
 use App\System\ServerTasks;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterval;
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ServerTasks::class, fn () => new ServerTasks((string) config('notes.tasks_dir')));
+        $this->app->singleton(Addons::class, fn ($app) => new Addons($app, (string) config('notes.addons_path')));
     }
 
     /**
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureConnector();
+        $this->app->make(Addons::class)->load();
     }
 
     /**

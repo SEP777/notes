@@ -19,6 +19,17 @@ interface UpdateStatus {
     message?: string;
 }
 
+interface AddonInfo {
+    id: string;
+    name: string;
+    description: string;
+    version: string | null;
+    enabled: boolean;
+    per_user: boolean;
+    permissions: string[];
+    error: string | null;
+}
+
 interface Payload {
     version: {
         commit?: string;
@@ -38,6 +49,7 @@ interface Payload {
         };
     };
     registration: boolean;
+    addons: AddonInfo[];
     environment: string;
     php: string;
     laravel: string;
@@ -52,7 +64,7 @@ defineOptions({
 const data = ref<Payload>({ ...props });
 // Fresh props arrive after the update request redirects back here.
 watch(
-    () => [props.update, props.registration],
+    () => [props.update, props.registration, props.addons],
     () => (data.value = { ...props }),
 );
 const busy = computed(
@@ -68,6 +80,19 @@ const percent = computed(() => {
 });
 
 const savingRegistration = ref(false);
+const savingAddon = ref<string | null>(null);
+
+function setAddon(addon: AddonInfo, enabled: boolean) {
+    router.patch(
+        SystemController.addon.url(addon.id),
+        { enabled },
+        {
+            preserveScroll: true,
+            onStart: () => (savingAddon.value = addon.id),
+            onFinish: () => (savingAddon.value = null),
+        },
+    );
+}
 
 function setRegistration(open: boolean) {
     router.patch(
@@ -183,6 +208,71 @@ const fmt = (iso?: string) =>
                         >Ist das aus, kann sich niemand neu registrieren.
                         Bestehende Konten bleiben, wie sie sind.</span
                     >
+                </span>
+            </label>
+        </section>
+
+        <section class="grid gap-3 rounded-xl border p-4" data-addons>
+            <h2 class="text-sm font-semibold">Erweiterungen (Addons)</h2>
+            <p class="text-xs text-muted-foreground">
+                Addons liegen auf dem Server im Ordner
+                <code class="rounded bg-muted px-1">addons/</code>. Sie laufen
+                mit allen Rechten der App – nur einschalten, was aus sicherer
+                Quelle stammt. Beim Einschalten werden ihre Tabellen angelegt;
+                Ausschalten lässt die Daten stehen.
+            </p>
+            <p
+                v-if="data.addons.length === 0"
+                class="text-sm text-muted-foreground"
+            >
+                Keine Addons gefunden.
+            </p>
+            <label
+                v-for="addon in data.addons"
+                :key="addon.id"
+                class="flex min-h-11 items-start gap-3"
+                :class="addon.error ? 'opacity-70' : 'cursor-pointer'"
+                :data-addon="addon.id"
+            >
+                <Checkbox
+                    class="mt-0.5 size-5"
+                    :model-value="addon.enabled"
+                    :disabled="savingAddon === addon.id || !!addon.error"
+                    @update:model-value="
+                        (value) => setAddon(addon, value === true)
+                    "
+                />
+                <span class="grid gap-0.5">
+                    <span class="text-sm font-medium"
+                        >{{ addon.name }}
+                        <span
+                            v-if="addon.version"
+                            class="font-normal text-muted-foreground"
+                            >{{ addon.version }}</span
+                        ></span
+                    >
+                    <span
+                        v-if="addon.error"
+                        class="text-xs text-red-600 dark:text-red-400"
+                        >{{ addon.error }}</span
+                    >
+                    <template v-else>
+                        <span
+                            v-if="addon.description"
+                            class="text-xs text-muted-foreground"
+                            >{{ addon.description }}</span
+                        >
+                        <span
+                            v-if="addon.permissions.length"
+                            class="text-xs text-muted-foreground"
+                            >Darf: {{ addon.permissions.join(', ') }}</span
+                        >
+                        <span class="text-xs text-muted-foreground">{{
+                            addon.per_user
+                                ? 'Jeder Nutzer schaltet es unter Einstellungen → Erweiterungen selbst ein.'
+                                : 'Gilt für alle Nutzer.'
+                        }}</span>
+                    </template>
                 </span>
             </label>
         </section>

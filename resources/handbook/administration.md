@@ -27,6 +27,15 @@ Kann Notes eine E-Mail nicht senden (Mailserver nicht erreichbar, falsches Passw
 
 Öffnet jemand den Bestätigungslink in einem Browser, in dem noch ein anderes Konto angemeldet ist (z. B. das Admin-Konto), meldet Notes dieses ab und bittet um die Anmeldung mit dem richtigen Konto; danach ist die E-Mail bestätigt. Ein abgelaufener Link führt zur Bitte, einen neuen anzufordern.
 
+## Erweiterungen (Addons)
+
+Addons bringen zusätzliche Funktionen. Jedes liegt auf dem Server in einem eigenen Ordner unter `addons/` (mit einer Datei `addon.json`). Unter **System → Erweiterungen (Addons)** siehst du alle gefundenen Addons mit Version, Beschreibung und den Rechten, die sie angeben.
+
+- **Einschalten:** Häkchen setzen. Notes legt dabei die Tabellen des Addons an. Addons laufen mit allen Rechten der App – schalte nur ein, was aus einer sicheren Quelle stammt.
+- **Ausschalten:** Das Addon ist sofort für alle aus; seine Daten bleiben stehen und sind beim erneuten Einschalten wieder da.
+- **Fehler:** Ein Addon mit fehlerhafter `addon.json` oder einer zu neuen Schnittstelle (z. B. „braucht ^2.0“) wird rot angezeigt und lässt sich nicht einschalten.
+- **Wer es nutzt:** Die meisten Addons schaltet danach jeder Nutzer unter **Einstellungen → Erweiterungen** für sich ein. Addons mit „Gilt für alle Nutzer“ sind gleich für alle aktiv.
+
 ## Claude-Connector auf dem Server
 
 Der Connector (`/mcp`) braucht ein Schlüsselpaar, mit dem Notes die Zugänge signiert: `storage/oauth-private.key` und `storage/oauth-public.key`. Es entsteht beim ersten Update automatisch und bleibt bei allen weiteren Updates erhalten.

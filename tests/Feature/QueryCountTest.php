@@ -60,6 +60,7 @@ function queriesPerPage(int $notes, int $folders): array
         'Suche' => '/notes?q=Notiz',
         'Palette' => '/palette?q=Notiz',
         'Export' => '/export',
+        'Erweiterungen' => '/settings/erweiterungen',
     ] as $name => $url) {
         $count = 0;
         DB::listen(function () use (&$count) {

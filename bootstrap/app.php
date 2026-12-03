@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ContentSecurityPolicy;
+use App\Http\Middleware\EnsureAddonEnabled;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -31,6 +32,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // During an update the maintenance page and the System page keep showing progress.
         $middleware->preventRequestsDuringMaintenance(except: ['update-status', 'admin/system/status']);
+
+        $middleware->alias(['addon' => EnsureAddonEnabled::class]);
 
         $middleware->web(append: [
             HandleAppearance::class,

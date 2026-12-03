@@ -29,6 +29,10 @@ Die Anmeldeseite zeigt immer das Standard-Theme; dein Theme greift, sobald du an
 
 Hier richtest du den Claude-Connector ein und siehst, welche Anwendungen gerade Zugriff auf deine Notizen haben (siehe Kapitel „Claude verbinden“).
 
+## Erweiterungen
+
+Unter **Einstellungen → Erweiterungen** stehen die Zusatzfunktionen, die der Admin installiert hat. Setze das Häkchen bei allem, was du nutzen möchtest – das gilt nur für dein Konto. Dazu steht jeweils, was die Erweiterung darf (z. B. „Notizen und Ordner lesen“). Ausschalten geht jederzeit; ist noch nichts installiert, steht dort „Noch keine Erweiterungen verfügbar“.
+
 ## Datenschutz
 
 Deine Notizen und Ordner sieht nur dein Konto. Auch Admins sehen keine Notizen anderer Konten. Claude bekommt nur Zugriff, wenn du ihn selbst erlaubst, und nur lesend.

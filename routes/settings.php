@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\AddonController;
 use App\Http\Controllers\Settings\ConnectorController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
@@ -27,6 +28,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
     Route::patch('settings/appearance/theme', [ThemeController::class, 'update'])->name('appearance.theme');
+
+    Route::get('settings/erweiterungen', [AddonController::class, 'show'])->name('addons.show');
+    Route::patch('settings/erweiterungen/{addon}', [AddonController::class, 'update'])->name('addons.update');
 
     Route::get('settings/claude', [ConnectorController::class, 'show'])->name('connector.show');
     Route::patch('settings/claude/rechte', [ConnectorController::class, 'permissions'])->name('connector.permissions');

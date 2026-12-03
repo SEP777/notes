@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
+import { show as showAddons } from '@/routes/addons';
 import { edit as editAppearance } from '@/routes/appearance';
 import { show as showConnector } from '@/routes/connector';
 import { edit as editProfile } from '@/routes/profile';
@@ -27,6 +28,10 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Claude verbinden',
         href: showConnector(),
+    },
+    {
+        title: 'Erweiterungen',
+        href: showAddons(),
     },
 ];
 

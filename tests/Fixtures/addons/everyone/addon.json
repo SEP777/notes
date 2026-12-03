@@ -1,0 +1,7 @@
+{
+    "id": "everyone",
+    "name": "Für alle",
+    "version": "1.0.0",
+    "requires": "^1.0",
+    "per_user": false
+}
