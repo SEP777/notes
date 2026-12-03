@@ -14,7 +14,7 @@ class ServerTasks
     public const ALLOWED = ['update'];
 
     /** Number of "== …" lines a complete run of deploy/bin/notes-update logs. */
-    public const UPDATE_STEPS = 11;
+    public const UPDATE_STEPS = 12;
 
     public function __construct(private readonly string $dir) {}
 

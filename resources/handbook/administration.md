@@ -36,6 +36,18 @@ Addons bringen zusätzliche Funktionen. Jedes liegt auf dem Server in einem eige
 - **Fehler:** Ein Addon mit fehlerhafter `addon.json` oder einer zu neuen Schnittstelle (z. B. „braucht ^2.0“) wird rot angezeigt und lässt sich nicht einschalten.
 - **Wer es nutzt:** Die meisten Addons schaltet danach jeder Nutzer unter **Einstellungen → Erweiterungen** für sich ein. Addons mit „Gilt für alle Nutzer“ sind gleich für alle aktiv.
 
+### Addon installieren
+
+Jedes Addon (auch ein Theme-Paket) ist ein eigenes Git-Repository. Notes selbst enthält keine Addons; der Ordner `addons/` gehört nicht zum Notes-Repository.
+
+1. Auf dem Server als Nutzer `notes` in den Addon-Ordner klonen – der Ordnername muss der `id` aus `addon.json` entsprechen:
+   `sudo -u notes git clone <Repository-Adresse> /var/www/notes/addons/<id>`
+   (Für private Repositories braucht der Nutzer `notes` Lesezugriff, z. B. einen Deploy-Key.)
+2. Unter **System** auf **Jetzt aktualisieren** tippen – das baut die Oberfläche mit den Seiten und dem CSS des Addons neu.
+3. Danach das Addon unter **System → Erweiterungen** einschalten.
+
+**Updates:** Jedes Update holt zuerst Notes und dann den neuesten Stand jedes Addon-Repositories (Schritt „Addons holen“, nur Vorspulen). Ist ein Addon-Repository nicht erreichbar, bleibt dieses Addon auf dem alten Stand und das Update läuft weiter; das Protokoll nennt es. **Entfernen:** Addon ausschalten, dann seinen Ordner löschen und aktualisieren. Eigene Composer-Pakete können Addons bisher nicht mitbringen.
+
 ## Claude-Connector auf dem Server
 
 Der Connector (`/mcp`) braucht ein Schlüsselpaar, mit dem Notes die Zugänge signiert: `storage/oauth-private.key` und `storage/oauth-public.key`. Es entsteht beim ersten Update automatisch und bleibt bei allen weiteren Updates erhalten.

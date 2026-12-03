@@ -105,7 +105,9 @@ class TransferController extends Controller
                 $result['folders'],
                 $result['notes'], $result['notes'] === 1 ? 'Notiz' : 'Notizen',
                 $result['boards'], $result['boards'] === 1 ? 'Pinwand' : 'Pinwände',
-            ),
+            ).($result['skipped'] !== []
+                ? ' Übersprungen (Erweiterung nicht eingeschaltet): '.implode(', ', $result['skipped']).'.'
+                : ''),
         ]);
 
         return $target ? to_route('folders.show', $target) : to_route('notes.index');

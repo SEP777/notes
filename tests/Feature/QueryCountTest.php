@@ -15,9 +15,12 @@ use Illuminate\Support\Facades\DB;
  * Step 70: no page may need more database queries for more data (N+1).
  * Same pages, a small and a bigger account: the counts must be equal.
  */
-function queriesPerPage(int $notes, int $folders): array
+function queriesPerPage(int $notes, int $folders, bool $addon = false): array
 {
     $user = User::factory()->create();
+    if ($addon) {
+        useFixtureAddon('hello', $user);
+    }
     $ids = [];
     for ($i = 0; $i < $folders; $i++) {
         $folder = (new Folder)->forceFill([
@@ -62,6 +65,7 @@ function queriesPerPage(int $notes, int $folders): array
         'Export' => '/export',
         'Erweiterungen' => '/settings/erweiterungen',
         'Darstellung' => '/settings/appearance',
+        ...($addon ? ['Addon-Seite' => '/hallo/seite'] : []),
     ] as $name => $url) {
         $count = 0;
         DB::listen(function () use (&$count) {
@@ -77,4 +81,8 @@ function queriesPerPage(int $notes, int $folders): array
 
 it('needs no more queries per page for more notes and folders', function () {
     expect(queriesPerPage(40, 16))->toBe(queriesPerPage(4, 4));
+});
+
+it('needs no more queries per page with an addon switched on', function () {
+    expect(queriesPerPage(40, 16, addon: true))->toBe(queriesPerPage(4, 4, addon: true));
 });

@@ -25,6 +25,7 @@ Wichtig zu wissen:
 - Ein Import legt **immer alles neu an**. Bestehende Notizen und Ordner werden nie verändert oder überschrieben. Importierst du dieselbe Datei zweimal, gibt es alles doppelt.
 - **Alles oder nichts:** Ist in der Datei etwas falsch, zum Beispiel ein Verweis auf einen Ordner, den es in der Datei nicht gibt, wird gar nichts importiert. Notes sagt dann, was nicht stimmt.
 - Text in den Notizen wird beim Import genauso bereinigt wie beim Schreiben: Erhalten bleiben Absätze und die Formatierungen fett, kursiv, unterstrichen, durchgestrichen.
+- **Erweiterungen:** Eingeschaltete Erweiterungen können ihre eigenen Daten mit in die Datei schreiben (Abschnitt `addons`). Beim Import übernimmt jede Erweiterung ihren Teil – aber nur, wenn du sie eingeschaltet hast. Sonst überspringt Notes diesen Teil und nennt ihn in der Meldung; schalte die Erweiterung ein und importiere erneut, wenn du ihn brauchst. Lehnt eine Erweiterung ihren Teil ab, wird wie sonst gar nichts importiert.
 - Dateien aus einer neueren Notes-Version lehnt Notes mit einem Hinweis ab. Ältere Exportdateien bleiben auch nach Updates importierbar.
 
 ## Dateiformat

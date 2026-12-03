@@ -97,7 +97,7 @@ class ExportNotes
         /** @var list<int> $noteIds */
         $noteIds = $notes->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
 
-        return [
+        $file = [
             'format' => NotesFormat::NAME,
             'version' => NotesFormat::VERSION,
             'exported_at' => now()->toIso8601String(),
@@ -131,5 +131,12 @@ class ExportNotes
                     ->values()->all(),
             ])->values()->all(),
         ];
+        // Own data of the addons the user has switched on (format 7).
+        $addons = NotesFormat::exportAddons($user, $root, array_combine($noteIds, array_map(fn (int $id) => "n{$id}", $noteIds)));
+        if ($addons !== []) {
+            $file['addons'] = $addons;
+        }
+
+        return $file;
     }
 }

@@ -41,7 +41,7 @@ class ImportNotes
 
     /**
      * @param  array<mixed>  $data
-     * @return array{folders: int, notes: int, boards: int}
+     * @return array{folders: int, notes: int, boards: int, skipped: list<string>}
      */
     public function handle(User $user, array $data, ?Folder $target = null): array
     {
@@ -56,7 +56,7 @@ class ImportNotes
 
         $order = $this->folderOrder($folders);
 
-        $counts = DB::transaction(function () use ($user, $target, $folders, $notes, $boards, $order) {
+        $counts = DB::transaction(function () use ($user, $target, $folders, $notes, $boards, $order, $data) {
             /** @var array<string, Folder> $folderMap */
             $folderMap = [];
             foreach ($order as $index) {
@@ -178,7 +178,10 @@ class ImportNotes
                 }
             }
 
-            return ['folders' => count($folderMap), 'notes' => count($noteMap), 'boards' => count($boards)];
+            // Blocks of addons (format 7): each addon reads its own, in this transaction.
+            $skipped = NotesFormat::importAddons($user, is_array($data['addons'] ?? null) ? $data['addons'] : [], $noteMap);
+
+            return ['folders' => count($folderMap), 'notes' => count($noteMap), 'boards' => count($boards), 'skipped' => $skipped];
         });
         ImportFinished::dispatch($user, $counts);
 
@@ -234,6 +237,7 @@ class ImportNotes
             'boards.*.links' => ['sometimes', 'array', 'max:20000'],
             'boards.*.links.*' => ['array', 'size:2'],
             'boards.*.links.*.*' => ['string', 'max:64'],
+            'addons' => ['sometimes', 'array', 'max:50'],
         ], self::MESSAGES);
 
         $validator->after(function ($validator) use ($data, $user) {

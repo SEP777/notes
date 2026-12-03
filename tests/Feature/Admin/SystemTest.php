@@ -142,3 +142,9 @@ it('does not count other polling against the update button limit', function () {
 
     $this->actingAs($admin)->post(route('admin.system.update'))->assertRedirect(route('admin.system'));
 });
+
+it('counts the same update steps as the update script has', function () {
+    $script = (string) file_get_contents(base_path('deploy/bin/notes-update'));
+
+    expect(preg_match_all('/^echo "== /m', $script))->toBe(ServerTasks::UPDATE_STEPS);
+});

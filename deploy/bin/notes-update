@@ -70,6 +70,19 @@ as_app "git fetch --prune origin $BRANCH && git reset --hard origin/$BRANCH"
 TO=$(as_app 'git rev-parse --short HEAD')
 echo "   $FROM -> $TO"
 
+echo "== Addons holen"
+# Each addon is its own git repository in addons/<id> (cloned by the admin).
+# A broken or unreachable addon repository does not stop the update.
+for dir in "$APP_DIR"/addons/*/; do
+    [ -d "$dir/.git" ] || continue
+    name=$(basename "$dir")
+    if as_app "git -C '$dir' pull --ff-only --quiet"; then
+        echo "   $name: $(as_app "git -C '$dir' rev-parse --short HEAD")"
+    else
+        echo "   !! $name konnte nicht aktualisiert werden (bleibt auf dem alten Stand)"
+    fi
+done
+
 echo "== Composer"
 as_app 'php8.4 "$(command -v composer)" install --no-dev --no-interaction --prefer-dist --optimize-autoloader'
 

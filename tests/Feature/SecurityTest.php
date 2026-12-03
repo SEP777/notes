@@ -48,3 +48,13 @@ it('limits account deletion attempts', function () {
 
     $this->delete(route('profile.destroy'), ['password' => 'password'])->assertTooManyRequests();
 });
+
+it('sends the same content security policy on pages of addons', function () {
+    $user = User::factory()->create();
+    useFixtureAddon('hello', $user);
+
+    foreach (['/hallo/seite', '/hallo', '/notes'] as $url) {
+        $policy = (string) $this->actingAs($user)->get($url)->assertOk()->headers->get('Content-Security-Policy');
+        expect($policy)->toContain("script-src 'self' 'nonce-")->toContain("object-src 'none'")->not->toContain('unsafe-eval');
+    }
+});

@@ -49,3 +49,7 @@ yarn-error.log
 /graphify-out/graph.html
 /graphify-out/wiki
 /graphify-out/20*/
+
+# Addons are their own git repositories, cloned into addons/<id> on the server.
+/addons/*
+!/addons/.gitkeep

@@ -2,6 +2,12 @@
 
 namespace App\Actions\Transfer;
 
+use App\Addons\Addons;
+use App\Models\Folder;
+use App\Models\Note;
+use App\Models\User;
+use App\Support\Registry;
+
 /**
  * The export/import file format. Bump VERSION only with a new reader for
  * the old versions: files from earlier exports must stay importable.
@@ -26,7 +32,10 @@ namespace App\Actions\Transfer;
  * 3 = with folder "template" (missing = none), 4 = with note "markdown"
  * (missing = false), 5 = with note "type" and "properties" (see
  * App\Support\NoteTypes; references to notes as file ids "n12"),
- * 6 = with folder "pinned" (missing = false).
+ * 6 = with folder "pinned" (missing = false), 7 = with "addons": {"<id>":
+ * …} – one block per addon, written and read by the addon itself
+ * (register(); missing = none; blocks of addons the user has not switched
+ * on are skipped and named).
  * Note bodies may contain links `<a data-note="ID">` with the exported note
  * ids; the importer points them to the new notes (others become text).
  */
@@ -34,8 +43,77 @@ final class NotesFormat
 {
     public const NAME = 'sep7-notes';
 
-    public const VERSION = 6;
+    public const VERSION = 7;
 
     /** Versions the importer can read. */
-    public const READABLE = [1, 2, 3, 4, 5, 6];
+    public const READABLE = [1, 2, 3, 4, 5, 6, 7];
+
+    /**
+     * An addon's own block in the file. $export(User $user, ?Folder $root,
+     * array<int, string> $noteRefs): mixed – the data as JSON-able value
+     * (null = nothing); $noteRefs maps note ids in the file to their file ids
+     * ("n12"). $import(User $user, mixed $block, array<string, Note> $notes):
+     * void – runs inside the import's transaction, with $notes = file id =>
+     * new note; it checks the block itself (throw a ValidationException with
+     * a German message to stop the whole import).
+     */
+    public static function register(string $addon, callable $export, callable $import): void
+    {
+        Registry::add('transfer', $addon, [$export, $import]);
+    }
+
+    /**
+     * Blocks of the addons the user has switched on.
+     *
+     * @param  array<int, string>  $noteRefs
+     * @return array<string, mixed>
+     */
+    public static function exportAddons(User $user, ?Folder $root, array $noteRefs): array
+    {
+        $blocks = [];
+        foreach (self::handlers($user) as $addon => [$export]) {
+            $block = $export($user, $root, $noteRefs);
+            if ($block !== null) {
+                $blocks[$addon] = $block;
+            }
+        }
+
+        return $blocks;
+    }
+
+    /**
+     * @param  array<mixed>  $blocks
+     * @param  array<string, Note>  $notes
+     * @return list<string> ids of blocks that were skipped (addon missing or not switched on)
+     */
+    public static function importAddons(User $user, array $blocks, array $notes): array
+    {
+        $handlers = self::handlers($user);
+        $skipped = [];
+        foreach ($blocks as $addon => $block) {
+            if (! isset($handlers[$addon])) {
+                $skipped[] = (string) $addon;
+
+                continue;
+            }
+            $handlers[$addon][1]($user, $block, $notes);
+        }
+
+        return $skipped;
+    }
+
+    /** @return array<string, array{0: callable, 1: callable}> */
+    private static function handlers(User $user): array
+    {
+        $addons = app(Addons::class);
+        $handlers = [];
+        foreach (Registry::get('transfer') as $addon => $pair) {
+            if (is_array($pair) && $addons->allows($user, Registry::owner('transfer', $addon))) {
+                /** @var array{0: callable, 1: callable} $pair */
+                $handlers[$addon] = $pair;
+            }
+        }
+
+        return $handlers;
+    }
 }

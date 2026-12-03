@@ -7,6 +7,7 @@ use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 
 function exportOf(User $user, ?Folder $folder = null): array
 {
@@ -43,7 +44,7 @@ it('exports everything with folders, notes and boards', function () {
     $data = exportOf($user);
 
     expect($data['format'])->toBe('sep7-notes')
-        ->and($data['version'])->toBe(6)
+        ->and($data['version'])->toBe(7)
         ->and($data['folders'])->toHaveCount(2)
         ->and($data['folders'][0])->toBe(['id' => "f{$top->id}", 'parent' => null, 'name' => 'Audi', 'color' => '#ef4444', 'template' => null, 'pinned' => false])
         ->and($data['folders'][1]['parent'])->toBe("f{$top->id}")
@@ -235,7 +236,7 @@ it('exports and imports types and properties, references remapped', function () 
 
     $data = exportOf($user);
     $row = collect($data['notes'])->firstWhere('title', 'Max');
-    expect($data['version'])->toBe(6)
+    expect($data['version'])->toBe(7)
         ->and($row['type'])->toBe('person')
         ->and($row['properties']['works_at'])->toBe("n{$firma->id}");
 
@@ -275,4 +276,40 @@ it('drops references to notes outside a single-note export', function () {
         ->assertStreamedContent("# Max\n\n- Vorlieben: Autos\n- Arbeitet bei: [[Firma]]\n\nKollege");
     $this->actingAs($user)->get(route('transfer.note', [$max, 'txt']))
         ->assertStreamedContent("Max\n\nVorlieben: Autos\nArbeitet bei: [[Firma]]\n\nKollege");
+});
+
+it('exports and imports the own data of switched-on addons', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    useFixtureAddon('hello', $user, $other);
+    DB::table('hello_greetings')->insert(['text' => 'Moin']);
+    $note = Note::factory()->for($user)->create(['body' => '<p>A</p>']);
+
+    $file = exportOf($user);
+    expect($file['version'])->toBe(7)
+        ->and($file['addons']['hello'])->toBe(['texts' => ['Moin'], 'notes' => ["n{$note->id}"]]);
+
+    $this->actingAs($other)->post(route('transfer.import'), ['file' => importFile($file)])->assertSessionHasNoErrors();
+    expect(DB::table('hello_greetings')->orderBy('id')->pluck('text')->all())->toBe(['Moin', 'Moin', 'Notizen: 1']);
+});
+
+it('skips blocks of addons the user has not switched on, and says so', function () {
+    $user = User::factory()->create();
+    useFixtureAddon('hello');
+    $file = ['format' => 'sep7-notes', 'version' => 7, 'notes' => [['id' => 'n1', 'body' => '<p>A</p>']], 'addons' => ['hello' => ['texts' => ['X']], 'unknown' => [1]]];
+
+    $this->actingAs($user)->post(route('transfer.import'), ['file' => importFile($file)])
+        ->assertSessionHasNoErrors()
+        ->assertInertiaFlash('toast.message', 'Importiert: 0 Ordner, 1 Notiz, 0 Pinwände. Übersprungen (Erweiterung nicht eingeschaltet): hello, unknown.');
+    expect(DB::table('hello_greetings')->count())->toBe(0)->and($user->notes()->count())->toBe(1);
+});
+
+it('rolls back the whole import when an addon rejects its block', function () {
+    $user = User::factory()->create();
+    useFixtureAddon('hello', $user);
+    $file = ['format' => 'sep7-notes', 'version' => 7, 'notes' => [['id' => 'n1', 'body' => '<p>A</p>']], 'addons' => ['hello' => 'kaputt']];
+
+    $this->actingAs($user)->post(route('transfer.import'), ['file' => importFile($file)])
+        ->assertSessionHasErrors(['file' => 'Der Hallo-Block ist kaputt.']);
+    expect($user->notes()->count())->toBe(0);
 });

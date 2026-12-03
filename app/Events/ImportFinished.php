@@ -10,6 +10,6 @@ class ImportFinished
 {
     use Dispatchable;
 
-    /** @param array{folders: int, notes: int, boards: int} $counts */
+    /** @param array{folders: int, notes: int, boards: int, skipped: list<string>} $counts */
     public function __construct(public User $user, public array $counts) {}
 }
