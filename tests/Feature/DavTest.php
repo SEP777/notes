@@ -199,6 +199,31 @@ it('deleting on the phone only takes the event away – rejecting brings it back
     expect($note->fresh())->not->toBeNull()->and($note->fresh()->type)->toBeNull()->and($note->fresh()->body_text)->toContain('Geheimer Text');
 });
 
+it('takes an event off the phone once Notes removes it – even while a change from the phone waits', function () {
+    $user = User::factory()->create();
+    $password = devicePassword($user);
+    allowPhone($user);
+    $typed = davEvent($user, 'Zahnarzt', ['start' => '2026-12-02T15:30']);
+    $deleted = davEvent($user, 'Sport', ['start' => '2026-12-03T18:00']);
+    $list = fn () => dav('PROPFIND', "/dav/calendars/u{$user->id}/termine/", $user, $password, propfind('d:getetag'), ['Depth' => '1']);
+
+    dav('PUT', "/dav/calendars/u{$user->id}/termine/note-{$typed->id}.ics", $user, $password,
+        phoneEvent("note-{$typed->id}@x", 'Zahnarzt (Handy)', '20261202T163000'), ['Content-Type' => 'text/calendar'])->assertNoContent();
+    $list()->assertSee("note-{$typed->id}.ics");
+
+    // Type taken away in Notes: the waiting change goes, and the phone loses the event.
+    $typed->forceFill(['type' => null, 'properties' => null])->save();
+    expect($user->calendarChanges()->count())->toBe(0);
+    $list()->assertDontSee("note-{$typed->id}.ics");
+
+    // A change left over from before is ignored, too.
+    $stale = new CalendarChange;
+    $stale->forceFill(['user_id' => $user->id, 'note_id' => $deleted->id, 'action' => 'update', 'uri' => "note-{$deleted->id}.ics",
+        'title' => 'Sport', 'data' => phoneEvent("note-{$deleted->id}@x", 'Sport', '20261203T190000')])->save();
+    $deleted->forceFill(['type' => 'person', 'properties' => []])->saveQuietly();
+    $list()->assertDontSee("note-{$deleted->id}.ics");
+});
+
 it('applies changes at once with "always allow" and never touches other accounts', function () {
     $user = User::factory()->create();
     $password = devicePassword($user);

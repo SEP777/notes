@@ -222,6 +222,10 @@ final class CalendarBackend extends AbstractBackend
         }
         if ($calendarId === 'termine') {
             foreach ($this->user->calendarChanges()->get() as $change) {
+                if ($change->action !== 'create' && ! isset($objects[$change->uri])) {
+                    // Notes removed the event meanwhile: it goes from the phone, too.
+                    continue;
+                }
                 if ($change->action === 'delete') {
                     unset($objects[$change->uri]);
                 } elseif ($change->data !== null) {

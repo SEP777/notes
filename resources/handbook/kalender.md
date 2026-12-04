@@ -76,6 +76,7 @@ Was dabei passiert:
 - **Geänderte Termine**: Titel, Zeit, Ort, Wiederholung und Erinnerung werden übernommen. Was das Handy nicht kennt (z. B. Teilnehmer, der Notiztext), bleibt.
 - **Gelöschte Termine**: Nur der Termin verschwindet – die **Notiz bleibt** erhalten, nur ohne Typ „Termin“.
 - **Ablehnen**: Beim nächsten Abgleich bekommt das Handy wieder den Stand aus Notes.
+- **In Notes entfernt:** Löschst du einen Termin in Notes oder nimmst ihm den Typ „Termin“, verschwindet er beim nächsten Abgleich auch vom Handy. Eine Änderung vom Handy, die dazu noch wartet, entfällt dann.
 - **Schutz vor Versehen:** Pro Abgleich ändert oder löscht das Handy **höchstens einen Termin**. Weitere lehnt Notes ab; sie kommen erst beim nächsten Abgleich dran (frühestens nach zwei Minuten), und auch erst, wenn keine andere Änderung mehr auf dein „Erlauben“ wartet. So kann das Handy nie aus Versehen den ganzen Kalender leeren. Neue Termine zählen nicht dazu, es warten aber höchstens 20 Anfragen gleichzeitig.
 - **Geburtstage** bleiben nur zum Lesen – sie änderst du an der Person in Notes.
 - Wiederholungen und Erinnerungen übernimmt Notes nur so weit, wie es sie kennt (z. B. „Alle 2 Wochen“, „15 Minuten vorher“); Zeiten mit Zeitzone rechnet Notes in deutsche Zeit um.

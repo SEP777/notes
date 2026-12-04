@@ -87,6 +87,10 @@ class Note extends Model
             if ($note->wasChanged('body') || $note->wasChanged('properties') || $note->wasRecentlyCreated) {
                 NoteLinks::sync($note);
             }
+            // No longer an event: what the phone asked for it is moot.
+            if ($note->wasChanged('type') && $note->type !== 'event') {
+                CalendarChange::query()->where('note_id', $note->id)->delete();
+            }
             NoteSaved::dispatch($note);
         });
         static::deleted(fn (Note $note) => NoteDeleted::dispatch($note));
