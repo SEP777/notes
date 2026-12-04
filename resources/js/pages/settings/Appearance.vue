@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { Check, Palette, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Check, Lock, Palette, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref, watch, watchEffect } from 'vue';
 import { toast } from 'vue-sonner';
 import ThemeController from '@/actions/App/Http/Controllers/Settings/ThemeController';
@@ -29,13 +29,18 @@ const props = defineProps<{
     tokens: Record<string, string>;
     /** CSS of all own themes, so switching shows them right away. */
     css: string;
+    /** Theme the admin set for this account: shown, but locked. */
+    forced: { id: string; name: string } | null;
 }>();
 
 watchEffect(() => setOwnThemeCss(props.css));
 
 const page = usePage();
 const current = computed<string>(
-    () => (page.props.auth.user?.theme as string | undefined) ?? 'default',
+    () =>
+        props.forced?.id ??
+        (page.props.auth.user?.theme as string | undefined) ??
+        'default',
 );
 const currentTheme = computed(() =>
     props.themes.find((t) => t.id === current.value),
@@ -51,7 +56,7 @@ watch(
 
 function choose(theme: ThemeInfo) {
     const id = theme.id;
-    if (id === current.value) {
+    if (props.forced || id === current.value) {
         return;
     }
     const previous = currentTheme.value;
@@ -105,6 +110,15 @@ function remove() {
                 title="Theme"
                 description="Das Aussehen von Notes – gilt für dein Konto auf allen Geräten."
             />
+            <p
+                v-if="forced"
+                class="flex items-center gap-2 rounded-lg border border-dashed p-3 text-sm text-muted-foreground"
+                data-theme-forced
+            >
+                <Lock class="size-4 shrink-0" aria-hidden="true" />
+                Dein Admin hat das Theme „{{ forced.name }}“ für dich
+                festgelegt. Du kannst es nicht ändern.
+            </p>
             <div
                 role="radiogroup"
                 aria-label="Theme"
@@ -117,7 +131,9 @@ function remove() {
                     role="radio"
                     :aria-checked="current === theme.id"
                     :data-theme-choice="theme.id"
-                    class="group grid gap-3 rounded-xl border p-3 text-left transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    :disabled="!!forced"
+                    :aria-disabled="!!forced"
+                    class="group grid gap-3 rounded-xl border p-3 text-left transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-70"
                     :class="
                         current === theme.id
                             ? 'border-amber-500 ring-2 ring-amber-500/40'
@@ -277,6 +293,7 @@ function remove() {
                 </button>
             </div>
             <Button
+                v-if="!forced"
                 variant="outline"
                 class="min-h-11"
                 data-action="new-theme"

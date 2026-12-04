@@ -49,6 +49,10 @@ final class Themes
      */
     public static function current(?User $user): array
     {
+        $forced = $user !== null ? app(Addons::class)->forcedTheme($user) : null;
+        if ($forced !== null) {
+            return ['id' => $forced, 'lightOnly' => self::themes()[$forced][2] ?? false, 'css' => ''];
+        }
         $id = $user !== null ? $user->theme : self::DEFAULT;
         if ($user !== null && preg_match('/^u(\d+)$/', $id, $m)) {
             $own = $user->themes()->whereKey((int) $m[1])->first();
@@ -59,7 +63,41 @@ final class Themes
             return ['id' => $id, 'lightOnly' => $own->dark === null, 'css' => self::css($own)];
         }
 
-        return ['id' => $id, 'lightOnly' => self::themes()[$id][2] ?? false, 'css' => ''];
+        // An addon theme the account may no longer use (addon off, not opened to it) falls back.
+        if (! isset(self::themes()[$id]) || ($user !== null && ! app(Addons::class)->allows($user, Registry::owner('themes', $id)))) {
+            $id = self::DEFAULT;
+        }
+
+        return ['id' => $id, 'lightOnly' => self::themes()[$id][2], 'css' => ''];
+    }
+
+    /**
+     * The theme the admin forced on the account (shown locked in the settings).
+     *
+     * @return array{id: string, name: string}|null
+     */
+    public static function forced(User $user): ?array
+    {
+        $id = app(Addons::class)->forcedTheme($user);
+
+        return $id !== null ? ['id' => $id, 'name' => self::themes()[$id][0] ?? $id] : null;
+    }
+
+    /**
+     * Ids of an addon's themes with their names (for the admin).
+     *
+     * @return list<array{id: string, name: string}>
+     */
+    public static function ofAddon(string $addon): array
+    {
+        $list = [];
+        foreach (self::themes() as $id => [$name]) {
+            if (Registry::owner('themes', $id) === $addon) {
+                $list[] = ['id' => $id, 'name' => $name];
+            }
+        }
+
+        return $list;
     }
 
     /** An addon's theme; its CSS goes into the addon's resources/css. */

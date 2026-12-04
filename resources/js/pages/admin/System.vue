@@ -3,6 +3,8 @@ import { Form, Head, Link, router } from '@inertiajs/vue3';
 import { BookOpen, RefreshCw, Users } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SystemController from '@/actions/App/Http/Controllers/Admin/SystemController';
+import AddonAccessDialog from '@/components/admin/AddonAccessDialog.vue';
+import type { Account } from '@/components/admin/AddonAccessDialog.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -28,6 +30,12 @@ interface AddonInfo {
     per_user: boolean;
     permissions: string[];
     error: string | null;
+    installed: boolean;
+    access: 'all' | 'some';
+    forced: boolean;
+    forced_theme: string | null;
+    users: number[];
+    themes: { id: string; name: string }[];
 }
 
 interface Payload {
@@ -50,6 +58,7 @@ interface Payload {
     };
     registration: boolean;
     addons: AddonInfo[];
+    accounts: Account[];
     environment: string;
     php: string;
     laravel: string;
@@ -80,6 +89,30 @@ const percent = computed(() => {
 });
 
 const savingRegistration = ref(false);
+
+const accessFor = ref<AddonInfo | null>(null);
+const accessOpen = ref(false);
+function openAccess(addon: AddonInfo) {
+    accessFor.value = addon;
+    accessOpen.value = true;
+}
+
+function accessSummary(addon: AddonInfo): string {
+    const parts = [
+        addon.access === 'some'
+            ? `Nur ${addon.users.length} ausgewählte ${addon.users.length === 1 ? 'Konto' : 'Konten'}`
+            : 'Alle Konten',
+    ];
+    if (addon.forced) {
+        parts.push('erzwungen');
+    }
+    const theme = addon.themes.find((t) => t.id === addon.forced_theme);
+    if (theme) {
+        parts.push(`Theme „${theme.name}“ festgelegt`);
+    }
+
+    return parts.join(' · ');
+}
 const savingAddon = ref<string | null>(null);
 
 function setAddon(addon: AddonInfo, enabled: boolean) {
@@ -241,55 +274,79 @@ const fmt = (iso?: string) =>
             >
                 Keine Addons gefunden.
             </p>
-            <label
+            <div
                 v-for="addon in data.addons"
                 :key="addon.id"
-                class="flex min-h-11 items-start gap-3"
-                :class="addon.error ? 'opacity-70' : 'cursor-pointer'"
+                class="flex flex-wrap items-start gap-2"
                 :data-addon="addon.id"
             >
-                <Checkbox
-                    class="mt-0.5 size-5"
-                    :model-value="addon.enabled"
-                    :disabled="savingAddon === addon.id || !!addon.error"
-                    @update:model-value="
-                        (value) => setAddon(addon, value === true)
-                    "
-                />
-                <span class="grid gap-0.5">
-                    <span class="text-sm font-medium"
-                        >{{ addon.name }}
-                        <span
-                            v-if="addon.version"
-                            class="font-normal text-muted-foreground"
-                            >{{ addon.version }}</span
-                        ></span
-                    >
-                    <span
-                        v-if="addon.error"
-                        class="text-xs text-red-600 dark:text-red-400"
-                        >{{ addon.error }}</span
-                    >
-                    <template v-else>
-                        <span
-                            v-if="addon.description"
-                            class="text-xs text-muted-foreground"
-                            >{{ addon.description }}</span
+                <label
+                    class="flex min-h-11 flex-1 items-start gap-3"
+                    :class="addon.error ? 'opacity-70' : 'cursor-pointer'"
+                >
+                    <Checkbox
+                        class="mt-0.5 size-5"
+                        :model-value="addon.enabled"
+                        :disabled="savingAddon === addon.id || !!addon.error"
+                        @update:model-value="
+                            (value) => setAddon(addon, value === true)
+                        "
+                    />
+                    <span class="grid gap-0.5">
+                        <span class="text-sm font-medium"
+                            >{{ addon.name }}
+                            <span
+                                v-if="addon.version"
+                                class="font-normal text-muted-foreground"
+                                >{{ addon.version }}</span
+                            ></span
                         >
                         <span
-                            v-if="addon.permissions.length"
-                            class="text-xs text-muted-foreground"
-                            >Darf: {{ addon.permissions.join(', ') }}</span
+                            v-if="addon.error"
+                            class="text-xs text-red-600 dark:text-red-400"
+                            >{{ addon.error }}</span
                         >
-                        <span class="text-xs text-muted-foreground">{{
-                            addon.per_user
-                                ? 'Jeder Nutzer schaltet es unter Einstellungen → Erweiterungen selbst ein.'
-                                : 'Gilt für alle Nutzer.'
-                        }}</span>
-                    </template>
-                </span>
-            </label>
+                        <template v-else>
+                            <span
+                                v-if="addon.description"
+                                class="text-xs text-muted-foreground"
+                                >{{ addon.description }}</span
+                            >
+                            <span
+                                v-if="addon.permissions.length"
+                                class="text-xs text-muted-foreground"
+                                >Darf: {{ addon.permissions.join(', ') }}</span
+                            >
+                            <span class="text-xs text-muted-foreground">{{
+                                addon.per_user
+                                    ? 'Jeder Nutzer schaltet es unter Einstellungen → Erweiterungen selbst ein.'
+                                    : 'Gilt für alle Nutzer.'
+                            }}</span>
+                            <span
+                                v-if="addon.installed"
+                                class="text-xs text-muted-foreground"
+                                data-access-summary
+                                >Freigabe: {{ accessSummary(addon) }}</span
+                            >
+                        </template>
+                    </span>
+                </label>
+                <Button
+                    v-if="addon.installed && !addon.error"
+                    variant="outline"
+                    class="min-h-11"
+                    data-action="addon-access"
+                    @click="openAccess(addon)"
+                    >Freigabe …</Button
+                >
+            </div>
         </section>
+
+        <AddonAccessDialog
+            v-model:open="accessOpen"
+            :addon="accessFor"
+            :accounts="data.accounts"
+        />
 
         <section class="grid gap-3 rounded-xl border p-4">
             <div class="flex flex-wrap items-center justify-between gap-3">

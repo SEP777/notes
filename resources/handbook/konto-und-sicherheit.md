@@ -23,6 +23,8 @@ Für diese Seite fragt Notes dein Passwort noch einmal ab.
 
 - **Themes aus Erweiterungen** erscheinen hier, wenn du die Erweiterung unter Einstellungen → Erweiterungen eingeschaltet hast.
 
+Hat dein Admin ein Theme für dein Konto **festgelegt**, steht oben ein Hinweis mit Schloss: Das Theme gilt dann fest, die anderen lassen sich nicht wählen. Hebt der Admin das auf, gilt wieder dein eigenes.
+
 **Eigenes Theme** – unter den Themes auf **Eigenes Theme** tippen, einen Namen geben und sechs Farben wählen: Hintergrund, Text, Karten und Felder, Knöpfe, Seitenleiste und Akzent (Links, Markierungen, Bernstein-Stellen). Die kleine Vorschau zeigt sofort, wie es wirkt; Notes errechnet daraus alle übrigen Farben (Ränder, graue Texte, gut lesbare Schrift auf Knöpfen und in der Seitenleiste). Mit **Auch eine dunkle Variante** legst du zusätzlich dunkle Farben fest – dann folgt das Theme der Einstellung Hell/Dunkel, sonst gibt es es nur hell. Nach dem Speichern ist es gleich eingestellt. **Bearbeiten** und **Löschen** stehen an jedem eigenen Theme; wird das eingestellte gelöscht, gilt wieder „Standard“. Eigene Themes sieht nur dein Konto (höchstens 20).
 
 **Hell oder dunkel** – gilt nur für das Gerät, auf dem du es einstellst: Hell, Dunkel oder wie das System. Bei Themes, die es nur hell gibt (z. B. „Windows XP“), ist diese Wahl ausgeblendet.
@@ -35,7 +37,7 @@ Hier richtest du den Claude-Connector ein und siehst, welche Anwendungen gerade 
 
 ## Erweiterungen
 
-Unter **Einstellungen → Erweiterungen** stehen die Zusatzfunktionen, die der Admin installiert hat. Setze das Häkchen bei allem, was du nutzen möchtest – das gilt nur für dein Konto. Dazu steht jeweils, was die Erweiterung darf (z. B. „Notizen und Ordner lesen“). Eingeschaltete Erweiterungen können eigene Seiten in der Seitenleiste, Befehle in der Befehlspalette (Strg + K), Einträge im Notiz-Menü, in der Werkzeugleiste und auf der Galaxie-Karte, Sprachbefehle („öffne …“) und Kapitel in dieser Anleitung mitbringen – das alles siehst nur du, solange du sie eingeschaltet hast. Ausschalten geht jederzeit; ist noch nichts installiert, steht dort „Noch keine Erweiterungen verfügbar“.
+Unter **Einstellungen → Erweiterungen** stehen die Zusatzfunktionen, die der Admin installiert hat. Setze das Häkchen bei allem, was du nutzen möchtest – das gilt nur für dein Konto. Dazu steht jeweils, was die Erweiterung darf (z. B. „Notizen und Ordner lesen“). Eingeschaltete Erweiterungen können eigene Seiten in der Seitenleiste, Befehle in der Befehlspalette (Strg + K), Einträge im Notiz-Menü, in der Werkzeugleiste und auf der Galaxie-Karte, Sprachbefehle („öffne …“) und Kapitel in dieser Anleitung mitbringen – das alles siehst nur du, solange du sie eingeschaltet hast. Ausschalten geht jederzeit; ist noch nichts installiert, steht dort „Noch keine Erweiterungen verfügbar“. Du siehst nur Erweiterungen, die dein Admin für dein Konto freigegeben hat. Steht an einer „Von deinem Admin eingeschaltet“ mit Schloss, ist sie für dich fest an und lässt sich nicht ausschalten.
 
 ## Datenschutz
 

@@ -27,6 +27,7 @@ class ThemeController extends Controller
             'themes' => Themes::for($user),
             'tokens' => Themes::TOKENS,
             'css' => Themes::css(...$user->themes()->get()->all()),
+            'forced' => Themes::forced($user),
         ]);
     }
 
@@ -34,6 +35,7 @@ class ThemeController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        abort_if(Themes::forced($user) !== null, 403, 'Dein Admin hat das Theme festgelegt.');
         $data = $request->validate([
             'theme' => ['required', 'string', Rule::in(Themes::ids($user))],
         ], [], ['theme' => 'Theme']);

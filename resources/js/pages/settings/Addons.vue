@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
+import { Lock } from '@lucide/vue';
 import { ref } from 'vue';
 import AddonController from '@/actions/App/Http/Controllers/Settings/AddonController';
 import Heading from '@/components/Heading.vue';
@@ -12,6 +13,7 @@ type Addon = {
     description: string;
     permissions: string[];
     enabled: boolean;
+    forced: boolean;
 };
 
 defineProps<{ addons: Addon[] }>();
@@ -58,13 +60,14 @@ function toggle(addon: Addon, enabled: boolean) {
             <label
                 v-for="addon in addons"
                 :key="addon.id"
-                class="flex min-h-14 cursor-pointer items-start gap-3 px-4 py-3"
+                class="flex min-h-14 items-start gap-3 px-4 py-3"
+                :class="addon.forced ? '' : 'cursor-pointer'"
                 :data-addon="addon.id"
             >
                 <Checkbox
                     class="mt-0.5 size-5"
                     :model-value="addon.enabled"
-                    :disabled="saving === addon.id"
+                    :disabled="saving === addon.id || addon.forced"
                     @update:model-value="
                         (value) => toggle(addon, value === true)
                     "
@@ -80,6 +83,14 @@ function toggle(addon: Addon, enabled: boolean) {
                         v-if="addon.permissions.length"
                         class="text-xs text-muted-foreground"
                         >Darf: {{ addon.permissions.join(', ') }}</span
+                    >
+                    <span
+                        v-if="addon.forced"
+                        class="flex items-center gap-1 text-xs text-muted-foreground"
+                        data-forced
+                        ><Lock class="size-3" aria-hidden="true" /> Von deinem
+                        Admin eingeschaltet – lässt sich nicht
+                        ausschalten.</span
                     >
                 </span>
             </label>

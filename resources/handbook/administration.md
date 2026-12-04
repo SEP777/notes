@@ -48,6 +48,11 @@ Addons bringen zusätzliche Funktionen. Jedes liegt auf dem Server in einem eige
 - **Ausschalten:** Das Addon ist sofort für alle aus; seine Daten bleiben stehen und sind beim erneuten Einschalten wieder da.
 - **Fehler:** Ein Addon mit fehlerhafter `addon.json` oder einer zu neuen Schnittstelle (z. B. „braucht ^2.0“) wird rot angezeigt und lässt sich nicht einschalten.
 - **Wer es nutzt:** Die meisten Addons schaltet danach jeder Nutzer unter **Einstellungen → Erweiterungen** für sich ein. Addons mit „Gilt für alle Nutzer“ sind gleich für alle aktiv.
+- **Freigabe …** (Knopf neben jedem Addon, das schon einmal eingeschaltet war): Hier legst du fest,
+    - wer es nutzen darf: **Alle Konten** oder **Nur ausgewählte Konten** (Liste mit Filter). Alle anderen sehen das Addon nirgends – weder in den Einstellungen noch in Seitenleiste, Befehlspalette, Anleitung, Export/Import oder bei den Claude-Werkzeugen.
+    - ob es **erzwungen** ist (nur bei Addons, die Nutzer selbst einschalten): Für die freigegebenen Konten ist es dann immer an, sie können es nicht ausschalten.
+    - ob eines seiner Themes **festgelegt** ist (nur bei Addons mit Themes, solange das Addon eingeschaltet ist): Die freigegebenen Konten haben dann fest dieses Theme und sehen es unter Darstellung als gesperrt. Legen mehrere Addons ein Theme fest, gilt das des Addons, das alphabetisch zuerst kommt.
+      Unter dem Addon steht kurz, was gerade gilt (z. B. „Freigabe: Nur 2 ausgewählte Konten · erzwungen“). Wer ein Addon-Theme eingestellt hat, das er nicht mehr nutzen darf, bekommt wieder „Standard“.
 
 ### Addon installieren
 

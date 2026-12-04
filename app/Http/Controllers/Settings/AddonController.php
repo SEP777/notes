@@ -26,8 +26,9 @@ class AddonController extends Controller
                 'name' => $m->name,
                 'description' => $m->description,
                 'permissions' => array_map(fn (string $p) => Addons::PERMISSIONS[$p], $m->permissions),
-                'enabled' => in_array($m->id, $mine, true),
-            ], $addons->available()),
+                'enabled' => in_array($m->id, $mine, true) || $addons->forced($user, $m->id),
+                'forced' => $addons->forced($user, $m->id),
+            ], $addons->available($user)),
         ]);
     }
 
@@ -36,8 +37,9 @@ class AddonController extends Controller
         /** @var User $user */
         $user = $request->user();
         $on = (bool) $request->validate(['enabled' => ['required', 'boolean']])['enabled'];
-        $offered = array_map(fn (Manifest $m) => $m->id, $addons->available());
+        $offered = array_map(fn (Manifest $m) => $m->id, $addons->available($user));
         abort_unless(in_array($addon, $offered, true), 404);
+        abort_if($addons->forced($user, $addon), 403, 'Dieses Addon hat dein Admin für dich eingeschaltet.');
 
         $addons->setMine($user, $addon, $on);
 
