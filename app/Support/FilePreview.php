@@ -35,7 +35,7 @@ final class FilePreview
     /** Largest PDF whose text is read (bytes); parsing needs memory. */
     private const PDF_MAX = 15 * 1024 * 1024;
 
-    /** @var array{int, int, int, int, int} limits of the current call: rows, columns, cell, text, slides */
+    /** @var array{positive-int, positive-int, positive-int, positive-int, positive-int} limits of the current call: rows, columns, cell, text, slides */
     private static array $limits = [self::ROWS, self::COLS, self::CELL, self::TEXT, 30];
 
     /** @return array{kind: 'table', rows: list<list<string>>}|array{kind: 'text', text: string}|null */
