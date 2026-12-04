@@ -90,3 +90,15 @@ it('escapes text and folds long lines', function () {
     expect(ICalendar::text("a\\b;c,d\ne"))->toBe('a\\\\b\;c\,d\ne')
         ->and(ICalendar::fold(str_repeat('ä', 50)))->toBe(str_repeat('ä', 37)."\r\n ".str_repeat('ä', 13));
 });
+
+it('sends repetition and reminder to the phone', function () {
+    $user = User::factory()->create();
+    feedEvent($user, 'Sport', ['start' => '2026-11-03T18:00', 'repeat' => 'Alle 2 Wochen', 'repeat_until' => '2027-03-31', 'reminder' => '15 Minuten vorher']);
+    feedEvent($user, 'Feiertag', ['start' => '2026-12-25T00:00', 'all_day' => true, 'repeat' => 'Jährlich', 'reminder' => 'Zu Beginn']);
+
+    $lines = feedLines(subscribe($user)['termine']);
+
+    expect($lines)->toContain('RRULE:FREQ=WEEKLY;INTERVAL=2;UNTIL=20270331T235959', 'TRIGGER:-PT15M', 'BEGIN:VALARM', 'ACTION:DISPLAY')
+        ->toContain('RRULE:FREQ=YEARLY', 'TRIGGER:PT0S')
+        ->and(substr_count(implode("\n", $lines), 'BEGIN:VEVENT'))->toBe(2);
+});

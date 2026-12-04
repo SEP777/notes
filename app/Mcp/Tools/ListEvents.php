@@ -49,6 +49,7 @@ class ListEvents extends Tool
             $lines[$event['start'].'#'.$event['id']] = "- {$when}: [Notiz {$event['id']}] {$event['title']}"
                 .($event['location'] ? " · Ort: {$event['location']}" : '')
                 .($event['calendar'] ? " · Kalender: {$event['calendar']}" : '')
+                .($event['repeat'] ? " · wiederholt sich: {$event['repeat']}" : '')
                 .' · Ordner: '.$knowledge->path($event['folder_id']);
         }
         foreach (Calendar::birthdays($user, $from, $to) as $birthday) {

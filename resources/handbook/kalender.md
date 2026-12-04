@@ -17,6 +17,14 @@ Wähle den Tag und tippe auf **Termin** – oder tippe doppelt auf den Tag. Note
 
 Du kannst auch jede vorhandene Notiz über **…** → **Typ** → **Termin** zu einem Termin machen.
 
+## Wiederholen und Erinnern
+
+Ein Termin kann sich **wiederholen**: täglich, wöchentlich, alle 2 Wochen, monatlich oder jährlich – auf Wunsch nur bis zu einem Datum (**Wiederholen bis**). Der Kalender zeigt dann jede Wiederholung, mit einem kleinen Pfeil-Symbol in der Liste des Tages. Alles bleibt eine einzige Notiz: Änderst du sie, ändern sich alle Wiederholungen. Ein Termin am 31. fällt in Monaten ohne 31. aus, einer am 29. Februar nur in Schaltjahren.
+
+**Erinnern** (zu Beginn, 5, 15 oder 30 Minuten, 1 Stunde, 1 Tag oder 1 Woche vorher) gilt für dein Handy: Hast du den Kalender abonniert (siehe unten), meldet sich das Handy zur gewählten Zeit. Notes selbst schickt keine Erinnerungen.
+
+Beide Felder bieten Vorschläge an; ein eigener Wert dort (z. B. „alle 3 Tage“) wird nur gespeichert, aber nicht ausgewertet.
+
 ## Geburtstage
 
 Hat eine Notiz vom Typ **Person** einen Geburtstag, steht er jedes Jahr im Kalender – mit dem Alter, das die Person an diesem Tag wird.
@@ -27,7 +35,7 @@ Mit dem **Mikrofon** (siehe **Sprachbefehle**) oder über Claude öffnest du den
 
 ## Aufs Handy holen (Abo)
 
-Mit **Aufs Handy** oben auf der Kalender-Seite bekommst du eine **geheime Adresse**, die dein Handy abonniert. Es gibt zwei: **Termine** (alle Termin-Notizen) und **Geburtstage** (jedes Jahr, als eigener Kalender). Das Handy sieht Titel, Uhrzeit, Ort und einen Link zur Notiz – **nicht** den Notiztext. Das Abo ist nur zum Lesen: Termine änderst du weiter in Notes.
+Mit **Aufs Handy** oben auf der Kalender-Seite bekommst du eine **geheime Adresse**, die dein Handy abonniert. Es gibt zwei: **Termine** (alle Termin-Notizen) und **Geburtstage** (jedes Jahr, als eigener Kalender). Das Handy sieht Titel, Uhrzeit, Ort, Wiederholung, Erinnerung und einen Link zur Notiz – **nicht** den Notiztext. Das Abo ist nur zum Lesen: Termine änderst du weiter in Notes.
 
 1. Tippe auf **Aufs Handy** → **Adresse erzeugen** und kopiere die Adressen. Sie werden **nur dieses eine Mal** angezeigt.
 2. **Android** (z. B. Samsung Kalender): Installiere die App **ICSx⁵** (kostenlos, z. B. aus F-Droid oder dem Play Store). Tippe dort auf **+**, füge die Adresse ein und bestätige. Für die Geburtstage wiederholst du das mit der zweiten Adresse. Die Kalender erscheinen danach in deiner Kalender-App (dort ggf. unter den angezeigten Kalendern einschalten).

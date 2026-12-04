@@ -31,13 +31,17 @@ final class ICalendar
                     'URL:'.route('notes.show', $b['id']), 'END:VEVENT'];
             }
         } else {
-            foreach (Calendar::events($user, '0000-01-01', '9999-12-31') as $e) {
+            foreach (Calendar::events($user, '0000-01-01', '9999-12-31', expand: false) as $e) {
                 $lines = [...$lines, 'BEGIN:VEVENT', "UID:note-{$e['id']}@{$host}", "DTSTAMP:{$stamp}",
                     ...self::times($e['start'], $e['end'], $e['all_day']),
                     'SUMMARY:'.self::text($e['title'] !== '' ? $e['title'] : 'Termin'),
                     ...(is_string($e['location']) && $e['location'] !== '' ? ['LOCATION:'.self::text($e['location'])] : []),
                     ...(is_string($e['calendar']) && $e['calendar'] !== '' ? ['CATEGORIES:'.self::text($e['calendar'])] : []),
-                    'URL:'.route('notes.show', $e['id']), 'END:VEVENT'];
+                    ...array_filter([Recurrence::rrule($e['repeat'], $e['repeat_until'], $e['all_day'])]),
+                    'URL:'.route('notes.show', $e['id']),
+                    ...($e['reminder'] !== null ? ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:'.self::text($e['title'] !== '' ? $e['title'] : 'Termin'),
+                        'TRIGGER:'.($e['reminder'] === 0 ? 'PT0S' : '-PT'.$e['reminder'].'M'), 'END:VALARM'] : []),
+                    'END:VEVENT'];
             }
         }
         $lines[] = 'END:VCALENDAR';
@@ -81,7 +85,7 @@ final class ICalendar
     /** TEXT value: backslash, semicolon, comma and line breaks escaped. */
     public static function text(string $value): string
     {
-        return str_replace(["\\", ';', ',', "\r\n", "\n", "\r"], ['\\\\', '\;', '\,', '\n', '\n', '\n'], $value);
+        return str_replace(['\\', ';', ',', "\r\n", "\n", "\r"], ['\\\\', '\;', '\,', '\n', '\n', '\n'], $value);
     }
 
     /** Lines longer than 75 octets continue on the next line after a space (never inside a UTF-8 character). */

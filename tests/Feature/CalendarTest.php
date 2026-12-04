@@ -83,3 +83,30 @@ it('opens a given day', function () {
     $this->actingAs($user)->get(route('calendar', ['tag' => '2027-02-30']))
         ->assertInertia(fn ($page) => $page->where('day', null));
 });
+
+/** Step 84: repeating events and reminders. */
+it('shows every occurrence of a repeating event in the month', function () {
+    $user = User::factory()->create();
+    calendarEvent($user, 'Sport', ['start' => '2026-11-03T18:00', 'end' => '2026-11-03T19:30', 'repeat' => 'Wöchentlich', 'repeat_until' => '2026-12-22']);
+    calendarEvent($user, 'Miete', ['start' => '2026-01-31T09:00', 'repeat' => 'Monatlich']);
+    calendarEvent($user, 'Unbekannt', ['start' => '2026-12-05T09:00', 'repeat' => 'Alle 3 Tage']);
+
+    $this->actingAs($user)->get(route('calendar', ['monat' => '2026-12']))
+        ->assertInertia(fn ($page) => $page->where('events', fn ($events) => collect($events)->map(fn ($e) => $e['title'].' '.$e['start'])->values()->all() === [
+            'Sport 2026-12-01T18:00', 'Unbekannt 2026-12-05T09:00', 'Sport 2026-12-08T18:00', 'Sport 2026-12-15T18:00',
+            'Sport 2026-12-22T18:00', 'Miete 2026-12-31T09:00',
+        ]));
+
+    // 31st: no occurrence in months without it.
+    $this->actingAs($user)->get(route('calendar', ['monat' => '2027-02']))
+        ->assertInertia(fn ($page) => $page->where('events', fn ($events) => collect($events)->where('title', 'Miete')->pluck('start')->values()->all() === ['2027-01-31T09:00']));
+});
+
+it('finds a daily event that started long ago without walking every day', function () {
+    expect(App\Support\Recurrence::occurrences('1990-01-01T07:00', '1990-01-01T07:30', 'Täglich', null, '2026-12-01', '2026-12-03'))
+        ->toBe([
+            ['start' => '2026-12-01T07:00', 'end' => '2026-12-01T07:30'],
+            ['start' => '2026-12-02T07:00', 'end' => '2026-12-02T07:30'],
+            ['start' => '2026-12-03T07:00', 'end' => '2026-12-03T07:30'],
+        ]);
+});

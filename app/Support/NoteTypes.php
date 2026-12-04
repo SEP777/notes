@@ -46,6 +46,10 @@ final class NoteTypes
                 'start' => ['label' => 'Beginn', 'kind' => 'datetime'],
                 'end' => ['label' => 'Ende', 'kind' => 'datetime'],
                 'all_day' => ['label' => 'Ganztägig', 'kind' => 'bool'],
+                // Options must match App\Support\Recurrence (other values: no repetition / no reminder).
+                'repeat' => ['label' => 'Wiederholen', 'kind' => 'choice', 'options' => ['Täglich', 'Wöchentlich', 'Alle 2 Wochen', 'Monatlich', 'Jährlich']],
+                'repeat_until' => ['label' => 'Wiederholen bis', 'kind' => 'date'],
+                'reminder' => ['label' => 'Erinnern', 'kind' => 'choice', 'options' => ['Zu Beginn', '5 Minuten vorher', '15 Minuten vorher', '30 Minuten vorher', '1 Stunde vorher', '1 Tag vorher', '1 Woche vorher']],
                 'location' => ['label' => 'Ort', 'kind' => 'text'],
                 'calendar' => ['label' => 'Kalender', 'kind' => 'choice', 'options' => ['Privat', 'Arbeit']],
                 'attendees' => ['label' => 'Teilnehmer', 'kind' => 'notes'],
