@@ -3,8 +3,8 @@
 namespace App\Dav;
 
 use Sabre\HTTP\Request;
-use Sabre\HTTP\Sapi as BaseSapi;
 use Sabre\HTTP\ResponseInterface;
+use Sabre\HTTP\Sapi as BaseSapi;
 
 /**
  * Hands sabre/dav the request Laravel received and keeps the response
