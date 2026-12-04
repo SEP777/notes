@@ -31,6 +31,10 @@ Hat dein Admin ein Theme für dein Konto **festgelegt**, steht oben ein Hinweis 
 
 Die Anmeldeseite zeigt immer das Standard-Theme; dein Theme greift, sobald du angemeldet bist.
 
+## Geräte (Kalender)
+
+Hier verbindest du den Kalender deines Handys direkt mit Notes (siehe Kapitel „Kalender“ → „Direkt verbinden“). Jedes Gerät bekommt ein eigenes **App-Passwort**: Es gilt nur für den Kalender, nicht zum Anmelden in Notes, und wird nur einmal angezeigt. Unter **Verbundene Geräte** siehst du, wann ein Gerät zuletzt da war; mit dem Papierkorb sperrst du es sofort aus. Die Seite fragt vorher nach deinem Passwort.
+
 ## Claude verbinden
 
 Hier richtest du den Claude-Connector ein und siehst, welche Anwendungen gerade Zugriff auf deine Notizen haben (siehe Kapitel „Claude verbinden“).

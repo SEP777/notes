@@ -1,0 +1,229 @@
+<script setup lang="ts">
+import { Head, router } from '@inertiajs/vue3';
+import { Check, Copy, Smartphone, Trash2 } from '@lucide/vue';
+import { ref } from 'vue';
+import { toast } from 'vue-sonner';
+import DeviceController from '@/actions/App/Http/Controllers/Settings/DeviceController';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import Heading from '@/components/Heading.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { copyText } from '@/lib/clipboard';
+import { formatLongDate } from '@/lib/date';
+import { sendJson } from '@/lib/http';
+import { show } from '@/routes/devices';
+
+type Device = {
+    id: number;
+    name: string;
+    created_at: string | null;
+    last_used_at: string | null;
+};
+
+defineProps<{ davUrl: string; username: string; devices: Device[] }>();
+
+defineOptions({
+    layout: {
+        breadcrumbs: [{ title: 'Geräte (Kalender)', href: show() }],
+    },
+});
+
+const name = ref('');
+const busy = ref(false);
+const error = ref<string | null>(null);
+/** The new password: shown once, right after it was made. */
+const created = ref<{ name: string; password: string } | null>(null);
+
+async function create() {
+    busy.value = true;
+    error.value = null;
+    try {
+        const data = await sendJson<{ password: string }>(
+            DeviceController.store.url(),
+            'POST',
+            { name: name.value },
+        );
+        created.value = { name: name.value, password: data.password };
+        name.value = '';
+        router.reload({ only: ['devices'] });
+    } catch {
+        error.value =
+            'Das hat nicht geklappt. Gib einen Namen an (höchstens 60 Zeichen); es gehen höchstens 20 Geräte.';
+    } finally {
+        busy.value = false;
+    }
+}
+
+const copied = ref<string | null>(null);
+async function copy(key: string, value: string) {
+    if (await copyText(value)) {
+        copied.value = key;
+        setTimeout(() => (copied.value = null), 1500);
+        toast.success('Kopiert.');
+    }
+}
+
+const removing = ref<Device | null>(null);
+const removeOpen = ref(false);
+function askRemove(device: Device) {
+    removing.value = device;
+    removeOpen.value = true;
+}
+function confirmRemove() {
+    if (removing.value) {
+        router.delete(DeviceController.destroy.url(removing.value.id), {
+            preserveScroll: true,
+            onSuccess: () => (removeOpen.value = false),
+        });
+    }
+}
+</script>
+
+<template>
+    <Head title="Geräte (Kalender)" />
+
+    <div class="space-y-8">
+        <Heading
+            variant="small"
+            title="Geräte (Kalender)"
+            description="Verbinde den Kalender deines Handys direkt mit Notes (CalDAV, z. B. mit DAVx⁵). Jedes Gerät bekommt ein eigenes App-Passwort – dein Konto-Passwort bleibt geheim."
+            help="kalender"
+        />
+
+        <section class="grid gap-3">
+            <h3 class="text-sm font-medium">Zugangsdaten für die App</h3>
+            <div
+                v-for="row in [
+                    { key: 'url', label: 'Server-Adresse', value: davUrl },
+                    { key: 'user', label: 'Benutzername', value: username },
+                ]"
+                :key="row.key"
+                class="grid gap-1"
+            >
+                <span class="text-xs text-muted-foreground">{{
+                    row.label
+                }}</span>
+                <div class="flex items-center gap-2">
+                    <code
+                        class="min-w-0 flex-1 truncate rounded-lg border bg-muted/50 px-3 py-2.5 text-sm"
+                        >{{ row.value }}</code
+                    >
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        class="size-11 shrink-0 md:size-10"
+                        :aria-label="`${row.label} kopieren`"
+                        @click="copy(row.key, row.value)"
+                    >
+                        <Check v-if="copied === row.key" class="size-4" />
+                        <Copy v-else class="size-4" />
+                    </Button>
+                </div>
+            </div>
+            <p class="text-sm text-muted-foreground">
+                Als Passwort trägst du in der App ein App-Passwort von unten
+                ein. Der Kalender ist vorerst nur zum Lesen: Termine änderst du
+                in Notes.
+            </p>
+        </section>
+
+        <section class="grid gap-3">
+            <h3 class="text-sm font-medium">Neues Gerät</h3>
+            <form class="flex flex-wrap gap-2" @submit.prevent="create">
+                <Input
+                    v-model="name"
+                    class="h-11 min-w-0 flex-1 text-base md:h-10"
+                    placeholder="z. B. Samsung-Handy"
+                    maxlength="60"
+                    aria-label="Name des Geräts"
+                    required
+                />
+                <Button
+                    type="submit"
+                    class="h-11 md:h-10"
+                    :disabled="busy || name.trim() === ''"
+                    data-action="device-create"
+                    >App-Passwort erzeugen</Button
+                >
+            </form>
+            <p v-if="error" class="text-sm text-red-600 dark:text-red-400">
+                {{ error }}
+            </p>
+
+            <div
+                v-if="created"
+                class="grid gap-2 rounded-xl border border-amber-500/50 bg-amber-500/10 p-4"
+                data-app-password
+            >
+                <p class="text-sm font-medium">
+                    App-Passwort für „{{ created.name }}“ – kopiere es jetzt, es
+                    wird nur dieses eine Mal angezeigt:
+                </p>
+                <div class="flex items-center gap-2">
+                    <code
+                        class="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2.5 font-mono text-base tracking-wide"
+                        >{{ created.password }}</code
+                    >
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        class="size-11 shrink-0 md:size-10"
+                        aria-label="App-Passwort kopieren"
+                        @click="copy('password', created.password)"
+                    >
+                        <Check v-if="copied === 'password'" class="size-4" />
+                        <Copy v-else class="size-4" />
+                    </Button>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid gap-2">
+            <h3 class="text-sm font-medium">Verbundene Geräte</h3>
+            <p
+                v-if="devices.length === 0"
+                class="text-sm text-muted-foreground"
+            >
+                Noch kein Gerät.
+            </p>
+            <ul class="grid gap-2">
+                <li
+                    v-for="device in devices"
+                    :key="device.id"
+                    class="flex items-center gap-3 rounded-xl border p-3"
+                    :data-device="device.id"
+                >
+                    <Smartphone class="size-5 shrink-0 text-muted-foreground" />
+                    <div class="min-w-0 flex-1 text-sm">
+                        <p class="truncate font-medium">{{ device.name }}</p>
+                        <p class="text-xs text-muted-foreground">
+                            angelegt {{ formatLongDate(device.created_at) }} ·
+                            {{
+                                device.last_used_at
+                                    ? `zuletzt ${formatLongDate(device.last_used_at)}`
+                                    : 'noch nie benutzt'
+                            }}
+                        </p>
+                    </div>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        class="size-11 shrink-0 md:size-10"
+                        :aria-label="`${device.name} entfernen`"
+                        @click="askRemove(device)"
+                    >
+                        <Trash2 class="size-4" />
+                    </Button>
+                </li>
+            </ul>
+        </section>
+
+        <ConfirmDialog
+            v-model:open="removeOpen"
+            title="Gerät entfernen?"
+            :description="`„${removing?.name}“ kann sich danach nicht mehr mit Notes verbinden.`"
+            confirm-label="Entfernen"
+            @confirm="confirmRemove"
+        />
+    </div>
+</template>

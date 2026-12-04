@@ -34,11 +34,11 @@ final class Calendar
      * range; $expand = false keeps one entry per note (for the phone feed,
      * which sends the rule itself).
      *
-     * @return Collection<int, array{id: int, title: string, folder_id: int|null, start: string, end: string|null, all_day: bool, location: mixed, calendar: mixed, repeat: string|null, repeat_until: string|null, reminder: int|null}>
+     * @return Collection<int, array{id: int, title: string, folder_id: int|null, start: string, end: string|null, all_day: bool, location: mixed, calendar: mixed, repeat: string|null, repeat_until: string|null, reminder: int|null, stamp: string}>
      */
     public static function events(User $user, string $from, string $to, bool $expand = true): Collection
     {
-        return $user->notes()->where('type', 'event')->get(['id', 'title', 'folder_id', 'properties'])
+        return $user->notes()->where('type', 'event')->get(['id', 'title', 'folder_id', 'properties', 'updated_at'])
             ->flatMap(function (Note $note) use ($from, $to, $expand) {
                 $p = $note->properties ?? [];
                 $start = is_string($p['start'] ?? null) ? $p['start'] : null;
@@ -60,6 +60,8 @@ final class Calendar
                     'repeat' => $repeat,
                     'repeat_until' => $repeat !== null ? $until : null,
                     'reminder' => Recurrence::reminder($p['reminder'] ?? null),
+                    // Last change (UTC, iCalendar), for the phone.
+                    'stamp' => ICalendar::stamp($note->updated_at),
                 ];
 
                 return $expand
