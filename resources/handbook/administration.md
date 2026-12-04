@@ -12,13 +12,26 @@ Am Ende lädt das Update PHP neu, damit sofort der neue Code läuft. Wirkt eine 
 
 Die Seite fragt beim Öffnen dein Passwort erneut ab.
 
+## Benutzer verwalten
+
+Unter **System → Benutzer** (oder in der Befehlspalette „Benutzer verwalten“) siehst du alle Konten als Liste: Name, E-Mail, ob sie bestätigt ist, Admin, wann das Konto angelegt wurde, wann es zuletzt aktiv war und wie viele Notizen es hat. Notizinhalte siehst du hier nicht. Das Suchfeld filtert nach Name oder E-Mail. Die Seite fragt beim Öffnen dein Passwort erneut ab.
+
+Über das Menü **⋮** an einem Konto:
+
+- **E-Mail als bestätigt markieren** – wenn die Bestätigungs-Mail nicht ankommt.
+- **Mail zum Passwort-Zurücksetzen** – schickt dem Konto den üblichen Link zum Zurücksetzen. Dein Admin-Konto sieht das Passwort nie.
+- **Zum Admin machen** bzw. **Admin-Rechte entziehen** – dir selbst kannst du sie nicht entziehen, und der letzte Admin bleibt immer Admin.
+- **Konto löschen …** – nach einer Rückfrage wird das Konto mit allen Notizen, Ordnern, Pinwänden und Dateien endgültig gelöscht. Dein eigenes Konto und den letzten Admin kannst du hier nicht löschen (dein eigenes löschst du unter **Einstellungen → Profil**).
+
+Jede dieser Aktionen steht im Log – nur mit Konto-Nummern, ohne Passwörter oder Notizinhalte.
+
 ## Admin-Rechte und Registrierung
 
 Das erste Konto wird automatisch Admin, danach ist die Registrierung geschlossen.
 
 Unter **System** → **Registrierung** schaltest du mit **Neue Konten erlauben** die Registrierung ein oder aus. Ist sie aus, zeigen Start- und Anmeldeseite keinen Link „Registrieren“ mehr, und die Registrierungsseite ist gesperrt. Bestehende Konten bleiben davon unberührt.
 
-Auf dem Server:
+Auf dem Server (falls du dich nicht mehr anmelden kannst; sonst geht beides unter **System → Benutzer**):
 
 - weiteres Konto zum Admin machen: `sudo -u notes php8.4 /var/www/notes/artisan notes:make-admin mail@beispiel.de`
 - E-Mail von Hand bestätigen (wenn keine Mail ankommt): `sudo -u notes php8.4 /var/www/notes/artisan notes:verify-email mail@beispiel.de`

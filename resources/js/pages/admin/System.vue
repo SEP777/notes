@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Form, Head, Link, router } from '@inertiajs/vue3';
-import { BookOpen, RefreshCw } from '@lucide/vue';
+import { BookOpen, RefreshCw, Users } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SystemController from '@/actions/App/Http/Controllers/Admin/SystemController';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { system } from '@/routes/admin';
+import { system, users } from '@/routes/admin';
 import { show as helpChapter } from '@/routes/help';
 import { status as systemStatus } from '@/routes/admin/system';
 
@@ -184,6 +184,20 @@ const fmt = (iso?: string) =>
                 <span class="font-semibold">System-Architektur</span>
                 <span class="text-muted-foreground"
                     >Wie Notes unter der Haube funktioniert</span
+                >
+            </span>
+        </Link>
+
+        <Link
+            :href="users()"
+            class="flex min-h-11 items-center gap-3 rounded-xl border p-4 text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            data-link="users"
+        >
+            <Users class="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span class="grid gap-0.5">
+                <span class="font-semibold">Benutzer</span>
+                <span class="text-muted-foreground"
+                    >Konten ansehen, bestätigen, Admin-Rechte, löschen</span
                 >
             </span>
         </Link>
