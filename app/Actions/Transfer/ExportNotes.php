@@ -2,6 +2,8 @@
 
 namespace App\Actions\Transfer;
 
+use App\Actions\Notes\StoreAttachment;
+use App\Models\Attachment;
 use App\Models\Board;
 use App\Models\BoardLink;
 use App\Models\BoardNote;
@@ -9,6 +11,9 @@ use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
 use App\Support\NoteTypes;
+use Illuminate\Database\Eloquent\Collection;
+use RuntimeException;
+use ZipArchive;
 
 /**
  * Everything of a user – or one folder with its subfolders – as an array
@@ -65,6 +70,53 @@ class ExportNotes
             'created_at' => $note->created_at?->toIso8601String(),
             'updated_at' => $note->updated_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * The user's files shown in the exported notes (file blocks in the bodies).
+     *
+     * @param  array<string, mixed>  $data  an export from handle()
+     * @return Collection<int, Attachment>
+     */
+    public function attachments(User $user, array $data): Collection
+    {
+        $ids = [];
+        foreach ($data['notes'] ?? [] as $note) {
+            preg_match_all('/<figure data-file="(\d+)"/', (string) ($note['body'] ?? ''), $m);
+            array_push($ids, ...array_map('intval', $m[1]));
+        }
+
+        return $user->attachments()->whereIn('id', array_values(array_unique($ids)))->orderBy('id')->get();
+    }
+
+    /**
+     * The export with its files as a ZIP (temp file, caller deletes it):
+     * notizen.json plus dateien/<id>-<name>.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  Collection<int, Attachment>  $files
+     */
+    public function zip(array $data, Collection $files): string
+    {
+        $data['files'] = [];
+        $path = (string) tempnam(sys_get_temp_dir(), 'notes-export');
+        $zip = new ZipArchive;
+        if ($zip->open($path, ZipArchive::OVERWRITE) !== true) {
+            throw new RuntimeException('ZIP could not be created.');
+        }
+        foreach ($files as $file) {
+            $source = $file->absolutePath();
+            if (! is_file($source)) {
+                continue; // file gone from disk: the block stays, without content
+            }
+            $entry = "dateien/{$file->id}-".StoreAttachment::cleanName($file->name);
+            $zip->addFile($source, $entry);
+            $data['files'][] = ['id' => "a{$file->id}", 'name' => $file->name, 'path' => $entry];
+        }
+        $zip->addFromString(NotesFormat::ZIP_JSON, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        $zip->close();
+
+        return $path;
     }
 
     /** @return array<string, mixed> */
