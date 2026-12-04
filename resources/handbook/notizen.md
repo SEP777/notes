@@ -133,7 +133,7 @@ Mit der **Büroklammer** in der Werkzeugleiste fügst du Fotos und Dateien in di
 Jede Datei steht als eigener Block im Text, mit Name, Größe und Vorschau:
 
 - **Bilder** (JPG, PNG, GIF, WebP) direkt im Text; ein Tipp öffnet sie groß.
-- **PDF** am Rechner eingebettet zum Durchblättern, am Handy öffnest du sie mit dem Pfeil-Symbol.
+- **PDF** am Rechner eingebettet zum Durchblättern. Am Handy zeigt Notes die PDF direkt in der Notiz, Seite für Seite: mit **‹** und **›** blätterst du, mit dem Pfeil-Symbol öffnest du sie in voller Größe. Kann dein Browser das nicht (sehr alte Version), bleibt nur Öffnen und Herunterladen.
 - **Tabellen** (CSV, Excel .xlsx) zeigen die ersten Zeilen des ersten Blatts.
 - **Texte** (Word .docx, PowerPoint .pptx, OpenOffice .odt/.odp, .txt, .md) zeigen ihren Anfang.
 - Ältere Office-Dateien (.doc, .xls, .ppt, .ods) gehen auch, aber ohne Vorschau – zum Herunterladen.

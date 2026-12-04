@@ -12,11 +12,12 @@ import {
 import { computed, onMounted, ref } from 'vue';
 import type { AttachmentInfo } from '@/lib/attachments';
 import { formatSize } from '@/lib/attachments';
+import PdfPreview from './PdfPreview.vue';
 import { preview as previewRoute } from '@/routes/attachments';
 
 /**
  * A file in the note text (`<figure data-file="ID">`): preview by kind –
- * image, PDF (embedded on wide screens), table, text excerpt – with
+ * image, PDF (embedded on wide screens, drawn by pdf.js on phones), table, text excerpt – with
  * open, download and remove. The server checks access on every request.
  */
 const props = defineProps(nodeViewProps);
@@ -76,6 +77,11 @@ const editable = computed(() => props.editor.isEditable);
                 :src="info.url"
                 :title="name"
                 class="h-[32rem] w-full border-0 bg-white"
+            />
+            <PdfPreview
+                v-else-if="info.kind === 'pdf'"
+                :url="info.url"
+                :name="name"
             />
             <div
                 v-else-if="info.preview?.kind === 'table'"

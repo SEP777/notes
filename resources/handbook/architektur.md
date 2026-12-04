@@ -58,7 +58,7 @@ Hochladen, das Claude-Werkzeug `attach-file` und der einmalige Upload-Link laufe
 
 - erlaubte Endungen in `Attachment::KINDS`, Inhalt zusätzlich per `finfo` geprüft (ein Bild muss ein echtes Bild sein), nie SVG oder HTML;
 - 20 MB je Datei, 500 MB je Konto;
-- ausgeliefert nur über `AttachmentController` mit `AttachmentPolicy`; nur Bilder und PDF werden direkt angezeigt, alles andere als Download mit `nosniff` und CSP-Sandbox;
+- ausgeliefert nur über `AttachmentController` mit `AttachmentPolicy`; nur Bilder und PDF werden direkt angezeigt (PDF am Handy über pdf.js, nur dort geladen, Worker aus den eigenen Build-Dateien), alles andere als Download mit `nosniff` und CSP-Sandbox;
 - Vorschauen (Tabellen, Text aus Office-Dateien) baut `App\Support\FilePreview` ohne externe Programme.
 
 Nicht mehr benutzte Dateien löscht `notes:prune-attachments` täglich um 4:10 Uhr (nach einem Tag, damit Rückgängig noch geht).
