@@ -44,7 +44,7 @@ class FolderController extends Controller
                 ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name])
                 ->all(),
             'subfolders' => $folder->children()->withCount('notes')->orderBy('name')->get()
-                ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name, 'color' => $f->color, 'notes_count' => $f->notes_count]),
+                ->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name, 'color' => $f->color, 'notes_count' => $f->notes_count, 'pinned' => $f->pinned]),
             'notes' => $notes,
             'boards' => BoardList::for($folder->boards()->orderBy('name')->get()),
             'search' => null,
@@ -113,12 +113,12 @@ class FolderController extends Controller
             : to_route('folders.show', $item);
     }
 
-    public function destroy(Folder $folder, DeleteFolder $delete): RedirectResponse
+    public function destroy(Request $request, Folder $folder, DeleteFolder $delete): RedirectResponse
     {
         Gate::authorize('delete', $folder);
 
         $parentId = $folder->parent_id;
-        $delete->handle($folder);
+        $delete->handle($folder, $request->boolean('with_subfolders'));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Ordner gelöscht. Die Notizen sind noch da.']);
 

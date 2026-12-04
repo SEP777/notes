@@ -117,3 +117,33 @@ it('does not let guests set the tempo', function () {
 it('never mass assigns the tempo', function () {
     expect((new User)->isFillable('galaxy_speed'))->toBeFalse();
 });
+
+it('remembers the view used last (galaxy or star map) per account', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get(route('galaxy'))->assertInertia(fn ($page) => $page->where('view', 'galaxy'));
+
+    $this->actingAs($user)->patch(route('galaxy.view'), ['view' => 'map'])->assertNoContent();
+    $this->actingAs($user)->get(route('galaxy'))->assertInertia(fn ($page) => $page->where('view', 'map'));
+
+    // A link from a folder can ask for the 3D view; it is kept as well.
+    $this->actingAs($user)->get(route('galaxy', ['ansicht' => 'galaxie']))->assertInertia(fn ($page) => $page->where('view', 'galaxy'));
+    expect($user->fresh()->galaxy_view)->toBe('galaxy');
+
+    $this->actingAs($user)->patch(route('galaxy.view'), ['view' => 'x'])->assertSessionHasErrors('view');
+});
+
+it('lists only the own pinboards and the type of notes for the star map', function () {
+    $user = User::factory()->create();
+    $folder = Folder::factory()->for($user)->create();
+    $board = Board::factory()->for($user)->create(['name' => 'Plan', 'folder_id' => $folder->id]);
+    Board::factory()->create(['name' => 'Fremd']);
+    Note::factory()->for($user)->create(['type' => 'person']);
+
+    $this->actingAs($user)->get(route('galaxy'))
+        ->assertInertia(fn ($page) => $page
+            ->where('notes.0.type', 'person')
+            // the galaxy board always exists, plus the own board
+            ->has('boards', 2)
+            ->where('boards', fn ($boards) => collect($boards)->contains(fn ($b) => $b['id'] === $board->id && $b['folder_id'] === $folder->id)
+                && ! collect($boards)->contains('name', 'Fremd')));
+});

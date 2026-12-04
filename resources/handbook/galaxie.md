@@ -7,8 +7,8 @@ Die **Galaxie** zeigt alle deine Ordner und Notizen auf einmal – als 3D-Sterne
 - **Das schwarze Loch in der Mitte** ist die oberste Ebene, also die Startseite „Notizen“ – wie das Zentrum der Milchstraße: ein dunkler Kern mit glühender, wirbelnder Scheibe und einem hellen Lichtring.
 - **Jeder Ordner ist ein eigenes kleines Sonnensystem:** Die Hauptordner kreisen auf einer Umlaufbahn um das schwarze Loch. Jeder Ordner hat wiederum seine **eigene Umlaufbahn**, auf der seine Unterordner um ihn kreisen – und deren Unterordner um sie, immer weiter. Feine Linien verbinden jeden Ordner mit seinem Überordner. Je mehr ein System enthält, desto mehr Platz bekommt es und desto weiter rückt es nach außen, damit sich nichts überschneidet.
 - **Die Systeme kreisen wirklich – mit Schwerkraft:** Jeder Ordner hat eine **Masse**: seine Notizen und alles, was in seinen Unterordnern liegt. Je schwerer ein Ordner, desto stärker zieht er – alles, was um ihn kreist, läuft schneller. Unterordner laufen samt ihren Notizen um ihren Überordner, innen schneller, außen langsamer, wie Monde und Planeten. Jedes System hat eine leicht geneigte Bahn, manche laufen andersherum. Alles auf einer Bahn läuft gemeinsam, so stoßen Systeme nie zusammen. Hast du einen Stern angetippt, fliegt die Kamera mit ihm mit.
-- **Größere Sterne sind Ordner.** Sie leuchten in ihrer Ordnerfarbe; je mehr Inhalt ein Ordner hat, desto größer ist er.
-- **Die kleinen Punkte sind Notizen.** Jede kreist auf ihrer eigenen, leicht geneigten Bahn um ihren Ordner – nahe Notizen schneller als ferne, und um einen vollen Ordner schneller als um einen fast leeren. Angeheftete Notizen sind etwas größer. **Fliegst du näher heran, treten Notizen hervor:** Von weitem sind sie kleine, weiche Lichtpunkte, ganz nah bekommen sie einen scharfen hellen Kern, einen feinen Ring und werden etwas größer – so erkennst du sie zwischen dem Sternenstaub sofort. Notizen ohne Ordner kreisen direkt um das schwarze Loch (außerhalb seiner Scheibe), angezogen von der Masse der ganzen Galaxie.
+- **Ordner sind Himmelskörper, Notizen kleine Lichtpunkte.** Ein Ordner der obersten Ebene ist eine **Sonne** (große, glühende Kugel), seine Unterordner sind **Planeten** (Kugeln, von einer Seite beleuchtet), deren Unterordner wieder kleinere **Monde** – Notizen sind dagegen nur weiche Lichtpunkte, so lassen sich Ordner und Notizen sofort auseinanderhalten. Alle leuchten in ihrer Ordnerfarbe; je mehr Inhalt ein Ordner hat, desto größer ist er.
+- **Notizen kreisen auf Ringbahnen** um ihren Ordner – gleichmäßig verteilt wie Planeten um eine Sonne, kein Haufen. Jeder Ring ist leicht geneigt, die Notizen darin laufen gemeinsam. Jede Notiz kreist auf ihrer Bahn um ihren Ordner – nahe Notizen schneller als ferne, und um einen vollen Ordner schneller als um einen fast leeren. Angeheftete Notizen sind etwas größer. **Fliegst du näher heran, treten Notizen hervor:** Von weitem sind sie kleine, weiche Lichtpunkte, ganz nah bekommen sie einen scharfen hellen Kern, einen feinen Ring und werden etwas größer – so erkennst du sie zwischen dem Sternenstaub sofort. Notizen ohne Ordner kreisen direkt um das schwarze Loch (außerhalb seiner Scheibe), angezogen von der Masse der ganzen Galaxie.
 - **Je frischer, desto heller:** Notizen, die du in letzter Zeit bearbeitet hast, leuchten hell und etwas größer. Je länger eine Notiz nicht geändert wurde, desto mehr verblasst sie – nach etwa einem halben Jahr ist sie ein schwacher, aber noch sichtbarer Punkt. So siehst du auf einen Blick, wo gerade Leben ist.
 - **Linien zwischen Notizen** sind die Fäden deiner Pinwände – so siehst du Zusammenhänge über Ordner hinweg. **Violett** sind die Fäden der **Galaxie-Pinwand** (siehe **Pinwände**), **rot** die Fäden aller anderen Pinwände. Liegt eine Verbindung auf beiden, ist sie violett. Auch jeder **[[Verweis]]** im Text einer Notiz (siehe **Notizen**) wird automatisch ein violetter Faden.
 - **Nebel:** Jeder Ordner liegt in einem weichen Nebel in seiner Ordnerfarbe – je mehr Inhalt, desto größer. Die Mitte glüht und atmet langsam.
@@ -19,11 +19,11 @@ Die **Galaxie** zeigt alle deine Ordner und Notizen auf einmal – als 3D-Sterne
 
 ## Bewegen und zoomen
 
-| Was         | Handy                            | Computer                                                        |
-| ----------- | -------------------------------- | --------------------------------------------------------------- |
-| Drehen      | mit einem Finger ziehen          | mit der Maus ziehen                                             |
-| Zoomen      | zwei Finger auseinander/zusammen | Mausrad (zoomt dorthin, wo der Mauszeiger steht)                |
-| Verschieben | mit zwei Fingern ziehen          | rechte Maustaste ziehen (nicht, solange ein Stern markiert ist) |
+| Was         | Handy                            | Computer                                                      |
+| ----------- | -------------------------------- | ------------------------------------------------------------- |
+| Drehen      | mit einem Finger ziehen          | mit der Maus ziehen                                           |
+| Zoomen      | zwei Finger auseinander/zusammen | Mausrad (zoomt dorthin, wo der Mauszeiger steht)              |
+| Verschieben | mit zwei Fingern ziehen          | **Mausrad drücken** und ziehen (oder rechte Maustaste ziehen) |
 
 Oben rechts gibt es diese Knöpfe:
 
@@ -37,9 +37,9 @@ Ist auf deinem Gerät „Bewegung reduzieren“ eingestellt, dreht und funkelt d
 
 ## Antippen
 
-Tippe auf einen Stern (oder klicke ihn an): Die Kamera **fliegt zu ihm** und unten erscheint eine Karte. Bei einer Notiz läuft ihr Text darin Zeichen für Zeichen ein, als würde er gerade schnell getippt (mit „Bewegung reduzieren“ sofort ganz).
+Tippe auf einen Stern (oder klicke ihn an): Getroffen wird der Stern, der auf dem Bildschirm am nächsten liegt – du musst nicht genau zielen, auch nicht, wenn schon ein anderer markiert ist und du direkt von Stern zu Stern klickst. Die Kamera **fliegt zu ihm** und unten erscheint eine Karte. Bei einer Notiz läuft ihr Text darin Zeichen für Zeichen ein, als würde er gerade schnell getippt (mit „Bewegung reduzieren“ sofort ganz).
 
-Solange der Stern markiert ist (weißer Ring), ist er der **Drehpunkt**: Ziehst du mit dem Finger oder der Maus, kreist die Kamera um ihn herum, und Zoomen geht auf ihn zu bzw. von ihm weg. Verschieben ist dann aus, damit der Stern in der Mitte bleibt. Bist du schon näher dran, bleibt die Entfernung so. Tippst du auf eine leere Stelle oder schließt die Karte, wird wieder die Mitte der Galaxie zum Drehpunkt.
+Solange der Stern markiert ist (weißer Ring), ist er der **Drehpunkt**: Ziehst du mit dem Finger oder der Maus, kreist die Kamera um ihn herum, und Zoomen geht auf ihn zu bzw. von ihm weg. Verschieben mit rechter Maustaste und zwei Fingern ist dann aus, damit der Stern in der Mitte bleibt; mit **gedrücktem Mausrad** kannst du die Ansicht trotzdem frei verschieben. Bist du schon näher dran, bleibt die Entfernung so. Tippst du auf eine leere Stelle oder schließt die Karte, wird wieder die Mitte der Galaxie zum Drehpunkt.
 
 Die Karte zeigt:
 
@@ -63,7 +63,7 @@ Zugeklappte Ordner merkt sich dein Browser auf diesem Gerät. Fliegst du zu eine
 
 ## Ordner als eigene Galaxie
 
-Tippe einen Ordner mit Unterordnern an und wähle **Als eigene Galaxie**: Dann steht dieser Ordner im Zentrum, und du siehst nur seinen Inhalt mit allen Ebenen darunter. Oben links zeigt **Galaxie von …**, wo du bist; ein Tipp darauf führt zurück zur ganzen Galaxie. Die Adresse (`/galaxie?ordner=…`) kannst du dir als Lesezeichen merken.
+Tippe einen Ordner mit Unterordnern an und wähle **Als eigene Galaxie**: Dann steht dieser Ordner im Zentrum, und du siehst nur seinen Inhalt mit allen Ebenen darunter. Oben links zeigt die Pfadleiste, wo du bist; ein Tipp auf **Galaxie** führt zurück zur ganzen Galaxie. Die Adresse (`/galaxie?ordner=…`) kannst du dir als Lesezeichen merken.
 
 ## Wurmlöcher und Kugelsternhaufen
 
@@ -71,7 +71,8 @@ Notes zeigt auch sehr große Ablagen, zum Beispiel ein ganzes Laufwerk mit viele
 
 - **Wurmloch:** Jede Ordnerebene braucht etwa doppelt so viel Platz wie die darunter, darum passen sehr tief verschachtelte Ordner nicht alle in eine Galaxie. Wird es zu groß, wird der tiefste noch gezeigte Ordner zu einem Wurmloch – einer dunklen Kugel mit dünnem Lichtring, in der du den Sternenhimmel der anderen Seite siehst. Die tieferen Ordner und ihre Notizen liegen dahinter; die Karte sagt, wie viele es sind. Je mehr dahinter liegt, desto größer ist das Wurmloch (vier Stufen, höchstens halb so groß wie das schwarze Loch in der Mitte).
 - **Durch das Wurmloch:** Zoome einfach in das Wurmloch hinein, tippe es doppelt an (Doppelklick) oder tippe es einmal an und wähle **Durch das Wurmloch**. Die Ansicht wird kurz dunkel, dann taucht die Galaxie dahinter aus der Ferne auf und du fliegst langsam auf sie zu – dort sind die tieferen Ebenen wieder einzeln zu sehen (wenn nötig mit dem nächsten Wurmloch).
-- **Zurück:** Zoome in einer solchen Galaxie weit hinaus oder tippe doppelt auf das schwarze Loch in der Mitte. Dann kommst du in der Galaxie heraus, aus der du gekommen bist – direkt am Wurmloch, und die Kamera entfernt sich langsam davon. Auch **Galaxie von …** oben links und die Zurück-Taste des Browsers führen zurück. Mit „Bewegung reduzieren“ wechselt die Ansicht ohne Flug.
+- **Brotkrumen:** Bist du durch Wurmlöcher gegangen, zeigt oben links eine Pfadleiste den Weg: **Galaxie › Ordner › Ordner › aktueller Ordner**. Ein Klick auf einen Eintrag bringt dich direkt in diese Galaxie zurück, auch über mehrere Wurmlöcher hinweg.
+- **Zurück:** Zoome in einer solchen Galaxie weit hinaus oder tippe doppelt auf das schwarze Loch in der Mitte. Dann kommst du in der Galaxie heraus, aus der du gekommen bist – direkt am Wurmloch, und die Kamera entfernt sich langsam davon. Auch die Pfadleiste oben links und die Zurück-Taste des Browsers führen zurück. Mit „Bewegung reduzieren“ wechselt die Ansicht ohne Flug.
 - **Suche hinter Wurmlöcher:** Die Suche oben findet auch Ordner und Notizen hinter einem Wurmloch. Tippst du sie an, fliegt die Galaxie hindurch und zeigt sie.
 - **Kugelsternhaufen:** Ein Ordner mit sehr vielen Notizen (ab 150) wird keine flache Scheibe mehr, sondern eine dichte, warm leuchtende Kugel – wie ein Kugelsternhaufen am Himmel. Die einzelnen Notizen siehst du, wenn du näher heranfliegst.
 
@@ -90,3 +91,14 @@ Die Galaxie braucht WebGL. Kann dein Browser das nicht, siehst du stattdessen ei
 ## Per Sprache oder über Claude
 
 Mit dem **Mikrofon** oben rechts (siehe **Sprachbefehle**) oder über Claude steuerst du die Galaxie auch mit Worten: „Zeig mir den Ordner Technik“ oder „Zeige Cluster Audi“ fliegt zu dem Ordner, „Zeig mir Notiz Motor“ zur Notiz, „Suche Ölwechsel“ füllt das Suchfeld, „Zoom rein“, „Zoom raus“, „Zeig alles“, „Drehen aus“, „Fäden aus“, „Vollbild“ und „Normale Ansicht“ bedienen die Ansicht. „Vollbild“ öffnet die Galaxie auch von jeder anderen Seite aus direkt im Vollbild. „Öffne …“ öffnet dagegen die Seite. Hältst du das Mikrofon lange gedrückt (dauerhaft zuhören), geht das ohne erneutes Antippen hintereinander. Auch Anlegen, Umbenennen, Verschieben und Löschen gehen per Sprache; „dieser Ordner“ und „diese Notiz“ meinen dann den angetippten Stern.
+
+## Sternenkarte (2D)
+
+Mit dem **Karten-Symbol** oben rechts wechselst du von der 3D-Galaxie zur **Sternenkarte**: das ganze System flach und kompakt, wie ein Baum, der sich kreisförmig ausbreitet. Mit dem **Galaxie-Symbol** (in der Karte) geht es zurück. Notes merkt sich pro Konto, was du zuletzt benutzt hast, und öffnet beim nächsten Mal genau diese Ansicht.
+
+- **Aufbau:** In der Mitte steht die oberste Ebene („Notizen“). Der erste Ring sind die Ordner der obersten Ebene, jeder weitere Ring eine Ebene tiefer. Von jedem Ordner gehen seine Unterordner, Pinwände und Notizen als Äste ab; jeder Ast bekommt so viel vom Kreis, wie er Inhalt hat.
+- **Symbole:** Ordner (in ihrer Farbe), Pinwände (rot, die Galaxie-Pinwand violett) und Notizen haben jeweils ein eigenes Symbol, der Name steht darunter. Personen, Termine und E-Mails haben das Symbol ihres Typs. Notiznamen erscheinen, sobald du genug hineinzoomst.
+- **Ebenen (Tiefenauswahl):** Oben links stellst du ein, wie viele Ordner-Ebenen gezeigt werden – mit den Pfeilen wie bei einem Pager oder in der Liste. Ist ein Ast tiefer, trägt sein letzter gezeigter Ordner ein **Abzeichen „+N“**: So viele Ebenen folgen noch. Die Wahl merkt sich dein Browser.
+- **Auswählen und öffnen:** Ein Klick markiert (der Ast bis zur Mitte leuchtet), ein **Doppelklick** öffnet den Ordner im Ordner-Explorer, die Notiz im Editor, die Pinwand in der Pinwand. Unten erscheint dazu eine Karte mit **Öffnen** (das geht auch am Handy) und einem Knopf, der in der 3D-Galaxie zum Stern fliegt.
+- **Bewegen:** linke Maustaste gedrückt halten **oder** Mausrad gedrückt halten und ziehen; Mausrad zoomt dorthin, wo der Zeiger steht; am Handy mit einem Finger ziehen und zwei Finger auseinander/zusammen. **+**, **−** und das Rahmen-Symbol zoomen bzw. zeigen die ganze Karte. Esc hebt die Auswahl auf.
+- Sprachbefehle und die Suche (Strg + K, →) funktionieren auch hier: Der Treffer wird markiert und in die Mitte gerückt.

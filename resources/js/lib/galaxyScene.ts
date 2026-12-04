@@ -51,7 +51,7 @@ const STAR_VERTEX = /* glsl */ `
     attribute vec3 color;
     attribute float phase;
     attribute float highlight;
-    attribute float kind; // 0 = core/background, 1 = folder, 2 = note
+    attribute float kind; // 0 = core/background, 1 = sun (top folder), 2 = note, 3 = planet (2nd level), 4 = moon (deeper)
     uniform float time;
     uniform float pixelRatio;
     uniform float dim;
@@ -59,7 +59,9 @@ const STAR_VERTEX = /* glsl */ `
     varying vec3 vColor;
     varying float vAlpha;
     varying float vNear;
+    varying float vKind;
     void main() {
+        vKind = kind;
         // Size 0 = hidden (notes of a collapsed folder).
         if (size <= 0.0) {
             gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -68,7 +70,7 @@ const STAR_VERTEX = /* glsl */ `
         }
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         // Notes come forward when the camera is near: crisper and a bit larger.
-        vNear = kind > 1.5 ? smoothstep(90.0, 12.0, -mv.z) : 0.0;
+        vNear = kind > 1.5 && kind < 2.5 ? smoothstep(90.0, 12.0, -mv.z) : 0.0;
         float tw = mix(1.0, 0.72 + 0.28 * sin(time * 1.6 + phase), twinkle * (1.0 - vNear));
         float s = size * (1.0 + highlight * 1.6) * (1.0 + vNear * 0.7);
         gl_PointSize = clamp(s * pixelRatio * (320.0 / -mv.z), 1.0, 140.0);
@@ -81,6 +83,7 @@ const STAR_VERTEX = /* glsl */ `
 const STAR_FRAGMENT = /* glsl */ `
     varying vec3 vColor;
     varying float vAlpha;
+    varying float vKind;
     #ifdef NOTE_EMPHASIS
     varying float vNear;
     #endif
@@ -98,6 +101,28 @@ const STAR_FRAGMENT = /* glsl */ `
         rgb += vec3(crisp * 0.9) + vColor * ring * 1.4;
         a = max(a, max(crisp, ring) * vAlpha);
         #endif
+        // Folders are solid balls inside their soft glow: a sun (top level)
+        // glows, planets and moons are lit from one side – unlike the notes,
+        // which stay small points of light.
+        if (vKind > 0.5 && vKind < 1.5 || vKind > 2.5) {
+            bool sun = vKind < 1.5;
+            float rb = sun ? 0.2 : (vKind < 3.5 ? 0.16 : 0.12);
+            if (sun) {
+                rgb += vColor * 0.6 * pow(smoothstep(0.5, 0.0, d), 3.0);
+            }
+            if (d < rb) {
+                vec2 p = (gl_PointCoord - 0.5) / rb;
+                float z = sqrt(max(0.0, 1.0 - dot(p, p)));
+                vec3 n = vec3(p.x, -p.y, z);
+                float diff = max(dot(n, normalize(vec3(-0.55, 0.5, 0.67))), 0.0);
+                vec3 ball = sun
+                    ? mix(vColor * 1.3, vec3(1.0, 0.96, 0.82), pow(z, 1.5))
+                    : vColor * (0.18 + 1.05 * diff) + vec3(pow(diff, 24.0) * 0.18);
+                float edge = smoothstep(rb, rb * 0.88, d);
+                rgb = mix(rgb, ball, edge);
+                a = max(a, edge * max(vAlpha, 0.55));
+            }
+        }
         gl_FragColor = vec4(rgb, a);
     }
 `;
@@ -379,7 +404,6 @@ export class GalaxyScene {
     readonly controls: OrbitControls;
     private readonly scene = new THREE.Scene();
     private readonly clock = new THREE.Clock();
-    private readonly raycaster = new THREE.Raycaster();
     private readonly materials: THREE.ShaderMaterial[] = [];
     private stars: StarLayer | null = null;
     private linkLines: THREE.LineSegments | null = null;
@@ -529,6 +553,32 @@ export class GalaxyScene {
             ONE: THREE.TOUCH.ROTATE,
             TWO: THREE.TOUCH.DOLLY_PAN,
         };
+        // Left turns, middle (wheel pressed) and right move freely.
+        this.controls.mouseButtons = {
+            LEFT: THREE.MOUSE.ROTATE,
+            MIDDLE: THREE.MOUSE.PAN,
+            RIGHT: THREE.MOUSE.PAN,
+        };
+        // Panning is off while a star is the pivot – except with the middle button.
+        const dom = this.renderer.domElement;
+        dom.addEventListener(
+            'pointerdown',
+            (event) => {
+                if (event.button === 1) {
+                    this.controls.enablePan = true;
+                }
+            },
+            true,
+        );
+        dom.addEventListener('pointerup', () => {
+            this.controls.enablePan = this.anchor === null;
+        });
+        // No autoscroll cross on a middle click.
+        dom.addEventListener('mousedown', (event) => {
+            if (event.button === 1) {
+                event.preventDefault();
+            }
+        });
         // Any user interaction stops a running camera flight – but the pivot
         // stays on the anchored star, so dragging still circles it.
         this.controls.addEventListener('start', () => {
@@ -898,6 +948,7 @@ export class GalaxyScene {
             size: number[] = [],
             phase: number[] = [];
         const picks: Pick[] = [];
+        const folderOf = new Map(layout.folders.map((f) => [f.id, f]));
         pos.push(0, 0, 0);
         // The centre is a black hole: its pick star stays invisible.
         col.push(0, 0, 0);
@@ -919,7 +970,9 @@ export class GalaxyScene {
                         8,
                         Math.sqrt(folder.noteCount + folder.childCount) * 1.6,
                     )) *
-                    (hole < 1 ? 0.5 : 1),
+                    (hole < 1 ? 0.5 : 1) *
+                    // Suns bigger than planets, planets bigger than moons.
+                    (folder.depth === 1 ? 1.35 : folder.depth === 2 ? 1 : 0.85),
             );
             phase.push(folder.id);
             picks.push({ type: 'folder', id: folder.id });
@@ -947,9 +1000,18 @@ export class GalaxyScene {
             size,
             phase,
             this.starMaterial(),
-            picks.map((p) =>
-                p.type === 'note' ? 2 : p.type === 'folder' ? 1 : 0,
-            ),
+            picks.map((p) => {
+                if (p.type === 'note') {
+                    return 2;
+                }
+                const folder = p.type === 'folder' ? folderOf.get(p.id) : null;
+                // A wormhole's star stays a faint glint (kind 0).
+                if (!folder || folder.mergedCount > 0) {
+                    return 0;
+                }
+
+                return folder.depth === 1 ? 1 : folder.depth === 2 ? 3 : 4;
+            }),
         );
         points.renderOrder = 2;
         this.scene.add(points);
@@ -1719,36 +1781,50 @@ export class GalaxyScene {
         }
     }
 
-    /** The star under a screen point (CSS pixels relative to the canvas). */
-    pick(x: number, y: number): Pick | null {
+    /**
+     * The star under a screen point (CSS pixels relative to the canvas):
+     * the one closest on the SCREEN within `reach` pixels, whatever its
+     * distance from the camera (a world-space threshold missed far stars).
+     * Folders win over notes when close; the black hole counts its whole disc.
+     */
+    pick(x: number, y: number, reach = 22): Pick | null {
         if (!this.stars) {
             return null;
         }
         const rect = this.renderer.domElement.getBoundingClientRect();
-        const ndc = new THREE.Vector2(
-            (x / rect.width) * 2 - 1,
-            -(y / rect.height) * 2 + 1,
-        );
-        this.raycaster.setFromCamera(ndc, this.camera);
-        const distance = this.camera.position.distanceTo(this.controls.target);
-        this.raycaster.params.Points = {
-            threshold: Math.max(0.8, distance * 0.018),
-        };
-        const picks = this.stars.picks;
-        const hits = this.raycaster
-            .intersectObject(this.stars.points)
-            .filter((hit) => {
-                const pick = picks[hit.index ?? 0];
-
-                return !this.isHidden(pick);
-            });
-        if (hits.length === 0) {
-            return null;
+        const { points, picks } = this.stars;
+        const position = points.geometry.getAttribute('position');
+        const focal =
+            rect.height / 2 / Math.tan((this.camera.fov * Math.PI) / 360);
+        const v = new THREE.Vector3();
+        let best: Pick | null = null;
+        let bestScore = Infinity;
+        for (let i = 0; i < picks.length; i++) {
+            const pick = picks[i];
+            if (this.isHidden(pick)) {
+                continue;
+            }
+            v.fromBufferAttribute(position, i)
+                .applyMatrix4(points.matrixWorld)
+                .applyMatrix4(this.camera.matrixWorldInverse);
+            const depth = -v.z;
+            if (depth < 0.5) {
+                continue; // behind the camera
+            }
+            const dist = Math.hypot(
+                rect.width / 2 + (v.x / depth) * focal - x,
+                rect.height / 2 - (v.y / depth) * focal - y,
+            );
+            const disc = pick.type === 'core' ? (CORE_HOLE / depth) * focal : 0;
+            const score =
+                Math.max(0, dist - disc) - (pick.type === 'folder' ? 6 : 0);
+            if (score <= reach && score < bestScore) {
+                bestScore = score;
+                best = pick;
+            }
         }
-        // Prefer the star closest to the ray; folders win over notes when close.
-        hits.sort((a, b) => (a.distanceToRay ?? 0) - (b.distanceToRay ?? 0));
 
-        return this.stars.picks[hits[0].index ?? 0] ?? null;
+        return best;
     }
 
     select(position: Vec3 | null, radius = 4): void {

@@ -202,15 +202,46 @@ export function advance(layout: GalaxyLayout, t: number): void {
 const ORIGIN: Vec3 = { x: 0, y: 0, z: 0 };
 
 /**
- * Radius of the note cloud around a folder (or the core). A globular
+ * Notes circle their folder on ring orbits like planets around a sun: ring k
+ * has a fixed radius and room for as many notes as fit along it. Ring
+ * plan = how many notes sit on each ring (loose notes around the core start
+ * outside its disc and are spaced wider).
+ */
+const ringRadius = (k: number, core: boolean) =>
+    core ? CORE_CLEAR + 8 + k * 7 : 8 + k * 5.5;
+const ringRoom = (k: number, core: boolean) =>
+    Math.max(
+        3,
+        Math.floor((Math.PI * 2 * ringRadius(k, core)) / (core ? 9 : 7)),
+    );
+
+function ringPlan(count: number, core: boolean): number[] {
+    const plan: number[] = [];
+    for (let left = count; left > 0;) {
+        const n = Math.min(left, ringRoom(plan.length, core));
+        plan.push(n);
+        left -= n;
+    }
+
+    return plan;
+}
+
+/**
+ * Radius of the note system around a folder (or the core). A globular
  * cluster packs its notes into a ball, so it grows with the cube root.
  */
-const cloudRadius = (count: number, core = false) =>
-    core
-        ? CORE_CLEAR + 20 + Math.sqrt(count) * 3
-        : count >= CLUSTER_NOTES
-          ? 6 + Math.cbrt(count) * 3.2
-          : 7 + Math.sqrt(count) * 2.4;
+const cloudRadius = (count: number, core = false) => {
+    if (count >= CLUSTER_NOTES && !core) {
+        return 6 + Math.cbrt(count) * 3.2;
+    }
+    const rings = ringPlan(count, core).length;
+
+    return core
+        ? CORE_CLEAR + 20 + (rings > 0 ? rings * 7 : 0)
+        : rings > 0
+          ? ringRadius(rings - 1, false) + 5
+          : 7;
+};
 
 /** Radius of the black hole at the centre (its disc reaches 5× as far). */
 export const CORE_HOLE = 12;
@@ -444,32 +475,50 @@ export function buildLayout(
         const cloud = cloudRadius(list.length, folderId === null);
         const mass = massOf.get(folderId) ?? 1;
         const cluster = folderId !== null && list.length >= CLUSTER_NOTES;
-        for (const note of list) {
+        // Ring orbits (planets); a cluster is a ball instead.
+        const plan = cluster ? [] : ringPlan(list.length, folderId === null);
+        const slot: Array<{ ring: number; index: number }> = [];
+        plan.forEach((n, ring) => {
+            for (let index = 0; index < n; index++) {
+                slot.push({ ring, index });
+            }
+        });
+        const ringTilt = plan.map(
+            (_, ring) =>
+                (seeded((folderId ?? 0) * 6029 + ring * 131 + 5)() - 0.5) * 0.5,
+        );
+        const ringTurn = plan.map(
+            (_, ring) =>
+                seeded((folderId ?? 0) * 4093 + ring * 17 + 3)() * Math.PI * 2,
+        );
+        list.forEach((note, i) => {
             const random = seeded(note.id * 104729 + 17);
-            const angle = random() * Math.PI * 2;
-            const distance =
-                folderId === null
-                    ? CORE_CLEAR + random() * (cloud - CORE_CLEAR)
-                    : cluster
-                      ? // A ball, denser towards the middle.
-                        cloud * (0.15 + 0.85 * Math.pow(random(), 0.6))
-                      : cloud * Math.sqrt(0.08 + random() * 0.92);
-            // Each note on its own slightly tilted orbit: inner notes run
-            // faster than outer ones, all pulled by the folder's mass. In a
-            // globular cluster the orbits are tilted every which way.
+            const at = slot[i];
+            // Even along its ring, a little loose so rings do not look drawn.
+            const angle = at
+                ? ringTurn[at.ring] +
+                  ((at.index + (random() - 0.5) * 0.3) / plan[at.ring]) *
+                      Math.PI *
+                      2
+                : random() * Math.PI * 2;
+            const distance = at
+                ? ringRadius(at.ring, folderId === null) +
+                  (random() - 0.5) * 1.2
+                : // A ball, denser towards the middle.
+                  cloud * (0.15 + 0.85 * Math.pow(random(), 0.6));
             const orbit = {
                 distance,
                 angle,
-                lift: cluster ? 0 : (random() - 0.5) * cloud * 0.12,
-                tilt: cluster
-                    ? Math.acos(2 * random() - 1) - Math.PI / 2
-                    : (random() - 0.5) * 0.7,
+                lift: 0,
+                tilt: at
+                    ? ringTilt[at.ring]
+                    : Math.acos(2 * random() - 1) - Math.PI / 2,
                 speed: -Math.min(0.35, kepler(G_NOTES, mass, distance)),
             };
             const position = { x: 0, y: 0, z: 0 };
             onOrbit(position, center, distance, angle, orbit.tilt, orbit.lift);
             noteNodes.push({ ...note, system: folderId, orbit, position });
-        }
+        });
     }
 
     return {

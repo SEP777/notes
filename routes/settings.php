@@ -29,6 +29,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/appearance', [ThemeController::class, 'edit'])->name('appearance.edit');
     Route::patch('settings/appearance/theme', [ThemeController::class, 'update'])->name('appearance.theme');
+    Route::patch('settings/appearance/menue', [ThemeController::class, 'menu'])->middleware('throttle:30,1,sidebar-order')->name('appearance.menu');
     Route::post('settings/appearance/themes', [ThemeController::class, 'store'])->middleware('throttle:30,1,themes')->name('appearance.themes.store');
     Route::patch('settings/appearance/themes/{theme}', [ThemeController::class, 'save'])->middleware('throttle:30,1,themes')->name('appearance.themes.update');
     Route::delete('settings/appearance/themes/{theme}', [ThemeController::class, 'destroy'])->name('appearance.themes.destroy');

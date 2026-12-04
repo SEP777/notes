@@ -128,3 +128,18 @@ it('offers themes of addons only to users who switched them on', function () {
     $this->actingAs($user)->patch(route('appearance.theme'), ['theme' => 'hallo-theme'])->assertSessionHasNoErrors();
     $this->actingAs($other)->patch(route('appearance.theme'), ['theme' => 'hallo-theme'])->assertSessionHasErrors('theme');
 });
+
+it('stores the own order of the side menu and shares it', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->patch(route('appearance.menu'), ['order' => ['calendar', 'folders', 'galaxy']])->assertRedirect();
+    expect($user->fresh()->sidebar_order)->toBe(['calendar', 'folders', 'galaxy']);
+
+    $this->actingAs($user)->get(route('notes.index'))
+        ->assertInertia(fn ($page) => $page->where('sidebarOrder', ['calendar', 'folders', 'galaxy']));
+
+    // Empty = back to the default order; doubles are refused.
+    $this->actingAs($user)->patch(route('appearance.menu'), ['order' => []])->assertRedirect();
+    expect($user->fresh()->sidebar_order)->toBeNull();
+    $this->actingAs($user)->patch(route('appearance.menu'), ['order' => ['galaxy', 'galaxy']])->assertSessionHasErrors('order.0');
+});

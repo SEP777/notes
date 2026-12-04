@@ -22,6 +22,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            sidebarOrder: string[];
             folders: SharedFolder[];
             pinned: SharedPinned;
             addonSlots: AddonSlots;

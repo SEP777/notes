@@ -3,11 +3,13 @@ import AddonSlot from '@/components/AddonSlot.vue';
 import { isEmbedded } from '@/lib/workspace';
 import { Link, router } from '@inertiajs/vue3';
 import {
+    ChevronRight,
     ChevronsDownUp,
     ChevronsUpDown,
     FileText,
     Folder,
     History,
+    Map as MapIcon,
     Maximize2,
     Minimize2,
     Pause,
@@ -57,6 +59,7 @@ const props = defineProps<{
     /** Tempo of the orbits, saved with the account (1, 2, 5, 10). */
     speed?: number;
 }>();
+const emit = defineEmits<{ switchView: [] }>();
 
 // The whole tree (also folders merged into a system or outside the root).
 const treeById = new Map(props.folders.map((f) => [f.id, f]));
@@ -121,21 +124,54 @@ function passTo(root: number | null, mode: 'in' | 'out', show?: string) {
     );
 }
 
-/** Zoomed far out of a folder's galaxy: back the way we came. */
-function leave() {
-    let back = galaxyPassage.trail.pop();
-    // Only a galaxy above this one (the trail may be from other visits).
+/** The galaxies above this one: null (the whole galaxy) and the ancestors of the root folder. */
+function aboveGalaxies(): Set<number | null> {
     const above = new Set<number | null>([null]);
     let id = rootFolder?.parent_id ?? null;
     while (id !== null && !above.has(id)) {
         above.add(id);
         id = treeById.get(id)?.parent_id ?? null;
     }
-    if (back === undefined || !above.has(back)) {
+
+    return above;
+}
+
+/** Zoomed far out of a folder's galaxy: back the way we came. */
+function leave() {
+    let back = galaxyPassage.trail.pop();
+    // Only a galaxy above this one (the trail may be from other visits).
+    if (back === undefined || !aboveGalaxies().has(back)) {
         galaxyPassage.trail = [];
         back = rootFolder?.parent_id ?? null;
     }
     passTo(back, 'out');
+}
+
+/**
+ * Breadcrumbs: the galaxies we came through (wormholes), from the whole
+ * galaxy down to this one. A click goes straight back to that galaxy.
+ */
+const crumbs = (() => {
+    if (!rootFolder) {
+        return [];
+    }
+    const above = aboveGalaxies();
+    const via = galaxyPassage.trail.filter(
+        (id, i, all) => above.has(id) && all.indexOf(id) === i,
+    );
+    if (via[0] !== null) {
+        via.unshift(null);
+    }
+
+    return via.map((id) => ({
+        id,
+        name: id === null ? 'Galaxie' : (treeById.get(id)?.name ?? ''),
+    }));
+})();
+
+function goCrumb(index: number) {
+    galaxyPassage.trail = crumbs.slice(0, index).map((c) => c.id);
+    passTo(crumbs[index].id, 'out');
 }
 
 /** Wormhole to pass when the dive arrives, and what to show behind it. */
@@ -517,10 +553,15 @@ type Selected =
     | { type: 'folder'; folder: FolderNode }
     | { type: 'note'; note: NoteNode };
 const selected = shallowRef<Selected | null>(null);
-let down: { x: number; y: number; t: number } | null = null;
+let down: { x: number; y: number; t: number; button: number } | null = null;
 
 function onPointerDown(event: PointerEvent) {
-    down = { x: event.clientX, y: event.clientY, t: performance.now() };
+    down = {
+        x: event.clientX,
+        y: event.clientY,
+        t: performance.now(),
+        button: event.button,
+    };
 }
 
 function onPointerUp(event: PointerEvent) {
@@ -529,14 +570,17 @@ function onPointerUp(event: PointerEvent) {
     }
     const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
     const quick = performance.now() - down.t < 500;
+    const button = down.button;
     down = null;
-    if (moved > 6 || !quick) {
+    // Only a plain left click / tap selects (the middle button moves the view).
+    if (moved > 6 || !quick || button !== 0) {
         return;
     }
     const rect = container.value.getBoundingClientRect();
     const pick = scene.value.pick(
         event.clientX - rect.left,
         event.clientY - rect.top,
+        event.pointerType === 'touch' ? 32 : 22,
     );
     // Double tap / double click: into a wormhole, or out at the black hole.
     const now = performance.now();
@@ -1032,17 +1076,29 @@ const iconButton =
             >
         </div>
 
-        <!-- A folder as its own galaxy: say which, and the way back -->
-        <Link
+        <!-- A folder as its own galaxy: breadcrumbs back through the wormholes -->
+        <nav
             v-if="rootFolder"
-            :href="galaxy()"
+            aria-label="Galaxien"
             data-galaxy-root-chip
-            class="absolute top-[4.25rem] left-3 z-10 inline-flex h-11 max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-4 text-sm text-white/85 backdrop-blur hover:bg-white/15 md:top-[4.75rem] md:left-4"
+            class="absolute top-[4.25rem] left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-x-1 rounded-2xl border border-white/15 bg-black/45 px-3 py-1 text-sm text-white/85 backdrop-blur md:top-[4.75rem] md:left-4"
             :class="fullscreen ? 'mt-[env(safe-area-inset-top)]' : ''"
         >
-            <X class="size-4 shrink-0" />
-            <span class="truncate">Galaxie von {{ rootFolder.name }}</span>
-        </Link>
+            <template v-for="(crumb, i) in crumbs" :key="`${i}-${crumb.id}`">
+                <button
+                    type="button"
+                    class="min-h-11 max-w-40 truncate rounded px-1.5 hover:bg-white/15 md:min-h-9"
+                    data-galaxy-crumb
+                    @click="goCrumb(i)"
+                >
+                    {{ crumb.name }}
+                </button>
+                <ChevronRight class="size-3.5 shrink-0 text-white/50" />
+            </template>
+            <span class="max-w-40 truncate px-1.5 font-medium text-white">{{
+                rootFolder.name
+            }}</span>
+        </nav>
 
         <!-- Search and controls -->
         <div
@@ -1176,6 +1232,16 @@ const iconButton =
                         @click="nextSpeed"
                     >
                         {{ speedLabel }}×
+                    </button>
+                    <button
+                        type="button"
+                        data-galaxy-switch
+                        :class="iconButton"
+                        aria-label="Zur Sternenkarte wechseln"
+                        title="Sternenkarte: das ganze System flach und kompakt"
+                        @click="emit('switchView')"
+                    >
+                        <MapIcon class="size-5" />
                     </button>
                     <button
                         type="button"

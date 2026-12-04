@@ -6,6 +6,7 @@ export type FolderRef = {
 export type FolderSummary = FolderRef & {
     color: string | null;
     notes_count: number;
+    pinned?: boolean;
 };
 
 export type SharedFolder = FolderSummary & {

@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { Check, Lock, Palette, Pencil, Plus, Trash2 } from '@lucide/vue';
+import {
+    ArrowDown,
+    ArrowUp,
+    Check,
+    Lock,
+    Palette,
+    Pencil,
+    Plus,
+    RotateCcw,
+    Trash2,
+} from '@lucide/vue';
 import { computed, ref, watch, watchEffect } from 'vue';
 import { toast } from 'vue-sonner';
 import ThemeController from '@/actions/App/Http/Controllers/Settings/ThemeController';
@@ -9,6 +19,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import Heading from '@/components/Heading.vue';
 import ThemeEditor from '@/components/settings/ThemeEditor.vue';
 import { Button } from '@/components/ui/button';
+import { CORE_ENTRIES, addonKey, sortEntries } from '@/lib/sidebarOrder';
 import { applyTheme, setOwnThemeCss } from '@/lib/themes';
 import type { ThemeInfo } from '@/lib/themes';
 import { edit } from '@/routes/appearance';
@@ -34,6 +45,39 @@ const props = defineProps<{
 }>();
 
 watchEffect(() => setOwnThemeCss(props.css));
+
+// Order of the side menu (per account).
+const menu = computed(() =>
+    sortEntries(
+        [
+            ...CORE_ENTRIES,
+            ...(page.props.addonSlots?.sidebar ?? [])
+                .filter((e) => e.href)
+                .map((e) => ({
+                    key: addonKey(e.addon, e.href!),
+                    label: e.label,
+                })),
+        ],
+        page.props.sidebarOrder ?? [],
+    ),
+);
+
+function moveEntry(index: number, by: -1 | 1) {
+    const keys = menu.value.map((e) => e.key);
+    const target = index + by;
+    if (target < 0 || target >= keys.length) {
+        return;
+    }
+    [keys[index], keys[target]] = [keys[target], keys[index]];
+    saveMenu(keys);
+}
+
+const saveMenu = (order: string[]) =>
+    router.patch(
+        '/settings/appearance/menue',
+        { order },
+        { preserveScroll: true },
+    );
 
 const page = usePage();
 const current = computed<string>(
@@ -300,6 +344,51 @@ function remove() {
                 @click="openEditor(null)"
             >
                 <Plus /> Eigenes Theme
+            </Button>
+        </section>
+
+        <section class="space-y-4" data-sidebar-order>
+            <Heading
+                variant="small"
+                title="Seitenmenü"
+                description="Reihenfolge der Einträge links – gilt für dein Konto."
+            />
+            <ol class="divide-y rounded-lg border">
+                <li
+                    v-for="(entry, i) in menu"
+                    :key="entry.key"
+                    class="flex items-center gap-1 px-3 py-1"
+                >
+                    <span class="flex-1">{{ entry.label }}</span>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        class="size-11 md:size-9"
+                        :disabled="i === 0"
+                        :aria-label="`${entry.label} nach oben`"
+                        @click="moveEntry(i, -1)"
+                    >
+                        <ArrowUp />
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        class="size-11 md:size-9"
+                        :disabled="i === menu.length - 1"
+                        :aria-label="`${entry.label} nach unten`"
+                        @click="moveEntry(i, 1)"
+                    >
+                        <ArrowDown />
+                    </Button>
+                </li>
+            </ol>
+            <Button
+                v-if="(page.props.sidebarOrder ?? []).length"
+                variant="outline"
+                class="min-h-11"
+                @click="saveMenu([])"
+            >
+                <RotateCcw /> Standard-Reihenfolge
             </Button>
         </section>
 
