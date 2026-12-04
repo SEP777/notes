@@ -43,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // App passwords for the calendar on the phone (CalDAV).
     Route::get('settings/geraete', [DeviceController::class, 'show'])->middleware([RequirePassword::class])->name('devices.show');
     Route::post('settings/geraete', [DeviceController::class, 'store'])->middleware([RequirePassword::class, 'throttle:10,1,devices'])->name('devices.store');
+    Route::patch('settings/geraete', [DeviceController::class, 'update'])->middleware([RequirePassword::class, 'throttle:20,1,devices-settings'])->name('devices.update');
     Route::delete('settings/geraete/{device}', [DeviceController::class, 'destroy'])->whereNumber('device')->name('devices.destroy');
 });
 

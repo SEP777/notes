@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Models\AppPassword;
+use App\Models\CalendarChange;
 use App\Models\Note;
 use App\Models\User;
+use App\Support\ICalendarImport;
 use Illuminate\Testing\TestResponse;
 
 /** Step 85: app passwords and the calendar over CalDAV (read only). */
@@ -97,16 +99,118 @@ it('lists and serves own events, never the note text', function () {
         ->assertStatus(207)->assertSee('SUMMARY:Zahnarzt');
 });
 
-it('refuses every change for now', function () {
+function phoneEvent(string $uid, string $summary, string $start, array $extra = []): string
+{
+    return implode("\r\n", ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Handy//DE', 'BEGIN:VEVENT', "UID:{$uid}", 'DTSTAMP:20261201T080000Z',
+        (str_contains($start, ':') ? "DTSTART;{$start}" : "DTSTART:{$start}"), "SUMMARY:{$summary}", ...$extra, 'END:VEVENT', 'END:VCALENDAR'])."\r\n";
+}
+
+function allowPhone(User $user, bool $always = false): void
+{
+    $user->forceFill(['calendar_write' => true, 'calendar_auto_approve' => $always])->save();
+}
+
+it('refuses every change until the phone may write – birthdays always', function () {
     $user = User::factory()->create();
     $password = devicePassword($user);
     $note = davEvent($user, 'Zahnarzt', ['start' => '2026-12-02T15:30']);
-    $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:x\r\nDTSTART:20261205T100000\r\nSUMMARY:Neu\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    $ics = phoneEvent('x', 'Neu', '20261205T100000');
 
     dav('PUT', "/dav/calendars/u{$user->id}/termine/neu.ics", $user, $password, $ics, ['Content-Type' => 'text/calendar'])->assertForbidden();
     dav('DELETE', "/dav/calendars/u{$user->id}/termine/note-{$note->id}.ics", $user, $password)->assertForbidden();
 
-    expect($user->notes()->count())->toBe(1)->and($note->fresh())->not->toBeNull();
+    allowPhone($user, always: true);
+    dav('PUT', "/dav/calendars/u{$user->id}/geburtstage/neu.ics", $user, $password, $ics, ['Content-Type' => 'text/calendar'])->assertForbidden();
+
+    expect($user->notes()->count())->toBe(1)->and($note->fresh()->type)->toBe('event')->and($user->calendarChanges()->count())->toBe(0);
+});
+
+it('asks before a new event from the phone lands in the inbox', function () {
+    $user = User::factory()->create();
+    $password = devicePassword($user);
+    allowPhone($user);
+    $ics = phoneEvent('handy-1', 'Friseur', '20261210T140000', ['DTEND:20261210T150000', 'LOCATION:Salon', 'DESCRIPTION:Spitzen schneiden']);
+
+    dav('PUT', "/dav/calendars/u{$user->id}/termine/handy-1.ics", $user, $password, $ics, ['Content-Type' => 'text/calendar'])->assertCreated();
+
+    // Not yet in Notes – but the phone keeps seeing its own version.
+    expect($user->notes()->count())->toBe(0);
+    dav('GET', "/dav/calendars/u{$user->id}/termine/handy-1.ics", $user, $password)->assertOk()->assertSee('SUMMARY:Friseur');
+    $this->actingAs($user)->get(route('calendar'))->assertInertia(fn ($page) => $page
+        ->where('requests.0.action', 'create')->where('requests.0.title', 'Friseur')->where('requests.0.device', 'Handy')
+        ->where('calendarRequests', 1));
+
+    $change = $user->calendarChanges()->sole();
+    $this->actingAs(User::factory()->create())->post(route('calendar.requests.approve', $change->id))->assertNotFound();
+    $this->actingAs($user)->post(route('calendar.requests.approve', $change->id))->assertRedirect();
+
+    $note = $user->notes()->sole();
+    expect($note->title)->toBe('Friseur')->and($note->type)->toBe('event')->and($note->folder_id)->toBe($user->inbox()->id)
+        ->and($note->properties)->toMatchArray(['start' => '2026-12-10T14:00', 'end' => '2026-12-10T15:00', 'location' => 'Salon'])
+        ->and($note->body_text)->toContain('Spitzen schneiden')
+        ->and($user->calendarChanges()->count())->toBe(0);
+    dav('PROPFIND', "/dav/calendars/u{$user->id}/termine/", $user, $password, propfind('d:getetag'), ['Depth' => '1'])
+        ->assertSee("note-{$note->id}.ics")->assertDontSee('handy-1.ics');
+});
+
+it('changes at most one event per sync and keeps what the phone does not know', function () {
+    $user = User::factory()->create();
+    $password = devicePassword($user);
+    allowPhone($user);
+    $a = davEvent($user, 'Zahnarzt', ['start' => '2026-12-02T15:30', 'calendar' => 'Arbeit']);
+    $b = davEvent($user, 'Sport', ['start' => '2026-12-03T18:00']);
+    $put = fn (Note $note, string $title, string $start) => dav('PUT', "/dav/calendars/u{$user->id}/termine/note-{$note->id}.ics", $user, $password,
+        phoneEvent("note-{$note->id}@x", $title, $start), ['Content-Type' => 'text/calendar']);
+
+    $put($a, 'Zahnarzt neu', '20261202T163000')->assertNoContent();
+    $put($a, 'Zahnarzt ganz neu', '20261202T170000')->assertNoContent(); // the same event again: fine
+    $put($b, 'Sport anders', '20261203T190000')->assertForbidden();
+    dav('DELETE', "/dav/calendars/u{$user->id}/termine/note-{$b->id}.ics", $user, $password)->assertForbidden();
+
+    $this->actingAs($user)->post(route('calendar.requests.approve', $user->calendarChanges()->sole()->id))->assertRedirect();
+    expect($a->fresh()->title)->toBe('Zahnarzt ganz neu')
+        ->and($a->fresh()->properties)->toMatchArray(['start' => '2026-12-02T17:00', 'calendar' => 'Arbeit'])
+        ->and($b->fresh()->title)->toBe('Sport');
+
+    // Still the same sync: the next one waits.
+    $put($b, 'Sport anders', '20261203T190000')->assertForbidden();
+    $this->travel(3)->minutes();
+    $put($b, 'Sport anders', '20261203T190000')->assertNoContent();
+});
+
+it('deleting on the phone only takes the event away – rejecting brings it back', function () {
+    $user = User::factory()->create();
+    $password = devicePassword($user);
+    allowPhone($user);
+    $note = davEvent($user, 'Zahnarzt', ['start' => '2026-12-02T15:30']);
+    $list = fn () => dav('PROPFIND', "/dav/calendars/u{$user->id}/termine/", $user, $password, propfind('d:getetag'), ['Depth' => '1']);
+
+    dav('DELETE', "/dav/calendars/u{$user->id}/termine/note-{$note->id}.ics", $user, $password)->assertNoContent();
+    $list()->assertDontSee("note-{$note->id}.ics");
+
+    $this->actingAs($user)->delete(route('calendar.requests.reject', $user->calendarChanges()->sole()->id))->assertRedirect();
+    $list()->assertSee("note-{$note->id}.ics");
+    expect($note->fresh()->type)->toBe('event');
+
+    $this->travel(3)->minutes();
+    dav('DELETE', "/dav/calendars/u{$user->id}/termine/note-{$note->id}.ics", $user, $password)->assertNoContent();
+    $this->actingAs($user)->post(route('calendar.requests.approve', $user->calendarChanges()->sole()->id))->assertRedirect();
+
+    expect($note->fresh())->not->toBeNull()->and($note->fresh()->type)->toBeNull()->and($note->fresh()->body_text)->toContain('Geheimer Text');
+});
+
+it('applies changes at once with "always allow" and never touches other accounts', function () {
+    $user = User::factory()->create();
+    $password = devicePassword($user);
+    allowPhone($user, always: true);
+    $foreign = davEvent(User::factory()->create(), 'Fremd', ['start' => '2026-12-03T10:00']);
+
+    dav('PUT', "/dav/calendars/u{$user->id}/termine/neu.ics", $user, $password, phoneEvent('neu', 'Kino', '20261212T200000'), ['Content-Type' => 'text/calendar'])->assertCreated();
+    expect($user->notes()->sole()->title)->toBe('Kino')->and($user->calendarChanges()->count())->toBe(0);
+
+    // A foreign note's name is just a new event of one's own.
+    dav('PUT', "/dav/calendars/u{$user->id}/termine/note-{$foreign->id}.ics", $user, $password, phoneEvent('f', 'Übernommen', '20261213T100000'), ['Content-Type' => 'text/calendar']);
+    expect($foreign->fresh()->title)->toBe('Fremd')->and($foreign->fresh()->type)->toBe('event');
 });
 
 it('locks a removed device out at once', function () {
@@ -155,4 +259,32 @@ it('makes, lists and removes app passwords – own only, after the password chec
     $this->actingAs($stranger)->delete(route('devices.destroy', $device->id))->assertNotFound();
     $this->actingAs($user)->delete(route('devices.destroy', $device->id))->assertRedirect();
     expect($user->appPasswords()->count())->toBe(0);
+});
+
+it('switches writing from the phone on and off – off drops waiting requests', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
+
+    $this->patch(route('devices.update'), ['write' => true, 'auto_approve' => true])->assertRedirect();
+    expect($user->fresh()->calendar_write)->toBeTrue()->and($user->fresh()->calendar_auto_approve)->toBeTrue();
+
+    $change = new CalendarChange;
+    $change->forceFill(['user_id' => $user->id, 'action' => 'create', 'uri' => 'x.ics', 'title' => 'X'])->save();
+    $this->patch(route('devices.update'), ['write' => false, 'auto_approve' => true])->assertRedirect();
+    expect($user->fresh()->calendar_write)->toBeFalse()->and($user->fresh()->calendar_auto_approve)->toBeFalse()
+        ->and($user->calendarChanges()->count())->toBe(0);
+
+    $this->patch(route('devices.update'), ['user_id' => 99, 'write' => 'x', 'auto_approve' => false])->assertSessionHasErrors('write');
+});
+
+it('reads times, whole days, repetition and reminders from the phone', function () {
+    $event = ICalendarImport::event(phoneEvent('a', 'Sport', '20261103T170000Z', ['DTEND;TZID=Europe/Berlin:20261103T190000',
+        'RRULE:FREQ=WEEKLY;INTERVAL=2;UNTIL=20270331T225959Z', 'CATEGORIES:Privat', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT15M', 'END:VALARM']));
+    expect($event['properties'])->toMatchArray(['start' => '2026-11-03T18:00', 'end' => '2026-11-03T19:00', 'repeat' => 'Alle 2 Wochen',
+        'repeat_until' => '2027-03-31', 'reminder' => '15 Minuten vorher', 'calendar' => 'Privat', 'all_day' => null]);
+
+    $day = ICalendarImport::event(phoneEvent('b', 'Urlaub', 'VALUE=DATE:20261228', ['DTEND;VALUE=DATE:20261231', 'RRULE:FREQ=MONTHLY;BYSETPOS=-1']));
+    expect($day['properties'])->toMatchArray(['start' => '2026-12-28T00:00', 'end' => '2026-12-30T00:00', 'all_day' => true, 'repeat' => null]);
+
+    expect(ICalendarImport::event('kein Kalender'))->toBeNull();
 });

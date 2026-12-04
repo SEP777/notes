@@ -64,7 +64,7 @@ const coreFeatures = [
     {
         icon: CalendarDays,
         title: 'Kalender',
-        text: 'Termine sind Notizen vom Typ Termin – der Kalender zeigt sie im Monat, dazu die Geburtstage deiner Personen. Wiederholungen und Erinnerungen; per Abo oder CalDAV (DAVx⁵) auch im Kalender des Handys.',
+        text: 'Termine sind Notizen vom Typ Termin – der Kalender zeigt sie im Monat, dazu die Geburtstage deiner Personen. Wiederholungen und Erinnerungen; per Abo oder CalDAV (DAVx⁵) auch im Kalender des Handys – per CalDAV auf Wunsch in beide Richtungen, jede Änderung mit Rückfrage.',
     },
     {
         icon: Search,

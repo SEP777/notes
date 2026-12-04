@@ -27,6 +27,8 @@ class DeviceController extends Controller
         return Inertia::render('settings/Devices', [
             'davUrl' => url(DavController::BASE),
             'username' => $request->user()->email,
+            'write' => $request->user()->calendar_write,
+            'autoApprove' => $request->user()->calendar_auto_approve,
             'devices' => $request->user()->appPasswords()->latest('id')->get()->map(fn (AppPassword $device) => [
                 'id' => $device->id,
                 'name' => $device->name,
@@ -50,6 +52,24 @@ class DeviceController extends Controller
         $device->forceFill(['user_id' => $user->id, 'name' => $name !== '' ? $name : 'Gerät', 'password' => $password])->save();
 
         return response()->json(['password' => $password]);
+    }
+
+    /**
+     * Changes from the phone (Step 86): allowed at all, and without asking.
+     * Switching them off drops the requests that still wait.
+     */
+    public function update(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['write' => ['required', 'boolean'], 'auto_approve' => ['required', 'boolean']]);
+        $user = $request->user();
+        $write = (bool) $data['write'];
+        $user->forceFill(['calendar_write' => $write, 'calendar_auto_approve' => $write && (bool) $data['auto_approve']])->save();
+        if (! $write) {
+            $user->calendarChanges()->delete();
+        }
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Gespeichert.']);
+
+        return back();
     }
 
     /** Revoke: the device can no longer sign in. */

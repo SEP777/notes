@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CalendarChange;
 use App\Models\Note;
 use App\Support\Calendar;
 use App\Support\NoteHtml;
@@ -40,6 +41,16 @@ class CalendarController extends Controller
             'events' => $events,
             'birthdays' => $birthdays,
             'subscription' => $user->calendar_token_at?->toIso8601String(),
+            // Changes from the phone waiting for "Erlauben" (Step 86).
+            'requests' => $user->calendarChanges()->with('device:id,name')->oldest('id')->get()->map(fn (CalendarChange $c) => [
+                'id' => $c->id,
+                'action' => $c->action,
+                'title' => $c->title,
+                'start' => $c->properties['start'] ?? null,
+                'all_day' => (bool) ($c->properties['all_day'] ?? false),
+                'device' => $c->device?->name,
+                'note_id' => $c->note_id,
+            ]),
         ]);
     }
 

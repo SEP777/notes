@@ -68,6 +68,8 @@ class HandleInertiaRequests extends Middleware
             // Light-only themes (Windows XP, own themes without dark colours) ignore the dark mode;
             // own themes bring their CSS (lib/themes.ts).
             'theme' => fn () => Themes::current($request->user()),
+            // Changes from the phone waiting for "Erlauben" (Step 86): a hint on every page.
+            'calendarRequests' => fn () => $request->user()?->calendar_write ? $request->user()->calendarChanges()->count() : 0,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

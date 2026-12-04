@@ -50,7 +50,7 @@ Wer die Adresse kennt, sieht deine Termine. Gib sie darum nicht weiter. Mit **Ne
 
 ## Direkt verbinden (DAVx⁵, CalDAV)
 
-Statt des Abos kannst du dein Handy auch **direkt** mit Notes verbinden. Notes ist dann ein Kalender-Server (CalDAV): Änderungen kommen schneller an, und der Kalender ist für den späteren Abgleich in beide Richtungen vorbereitet. Vorerst ist auch er **nur zum Lesen**.
+Statt des Abos kannst du dein Handy auch **direkt** mit Notes verbinden. Notes ist dann ein Kalender-Server (CalDAV): Änderungen kommen schneller an, und wenn du es erlaubst, kannst du Termine auch **am Handy anlegen, ändern und löschen** (siehe unten).
 
 1. In Notes: **Einstellungen** → **Geräte (Kalender)** → Namen eingeben (z. B. „Samsung-Handy“) → **App-Passwort erzeugen** und kopieren. Es wird nur einmal angezeigt.
 2. **Android:** Installiere die App **DAVx⁵** (kostenlos über F-Droid, im Play Store kostenpflichtig). Tippe auf **+** → **Mit URL und Benutzername anmelden**. Basis-URL: die **Server-Adresse** von der Geräte-Seite (oder einfach die Adresse von Notes), Benutzername: deine E-Mail, Passwort: das App-Passwort. Wähle danach die Kalender **Notes** und **Notes – Geburtstage** aus. Sie erscheinen im Samsung Kalender.
@@ -58,4 +58,22 @@ Statt des Abos kannst du dein Handy auch **direkt** mit Notes verbinden. Notes i
 
 Nutze entweder das Abo **oder** die direkte Verbindung, sonst stehen die Termine doppelt im Kalender. Ein Gerät entfernst du auf der Geräte-Seite – es kann sich danach sofort nicht mehr verbinden. Nach mehreren falschen Passwörtern hintereinander wartet Notes eine Minute.
 
-Ein Abgleich in beide Richtungen (Termine am Handy anlegen und ändern) ist geplant, aber noch nicht da.
+## Termine am Handy ändern
+
+Über die direkte Verbindung (nicht über das Abo) darf das Handy auch schreiben – aber nur, wenn du es erlaubst:
+
+1. **Einstellungen** → **Geräte (Kalender)** → **Handy darf Termine ändern** einschalten.
+2. Am Handy einen Termin im Kalender **Notes** anlegen, ändern oder löschen. Beim nächsten Abgleich kommt die Änderung bei Notes an.
+3. Notes fragt nach: Oben auf jeder Seite erscheint „Dein Handy möchte einen Termin ändern“. Im **Kalender** siehst du, was genau – mit **Erlauben**, **Ablehnen** oder **Immer erlauben** (dann gelten künftige Änderungen ohne Rückfrage; abschalten kannst du das auf der Geräte-Seite).
+
+Was dabei passiert:
+
+- **Neue Termine** landen als Termin-Notiz im **Eingang**. Die Beschreibung vom Handy wird der Notiztext.
+- **Geänderte Termine**: Titel, Zeit, Ort, Wiederholung und Erinnerung werden übernommen. Was das Handy nicht kennt (z. B. Teilnehmer, der Notiztext), bleibt.
+- **Gelöschte Termine**: Nur der Termin verschwindet – die **Notiz bleibt** erhalten, nur ohne Typ „Termin“.
+- **Ablehnen**: Beim nächsten Abgleich bekommt das Handy wieder den Stand aus Notes.
+- **Schutz vor Versehen:** Pro Abgleich ändert oder löscht das Handy **höchstens einen Termin**. Weitere lehnt Notes ab; sie kommen erst beim nächsten Abgleich dran (frühestens nach zwei Minuten), und auch erst, wenn keine andere Änderung mehr auf dein „Erlauben“ wartet. So kann das Handy nie aus Versehen den ganzen Kalender leeren. Neue Termine zählen nicht dazu, es warten aber höchstens 20 Anfragen gleichzeitig.
+- **Geburtstage** bleiben nur zum Lesen – sie änderst du an der Person in Notes.
+- Wiederholungen und Erinnerungen übernimmt Notes nur so weit, wie es sie kennt (z. B. „Alle 2 Wochen“, „15 Minuten vorher“); Zeiten mit Zeitzone rechnet Notes in deutsche Zeit um.
+
+Schaltest du **Handy darf Termine ändern** wieder aus, verfallen die Anfragen, die noch warten.
