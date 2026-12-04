@@ -2,6 +2,7 @@
 
 use App\Models\Attachment;
 use App\Models\User;
+use App\Support\Demo;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schedule;
@@ -47,6 +48,12 @@ Artisan::command('notes:prune-attachments', function () {
 })->purpose('Delete attached files that no note uses any more');
 
 Schedule::command('notes:prune-attachments')->dailyAt('04:10');
+
+Artisan::command('notes:prune-demo', function () {
+    $this->info(Demo::prune().' abgelaufene Demo-Konten gelöscht.');
+})->purpose('Delete demo accounts older than a day');
+
+Schedule::command('notes:prune-demo')->hourly();
 
 Artisan::command('notes:make-addon {id : a–z, 0–9 und -, z. B. lesezeichen} {--name= : Anzeigename} {--path= : Zielordner (Standard: addons/)}', function (string $id) {
     if (! preg_match('/^[a-z][a-z0-9-]{1,30}$/', $id)) {

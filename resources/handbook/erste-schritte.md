@@ -39,6 +39,13 @@ Bist du gerade in einem Ordner, landet die neue Notiz direkt in diesem Ordner.
 
 Am Handy schließt sich die Seitenleiste von selbst, sobald du etwas antippst.
 
+## Geführte Tour
+
+Die Tour zeigt in wenigen Schritten das Wichtigste: Suche, Ordner, Notizen, Pinwände, Galaxie, Kalender, Sprachbefehle und Claude. Neue Konten bekommen sie beim ersten Besuch angeboten; danach startet sie jederzeit über **Tour** in der Seitenleiste oder die Befehlspalette (**Strg + K** → „Geführte Tour“).
+
+- **Weiter** und **Zurück** (oder die Pfeiltasten) blättern, **×** oder **Esc** beendet.
+- Notes merkt sich den Schritt in diesem Browser. Startest du die Tour danach wieder, fragt Notes, ob du beim letzten Schritt **weitermachen** oder **neu starten** möchtest.
+
 ## Als App auf den Home-Bildschirm
 
 Notes lässt sich wie eine App auf den Home-Bildschirm legen, mit eigenem Symbol und ohne Browser-Leisten:

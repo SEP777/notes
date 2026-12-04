@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     Bot,
     CalendarDays,
@@ -21,11 +21,16 @@ import { computed, ref } from 'vue';
 import type { Directive } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { login, register } from '@/routes';
+import { start as startDemo } from '@/routes/demo';
 
 const props = defineProps<{
     canRegister?: boolean;
+    canDemo?: boolean;
     addonFeatures?: Array<{ title: string; text: string }>;
 }>();
+
+// "Die Demo ist gerade voll" (DemoController).
+const demoError = computed(() => usePage().props.errors?.demo);
 
 // Public landing page for guests (see CLAUDE.md: keep it in step with the
 // features). Texts short and true; motion only without "reduce motion".
@@ -69,7 +74,7 @@ const coreFeatures = [
     {
         icon: Search,
         title: 'Suche und Übersicht',
-        text: 'Die Suche findet Text, Titel und Eigenschaften; Strg+K öffnet alles. Eine Übersicht zeigt Notizen, Ordner und Kalender in einem frei anordenbaren Raster.',
+        text: 'Die Suche findet Text, Titel und Eigenschaften; Strg+K öffnet alles, eine geführte Tour zeigt das Wichtigste. Eine Übersicht zeigt Notizen, Ordner und Kalender in einem frei anordenbaren Raster.',
     },
 ];
 // Plus what the addons the admin switched on bring along.
@@ -337,6 +342,15 @@ const vReveal: Directive<HTMLElement> = {
                             Anmelden
                         </Link>
                         <Link
+                            v-if="canDemo"
+                            :href="startDemo()"
+                            as="button"
+                            class="inline-flex min-h-12 items-center rounded-full border border-zinc-300 px-6 font-medium transition hover:-translate-y-0.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                            data-welcome="demo"
+                        >
+                            Demo ausprobieren
+                        </Link>
+                        <Link
                             v-if="canRegister"
                             :href="register()"
                             class="inline-flex min-h-12 items-center rounded-full px-4 text-sm font-medium text-zinc-700 underline-offset-4 hover:underline dark:text-zinc-300"
@@ -344,6 +358,19 @@ const vReveal: Directive<HTMLElement> = {
                             Konto anlegen
                         </Link>
                     </div>
+                    <p
+                        v-if="canDemo"
+                        class="mt-3 text-sm text-zinc-500 dark:text-zinc-400"
+                    >
+                        Ohne Anmeldung, mit Beispieldaten und geführter Tour.
+                    </p>
+                    <p
+                        v-if="demoError"
+                        class="mt-2 text-sm text-red-600"
+                        role="alert"
+                    >
+                        {{ demoError }}
+                    </p>
                 </div>
 
                 <!-- A small galaxy: systems circling a black hole -->

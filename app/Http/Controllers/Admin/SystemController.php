@@ -7,6 +7,7 @@ use App\Addons\Addons;
 use App\Addons\Manifest;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Demo;
 use App\Support\Themes;
 use App\System\ServerTasks;
 use Illuminate\Http\JsonResponse;
@@ -54,6 +55,19 @@ class SystemController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => $open
             ? 'Registrierung geöffnet: Neue Konten können sich anmelden.'
             : 'Registrierung geschlossen.']);
+
+        return to_route('admin.system');
+    }
+
+    /** Open or close the guest demo (App\Support\Demo). */
+    public function demo(Request $request): RedirectResponse
+    {
+        $open = (bool) $request->validate(['open' => ['required', 'boolean']])['open'];
+        Demo::setEnabled($open);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $open
+            ? 'Demo geöffnet: Gäste können Notes ausprobieren.'
+            : 'Demo geschlossen.']);
 
         return to_route('admin.system');
     }
@@ -114,9 +128,10 @@ class SystemController extends Controller
                 'progress' => $this->tasks->progress(),
             ],
             'registration' => CreateNewUser::registrationOpen(),
+            'demo' => Demo::enabled(),
             'addons' => $this->addonList(),
             // For choosing who may use an addon.
-            'accounts' => User::query()->orderBy('name')->get(['id', 'name', 'email'])
+            'accounts' => User::query()->where('is_demo', false)->orderBy('name')->get(['id', 'name', 'email'])
                 ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name, 'email' => $u->email])->values(),
             'environment' => app()->environment(),
             'php' => PHP_VERSION,

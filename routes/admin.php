@@ -13,6 +13,7 @@ Route::middleware(['auth', 'verified', EnsureAdmin::class])->prefix('admin')->na
         ->middleware('throttle:6,1,system-update')
         ->name('system.update');
     Route::patch('system/registration', [SystemController::class, 'registration'])->name('system.registration');
+    Route::patch('system/demo', [SystemController::class, 'demo'])->name('system.demo');
     Route::patch('system/addons/{addon}', [SystemController::class, 'addon'])
         ->middleware('throttle:20,1,system-addon')
         ->name('system.addon');

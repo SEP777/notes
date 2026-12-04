@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BlockInDemo;
 use App\Mcp\Servers\NotesServer;
 use Illuminate\Support\Facades\Route;
 use Laravel\Mcp\Facades\Mcp;
@@ -16,5 +17,5 @@ Route::middleware('throttle:10,1,mcp-oauth')->group(function () {
 });
 
 Mcp::web('/mcp', NotesServer::class)
-    ->middleware(['auth:api', 'throttle:120,1,mcp'])
+    ->middleware(['auth:api', BlockInDemo::class, 'throttle:120,1,mcp'])
     ->name('mcp.notes');

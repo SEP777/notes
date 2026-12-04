@@ -5,6 +5,9 @@ export type User = {
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
+    is_admin?: boolean;
+    /** Guest account of the demo (App\Support\Demo). */
+    is_demo?: boolean;
     created_at: string;
     updated_at: string;
     [key: string]: unknown;

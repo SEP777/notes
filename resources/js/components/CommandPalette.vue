@@ -4,11 +4,12 @@ import {
     ArrowDownUp,
     BookOpen,
     CalendarDays,
-    LayoutDashboard,
+    Compass,
     FileText,
     Folder,
     Home,
     Inbox,
+    LayoutDashboard,
     Orbit,
     PenLine,
     Presentation,
@@ -29,6 +30,7 @@ import {
 } from '@/components/ui/dialog';
 import { runCommand } from '@/lib/remoteCommands';
 import { isPaletteKey, paletteOpen, togglePalette } from '@/lib/commandPalette';
+import { requestTour } from '@/lib/tour';
 import { calendar, galaxy, galaxyBoard, palette, workspace } from '@/routes';
 import { system, users } from '@/routes/admin';
 import { show as showBoard } from '@/routes/boards';
@@ -101,6 +103,12 @@ const commands = computed<Item[]>(() => [
         label: 'Galaxie-Pinwand',
         icon: Orbit,
         run: go(galaxyBoard().url),
+    },
+    {
+        key: 'tour',
+        label: 'Geführte Tour',
+        icon: Compass,
+        run: requestTour,
     },
     {
         key: 'help',

@@ -37,6 +37,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  * @property int|null $claude_folder_id
  * @property int|null $inbox_folder_id
  * @property float $galaxy_speed
+ * @property bool $is_demo guest account of the demo (App\Support\Demo)
  * @property list<string>|null $sidebar_order
  * @property string $galaxy_view "galaxy" or "map": what was used last
  * @property string|null $two_factor_secret
@@ -68,6 +69,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'is_admin' => 'boolean',
+            'is_demo' => 'boolean',
             'claude_can_write' => 'boolean',
             'claude_can_delete' => 'boolean',
             'galaxy_speed' => 'float',

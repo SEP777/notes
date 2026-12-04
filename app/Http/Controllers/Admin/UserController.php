@@ -27,6 +27,7 @@ class UserController extends Controller
 
         // shortcut: no pagination, fine for a private server; paginate past a few hundred accounts.
         $users = User::query()
+            ->where('is_demo', false)
             ->withCount('notes')
             ->addSelect(['last_seen' => DB::table('sessions')->selectRaw('max(last_activity)')->whereColumn('sessions.user_id', 'users.id')])
             ->when($q !== '', fn ($query) => Like::where($query, ['name', 'email'], $q))

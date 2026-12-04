@@ -31,6 +31,13 @@ Das erste Konto wird automatisch Admin, danach ist die Registrierung geschlossen
 
 Unter **System** → **Registrierung** schaltest du mit **Neue Konten erlauben** die Registrierung ein oder aus. Ist sie aus, zeigen Start- und Anmeldeseite keinen Link „Registrieren“ mehr, und die Registrierungsseite ist gesperrt. Bestehende Konten bleiben davon unberührt.
 
+### Demo für Gäste
+
+**System** → **Registrierung** → **Demo für Gäste** zeigt auf der Startseite den Knopf **Demo ausprobieren**. Jeder Gast bekommt damit ein eigenes Konto mit Beispieldaten und der geführten Tour – alles funktioniert wie echt, nur gesperrt ist, was über das Konto hinausreicht: Claude verbinden, Geräte und Kalender-Abo, Name, E-Mail, Passwort, Zwei-Faktor und Konto löschen.
+
+- Demo-Konten werden nach **24 Stunden** samt Dateien gelöscht (stündlich, `notes:prune-demo`), höchstens 100 laufen gleichzeitig, pro Adresse 5 Starts in 10 Minuten.
+- Sie zählen nicht als Konten: Sie erscheinen nicht unter **Benutzer**, werden nie Admin, und das erste echte Konto wird weiterhin Admin.
+
 Auf dem Server (falls du dich nicht mehr anmelden kannst; sonst geht beides unter **System → Benutzer**):
 
 - weiteres Konto zum Admin machen: `sudo -u notes php8.4 /var/www/notes/artisan notes:make-admin mail@beispiel.de`

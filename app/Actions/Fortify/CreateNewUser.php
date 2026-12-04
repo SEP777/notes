@@ -34,7 +34,7 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        $isFirstUser = ! User::query()->exists();
+        $isFirstUser = ! User::query()->where('is_demo', false)->exists();
 
         $user = User::create([
             'name' => $input['name'],
@@ -51,7 +51,7 @@ class CreateNewUser implements CreatesNewUsers
 
     public static function registrationOpen(): bool
     {
-        return ! User::query()->exists()
+        return ! User::query()->where('is_demo', false)->exists()
             || DB::table('settings')->where('key', 'open_registration')->value('value') === '1';
     }
 

@@ -57,6 +57,7 @@ interface Payload {
         };
     };
     registration: boolean;
+    demo: boolean;
     addons: AddonInfo[];
     accounts: Account[];
     environment: string;
@@ -73,7 +74,7 @@ defineOptions({
 const data = ref<Payload>({ ...props });
 // Fresh props arrive after the update request redirects back here.
 watch(
-    () => [props.update, props.registration, props.addons],
+    () => [props.update, props.registration, props.demo, props.addons],
     () => (data.value = { ...props }),
 );
 const busy = computed(
@@ -89,6 +90,7 @@ const percent = computed(() => {
 });
 
 const savingRegistration = ref(false);
+const savingDemo = ref(false);
 
 const accessFor = ref<AddonInfo | null>(null);
 const accessOpen = ref(false);
@@ -135,6 +137,18 @@ function setRegistration(open: boolean) {
             preserveScroll: true,
             onStart: () => (savingRegistration.value = true),
             onFinish: () => (savingRegistration.value = false),
+        },
+    );
+}
+
+function setDemo(open: boolean) {
+    router.patch(
+        SystemController.demo.url(),
+        { open },
+        {
+            preserveScroll: true,
+            onStart: () => (savingDemo.value = true),
+            onFinish: () => (savingDemo.value = false),
         },
     );
 }
@@ -254,6 +268,24 @@ const fmt = (iso?: string) =>
                     <span class="text-xs text-muted-foreground"
                         >Ist das aus, kann sich niemand neu registrieren.
                         Bestehende Konten bleiben, wie sie sind.</span
+                    >
+                </span>
+            </label>
+            <label class="flex min-h-11 cursor-pointer items-start gap-3">
+                <Checkbox
+                    class="mt-0.5 size-5"
+                    data-action="demo"
+                    :model-value="data.demo"
+                    :disabled="savingDemo"
+                    @update:model-value="(value) => setDemo(value === true)"
+                />
+                <span class="grid gap-0.5">
+                    <span class="text-sm font-medium">Demo für Gäste</span>
+                    <span class="text-xs text-muted-foreground"
+                        >„Demo ausprobieren“ auf der Startseite: Jeder Gast
+                        bekommt ein eigenes Konto mit Beispieldaten, das nach 24
+                        Stunden gelöscht wird. Claude, Geräte und
+                        Konto-Einstellungen sind dort gesperrt.</span
                     >
                 </span>
             </label>
