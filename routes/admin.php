@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\SystemController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -15,4 +16,12 @@ Route::middleware(['auth', 'verified', EnsureAdmin::class])->prefix('admin')->na
     Route::patch('system/addons/{addon}', [SystemController::class, 'addon'])
         ->middleware('throttle:20,1,system-addon')
         ->name('system.addon');
+
+    Route::get('users', [UserController::class, 'index'])->middleware('password.confirm')->name('users');
+    Route::middleware('throttle:30,1,admin-users')->group(function () {
+        Route::patch('users/{user}/verify', [UserController::class, 'verify'])->name('users.verify');
+        Route::post('users/{user}/password-reset', [UserController::class, 'passwordReset'])->name('users.password-reset');
+        Route::patch('users/{user}/admin', [UserController::class, 'admin'])->name('users.admin');
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    });
 });

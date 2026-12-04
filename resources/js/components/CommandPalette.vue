@@ -16,6 +16,7 @@ import {
     Search,
     Settings,
     Sparkles,
+    Users,
     Wrench,
 } from '@lucide/vue';
 import type { Component } from 'vue';
@@ -28,7 +29,7 @@ import {
 } from '@/components/ui/dialog';
 import { isPaletteKey, paletteOpen, togglePalette } from '@/lib/commandPalette';
 import { calendar, galaxy, galaxyBoard, palette, workspace } from '@/routes';
-import { system } from '@/routes/admin';
+import { system, users } from '@/routes/admin';
 import { show as showBoard } from '@/routes/boards';
 import { show as connector } from '@/routes/connector';
 import { show as showFolder } from '@/routes/folders';
@@ -129,6 +130,12 @@ const commands = computed<Item[]>(() => [
                   label: 'System & Updates',
                   icon: Wrench,
                   run: go(system().url),
+              },
+              {
+                  key: 'users',
+                  label: 'Benutzer verwalten',
+                  icon: Users,
+                  run: go(users().url),
               },
           ]
         : []),
