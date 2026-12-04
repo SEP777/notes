@@ -31,7 +31,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  * @property bool $claude_can_write
  * @property bool $claude_can_delete
  * @property string|null $calendar_token SHA-256 of the secret calendar address
- * @property \Illuminate\Support\Carbon|null $calendar_token_at
+ * @property Carbon|null $calendar_token_at
  * @property int|null $claude_folder_id
  * @property int|null $inbox_folder_id
  * @property float $galaxy_speed
