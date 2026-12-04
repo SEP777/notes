@@ -29,6 +29,7 @@ class DeviceController extends Controller
             'username' => $request->user()->email,
             'write' => $request->user()->calendar_write,
             'autoApprove' => $request->user()->calendar_auto_approve,
+            'subscription' => $request->user()->calendar_token_at?->toIso8601String(),
             'devices' => $request->user()->appPasswords()->latest('id')->get()->map(fn (AppPassword $device) => [
                 'id' => $device->id,
                 'name' => $device->name,

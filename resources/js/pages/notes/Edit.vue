@@ -2,6 +2,7 @@
 import { Head, Link, router, setLayoutProps, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
+    CalendarDays,
     Check,
     CloudAlert,
     LayoutDashboard,
@@ -51,6 +52,7 @@ import { editorText, noteExtensions } from '@/lib/noteEditor';
 import { cleanTitle, firstLine } from '@/lib/noteTitle';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
 import { openBeside } from '@/lib/workspace';
+import { calendar } from '@/routes';
 import { show as showFolder } from '@/routes/folders';
 import {
     destroy,
@@ -605,6 +607,17 @@ async function makeTemplate() {
 
 // --- Type and properties ----------------------------------------------------
 const properties = ref<Record<string, unknown>>({ ...props.note.properties });
+/** An event: back to the calendar, on the event's day. */
+const calendarHref = computed(() => {
+    const start = properties.value.start;
+    if (props.note.type !== 'event') {
+        return null;
+    }
+
+    return typeof start === 'string' && /^\d{4}-\d{2}-\d{2}/.test(start)
+        ? calendar({ query: { tag: start.slice(0, 10) } }).url
+        : calendar().url;
+});
 watch(
     () => props.note.properties,
     (next) => (properties.value = { ...next }),
@@ -846,6 +859,17 @@ const headTitle = computed(
             >
                 <ArrowLeft class="size-5 shrink-0" />
                 <span class="truncate">{{ folder?.name ?? 'Notizen' }}</span>
+            </Link>
+            <Link
+                v-if="calendarHref"
+                :href="calendarHref"
+                class="flex h-11 shrink-0 items-center gap-1.5 rounded-md px-2 text-amber-700 hover:bg-accent md:h-9 dark:text-amber-400"
+                aria-label="Zurück zum Kalender"
+                title="Zurück zum Kalender"
+                data-action="back-to-calendar"
+            >
+                <CalendarDays class="size-5 shrink-0" />
+                <span class="hidden sm:inline">Kalender</span>
             </Link>
 
             <span

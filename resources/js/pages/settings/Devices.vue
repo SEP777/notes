@@ -4,6 +4,7 @@ import { Check, Copy, Smartphone, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
 import DeviceController from '@/actions/App/Http/Controllers/Settings/DeviceController';
+import CalendarSubscribe from '@/components/calendar/CalendarSubscribe.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,8 @@ const props = defineProps<{
     devices: Device[];
     write: boolean;
     autoApprove: boolean;
+    /** Since when the calendar subscription exists (null = none). */
+    subscription: string | null;
 }>();
 
 const savingRights = ref(false);
@@ -109,6 +112,20 @@ function confirmRemove() {
             description="Verbinde den Kalender deines Handys direkt mit Notes (CalDAV, z. B. mit DAVx⁵). Jedes Gerät bekommt ein eigenes App-Passwort – dein Konto-Passwort bleibt geheim."
             help="kalender"
         />
+
+        <section class="grid gap-2">
+            <h3 class="text-sm font-medium">Kalender-Abo (nur lesen)</h3>
+            <p class="text-sm text-muted-foreground">
+                {{
+                    subscription
+                        ? 'Das Abo ist eingerichtet (z. B. im Google Kalender). Hier erzeugst du eine neue Adresse oder beendest es.'
+                        : 'Ohne App: eine geheime Adresse, die z. B. der Google Kalender abonniert. Termine kommen nur von Notes zum Handy.'
+                }}
+            </p>
+            <div>
+                <CalendarSubscribe :since="subscription" />
+            </div>
+        </section>
 
         <section class="grid gap-3">
             <h3 class="text-sm font-medium">Zugangsdaten für die App</h3>

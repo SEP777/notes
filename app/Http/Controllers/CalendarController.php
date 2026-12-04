@@ -41,6 +41,8 @@ class CalendarController extends Controller
             'events' => $events,
             'birthdays' => $birthdays,
             'subscription' => $user->calendar_token_at?->toIso8601String(),
+            // Phone already connected (subscription or a device): no "Aufs Handy" button, managed under settings.
+            'connected' => $user->calendar_token_at !== null || $user->appPasswords()->exists(),
             // Changes from the phone waiting for "Erlauben" (Step 86).
             'requests' => $user->calendarChanges()->with('device:id,name')->oldest('id')->get()->map(fn (CalendarChange $c) => [
                 'id' => $c->id,
