@@ -81,6 +81,93 @@ watch(
             day ?? (today.startsWith(month) ? today : `${month}-01`)),
 );
 
+/** The days an event covers (at most 62). */
+function daysOf(event: CalendarEvent): string[] {
+    const out: string[] = [];
+    const last = parse((event.end ?? event.start).slice(0, 10));
+    for (
+        let d = parse(event.start.slice(0, 10)), guard = 0;
+        d <= last && guard < 62;
+        d.setDate(d.getDate() + 1), guard++
+    ) {
+        out.push(isoDate(d));
+    }
+
+    return out;
+}
+
+const keyOf = (event: CalendarEvent) => `${event.id}-${event.start}`;
+const isMultiDay = (event: CalendarEvent) =>
+    event.start.slice(0, 10) !== (event.end ?? event.start).slice(0, 10);
+
+/**
+ * Multi-day events get a fixed row ("lane") over all their days, so their
+ * bars line up and look connected; the first free row, longest first.
+ */
+const lanes = computed(() => {
+    const lane = new Map<string, number>();
+    const used = new Map<string, Set<number>>();
+    const multi = props.events
+        .filter(isMultiDay)
+        .sort(
+            (a, b) =>
+                a.start.localeCompare(b.start) ||
+                (b.end ?? '').localeCompare(a.end ?? ''),
+        );
+    for (const event of multi) {
+        const covered = daysOf(event);
+        let row = 0;
+        while (covered.some((day) => used.get(day)?.has(row))) {
+            row++;
+        }
+        lane.set(keyOf(event), row);
+        for (const day of covered) {
+            if (!used.has(day)) {
+                used.set(day, new Set());
+            }
+            used.get(day)!.add(row);
+        }
+    }
+
+    return lane;
+});
+
+/** Rows of a day cell: multi-day bars in their lane (gaps = null), then the rest. */
+function rows(day: string): Array<CalendarEvent | null> {
+    const events = byDay.value.get(day)?.events ?? [];
+    const out: Array<CalendarEvent | null> = [];
+    for (const event of events.filter(isMultiDay)) {
+        out[lanes.value.get(keyOf(event)) ?? 0] = event;
+    }
+
+    return [
+        ...Array.from(out, (event) => event ?? null),
+        ...events.filter((event) => !isMultiDay(event)),
+    ];
+}
+
+/** Bar shape on this day: rounded only where the event starts or ends. */
+function barClass(event: CalendarEvent, day: string): string[] {
+    if (!isMultiDay(event)) {
+        return ['rounded'];
+    }
+    const starts = event.start.startsWith(day);
+    const ends = (event.end ?? event.start).startsWith(day);
+
+    return [starts ? 'rounded-l' : '-ml-[5px]', ends ? 'rounded-r' : '-mr-1'];
+}
+
+/** The title shows where the bar starts and at the start of each week. */
+const showsTitle = (event: CalendarEvent, day: string) =>
+    !isMultiDay(event) ||
+    event.start.startsWith(day) ||
+    parse(day).getDay() === 1;
+
+/** Double click on an event: edit it (on an empty spot: new event). */
+function openEvent(event: CalendarEvent) {
+    router.visit(showNote(event.id));
+}
+
 /** Events and birthdays per day (multi-day events on every day). */
 const byDay = computed(() => {
     const map = new Map<
@@ -95,14 +182,8 @@ const byDay = computed(() => {
         return map.get(day)!;
     };
     for (const event of props.events) {
-        const first = parse(event.start.slice(0, 10));
-        const last = parse((event.end ?? event.start).slice(0, 10));
-        for (
-            let d = new Date(first), guard = 0;
-            d <= last && guard < 62;
-            d.setDate(d.getDate() + 1), guard++
-        ) {
-            entry(isoDate(d)).events.push(event);
+        for (const day of daysOf(event)) {
+            entry(day).events.push(event);
         }
     }
     for (const birthday of props.birthdays) {
@@ -300,18 +381,35 @@ function newEvent(day = selected.value) {
                 >
                 <!-- Phone: dots; computer: short titles -->
                 <span
-                    class="flex flex-wrap justify-center gap-0.5 md:hidden"
+                    class="flex flex-col gap-0.5 md:hidden"
                     aria-hidden="true"
                 >
-                    <span
-                        v-for="e in (byDay.get(day)?.events ?? []).slice(0, 3)"
-                        :key="`${e.id}-${e.start}`"
-                        class="size-1.5 rounded-full bg-amber-500"
-                    />
-                    <span
-                        v-if="byDay.get(day)?.birthdays.length"
-                        class="size-1.5 rounded-full bg-rose-500"
-                    />
+                    <template
+                        v-for="(e, i) in rows(day)
+                            .filter((r) => r === null || isMultiDay(r))
+                            .slice(0, 2)"
+                        :key="e ? keyOf(e) : `gap-${i}`"
+                    >
+                        <span
+                            v-if="e"
+                            class="h-1.5 bg-amber-500"
+                            :class="barClass(e, day)"
+                        />
+                        <span v-else class="h-1.5" />
+                    </template>
+                    <span class="flex flex-wrap justify-center gap-0.5">
+                        <span
+                            v-for="e in rows(day)
+                                .filter((r) => r !== null && !isMultiDay(r))
+                                .slice(0, 3)"
+                            :key="keyOf(e!)"
+                            class="size-1.5 rounded-full bg-amber-500"
+                        />
+                        <span
+                            v-if="byDay.get(day)?.birthdays.length"
+                            class="size-1.5 rounded-full bg-rose-500"
+                        />
+                    </span>
                 </span>
                 <span class="hidden min-w-0 flex-col gap-0.5 md:flex">
                     <span
@@ -323,16 +421,31 @@ function newEvent(day = selected.value) {
                         class="truncate rounded bg-rose-500/15 px-1 text-xs text-rose-800 dark:text-rose-200"
                         >🎂 {{ b.title }}</span
                     >
-                    <span
-                        v-for="e in (byDay.get(day)?.events ?? []).slice(0, 2)"
-                        :key="`${e.id}-${e.start}`"
-                        class="truncate rounded bg-amber-500/15 px-1 text-xs text-amber-900 dark:text-amber-100"
-                        >{{ e.all_day ? '' : time(e, day).slice(0, 5) + ' '
-                        }}{{ e.title }}</span
+                    <template
+                        v-for="(e, i) in rows(day).slice(0, 2)"
+                        :key="e ? keyOf(e) : `gap-${i}`"
                     >
+                        <span
+                            v-if="e"
+                            class="truncate bg-amber-500/15 px-1 text-xs text-amber-900 dark:text-amber-100"
+                            :class="barClass(e, day)"
+                            :title="e.title"
+                            :data-event="e.id"
+                            @dblclick.stop="openEvent(e)"
+                            >{{
+                                !showsTitle(e, day)
+                                    ? '\u00a0'
+                                    : (e.all_day || isMultiDay(e)
+                                          ? ''
+                                          : time(e, day).slice(0, 5) + ' ') +
+                                      e.title
+                            }}</span
+                        >
+                        <span v-else class="text-xs">&nbsp;</span>
+                    </template>
                     <span
                         v-if="
-                            (byDay.get(day)?.events.length ?? 0) +
+                            rows(day).length +
                                 Math.min(
                                     1,
                                     byDay.get(day)?.birthdays.length ?? 0,

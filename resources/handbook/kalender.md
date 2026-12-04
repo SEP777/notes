@@ -9,11 +9,12 @@ Termine sind ganz normale Notizen vom Typ **Termin** (siehe **Notizen** → „T
 - Oben siehst du den Monat. Mit **‹** und **›** blätterst du, **Heute** springt zurück zum heutigen Tag.
 - Der heutige Tag ist orange markiert. Tage mit Terminen haben am Handy orange Punkte, Tage mit Geburtstagen einen roten Punkt. Am Rechner stehen die Titel direkt im Kästchen.
 - Tippe auf einen Tag: Darunter erscheinen seine Termine mit Uhrzeit, Ort und Kalender sowie Geburtstage („wird 38“). Ein Tipp auf einen Eintrag öffnet die Notiz.
-- Termine über mehrere Tage stehen an jedem dieser Tage.
+- Termine über mehrere Tage erscheinen als **durchgehender Balken** über alle ihre Tage (am Handy als schmaler oranger Strich). Der Titel steht am ersten Tag und zu Beginn jeder Woche. In der Liste darunter stehen sie an jedem dieser Tage.
+- Am Rechner öffnet ein **Doppelklick auf einen Termin** im Kästchen diesen Termin zum Bearbeiten.
 
 ## Termin anlegen
 
-Wähle den Tag und tippe auf **Termin** – oder tippe doppelt auf den Tag. Notes legt eine Termin-Notiz „Neuer Termin“ im Ordner **Eingang** an und öffnet sie. Die Uhrzeit ist die aktuelle, aufgerundet auf die nächste halbe Stunde, für eine Stunde: Um 13:34 also 14:00 bis 15:00, um 14:01 dann 14:30 bis 15:30. Dort änderst du Titel, Uhrzeit, Ort, Kalender und Teilnehmer und schreibst darunter, was du willst. Danach kannst du die Notiz wie jede andere in einen passenden Ordner verschieben.
+Wähle den Tag und tippe auf **Termin** – oder tippe doppelt auf eine freie Stelle des Tages (ein Doppelklick auf einen vorhandenen Termin öffnet stattdessen diesen). Notes legt eine Termin-Notiz „Neuer Termin“ im Ordner **Eingang** an und öffnet sie. Die Uhrzeit ist die aktuelle, aufgerundet auf die nächste halbe Stunde, für eine Stunde: Um 13:34 also 14:00 bis 15:00, um 14:01 dann 14:30 bis 15:30. Dort änderst du Titel, Uhrzeit, Ort, Kalender und Teilnehmer und schreibst darunter, was du willst. Danach kannst du die Notiz wie jede andere in einen passenden Ordner verschieben.
 
 Du kannst auch jede vorhandene Notiz über **…** → **Typ** → **Termin** zu einem Termin machen.
 
