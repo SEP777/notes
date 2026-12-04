@@ -1,7 +1,7 @@
 # Graph Report - notes  (2026-12-04)
 
 ## Corpus Check
-- 525 files · ~180,587 words
+- 525 files · ~180,704 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 41 file(s) not represented in the graph (top: (none) 19, .stub 7, .service 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a850f5cf`
+- Built from commit: `e39e748d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -216,7 +216,7 @@
 - 2026_12_10_000001_add_claude_folder_to_users.php
 
 ## God Nodes (most connected - your core abstractions)
-1. `User` - 255 edges
+1. `User` - 254 edges
 2. `vue` - 144 edges
 3. `Note` - 132 edges
 4. `Regeln` - 123 edges
@@ -853,16 +853,16 @@ Nodes (7): DeleteFolder, SaveFolder, WrapInNewFolder, {closure#2}(), {closure#3}
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Regeln` connect `Addons` to `Folder`, `Registry`, `ParseVoiceCommand`, `CalendarBackend`, `Board`, `Manifest`, `GalaxyView.vue`, `Illuminate\Contracts\JsonSchema\JsonSchema`, `DavController.php`, `Illuminate\Http\Request`, `NoteLinks`, `galaxyLayout.ts`, `RegistryTest.php`, `SystemTest.php`, `ExportNotes`, `NotesServer.php`, `User`, `ServerTasks`, `App\Http\Controllers\GalaxyController`, `ListEvents.php`, `Inertia\Response`, `GalaxyScene`, `Illuminate\Http\JsonResponse`, `.sanitize`, `RemoteTest.php`, `noteEditor.ts`, `Note`, `NoteTypes`, `Note.php`, `PerformVoiceAction`, `galaxy/Index.vue`, `NoteHtml`, `ICalendar`, `remoteCommands.ts`, `galaxyScene.ts`, `noteEditor.ts`, `AttachFileTest.php`, `Calendar.php`, `workspace.ts`, `.fromMarkdown`, `Attachment`, `App\Http\Controllers\PaletteController`, `FolderController.php`, `performStep`, `FilePreview`, `CLAUDE.md – Notes`, `Meilenstein 2 – Addon-Fähigkeit`?**
-  _High betweenness centrality (0.411) - this node is a cross-community bridge._
+  _High betweenness centrality (0.426) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `Note` (e.g. with `.store()` and `.createClaudeFolder()`) actually correct?**
   _`Note` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Folder` be split into smaller, more focused modules?**
   _Cohesion score 0.0967741935483871 - nodes in this community are weakly interconnected._
-- **Why does `User` connect `User` to `Folder`, `ParseVoiceCommand`, `CalendarBackend`, `Board`, `Illuminate\Foundation\Http\FormRequest`, `Registry`, `Manifest`, `PasswordResetTest.php`, `Addons`, `HelpTest.php`, `AttachmentTest.php`, `Illuminate\Contracts\JsonSchema\JsonSchema`, `DavController.php`, `Illuminate\Http\Request`, `BoardTest.php`, `TransferController.php`, `Laravel\Fortify\Features`, `NoteTest.php`, `AuthenticationTest`, `RegistryTest.php`, `FolderTest.php`, `ImportNotes.php`, `Illuminate\Support\Facades\DB`, `SystemTest.php`, `RegistrationTest.php`, `ExportNotes`, `NotesServer.php`, `GalaxyTest.php`, `PerformVoiceAction.php`, `ServerTasks`, `Illuminate\Database\Eloquent\Factories\Factory`, `ListEvents.php`, `LoadHandbook`, `Inertia\Response`, `Illuminate\Http\JsonResponse`, `now`, `ExportNotes.php`, `AddonAccessTest.php`, `RemoteTest.php`, `ThemeTest.php`, `Addons.php`, `Note`, `NoteTypes`, `AuthBackend`, `Note.php`, `MailFailureTest.php`, `NoteTypes.php`, `PerformVoiceAction`, `ZipTransferTest.php`, `ReadFileTest.php`, `NoteLinkTest.php`, `Illuminate\Http\RedirectResponse`, `TestCase`, `WriteToolsTest.php`, `Feature/SecurityTest.php`, `CalendarFeedTest.php`, `AddonsTest.php`, `AttachFileTest.php`, `VoiceWriteTest.php`, `ConnectorTest.php`, `TypedNotesTest.php`, `Calendar.php`, `Database\Factories\UserFactory`, `UsersTest.php`, `.fromMarkdown`, `Attachment`, `Themes.php`, `NotesServerTest.php`, `CalendarTest.php`, `FolderController.php`, `WriteToolsTest.php`, `Meilenstein 2 – Addon-Fähigkeit`, `MarkdownNoteTest.php`, `NoteTypeTest.php`, `DatabaseSeeder.php`?**
-  _High betweenness centrality (0.181) - this node is a cross-community bridge._
+- **Why does `User` connect `User` to `Folder`, `ParseVoiceCommand`, `CalendarBackend`, `Board`, `Illuminate\Foundation\Http\FormRequest`, `Registry`, `Manifest`, `PasswordResetTest.php`, `Addons`, `HelpTest.php`, `AttachmentTest.php`, `Illuminate\Contracts\JsonSchema\JsonSchema`, `DavController.php`, `Illuminate\Http\Request`, `BoardTest.php`, `TransferController.php`, `Laravel\Fortify\Features`, `NoteTest.php`, `AuthenticationTest`, `RegistryTest.php`, `FolderTest.php`, `ImportNotes.php`, `Illuminate\Support\Facades\DB`, `SystemTest.php`, `RegistrationTest.php`, `ExportNotes`, `NotesServer.php`, `GalaxyTest.php`, `PerformVoiceAction.php`, `ServerTasks`, `Illuminate\Database\Eloquent\Factories\Factory`, `ListEvents.php`, `LoadHandbook`, `Inertia\Response`, `now`, `ExportNotes.php`, `AddonAccessTest.php`, `RemoteTest.php`, `ThemeTest.php`, `Addons.php`, `Note`, `NoteTypes`, `AuthBackend`, `Note.php`, `MailFailureTest.php`, `NoteTypes.php`, `PerformVoiceAction`, `ZipTransferTest.php`, `ReadFileTest.php`, `NoteLinkTest.php`, `Illuminate\Http\RedirectResponse`, `TestCase`, `WriteToolsTest.php`, `Feature/SecurityTest.php`, `CalendarFeedTest.php`, `AddonsTest.php`, `AttachFileTest.php`, `VoiceWriteTest.php`, `ConnectorTest.php`, `TypedNotesTest.php`, `Calendar.php`, `Database\Factories\UserFactory`, `UsersTest.php`, `.fromMarkdown`, `Attachment`, `Themes.php`, `NotesServerTest.php`, `CalendarTest.php`, `FolderController.php`, `WriteToolsTest.php`, `Meilenstein 2 – Addon-Fähigkeit`, `MarkdownNoteTest.php`, `NoteTypeTest.php`, `DatabaseSeeder.php`?**
+  _High betweenness centrality (0.224) - this node is a cross-community bridge._
 - **Are the 122 inferred relationships involving `Regeln` (e.g. with `SaveFolder` and `.registrationOpen()`) actually correct?**
   _`Regeln` has 122 INFERRED edges - model-reasoned connections that need verification._
 - **Should `ParseVoiceCommand` be split into smaller, more focused modules?**
   _Cohesion score 0.0639269406392694 - nodes in this community are weakly interconnected._
 - **Why does `vue` connect `vue` to `MarkdownBlockView.vue`, `reka-ui`, `@inertiajs/vue3`, `GalaxyView.vue`, `Edit.vue`, `EditorToolbar.vue`, `VoiceCommand.vue`, `calendar/Index.vue`, `boards/Show.vue`, `global.d.ts`, `global.d.ts`, `workspace/Index.vue`, `TwoFactorSetupModal.vue`, `useAppearance.ts`, `types/index.ts`, `Sidebar.vue`, `FileBlockView.vue`, `notes/Index.vue`, `NoteList.vue`, `dependencies`, `@vueuse/core`, `AppSidebar.vue`, `package.json`, `Connector.vue`, `SidebarProvider.vue`, `@lucide/vue`, `NoteProperties.vue`, `noteEditor.ts`, `System.vue`, `Appearance.vue`, `Welcome.vue`, `PdfPreview.vue`, `ref_routes_notes`, `galaxy/Index.vue`, `CommandPalette.vue`, `Button.vue`, `workspace.ts`, `UserInfo.vue`, `commandPalette.ts`, `dragMove.ts`?**
-  _High betweenness centrality (0.152) - this node is a cross-community bridge._
+  _High betweenness centrality (0.179) - this node is a cross-community bridge._
