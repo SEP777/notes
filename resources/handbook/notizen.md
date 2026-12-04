@@ -151,7 +151,7 @@ Eine Notiz kann einen **Typ** haben – dann bekommt sie oben unter dem Titel ei
 Den Typ wählst du über **…** → **Typ**:
 
 - **Person:** Beziehung (Familie, Freund, Arbeitskollege, Bekannter, Dienstleister oder ein eigener Wert – mehrere möglich), Geburtstag (das Alter rechnet Notes selbst aus), Telefon, E-Mail, Adresse, Vorlieben und **Arbeitet bei** (eine andere Notiz).
-- **Termin:** Beginn, Ende, ganztägig, Ort, Kalender (z. B. Privat oder Arbeit) und **Teilnehmer** (Personen-Notizen).
+- **Termin:** Beginn, Ende, ganztägig, **Wiederholen** (täglich, wöchentlich, alle 2 Wochen, monatlich, jährlich) mit **Wiederholen bis**, **Erinnern** (zu Beginn bis 1 Woche vorher), Ort, Kalender (z. B. Privat oder Arbeit) und **Teilnehmer** (Personen-Notizen).
 - **Keiner:** wieder eine normale Notiz.
 
 So füllst du die Eigenschaften aus:

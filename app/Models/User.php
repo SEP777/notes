@@ -30,6 +30,8 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  * @property string $theme
  * @property bool $claude_can_write
  * @property bool $claude_can_delete
+ * @property string|null $calendar_token SHA-256 of the secret calendar address
+ * @property Carbon|null $calendar_token_at
  * @property int|null $claude_folder_id
  * @property int|null $inbox_folder_id
  * @property float $galaxy_speed
@@ -41,7 +43,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'calendar_token'])]
 class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -65,6 +67,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
             'claude_can_write' => 'boolean',
             'claude_can_delete' => 'boolean',
             'galaxy_speed' => 'float',
+            'calendar_token_at' => 'datetime',
         ];
     }
 

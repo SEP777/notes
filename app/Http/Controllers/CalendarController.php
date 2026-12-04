@@ -39,6 +39,7 @@ class CalendarController extends Controller
             'to' => $to->toDateString(),
             'events' => $events,
             'birthdays' => $birthdays,
+            'subscription' => $user->calendar_token_at?->toIso8601String(),
         ]);
     }
 

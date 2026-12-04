@@ -64,7 +64,7 @@ const coreFeatures = [
     {
         icon: CalendarDays,
         title: 'Kalender',
-        text: 'Termine sind Notizen vom Typ Termin – der Kalender zeigt sie im Monat, dazu die Geburtstage deiner Personen.',
+        text: 'Termine sind Notizen vom Typ Termin – der Kalender zeigt sie im Monat, dazu die Geburtstage deiner Personen. Wiederholungen und Erinnerungen; per Abo auch im Kalender des Handys.',
     },
     {
         icon: Search,
@@ -224,7 +224,7 @@ const outlook = [
     {
         icon: CalendarDays,
         title: 'Kalender aufs Handy',
-        text: 'Termine aus Notes im Kalender des Handys – zuerst als Abo, später in beide Richtungen.',
+        text: 'Abgleich mit dem Handy in beide Richtungen – Termine auch am Handy anlegen und ändern.',
     },
     {
         icon: Puzzle,

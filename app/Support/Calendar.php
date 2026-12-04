@@ -29,27 +29,44 @@ final class Calendar
             : mb_substr(self::WEEKDAYS[$d->dayOfWeek], 0, 2).', '.$d->format('j.n.Y');
     }
 
-    /** @return Collection<int, array{id: int, title: string, folder_id: int|null, start: string, end: string|null, all_day: bool, location: mixed, calendar: mixed}> */
-    public static function events(User $user, string $from, string $to): Collection
+    /**
+     * Repeating events (see Recurrence) appear once per occurrence in the
+     * range; $expand = false keeps one entry per note (for the phone feed,
+     * which sends the rule itself).
+     *
+     * @return Collection<int, array{id: int, title: string, folder_id: int|null, start: string, end: string|null, all_day: bool, location: mixed, calendar: mixed, repeat: string|null, repeat_until: string|null, reminder: int|null}>
+     */
+    public static function events(User $user, string $from, string $to, bool $expand = true): Collection
     {
         return $user->notes()->where('type', 'event')->get(['id', 'title', 'folder_id', 'properties'])
-            ->map(function (Note $note) {
+            ->flatMap(function (Note $note) use ($from, $to, $expand) {
                 $p = $note->properties ?? [];
                 $start = is_string($p['start'] ?? null) ? $p['start'] : null;
-
-                return $start === null ? null : [
+                if ($start === null) {
+                    return [];
+                }
+                $end = is_string($p['end'] ?? null) && $p['end'] >= $start ? $p['end'] : null;
+                $repeat = is_string($p['repeat'] ?? null) && isset(Recurrence::RULES[$p['repeat']]) ? $p['repeat'] : null;
+                $until = is_string($p['repeat_until'] ?? null) ? $p['repeat_until'] : null;
+                $event = [
                     'id' => $note->id,
                     'title' => $note->title,
                     'folder_id' => $note->folder_id,
                     'start' => $start,
-                    'end' => is_string($p['end'] ?? null) && $p['end'] >= $start ? $p['end'] : null,
+                    'end' => $end,
                     'all_day' => (bool) ($p['all_day'] ?? false),
                     'location' => $p['location'] ?? null,
                     'calendar' => $p['calendar'] ?? null,
+                    'repeat' => $repeat,
+                    'repeat_until' => $repeat !== null ? $until : null,
+                    'reminder' => Recurrence::reminder($p['reminder'] ?? null),
                 ];
+
+                return $expand
+                    ? array_map(fn (array $at) => [...$event, ...$at], Recurrence::occurrences($start, $end, $repeat, $until, $from, $to))
+                    : [$event];
             })
-            ->filter(fn (?array $e) => $e !== null
-                && substr($e['start'], 0, 10) <= $to
+            ->filter(fn (array $e) => substr($e['start'], 0, 10) <= $to
                 && substr($e['end'] ?? $e['start'], 0, 10) >= $from)
             ->sortBy('start')->values();
     }

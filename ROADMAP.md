@@ -62,8 +62,12 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 
 ## Meilenstein 4 – Kalender aufs Handy
 
-- Abo: geheime Adresse, iCalendar/VEVENT aus den Termin-Notizen, nur lesen (Android: ICSx⁵ → Samsung Kalender).
-- Später Zwei-Wege-Abgleich per CalDAV (DAVx⁵); Termine mit Wiederholung und Erinnerung.
+Ein Kalender „Notes“ am Handy (plus „Geburtstage“); wohin ein Termin innerhalb von Notes gehört (z. B. Ordner „Arbeit“), regelt eine Notiz im Claude-Ordner.
+
+- [x] **Step 83 – Kalender-Abo (nur lesen).** _Gebaut:_ geheime Adresse pro Konto (nur SHA-256 gespeichert, einmal angezeigt, neu erzeugen beendet die alte), `kalender/abo/{token}/termine.ics` und `…/geburtstage.ics` (`ICalendar`, schwebende Ortszeiten, nur Titel/Zeit/Ort/Link, nie der Notiztext); Dialog „Aufs Handy“ auf der Kalender-Seite.
+- [x] **Step 84 – Wiederholung und Erinnerung.** _Gebaut:_ Termin-Eigenschaften „Wiederholen“ (täglich … jährlich), „Wiederholen bis“ und „Erinnern“ (`App\Support\Recurrence`); der Kalender und `list-events` zeigen jede Wiederholung, das Abo sendet RRULE und VALARM; Export/Import über die Eigenschaften.
+- [ ] **Step 85 – App-Passwörter und CalDAV (lesen):** eigene Passwörter pro Gerät (einzeln sperrbar), Notes als CalDAV-Server für DAVx⁵.
+- [ ] **Step 86 – Zwei-Wege-Abgleich (schreiben, erst nach Freigabe durch den Nutzer):** Schreiben und Löschen vom Handy erst nach Einschalten in Notes; jede Änderung wartet auf Bestätigung („Erlauben/Ablehnen“, „Immer erlauben“); pro Abgleich höchstens ein Termin bearbeitet oder gelöscht, weitere abgewiesen; Ablehnen gibt dem Handy den alten Stand zurück; neue Termine landen im Eingang; Löschen am Handy entfernt nur den Termin, nicht die Notiz.
 
 ## Meilenstein 5 – Ansichten und Übersichten
 

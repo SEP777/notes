@@ -6,8 +6,10 @@ import {
     ChevronLeft,
     ChevronRight,
     MapPin,
+    Repeat,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
+import CalendarSubscribe from '@/components/calendar/CalendarSubscribe.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { calendar } from '@/routes';
@@ -22,6 +24,8 @@ type CalendarEvent = {
     all_day: boolean;
     location: string | null;
     calendar: string | null;
+    /** Repetition ("Wöchentlich" …); each occurrence is its own entry. */
+    repeat: string | null;
 };
 type Birthday = { id: number; title: string; date: string; age: number };
 
@@ -33,6 +37,8 @@ const props = defineProps<{
     to: string;
     events: CalendarEvent[];
     birthdays: Birthday[];
+    /** Since when the phone subscription exists (null = none). */
+    subscription: string | null;
 }>();
 
 defineOptions({
@@ -209,6 +215,7 @@ function newEvent(day = selected.value) {
             >
                 {{ monthLabel }}
             </h2>
+            <CalendarSubscribe :since="subscription" />
             <Button variant="outline" class="h-11 md:h-9" @click="goToday"
                 >Heute</Button
             >
@@ -293,7 +300,7 @@ function newEvent(day = selected.value) {
                 >
                     <span
                         v-for="e in (byDay.get(day)?.events ?? []).slice(0, 3)"
-                        :key="e.id"
+                        :key="`${e.id}-${e.start}`"
                         class="size-1.5 rounded-full bg-amber-500"
                     />
                     <span
@@ -313,7 +320,7 @@ function newEvent(day = selected.value) {
                     >
                     <span
                         v-for="e in (byDay.get(day)?.events ?? []).slice(0, 2)"
-                        :key="e.id"
+                        :key="`${e.id}-${e.start}`"
                         class="truncate rounded bg-amber-500/15 px-1 text-xs text-amber-900 dark:text-amber-100"
                         >{{ e.all_day ? '' : time(e, day).slice(0, 5) + ' '
                         }}{{ e.title }}</span
@@ -368,7 +375,10 @@ function newEvent(day = selected.value) {
                         >
                     </Link>
                 </li>
-                <li v-for="e in selectedItems.events" :key="e.id">
+                <li
+                    v-for="e in selectedItems.events"
+                    :key="`${e.id}-${e.start}`"
+                >
                     <Link
                         :href="showNote(e.id)"
                         class="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-accent/60"
@@ -378,9 +388,14 @@ function newEvent(day = selected.value) {
                             >{{ time(e, selected) }}</span
                         >
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate font-medium">{{
-                                e.title
-                            }}</span>
+                            <span class="flex items-center gap-1.5 font-medium">
+                                <span class="truncate">{{ e.title }}</span>
+                                <Repeat
+                                    v-if="e.repeat"
+                                    class="size-3.5 shrink-0 text-muted-foreground"
+                                    :aria-label="`Wiederholt sich: ${e.repeat}`"
+                                />
+                            </span>
                             <span
                                 v-if="e.location || e.calendar"
                                 class="flex items-center gap-1 truncate text-sm text-muted-foreground"
