@@ -17,6 +17,7 @@ use App\Mcp\Tools\ListBoards;
 use App\Mcp\Tools\ListEvents;
 use App\Mcp\Tools\ListFolders;
 use App\Mcp\Tools\ListNotes;
+use App\Mcp\Tools\ReadFile;
 use App\Mcp\Tools\SearchNotes;
 use App\Mcp\Tools\ShowInApp;
 use App\Mcp\Tools\UpdateFolder;
@@ -54,8 +55,9 @@ use Laravel\Mcp\Server\ServerContext;
     du selbst `[[Titel]]` (exakter Titel einer vorhandenen Notiz), wird daraus ein
     Verweis und ein violetter Faden in der Galaxie. Verweise beim Ändern erhalten.
     Checklisten: Zeilen `- [ ] offen` und `- [x] erledigt` (lesen und schreiben).
-    Eine Zeile `📎 [Datei 12: Name]` ist ein Foto oder eine Datei in der Notiz (nur der
-    Name ist lesbar). Beim Ersetzen eines Textes diese Zeilen unverändert lassen,
+    Eine Zeile `📎 [Datei 12: Name]` ist ein Foto oder eine Datei in der Notiz. Ihren
+    Inhalt liest du mit `read-file` (id = 12): Text, Tabellen und PDFs als Text,
+    Fotos als Bild. Lies eine Datei, wenn die Frage ihren Inhalt braucht. Beim Ersetzen eines Textes diese Zeilen unverändert lassen,
     sonst verschwindet die Datei aus der Notiz.
     Markdown-Notizen (`markdown: true` bei create-note/update-note): Der Text ist
     Markdown-Quelltext und wird in Notes gerendert (Überschriften, Listen,
@@ -128,6 +130,7 @@ class NotesServer extends Server
         CreateNote::class,
         UpdateNote::class,
         AttachFile::class,
+        ReadFile::class,
         DeleteNote::class,
         CreateFolder::class,
         UpdateFolder::class,

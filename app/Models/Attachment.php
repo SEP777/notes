@@ -47,6 +47,12 @@ class Attachment extends Model
         static::deleted(fn (Attachment $a) => Storage::disk('local')->delete($a->path));
     }
 
+    /** @return BelongsTo<Note, $this> */
+    public function note(): BelongsTo
+    {
+        return $this->belongsTo(Note::class);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {

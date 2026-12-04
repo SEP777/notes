@@ -8,7 +8,9 @@ use ZipArchive;
 /**
  * Small previews of attached files, built without external programs:
  * tables (CSV, XLSX: the first rows of the first sheet) and text (DOCX,
- * PPTX, ODT, ODP, TXT, MD: the beginning). Office files are zip archives
+ * PPTX, ODT, ODP, TXT, MD: the beginning). content() gives Claude the
+ * whole readable text (much larger limits, PDF text via smalot/pdfparser).
+ * Office files are zip archives
  * with XML inside; every read is size-limited (no zip bombs), XML is
  * parsed without network access.
  */
@@ -25,14 +27,26 @@ final class FilePreview
     /** Largest XML part read from an office file (bytes). */
     private const PART = 8 * 1024 * 1024;
 
+    /** Limits of content() for Claude: rows, columns, characters per cell, characters, slides. */
+    private const FULL = [2000, 50, 2000, 100000, 500];
+
+    /** Largest PDF whose text is read (bytes); parsing needs memory. */
+    private const PDF_MAX = 15 * 1024 * 1024;
+
+    /** @var array{int, int, int, int, int} limits of the current call: rows, columns, cell, text, slides */
+    private static array $limits = [self::ROWS, self::COLS, self::CELL, self::TEXT, 30];
+
     /** @return array{kind: 'table', rows: list<list<string>>}|array{kind: 'text', text: string}|null */
-    public static function for(Attachment $file): ?array
+    public static function for(Attachment $file, bool $preview = true): ?array
     {
         $path = $file->absolutePath();
         if (! is_file($path)) {
             return null;
         }
 
+        if ($preview) {
+            self::$limits = [self::ROWS, self::COLS, self::CELL, self::TEXT, 30];
+        }
         try {
             return match ($file->extension()) {
                 'csv' => self::table(self::csv($path)),
@@ -40,12 +54,46 @@ final class FilePreview
                 'docx' => self::text(self::xmlText(self::part($path, 'word/document.xml'), '</w:p>')),
                 'pptx' => self::text(self::pptx($path)),
                 'odt', 'odp' => self::text(self::xmlText(self::part($path, 'content.xml'), '</text:p>')),
-                'txt', 'md' => self::text((string) file_get_contents($path, false, null, 0, self::TEXT * 4)),
+                'txt', 'md' => self::text((string) file_get_contents($path, false, null, 0, self::$limits[3] * 4)),
                 default => null,
             };
         } catch (\Throwable) {
             return null; // broken file: no preview, still downloadable
         }
+    }
+
+    /**
+     * Everything readable in the file as plain text, for Claude: text and
+     * slides, tables as tab-separated lines, the text of a PDF. Null: no
+     * text in it (images, old Office formats, scanned PDFs, broken files).
+     */
+    public static function content(Attachment $file): ?string
+    {
+        $path = $file->absolutePath();
+        if (! is_file($path)) {
+            return null;
+        }
+        self::$limits = self::FULL;
+        try {
+            $text = match ($file->extension()) {
+                'pdf' => filesize($path) <= self::PDF_MAX
+                    ? self::text((new \Smalot\PdfParser\Parser)->parseFile($path)->getText())
+                    : null,
+                'txt', 'md' => self::text((string) file_get_contents($path, false, null, 0, self::FULL[3] * 4)),
+                default => self::for($file, false),
+            };
+        } catch (\Throwable) {
+            $text = null;
+        } finally {
+            self::$limits = [self::ROWS, self::COLS, self::CELL, self::TEXT, 30];
+        }
+        if ($text === null) {
+            return null;
+        }
+
+        return $text['kind'] === 'table'
+            ? implode("\n", array_map(fn (array $row) => implode("\t", $row), $text['rows']))
+            : $text['text'];
     }
 
     /**
@@ -68,7 +116,7 @@ final class FilePreview
             return null;
         }
 
-        return ['kind' => 'text', 'text' => mb_strlen($text) > self::TEXT ? mb_substr($text, 0, self::TEXT).' …' : $text];
+        return ['kind' => 'text', 'text' => mb_strlen($text) > self::$limits[3] ? mb_substr($text, 0, self::$limits[3]).' …' : $text];
     }
 
     /** @return list<list<string>> */
@@ -83,7 +131,7 @@ final class FilePreview
         $delimiter = collect([';', ',', "\t"])->sortByDesc(fn ($d) => substr_count($first, $d))->first();
         rewind($handle);
         $rows = [];
-        while (count($rows) < self::ROWS && ($row = fgetcsv($handle, 0, $delimiter, '"', '')) !== false) {
+        while (count($rows) < self::$limits[0] && ($row = fgetcsv($handle, 0, $delimiter, '"', '')) !== false) {
             $rows[] = self::cells(array_map(fn ($cell) => (string) $cell, $row));
         }
         fclose($handle);
@@ -102,14 +150,14 @@ final class FilePreview
         $sheet = self::xml(self::part($path, 'xl/worksheets/sheet1.xml'));
         $rows = [];
         foreach ($sheet->sheetData->row ?? [] as $row) {
-            if (count($rows) >= self::ROWS) {
+            if (count($rows) >= self::$limits[0]) {
                 break;
             }
             $cells = [];
             foreach ($row->c as $c) {
                 // Column from the reference ("C7" → 2), so gaps stay gaps.
                 $col = self::column((string) $c['r']);
-                if ($col >= self::COLS) {
+                if ($col >= self::$limits[1]) {
                     continue;
                 }
                 $value = (string) $c->v;
@@ -144,7 +192,7 @@ final class FilePreview
         }
         ksort($slides);
         $out = [];
-        foreach (array_slice($slides, 0, 30, true) as $number => $name) {
+        foreach (array_slice($slides, 0, self::$limits[4], true) as $number => $name) {
             $xml = (string) $zip->getFromName($name, self::PART);
             preg_match_all('#<a:t>(.*?)</a:t>#s', $xml, $m);
             $text = trim(html_entity_decode(implode(' ', $m[1]), ENT_QUOTES | ENT_XML1, 'UTF-8'));
@@ -210,8 +258,8 @@ final class FilePreview
     private static function cells(array $cells): array
     {
         return array_map(
-            fn (string $cell) => mb_strlen($cell) > self::CELL ? mb_substr($cell, 0, self::CELL).'…' : $cell,
-            array_slice(array_values($cells), 0, self::COLS),
+            fn (string $cell) => mb_strlen($cell) > self::$limits[2] ? mb_substr($cell, 0, self::$limits[2]).'…' : $cell,
+            array_slice(array_values($cells), 0, self::$limits[1]),
         );
     }
 }

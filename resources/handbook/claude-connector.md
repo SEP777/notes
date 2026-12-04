@@ -4,7 +4,7 @@ Mit dem **Claude-Connector** kann Claude deine Notizen lesen und beim Antworten 
 
 ## Was Claude darf
 
-- **Lesen (immer):** Ordner, Notizen (mit Titel, Text und Formatierung) und Pinwände samt ihren Verbindungen durchsuchen und lesen.
+- **Lesen (immer):** Ordner, Notizen (mit Titel, Text und Formatierung) und Pinwände samt ihren Verbindungen durchsuchen und lesen – auch den **Inhalt von Fotos und Dateien** in deinen Notizen.
 - **In der App zeigen (immer):** In deinem offenen Notes-Fenster eine Notiz, einen Ordner, eine Pinwand, die Galaxie oder eine Suche öffnen (siehe unten). Dabei ändert sich nichts an deinen Daten.
 - **Ändern (nur wenn du es einschaltest):** Notizen anlegen, Text ersetzen oder unten ergänzen, Titel setzen, anheften, in einen anderen Ordner verschieben; Ordner anlegen, umbenennen, verschieben, einfärben und anheften; **Notizen mit einem Faden verbinden**.
 - **Löschen (nur wenn du es zusätzlich einschaltest):** Notizen endgültig löschen und Ordner löschen. Beim Ordnerlöschen gehen keine Notizen verloren, der Inhalt wandert wie sonst auch eine Ebene nach oben.
@@ -36,7 +36,7 @@ Unter **Einstellungen** → **Claude verbinden** → **Was Claude darf** gibt es
 
 Beides ist am Anfang aus. Solange es aus ist, bekommt Claude eine Fehlermeldung und sagt dir, wo du es einschalten kannst. Zusätzlich fragt Claude in der Regel vor jeder Änderung nach, bevor das Werkzeug läuft (das stellst du in Claude bei den Connector-Werkzeugen ein).
 
-Bittest du um eine Notiz mit Überschriften, Tabellen oder verschachtelten Listen, legt Claude sie als **Markdown-Notiz** an (siehe **Notizen**); Notes zeigt sie dann fertig dargestellt. Fotos und Dateien sieht Claude als Zeile „📎 [Datei 12: Rechnung.pdf]“ – den Namen, nicht den Inhalt. Beim Ändern einer Notiz lässt Claude diese Zeilen stehen, damit die Datei bleibt. Normale Notizen schreibt Claude so wie beim Lesen. Formatierung dort: `**fett**`, `*kursiv*`, `~~durchgestrichen~~`, `<u>unterstrichen</u>`, Checklisten als `- [ ] offen` / `- [x] erledigt` und Verweise als `[[Titel]]`. Jede Zeile wird eine Zeile in der Notiz, eine Leerzeile trennt Absätze.
+Bittest du um eine Notiz mit Überschriften, Tabellen oder verschachtelten Listen, legt Claude sie als **Markdown-Notiz** an (siehe **Notizen**); Notes zeigt sie dann fertig dargestellt. Fotos und Dateien sieht Claude zuerst als Zeile „📎 [Datei 12: Rechnung.pdf]“. Braucht die Frage ihren Inhalt („Was steht auf der Rechnung?“), liest Claude die Datei: Text-, Word-, PowerPoint- und OpenOffice-Dateien und PDFs als Text, CSV- und Excel-Tabellen Zeile für Zeile, Fotos als Bild zum Ansehen (große Fotos verkleinert). Gescannte PDFs (nur Bilder, kein Text) und alte Office-Formate (doc, xls, ppt, ods) kann Claude nicht lesen. Claude liest nur Dateien aus deinem Konto. Beim Ändern einer Notiz lässt Claude diese Zeilen stehen, damit die Datei bleibt. Normale Notizen schreibt Claude so wie beim Lesen. Formatierung dort: `**fett**`, `*kursiv*`, `~~durchgestrichen~~`, `<u>unterstrichen</u>`, Checklisten als `- [ ] offen` / `- [x] erledigt` und Verweise als `[[Titel]]`. Jede Zeile wird eine Zeile in der Notiz, eine Leerzeile trennt Absätze.
 
 Hast du die Notiz gerade offen, während Claude sie ändert, lädt Notes sie neu. Tippst du in dem Moment selbst, gewinnt deine Eingabe; Notes weist dich darauf hin. Löscht Claude die offene Notiz, springst du zurück in ihren Ordner.
 
@@ -102,6 +102,7 @@ Danach steht Notes in Claude als Connector bereit, im Browser, in der App und in
 | Notizen suchen    | Titel, Text und Eigenschaften durchsuchen, auch nur in einem Ordner oder nur einen Typ (z. B. Personen)  |
 | Termine auflisten | Termine und Geburtstage in einem Zeitraum (ohne Angabe: die nächsten 14 Tage)                            |
 | Notiz lesen       | eine Notiz vollständig mit Ordner und Datum                                                              |
+| Datei lesen       | Inhalt einer Datei aus einer Notiz: Text, Tabelle, PDF-Text oder das Foto selbst                         |
 | Ordner anzeigen   | den Ordnerbaum mit der Zahl der Notizen                                                                  |
 | Notizen auflisten | die Notizen eines Ordners, auf Wunsch mit Unterordnern                                                   |
 | Pinwände anzeigen | alle Pinwände                                                                                            |
