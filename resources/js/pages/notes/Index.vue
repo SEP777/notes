@@ -40,6 +40,7 @@ import FolderController from '@/actions/App/Http/Controllers/Notes/FolderControl
 import BoardController from '@/actions/App/Http/Controllers/Boards/BoardController';
 import TransferController from '@/actions/App/Http/Controllers/Transfer/TransferController';
 import { Spinner } from '@/components/ui/spinner';
+import { useSidebar } from '@/components/ui/sidebar';
 import { vDragMove } from '@/lib/dragMove';
 import { folderDropBlockers } from '@/lib/folders';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
@@ -127,12 +128,16 @@ const backHref = computed(() => {
         ? showFolder(props.folder.parent_id)
         : notesIndex();
 });
-// Phone: swipe right = one folder up.
+// Phone: swipe right = one folder up; at the top it opens the menu.
+const { setOpenMobile } = useSidebar();
 onBeforeUnmount(
     onSwipeBack(() => {
-        if (backHref.value) {
-            router.visit(backHref.value);
+        if (!backHref.value) {
+            setOpenMobile(true);
+
+            return false;
         }
+        router.visit(backHref.value);
     }),
 );
 /** Dropping on the back link moves an item one level up. */

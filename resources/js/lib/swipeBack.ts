@@ -21,8 +21,11 @@ export function isSwipeBack(
     );
 }
 
-/** Listen on the window; returns the function that stops listening. */
-export function onSwipeBack(back: () => void): () => void {
+/**
+ * Listen on the window; returns the function that stops listening.
+ * `back` returns false when it stays on the page (e.g. opens the menu).
+ */
+export function onSwipeBack(back: () => void | false): () => void {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let start: { x: number; y: number; t: number } | null = null;
     /** Decided after the first few pixels: sideways (follow) or not. */
@@ -94,7 +97,9 @@ export function onSwipeBack(back: () => void): () => void {
                 y: touch.clientY,
                 t: performance.now(),
             });
-        if (going) {
+        if (going && back() === false) {
+            place(0, 200);
+        } else if (going) {
             const leaving = page;
             place(window.innerWidth * 0.4, 150);
             // The layout stays: put the page back once the next one is there.
@@ -106,7 +111,6 @@ export function onSwipeBack(back: () => void): () => void {
                 stop();
                 reset(leaving);
             }, 3000);
-            back();
         } else if (sideways) {
             place(0, 200);
         }

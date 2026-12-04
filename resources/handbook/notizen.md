@@ -172,7 +172,7 @@ Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin). Die **S
 - **In die Übersicht**: die Notiz und ihr Ordner bekommen je ein Feld in der Übersicht (siehe **Übersicht**)
 - **Typ**: Person, Termin oder keiner (siehe oben)
 - **Exportieren als** **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**: lädt nur diese Notiz herunter. Markdown behält Formatierung, Checklisten und `[[Verweise]]`, Text ist reiner Text ohne Formatierung – bei Personen und Terminen stehen die Eigenschaften jeweils oben –, JSON ist das Notes-Format und lässt sich unter **Import & Export** wieder importieren.
-- **Notiz löschen**: nach einer Rückfrage endgültig gelöscht
+- **Notiz löschen**: nach einer Rückfrage endgültig gelöscht (schneller geht es mit dem Papierkorb rechts in der Ordner-Liste, siehe **Ordner**)
 
 Über den Zurück-Link oben links kommst du in den Ordner der Notiz zurück. Am Handy geht das auch mit einem Wisch von links nach rechts über die Notiz (nicht ganz vom Bildschirmrand aus, der gehört dem Browser): Die Seite folgt dabei deinem Finger, lässt du früh los, springt sie zurück. Der Text wird vorher gespeichert.
 

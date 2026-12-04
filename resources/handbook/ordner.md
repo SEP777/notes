@@ -12,7 +12,7 @@ Gib einen Namen ein und tippe auf **Anlegen**. Du landest direkt im neuen Ordner
 
 ## Unterordner
 
-Ordner lassen sich beliebig tief verschachteln. In einem Ordner siehst du zuerst seine Unterordner, darunter seine Notizen. Der Zurück-Link oben führt eine Ebene höher – am Handy auch ein Wisch von links nach rechts. Am Rechner zeigt zusätzlich die Pfadleiste ganz oben, wo du gerade bist.
+Ordner lassen sich beliebig tief verschachteln. In einem Ordner siehst du zuerst seine Unterordner, darunter seine Notizen. Der Zurück-Link oben führt eine Ebene höher – am Handy auch ein Wisch von links nach rechts. Ganz oben unter „Notizen“ öffnet derselbe Wisch das Seitenmenü. Am Rechner zeigt zusätzlich die Pfadleiste ganz oben, wo du gerade bist.
 
 ## Name und Farbe
 
@@ -29,6 +29,10 @@ Die Farbe sieht man überall, wo der Ordner auftaucht: in der Liste, in der Seit
 Ordner, die du oft brauchst, heftest du an: im Ordner über **…** → **Anheften**. Angeheftete Ordner stehen – zusammen mit angehefteten Notizen – in der Seitenleiste unter **Ordner** (mit dem Pfeil daneben auf- und zuklappen), egal wie tief sie verschachtelt sind. Ein Tipp öffnet den Ordner; Notizen und Ordner lassen sich auch dorthin **ziehen**. Über **…** → **Nicht mehr anheften** verschwindet er wieder aus der Seitenleiste. In den Listen bleibt die Reihenfolge der Ordner unverändert (nach Name). Es werden bis zu 20 Ordner und 20 Notizen angezeigt, nach Name sortiert. Auch Claude kann Ordner anheften, und Export/Import nehmen es mit.
 
 ## Löschen
+
+Eine **Notiz** löschst du direkt aus der Liste: Rechts in jeder Zeile steht ein Papierkorb. Einmal tippen, und er wird rot mit „Löschen“ – ein zweites Tippen löscht die Notiz endgültig (egal ob normale Notiz, Person oder Termin). Tippst du nicht innerhalb von drei Sekunden noch einmal, passiert nichts. So räumst du mehrere Notizen schnell auf, ohne jede einzeln zu öffnen.
+
+Einen **Ordner** löschst du so:
 
 Im Ordner über **…** → **Ordner löschen**. Dabei geht **nichts verloren**: Die Notizen, Pinwände und Unterordner des gelöschten Ordners wandern eine Ebene nach oben. War es ein Ordner ganz oben, landen seine Notizen unter „Ohne Ordner“.
 
