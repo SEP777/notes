@@ -54,6 +54,19 @@ it('lets only the admin switch addons on, running their migrations', function ()
         ->and(DB::table('addons')->where('id', 'hello')->first())->enabled->toBeTruthy()->version->toBe('1.2.0');
 });
 
+it('drops the route cache when an addon is switched on or off', function () {
+    // The cache is loaded after the addons and would hide the routes of one switched on later.
+    $cache = app()->getCachedRoutesPath();
+    file_put_contents($cache, '<?php');
+
+    try {
+        app(Addons::class)->setEnabled('hello', true);
+        expect(file_exists($cache))->toBeFalse();
+    } finally {
+        @unlink($cache);
+    }
+});
+
 it('refuses broken, incompatible and unknown addons', function () {
     $admin = User::factory()->create(['is_admin' => true]);
 

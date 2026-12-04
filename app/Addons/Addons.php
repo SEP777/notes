@@ -128,6 +128,10 @@ class Addons
         $values = ['enabled' => $enabled, 'updated_at' => now()];
         DB::table('addons')->updateOrInsert(['id' => $id], $enabled ? $values + ['version' => $manifest->version] : $values);
         $this->installed = null;
+        // The route cache (php artisan optimize) is loaded after the addons and
+        // replaces their routes: without it the new state counts at once; the
+        // next update caches again, then with this addon.
+        Artisan::call('route:clear');
     }
 
     /**
@@ -277,8 +281,7 @@ class Addons
             }
         }
         $routes = $manifest->path.'/routes/web.php';
-        // Also with a route cache (php artisan optimize): an addon switched on
-        // later must work without a new cache; cached duplicates match first.
+        // With a route cache these are replaced by the cached ones (see setEnabled).
         if (is_file($routes)) {
             Route::middleware(['web', 'auth', 'verified', 'addon:'.$manifest->id])->group($routes);
         }
