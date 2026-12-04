@@ -2,24 +2,40 @@
 
 namespace App\Dav;
 
+use App\Actions\Calendar\ApplyCalendarChange;
+use App\Models\AppPassword;
+use App\Models\CalendarChange;
 use App\Models\User;
 use App\Support\ICalendar;
+use App\Support\ICalendarImport;
+use Illuminate\Support\Facades\Cache;
 use Sabre\CalDAV\Backend\AbstractBackend;
 use Sabre\CalDAV\Xml\Property\SupportedCalendarComponentSet;
+use Sabre\DAV\Exception\BadRequest;
 use Sabre\DAV\Exception\Forbidden;
 
 /**
  * The calendars of the signed-in account over CalDAV: "termine" (notes of
  * type event) and "geburtstage" (persons) – the same data as the
- * subscription (App\Support\ICalendar). Read only for now (Step 85):
- * every change is refused.
+ * subscription (App\Support\ICalendar). Birthdays are read only. Events
+ * can be changed from the phone once the user allowed it (Step 86): every
+ * change becomes a request (CalendarChange) that waits for "Erlauben"
+ * unless "always allow" is on; meanwhile the phone sees its own version.
+ * At most one event is changed or deleted per sync (LOCK seconds), so a
+ * phone can never empty the calendar in one go.
  */
 final class CalendarBackend extends AbstractBackend
 {
-    /** @var array<string, array<string, list<string>>> objects per calendar, built once per request */
+    /** After a change or deletion, others are refused for this long (one per sync). */
+    public const LOCK = 120;
+
+    /** Most open requests per account. */
+    public const MAX_OPEN = 20;
+
+    /** @var array<string, array<string, array{data: string, modified: int|null}>> objects per calendar, built once per request */
     private array $cache = [];
 
-    public function __construct(private readonly User $user) {}
+    public function __construct(private readonly User $user, private readonly ?AppPassword $device = null) {}
 
     /** @return list<array<string, mixed>> */
     public function getCalendarsForUser($principalUri): array
@@ -36,7 +52,7 @@ final class CalendarBackend extends AbstractBackend
             '{http://calendarserver.org/ns/}getctag' => $this->ctag($feed),
             '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => new SupportedCalendarComponentSet(['VEVENT']),
             '{http://apple.com/ns/ical/}calendar-color' => $feed === 'termine' ? '#F59E0B' : '#F43F5E',
-            '{http://sabredav.org/ns}read-only' => 1,
+            '{http://sabredav.org/ns}read-only' => $this->writable($feed) ? 0 : 1,
         ], array_keys(ICalendar::FEEDS));
     }
 
@@ -66,47 +82,171 @@ final class CalendarBackend extends AbstractBackend
         throw new Forbidden('Dieser Kalender lässt sich nicht löschen.');
     }
 
-    public function createCalendarObject($calendarId, $objectUri, $calendarData): never
+    public function createCalendarObject($calendarId, $objectUri, $calendarData): ?string
     {
-        throw new Forbidden('Der Kalender ist nur zum Lesen.');
+        $this->guard((string) $calendarId);
+        if ($this->user->calendarChanges()->count() >= self::MAX_OPEN) {
+            throw new Forbidden('Zu viele offene Anfragen – bitte zuerst in Notes bestätigen oder ablehnen.');
+        }
+
+        return $this->request('create', (string) $objectUri, $this->data($calendarData), null);
     }
 
-    public function updateCalendarObject($calendarId, $objectUri, $calendarData): never
+    public function updateCalendarObject($calendarId, $objectUri, $calendarData): ?string
     {
-        throw new Forbidden('Der Kalender ist nur zum Lesen.');
+        $this->guard((string) $calendarId);
+        $data = $this->data($calendarData);
+        $open = $this->open((string) $objectUri);
+        if ($open?->action === 'create') {
+            // A new event that is still waiting: just the newer version.
+            return $this->request('create', (string) $objectUri, $data, null);
+        }
+
+        return $this->request('update', (string) $objectUri, $data, $this->noteId((string) $objectUri));
     }
 
-    public function deleteCalendarObject($calendarId, $objectUri): never
+    public function deleteCalendarObject($calendarId, $objectUri): void
     {
-        throw new Forbidden('Der Kalender ist nur zum Lesen.');
+        $this->guard((string) $calendarId);
+        $open = $this->open((string) $objectUri);
+        if ($open?->action === 'create') {
+            $open->delete();
+
+            return;
+        }
+
+        $this->request('delete', (string) $objectUri, null, $this->noteId((string) $objectUri));
     }
 
-    /** @return array<string, list<string>> */
+    private function writable(string $calendarId): bool
+    {
+        return $calendarId === 'termine' && $this->user->calendar_write;
+    }
+
+    private function guard(string $calendarId): void
+    {
+        if (! $this->writable($calendarId)) {
+            throw new Forbidden('Der Kalender ist nur zum Lesen.');
+        }
+    }
+
+    /** The phone's data as text. */
+    private function data(mixed $calendarData): string
+    {
+        return is_resource($calendarData) ? (string) stream_get_contents($calendarData) : (string) $calendarData;
+    }
+
+    private function open(string $uri): ?CalendarChange
+    {
+        return $this->user->calendarChanges()->where('uri', $uri)->first();
+    }
+
+    /** The note behind an object name – only own events. */
+    private function noteId(string $uri): int
+    {
+        $id = preg_match('/^note-(\d+)\.ics$/', $uri, $m) === 1 ? (int) $m[1] : 0;
+        if (! $this->user->notes()->where('type', 'event')->whereKey($id)->exists()) {
+            throw new Forbidden('Diesen Termin gibt es in Notes nicht.');
+        }
+
+        return $id;
+    }
+
+    /**
+     * Records the change (or carries it out with "always allow"). Changing
+     * or deleting is refused while another event waits or right after one
+     * was changed: one per sync. The answer is the ETag of what the phone
+     * sees now – none when Notes made its own version.
+     */
+    private function request(string $action, string $uri, ?string $data, ?int $noteId): ?string
+    {
+        $event = null;
+        if ($data !== null) {
+            $event = ICalendarImport::event($data) ?? throw new BadRequest('Kein gültiger Termin.');
+        }
+
+        $open = $this->open($uri);
+        if ($action !== 'create' && $open === null) {
+            $lock = 'dav-change:'.$this->user->id;
+            $waiting = $this->user->calendarChanges()->whereIn('action', ['update', 'delete'])->exists();
+            if ($waiting || ! Cache::add($lock, true, self::LOCK)) {
+                throw new Forbidden('Pro Abgleich lässt sich nur ein Termin ändern oder löschen. Der nächste kommt beim nächsten Abgleich dran.');
+            }
+        }
+
+        $change = $open ?? new CalendarChange;
+        $change->forceFill([
+            'user_id' => $this->user->id,
+            'app_password_id' => $this->device?->id,
+            'note_id' => $noteId,
+            'action' => $action,
+            'uri' => $uri,
+            'title' => $event['title'] ?? ($open->title ?? $this->user->notes()->whereKey($noteId)->value('title') ?? ''),
+            'properties' => $event['properties'] ?? null,
+            'description' => $event['description'] ?? null,
+            'data' => $data,
+        ])->save();
+        $this->cache = [];
+
+        if ($this->user->calendar_auto_approve) {
+            app(ApplyCalendarChange::class)->handle($change);
+
+            return null;
+        }
+
+        return $data !== null ? '"'.md5($data).'"' : null;
+    }
+
+    /**
+     * Notes' events, overlaid with what waits for "Erlauben": the phone
+     * keeps seeing its own version until the user decides.
+     *
+     * @return array<string, array{data: string, modified: int|null}>
+     */
     private function objects(string $calendarId): array
     {
         if (! isset(ICalendar::FEEDS[$calendarId])) {
             return [];
         }
+        if (isset($this->cache[$calendarId])) {
+            return $this->cache[$calendarId];
+        }
 
-        return $this->cache[$calendarId] ??= ICalendar::events($this->user, $calendarId);
+        $objects = [];
+        foreach (ICalendar::events($this->user, $calendarId) as $uri => $event) {
+            $stamp = preg_grep('/^DTSTAMP:/', $event);
+            $objects[$uri] = [
+                'data' => ICalendar::single($event),
+                'modified' => $stamp !== [] && $stamp !== false ? (int) strtotime(substr((string) reset($stamp), 8)) : null,
+            ];
+        }
+        if ($calendarId === 'termine') {
+            foreach ($this->user->calendarChanges()->get() as $change) {
+                if ($change->action === 'delete') {
+                    unset($objects[$change->uri]);
+                } elseif ($change->data !== null) {
+                    $objects[$change->uri] = ['data' => $change->data, 'modified' => $change->updated_at?->getTimestamp()];
+                }
+            }
+        }
+
+        return $this->cache[$calendarId] = $objects;
     }
 
     /** @return array<string, mixed> */
     private function object(string $calendarId, string $uri): array
     {
-        $event = $this->objects($calendarId)[$uri];
-        $data = ICalendar::single($event);
-        $stamp = preg_grep('/^DTSTAMP:/', $event);
+        $object = $this->objects($calendarId)[$uri];
 
         return [
             'id' => $uri,
             'uri' => $uri,
             'calendarid' => $calendarId,
-            'etag' => '"'.md5($data).'"',
-            'size' => strlen($data),
-            // sabre reads it without a check (Last-Modified on GET): the note's last change.
-            'lastmodified' => $stamp !== [] && $stamp !== false ? (int) strtotime(substr((string) reset($stamp), 8)) : null,
-            'calendardata' => $data,
+            'etag' => '"'.md5($object['data']).'"',
+            'size' => strlen($object['data']),
+            // sabre reads it without a check (Last-Modified on GET).
+            'lastmodified' => $object['modified'],
+            'calendardata' => $object['data'],
             'component' => 'vevent',
         ];
     }
@@ -115,8 +255,9 @@ final class CalendarBackend extends AbstractBackend
     private function ctag(string $calendarId): string
     {
         return md5(implode('|', array_map(
-            fn (string $uri) => $uri.':'.md5(ICalendar::single($this->objects($calendarId)[$uri])),
+            fn (string $uri, array $object) => $uri.':'.md5($object['data']),
             array_keys($this->objects($calendarId)),
+            $this->objects($calendarId),
         )));
     }
 }

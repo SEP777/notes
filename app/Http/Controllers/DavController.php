@@ -35,12 +35,12 @@ class DavController extends Controller
 
     public function __invoke(Request $request): Response
     {
-        $user = $this->login($request);
-        if (! $user instanceof User) {
-            return $user;
+        $device = $this->login($request);
+        if (! $device instanceof AppPassword) {
+            return $device;
         }
 
-        $server = $this->server($user, $request);
+        $server = $this->server($device->user, $device, $request);
         $server->start();
         $answer = Sapi::$response;
         Sapi::$request = Sapi::$response = null;
@@ -49,8 +49,8 @@ class DavController extends Controller
         return response($answer->getBodyAsString(), $answer->getStatus(), $answer->getHeaders());
     }
 
-    /** The account of an app password, or the answer to send instead. */
-    private function login(Request $request): User|Response
+    /** The app password (with its account), or the answer to send instead. */
+    private function login(Request $request): AppPassword|Response
     {
         $key = 'dav-login:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 20)) {
@@ -71,7 +71,7 @@ class DavController extends Controller
             $device->forceFill(['last_used_at' => now()])->saveQuietly();
         }
 
-        return $user;
+        return $device->setRelation('user', $user);
     }
 
     /** The app password that matches (hash checks are slow: a match is remembered for a few minutes). */
@@ -94,7 +94,7 @@ class DavController extends Controller
         return null;
     }
 
-    private function server(User $user, Request $request): Server
+    private function server(User $user, AppPassword $device, Request $request): Server
     {
         $principals = new PrincipalBackend($user);
         $davRequest = new DavRequest($request->getMethod(), $request->getRequestUri(), $request->headers->all(), $request->getContent());
@@ -103,7 +103,7 @@ class DavController extends Controller
 
         $server = new Server([
             new PrincipalCollection($principals),
-            new CalendarRoot($principals, new CalendarBackend($user)),
+            new CalendarRoot($principals, new CalendarBackend($user, $device)),
         ], new Sapi);
         $server->setBaseUri(self::BASE);
         $server->addPlugin(new AuthPlugin(new AuthBackend($user)));

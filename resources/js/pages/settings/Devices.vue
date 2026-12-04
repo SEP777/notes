@@ -7,6 +7,7 @@ import DeviceController from '@/actions/App/Http/Controllers/Settings/DeviceCont
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { copyText } from '@/lib/clipboard';
 import { formatLongDate } from '@/lib/date';
@@ -20,7 +21,26 @@ type Device = {
     last_used_at: string | null;
 };
 
-defineProps<{ davUrl: string; username: string; devices: Device[] }>();
+const props = defineProps<{
+    davUrl: string;
+    username: string;
+    devices: Device[];
+    write: boolean;
+    autoApprove: boolean;
+}>();
+
+const savingRights = ref(false);
+function setRights(write: boolean, autoApprove: boolean) {
+    router.patch(
+        DeviceController.update.url(),
+        { write, auto_approve: write && autoApprove },
+        {
+            preserveScroll: true,
+            onStart: () => (savingRights.value = true),
+            onFinish: () => (savingRights.value = false),
+        },
+    );
+}
 
 defineOptions({
     layout: {
@@ -122,9 +142,68 @@ function confirmRemove() {
             </div>
             <p class="text-sm text-muted-foreground">
                 Als Passwort trägst du in der App ein App-Passwort von unten
-                ein. Der Kalender ist vorerst nur zum Lesen: Termine änderst du
-                in Notes.
+                ein.
             </p>
+        </section>
+
+        <section class="grid gap-3">
+            <h3 class="text-sm font-medium">Was das Handy darf</h3>
+            <p class="text-sm text-muted-foreground">
+                Lesen darf das Handy immer. Termine anlegen, ändern und löschen
+                schaltest du hier frei. Pro Abgleich ändert oder löscht das
+                Handy höchstens einen Termin – so kann es nie aus Versehen den
+                ganzen Kalender leeren. Geburtstage bleiben nur zum Lesen.
+            </p>
+            <div class="divide-y overflow-hidden rounded-xl border">
+                <label
+                    class="flex min-h-14 cursor-pointer items-start gap-3 px-4 py-3"
+                >
+                    <Checkbox
+                        class="mt-0.5 size-5"
+                        :model-value="props.write"
+                        :disabled="savingRights"
+                        data-setting="calendar-write"
+                        @update:model-value="
+                            (value) =>
+                                setRights(value === true, props.autoApprove)
+                        "
+                    />
+                    <span class="grid gap-0.5">
+                        <span class="text-sm font-medium"
+                            >Handy darf Termine ändern</span
+                        >
+                        <span class="text-xs text-muted-foreground"
+                            >Neue Termine landen im Eingang. Jede Änderung
+                            wartet, bis du sie im Kalender erlaubst. Löschen am
+                            Handy nimmt nur den Termin weg – die Notiz
+                            bleibt.</span
+                        >
+                    </span>
+                </label>
+                <label
+                    class="flex min-h-14 items-start gap-3 px-4 py-3"
+                    :class="props.write ? 'cursor-pointer' : 'opacity-50'"
+                >
+                    <Checkbox
+                        class="mt-0.5 size-5"
+                        :model-value="props.autoApprove"
+                        :disabled="savingRights || !props.write"
+                        data-setting="calendar-auto-approve"
+                        @update:model-value="
+                            (value) => setRights(true, value === true)
+                        "
+                    />
+                    <span class="grid gap-0.5">
+                        <span class="text-sm font-medium"
+                            >Immer erlauben (ohne Rückfrage)</span
+                        >
+                        <span class="text-xs text-muted-foreground"
+                            >Änderungen vom Handy gelten sofort. Die Grenze von
+                            einem Termin pro Abgleich bleibt.</span
+                        >
+                    </span>
+                </label>
+            </div>
         </section>
 
         <section class="grid gap-3">

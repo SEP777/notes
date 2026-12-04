@@ -9,6 +9,8 @@ import {
     Repeat,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
+import CalendarRequests from '@/components/calendar/CalendarRequests.vue';
+import type { CalendarRequest } from '@/components/calendar/CalendarRequests.vue';
 import CalendarSubscribe from '@/components/calendar/CalendarSubscribe.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -39,6 +41,8 @@ const props = defineProps<{
     birthdays: Birthday[];
     /** Since when the phone subscription exists (null = none). */
     subscription: string | null;
+    /** Changes from the phone waiting for "Erlauben". */
+    requests: CalendarRequest[];
 }>();
 
 defineOptions({
@@ -206,6 +210,7 @@ function newEvent(day = selected.value) {
             description="Deine Termine und die Geburtstage deiner Personen."
             help="kalender"
         />
+        <CalendarRequests :requests="requests" />
 
         <!-- Month navigation -->
         <div class="mt-2 flex items-center gap-1">

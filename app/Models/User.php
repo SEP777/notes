@@ -32,6 +32,8 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  * @property bool $claude_can_delete
  * @property string|null $calendar_token SHA-256 of the secret calendar address
  * @property Carbon|null $calendar_token_at
+ * @property bool $calendar_write changes from the phone (CalDAV) allowed
+ * @property bool $calendar_auto_approve changes from the phone without asking
  * @property int|null $claude_folder_id
  * @property int|null $inbox_folder_id
  * @property float $galaxy_speed
@@ -68,6 +70,8 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
             'claude_can_delete' => 'boolean',
             'galaxy_speed' => 'float',
             'calendar_token_at' => 'datetime',
+            'calendar_write' => 'boolean',
+            'calendar_auto_approve' => 'boolean',
         ];
     }
 
@@ -204,6 +208,12 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
     public function appPasswords(): HasMany
     {
         return $this->hasMany(AppPassword::class);
+    }
+
+    /** @return HasMany<CalendarChange, $this> */
+    public function calendarChanges(): HasMany
+    {
+        return $this->hasMany(CalendarChange::class);
     }
 
     /** @return HasMany<Attachment, $this> */

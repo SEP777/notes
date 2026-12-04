@@ -4,6 +4,7 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import CalendarRequestsHint from '@/components/calendar/CalendarRequestsHint.vue';
 import CommandPalette from '@/components/CommandPalette.vue';
 import QuickNote from '@/components/QuickNote.vue';
 import { Toaster } from '@/components/ui/sonner';
@@ -46,6 +47,7 @@ onBeforeUnmount(() => stops.forEach((stop) => stop()));
         <AppSidebar />
         <AppContent variant="sidebar" class="min-w-0 overflow-x-clip">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
+            <CalendarRequestsHint />
             <slot />
             <QuickNote />
         </AppContent>
