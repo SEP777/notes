@@ -70,7 +70,7 @@ class HandleInertiaRequests extends Middleware
             'theme' => fn () => Themes::current($request->user()),
             // Changes from the phone waiting for "Erlauben" (Step 86): a hint on every page.
             'calendarRequests' => fn () => $request->user()?->calendar_write ? $request->user()->calendarChanges()->count() : 0,
-            'sidebarOrder' => fn () => $request->user()?->sidebar_order ?? [],
+            'sidebarOrder' => fn () => $request->user()->sidebar_order ?? [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
