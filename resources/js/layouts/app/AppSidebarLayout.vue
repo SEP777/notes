@@ -6,6 +6,8 @@ import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import CalendarRequestsHint from '@/components/calendar/CalendarRequestsHint.vue';
 import CommandPalette from '@/components/CommandPalette.vue';
+import DemoBanner from '@/components/DemoBanner.vue';
+import GuidedTour from '@/components/GuidedTour.vue';
 import QuickNote from '@/components/QuickNote.vue';
 import { Toaster } from '@/components/ui/sonner';
 import { forwardPaletteKey } from '@/lib/commandPalette';
@@ -47,11 +49,13 @@ onBeforeUnmount(() => stops.forEach((stop) => stop()));
         <AppSidebar />
         <AppContent variant="sidebar" class="min-w-0 overflow-x-clip">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
+            <DemoBanner />
             <CalendarRequestsHint />
             <slot />
             <QuickNote />
         </AppContent>
         <CommandPalette />
+        <GuidedTour />
         <Toaster position="top-center" :duration="2500" />
     </AppShell>
 </template>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BlockInDemo;
 use App\Http\Middleware\ContentSecurityPolicy;
 use App\Http\Middleware\EnsureAddonEnabled;
 use App\Http\Middleware\HandleAppearance;
@@ -43,6 +44,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             ContentSecurityPolicy::class,
+            BlockInDemo::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -492,7 +492,7 @@ const isEmpty = computed(
         </div>
 
         <!-- Search -->
-        <div class="relative">
+        <div class="relative" data-tour="search">
             <Search
                 class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             />
@@ -530,7 +530,11 @@ const isEmpty = computed(
 
         <template v-else>
             <!-- Folders -->
-            <section v-if="subfolders.length" class="grid gap-2">
+            <section
+                v-if="subfolders.length"
+                class="grid gap-2"
+                data-tour="folders"
+            >
                 <h2
                     class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                 >
@@ -629,7 +633,7 @@ const isEmpty = computed(
             </section>
 
             <!-- Notes -->
-            <section v-if="pinned.length" class="grid gap-2">
+            <section v-if="pinned.length" class="grid gap-2" data-tour="notes">
                 <h2
                     class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                 >
@@ -638,7 +642,7 @@ const isEmpty = computed(
                 <NoteList :notes="pinned" />
             </section>
 
-            <section v-if="others.length" class="grid gap-2">
+            <section v-if="others.length" class="grid gap-2" data-tour="notes">
                 <h2
                     class="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                 >

@@ -69,6 +69,10 @@ Ein Kalender „Notes“ am Handy (plus „Geburtstage“); wohin ein Termin inn
 - [x] **Step 85 – App-Passwörter und CalDAV (lesen).** _Gebaut:_ App-Passwörter pro Gerät (`app_passwords`, nur Hash, einmal angezeigt, Seite Einstellungen → Geräte), Notes als CalDAV-Server unter `/dav/` (sabre/dav, `DavController` ohne Session/CSRF, Kalender „Notes“ und „Notes – Geburtstage“ nur des eigenen Kontos, alle Änderungen abgewiesen, `/.well-known/caldav`, Bremse nach falschen Passwörtern).
 - [x] **Step 86 – Zwei-Wege-Abgleich (schreiben, freigegeben):** Schreiben und Löschen vom Handy erst nach Einschalten in Notes; jede Änderung wartet auf Bestätigung („Erlauben/Ablehnen“, „Immer erlauben“); pro Abgleich höchstens ein Termin bearbeitet oder gelöscht, weitere abgewiesen; Ablehnen gibt dem Handy den alten Stand zurück; neue Termine landen im Eingang; Löschen am Handy entfernt nur den Termin, nicht die Notiz.
 
+## Zwischendurch
+
+- [x] **Step 87 – Demo für Gäste und geführte Tour:** „Demo ausprobieren“ auf der Startseite (vom Admin unter **System** einschaltbar): eigenes Konto mit Beispieldaten, nach 24 Stunden gelöscht, Claude/Geräte/Konto gesperrt. Geführte Tour durch das Wichtigste – für Demo und neue Konten, jederzeit über „Tour“, abgebrochen fortsetzbar oder neu startbar.
+
 ## Meilenstein 5 – Ansichten und Übersichten
 
 - Ansichten/Filter über Eigenschaften (z. B. „alle Freunde“).

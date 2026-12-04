@@ -8,6 +8,7 @@ import {
     ChevronRight,
     LayoutDashboard,
     Command,
+    Compass,
     FolderPlus,
     FolderTree,
     Mail,
@@ -38,6 +39,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { paletteOpen } from '@/lib/commandPalette';
+import { requestTour } from '@/lib/tour';
 import { vDragMove } from '@/lib/dragMove';
 import { CORE_ENTRIES, addonKey, sortEntries } from '@/lib/sidebarOrder';
 import { folderDropBlockers } from '@/lib/folders';
@@ -147,6 +149,11 @@ onBeforeUnmount(stop);
 function openPalette() {
     setOpenMobile(false);
     paletteOpen.value = true;
+}
+
+function openTour() {
+    setOpenMobile(false);
+    requestTour();
 }
 
 const iconButton =
@@ -353,6 +360,16 @@ const iconButton =
                                 class="ml-auto hidden rounded border px-1.5 text-[10px] text-muted-foreground md:inline"
                                 >Strg K</kbd
                             >
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            tooltip="Geführte Tour"
+                            data-action="open-tour"
+                            @click="openTour"
+                        >
+                            <Compass />
+                            <span>Tour</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>

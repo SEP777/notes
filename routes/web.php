@@ -4,10 +4,12 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CalendarFeedController;
 use App\Http\Controllers\CalendarRequestController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\GalaxyController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\PaletteController;
 use App\Http\Controllers\RemoteController;
+use App\Support\Demo;
 use App\Support\Registry;
 use App\System\ServerTasks;
 use Illuminate\Http\Request;
@@ -18,10 +20,14 @@ Route::get('/', fn (Request $request) => $request->user()
     ? to_route('notes.index')
     : Inertia::render('Welcome', [
         'canRegister' => CreateNewUser::registrationOpen(),
+        'canDemo' => Demo::enabled(),
         // Features of the addons the admin switched on.
         'addonFeatures' => array_values(Registry::get('features')),
     ])
 )->name('home');
+
+// Guest demo: an own short-lived account with sample data.
+Route::post('demo', DemoController::class)->middleware(['guest', 'throttle:5,10,demo'])->name('demo.start');
 
 // Read by the maintenance page while an update runs (allowed in maintenance
 // mode, see bootstrap/app.php). Public: only step names, nothing personal.
