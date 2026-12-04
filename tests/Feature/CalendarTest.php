@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Note;
 use App\Models\User;
+use App\Support\Recurrence;
 
 function calendarEvent(User $user, string $title, array $properties): Note
 {
@@ -103,7 +104,7 @@ it('shows every occurrence of a repeating event in the month', function () {
 });
 
 it('finds a daily event that started long ago without walking every day', function () {
-    expect(App\Support\Recurrence::occurrences('1990-01-01T07:00', '1990-01-01T07:30', 'Täglich', null, '2026-12-01', '2026-12-03'))
+    expect(Recurrence::occurrences('1990-01-01T07:00', '1990-01-01T07:30', 'Täglich', null, '2026-12-01', '2026-12-03'))
         ->toBe([
             ['start' => '2026-12-01T07:00', 'end' => '2026-12-01T07:30'],
             ['start' => '2026-12-02T07:00', 'end' => '2026-12-02T07:30'],
