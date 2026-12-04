@@ -94,7 +94,9 @@ final class CalendarBackend extends AbstractBackend
     /** @return array<string, mixed> */
     private function object(string $calendarId, string $uri): array
     {
-        $data = ICalendar::single($this->objects($calendarId)[$uri]);
+        $event = $this->objects($calendarId)[$uri];
+        $data = ICalendar::single($event);
+        $stamp = preg_grep('/^DTSTAMP:/', $event);
 
         return [
             'id' => $uri,
@@ -102,6 +104,8 @@ final class CalendarBackend extends AbstractBackend
             'calendarid' => $calendarId,
             'etag' => '"'.md5($data).'"',
             'size' => strlen($data),
+            // sabre reads it without a check (Last-Modified on GET): the note's last change.
+            'lastmodified' => $stamp !== [] && $stamp !== false ? (int) strtotime(substr((string) reset($stamp), 8)) : null,
             'calendardata' => $data,
             'component' => 'vevent',
         ];
