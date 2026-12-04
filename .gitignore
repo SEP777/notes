@@ -53,3 +53,4 @@ yarn-error.log
 # Addons are their own git repositories, cloned into addons/<id> on the server.
 /addons/*
 !/addons/.gitkeep
+!/addons/.ignore

@@ -1,0 +1,5 @@
+# Tailwind (oxide) liest .ignore vor .gitignore: so findet es die Klassen in Addon-Seiten,
+# obwohl die Addons selbst nicht im Repository sind.
+!/*/
+/*/*
+!/*/resources/
