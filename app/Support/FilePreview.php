@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\Attachment;
+use Smalot\PdfParser\Parser;
+use Throwable;
 use ZipArchive;
 
 /**
@@ -57,7 +59,7 @@ final class FilePreview
                 'txt', 'md' => self::text((string) file_get_contents($path, false, null, 0, self::$limits[3] * 4)),
                 default => null,
             };
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return null; // broken file: no preview, still downloadable
         }
     }
@@ -77,12 +79,12 @@ final class FilePreview
         try {
             $text = match ($file->extension()) {
                 'pdf' => filesize($path) <= self::PDF_MAX
-                    ? self::text((new \Smalot\PdfParser\Parser)->parseFile($path)->getText())
+                    ? self::text((new Parser)->parseFile($path)->getText())
                     : null,
                 'txt', 'md' => self::text((string) file_get_contents($path, false, null, 0, self::FULL[3] * 4)),
                 default => self::for($file, false),
             };
-        } catch (\Throwable) {
+        } catch (Throwable) {
             $text = null;
         } finally {
             self::$limits = [self::ROWS, self::COLS, self::CELL, self::TEXT, 30];
