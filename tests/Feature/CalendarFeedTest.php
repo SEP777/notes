@@ -80,9 +80,9 @@ it('needs a login to make an address and shows since when it exists', function (
     $this->postJson(route('calendar.subscribe'))->assertUnauthorized();
 
     $user = User::factory()->create();
-    $this->actingAs($user)->get(route('calendar'))->assertInertia(fn ($page) => $page->where('subscription', null));
+    $this->actingAs($user)->get(route('calendar'))->assertInertia(fn ($page) => $page->where('subscription', null)->where('connected', false));
     subscribe($user);
-    $this->actingAs($user)->get(route('calendar'))->assertInertia(fn ($page) => $page->whereType('subscription', 'string'));
+    $this->actingAs($user)->get(route('calendar'))->assertInertia(fn ($page) => $page->whereType('subscription', 'string')->where('connected', true));
     expect($user->fresh()->toArray())->not->toHaveKey('calendar_token');
 });
 

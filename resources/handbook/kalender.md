@@ -10,6 +10,7 @@ Termine sind ganz normale Notizen vom Typ **Termin** (siehe **Notizen** → „T
 - Der heutige Tag ist orange markiert. Tage mit Terminen haben am Handy orange Punkte, Tage mit Geburtstagen einen roten Punkt. Am Rechner stehen die Titel direkt im Kästchen.
 - Tippe auf einen Tag: Darunter erscheinen seine Termine mit Uhrzeit, Ort und Kalender sowie Geburtstage („wird 38“). Ein Tipp auf einen Eintrag öffnet die Notiz.
 - Termine über mehrere Tage erscheinen als **durchgehender Balken** über alle ihre Tage (am Handy als schmaler oranger Strich). Der Titel steht am ersten Tag und zu Beginn jeder Woche. In der Liste darunter stehen sie an jedem dieser Tage.
+- In einem geöffneten Termin führt **Kalender** oben neben dem Zurück-Link direkt zurück in den Kalender, auf den Tag dieses Termins.
 - Am Rechner öffnet ein **Doppelklick auf einen Termin** im Kästchen diesen Termin zum Bearbeiten.
 
 ## Termin anlegen
@@ -46,6 +47,8 @@ Mit **Aufs Handy** oben auf der Kalender-Seite bekommst du eine **geheime Adress
 3. **iPhone**: Einstellungen → **Kalender** → **Accounts** → **Account hinzufügen** → **Andere** → **Kalenderabo hinzufügen**, Adresse einfügen.
 
 Änderungen kommen von selbst nach, aber nicht sofort: **Google** holt die Adresse nur alle paar Stunden ab (das erste Mal kann es auch einige Stunden dauern) – wann, bestimmt Google. Das iPhone fragt etwa stündlich. Was du im Google Kalender einträgst, kommt **nicht** in Notes an: Das Abo geht nur in eine Richtung. Schneller geht es mit der direkten Verbindung unten.
+
+Ist das Handy einmal verbunden (Abo oder ein Gerät unter **Einstellungen** → **Geräte (Kalender)**), verschwindet der Knopf **Aufs Handy** aus dem Kalender. Das Abo verwaltest du dann auf der Geräte-Seite unter **Kalender-Abo**.
 
 Wer die Adresse kennt, sieht deine Termine. Gib sie darum nicht weiter. Mit **Neue Adresse erzeugen** wird die alte sofort ungültig (trag dann die neue auf deinen Geräten ein), **Abo beenden** schaltet sie ganz ab.
 

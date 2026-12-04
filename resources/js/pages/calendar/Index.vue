@@ -43,6 +43,8 @@ const props = defineProps<{
     subscription: string | null;
     /** Changes from the phone waiting for "Erlauben". */
     requests: CalendarRequest[];
+    /** Phone already connected: the subscription is managed under settings. */
+    connected: boolean;
 }>();
 
 defineOptions({
@@ -301,7 +303,7 @@ function newEvent(day = selected.value) {
             >
                 {{ monthLabel }}
             </h2>
-            <CalendarSubscribe :since="subscription" />
+            <CalendarSubscribe v-if="!connected" :since="subscription" />
             <Button variant="outline" class="h-11 md:h-9" @click="goToday"
                 >Heute</Button
             >
