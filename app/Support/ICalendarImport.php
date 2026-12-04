@@ -8,6 +8,7 @@ use DateTimeZone;
 use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\Component\VEvent;
 use Sabre\VObject\DateTimeParser;
+use Sabre\VObject\Property;
 use Sabre\VObject\Property\ICalendar\DateTime;
 use Sabre\VObject\Property\ICalendar\Duration;
 use Sabre\VObject\Property\ICalendar\Recur;
@@ -41,24 +42,28 @@ final class ICalendarImport
             return null;
         }
         $event = $calendar instanceof VCalendar ? ($calendar->select('VEVENT')[0] ?? null) : null;
-        if (! $event instanceof VEvent || ! $event->DTSTART instanceof DateTime) {
+        $startProperty = $event instanceof VEvent ? self::prop($event, 'DTSTART') : null;
+        if (! $event instanceof VEvent || ! $startProperty instanceof DateTime) {
             return null;
         }
 
-        $allDay = ! $event->DTSTART->hasTime();
-        $start = self::local($event->DTSTART);
+        $allDay = ! $startProperty->hasTime();
+        $start = self::local($startProperty);
         $end = null;
-        if ($event->DTEND instanceof DateTime) {
-            $end = self::local($event->DTEND);
-        } elseif ($event->DURATION instanceof Duration) {
-            $end = $start->add($event->DURATION->getDateInterval());
+        $endProperty = self::prop($event, 'DTEND');
+        $duration = self::prop($event, 'DURATION');
+        if ($endProperty instanceof DateTime) {
+            $end = self::local($endProperty);
+        } elseif ($duration instanceof Duration) {
+            $end = $start->add($duration->getDateInterval());
         }
         if ($allDay) {
             // iCalendar ends whole days exclusive, Notes on the last day.
             $end = $end !== null && $end > $start ? $end->modify('-1 day') : $start;
         }
 
-        $categories = $event->CATEGORIES !== null ? $event->CATEGORIES->getParts() : [];
+        $categoryProperty = self::prop($event, 'CATEGORIES');
+        $categories = $categoryProperty instanceof Property ? $categoryProperty->getParts() : [];
         $calendarChoice = array_values(array_intersect(array_map('strval', $categories), ['Privat', 'Arbeit']))[0] ?? null;
 
         return [
@@ -68,12 +73,20 @@ final class ICalendarImport
                 'end' => $end?->format($allDay ? 'Y-m-d\T00:00' : 'Y-m-d\TH:i'),
                 'all_day' => $allDay ? true : null,
                 'location' => mb_substr(trim((string) ($event->LOCATION ?? '')), 0, 500) ?: null,
-                ...self::repeat($event->RRULE),
+                ...self::repeat(self::prop($event, 'RRULE')),
                 'reminder' => self::reminder($event),
                 ...($calendarChoice !== null ? ['calendar' => $calendarChoice] : []),
             ],
             'description' => mb_substr((string) ($event->DESCRIPTION ?? ''), 0, self::MAX_TEXT),
         ];
+    }
+
+    /** The first property of that name (VObject's magic properties are unknown to static analysis). */
+    private static function prop(VEvent $event, string $name): ?Property
+    {
+        $found = $event->select($name)[0] ?? null;
+
+        return $found instanceof Property ? $found : null;
     }
 
     /** Wall-clock time: floating and whole days as they are, zoned times in Notes' zone. */

@@ -181,7 +181,7 @@ final class CalendarBackend extends AbstractBackend
             'note_id' => $noteId,
             'action' => $action,
             'uri' => $uri,
-            'title' => $event['title'] ?? ($open?->title ?? $this->user->notes()->whereKey($noteId)->value('title') ?? ''),
+            'title' => $event['title'] ?? ($open->title ?? $this->user->notes()->whereKey($noteId)->value('title') ?? ''),
             'properties' => $event['properties'] ?? null,
             'description' => $event['description'] ?? null,
             'data' => $data,
