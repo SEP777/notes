@@ -66,7 +66,7 @@ it('imports a ZIP into another account with new files', function () {
     $other = User::factory()->create();
     $this->actingAs($other)->post(route('transfer.import'), ['file' => $upload])
         ->assertSessionHasNoErrors()
-        ->assertInertiaFlash('toast.message', 'Importiert: 0 Ordner, 1 Notiz, 0 Pinwände. Dazu 1 Datei.');
+        ->assertInertiaFlash('toast.message', 'Importiert: 0 Ordner, 1 Notiz, 1 Pinwand. Dazu 1 Datei.');
 
     $copy = $other->attachments()->sole();
     $note = $other->notes()->sole();
