@@ -35,11 +35,14 @@ class Addons
     /** @var array<string, Manifest|string>|null id => manifest or German error */
     private ?array $found = null;
 
-    /** @var array<string, object{id: string, version: string, enabled: bool}>|null */
+    /** @var array<string, object{id: string, version: string, enabled: bool, access: string, forced: bool, forced_theme: string|null}>|null */
     private ?array $installed = null;
 
     /** @var array<int, list<string>> user id => addon ids they switched on */
     private array $mine = [];
+
+    /** @var array<int, list<string>> user id => addon ids the admin opened to them */
+    private array $granted = [];
 
     /** @var array<string, true> */
     private array $autoloaded = [];
@@ -67,13 +70,14 @@ class Addons
         return $this->found;
     }
 
-    /** @return array<string, object{id: string, version: string, enabled: bool}> */
+    /** @return array<string, object{id: string, version: string, enabled: bool, access: string, forced: bool, forced_theme: string|null}> */
     public function installed(): array
     {
         if ($this->installed === null) {
-            /** @var array<string, object{id: string, version: string, enabled: bool}> $rows */
-            $rows = DB::table('addons')->get()
-                ->map(fn (object $row) => (object) ['id' => (string) $row->id, 'version' => (string) $row->version, 'enabled' => (bool) $row->enabled])
+            /** @var array<string, object{id: string, version: string, enabled: bool, access: string, forced: bool, forced_theme: string|null}> $rows */
+            $rows = DB::table('addons')->orderBy('id')->get()
+                ->map(fn (object $row) => (object) ['id' => (string) $row->id, 'version' => (string) $row->version, 'enabled' => (bool) $row->enabled,
+                    'access' => (string) $row->access, 'forced' => (bool) $row->forced, 'forced_theme' => $row->forced_theme !== null ? (string) $row->forced_theme : null])
                 ->keyBy('id')->all();
             $this->installed = $rows;
         }
@@ -126,16 +130,81 @@ class Addons
         $this->installed = null;
     }
 
-    /** Switched on by the admin, and (if it is per user) by this user. */
+    /**
+     * Switched on by the admin, open to this user, and (if it is per user)
+     * switched on by the user or forced by the admin. Everything that asks
+     * "may this user use the addon" ends here (allows, routes, slots …).
+     */
     public function enabledFor(User $user, string $id): bool
     {
         $manifest = $this->found()[$id] ?? null;
-        $row = $manifest instanceof Manifest ? ($this->installed()[$id] ?? null) : null;
+        if (! $manifest instanceof Manifest || ! $this->permitted($user, $id)) {
+            return false;
+        }
+        $row = $this->installed()[$id];
+
+        return ! $manifest->perUser || $row->forced || in_array($id, $this->mine($user), true);
+    }
+
+    /** Switched on by the admin and open to this user (all accounts or one of the selected). */
+    public function permitted(User $user, string $id): bool
+    {
+        $row = $this->installed()[$id] ?? null;
         if ($row === null || ! $row->enabled) {
             return false;
         }
 
-        return ! $manifest->perUser || in_array($id, $this->mine($user), true);
+        return $row->access !== 'some' || in_array($id, $this->granted[$user->id] ??= array_values(
+            DB::table('addon_access')->where('user_id', $user->id)->pluck('addon_id')->map(fn ($id) => (string) $id)->all(),
+        ), true);
+    }
+
+    /** Forced by the admin on the user (their own on/off switch is locked). */
+    public function forced(User $user, string $id): bool
+    {
+        return ($this->installed()[$id]->forced ?? false) && $this->permitted($user, $id);
+    }
+
+    /** The theme an addon forces on this user, if any (first addon by id wins). */
+    public function forcedTheme(User $user): ?string
+    {
+        if ($this->found() === []) {
+            return null;
+        }
+        foreach ($this->installed() as $row) {
+            if ($row->forced_theme !== null && Registry::owner('themes', $row->forced_theme) === $row->id && $this->permitted($user, $row->id)) {
+                return $row->forced_theme;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<int> the selected accounts of an addon */
+    public function accessUsers(string $id): array
+    {
+        return array_values(DB::table('addon_access')->where('addon_id', $id)->orderBy('user_id')
+            ->pluck('user_id')->map(fn ($id) => (int) $id)->all());
+    }
+
+    /**
+     * Admin: who may use an installed addon, whether it is forced on, which of its themes is forced.
+     *
+     * @param  list<int>  $users  the selected accounts, for access "some"
+     */
+    public function setAccess(string $id, string $access, bool $forced, ?string $forcedTheme, array $users): void
+    {
+        DB::transaction(function () use ($id, $access, $forced, $forcedTheme, $users) {
+            DB::table('addons')->where('id', $id)->update([
+                'access' => $access, 'forced' => $forced, 'forced_theme' => $forcedTheme, 'updated_at' => now(),
+            ]);
+            DB::table('addon_access')->where('addon_id', $id)->delete();
+            if ($access === 'some') {
+                DB::table('addon_access')->insert(array_map(fn (int $user) => ['addon_id' => $id, 'user_id' => $user], array_values(array_unique($users))));
+            }
+        });
+        $this->installed = null;
+        $this->granted = [];
     }
 
     /** May the user see what this registry entry's owner added? The core (null) always. */
@@ -163,15 +232,15 @@ class Addons
     }
 
     /**
-     * Addons the user can switch on for themselves.
+     * Addons the user can switch on for themselves (or sees forced on).
      *
      * @return list<Manifest>
      */
-    public function available(): array
+    public function available(User $user): array
     {
         return array_values(array_filter(
             $this->found(),
-            fn (Manifest|string $m) => $m instanceof Manifest && $m->perUser && ($this->installed()[$m->id]->enabled ?? false),
+            fn (Manifest|string $m) => $m instanceof Manifest && $m->perUser && $this->permitted($user, $m->id),
         ));
     }
 

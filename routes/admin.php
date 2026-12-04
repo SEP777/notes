@@ -16,6 +16,9 @@ Route::middleware(['auth', 'verified', EnsureAdmin::class])->prefix('admin')->na
     Route::patch('system/addons/{addon}', [SystemController::class, 'addon'])
         ->middleware('throttle:20,1,system-addon')
         ->name('system.addon');
+    Route::patch('system/addons/{addon}/access', [SystemController::class, 'access'])
+        ->middleware('throttle:20,1,system-addon-access')
+        ->name('system.addon-access');
 
     Route::get('users', [UserController::class, 'index'])->middleware('password.confirm')->name('users');
     Route::middleware('throttle:30,1,admin-users')->group(function () {

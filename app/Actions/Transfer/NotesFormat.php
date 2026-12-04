@@ -21,8 +21,15 @@ use App\Support\Registry;
  *                "type": "person"|"event"|"email"|null, "properties": {…}|null, "created_at": "…", "updated_at": "…"}],
  *   "boards":  [{"id": "b1", "folder": "f1"|null, "name": "…", "galaxy": false,
  *                "cards": [{"note": "n1", "x": 0, "y": 0, "width": 280, "height": 220}],
- *                "links": [["n1", "n2"]]}]
+ *                "links": [["n1", "n2"]]}],
+ *   "files":   [{"id": "a12", "name": "Foto.jpg", "path": "dateien/12-Foto.jpg"}]
  * }
+ *
+ * Files (version 8): an export with attached files is a ZIP with this JSON
+ * as notizen.json and the files under their "path". "a12" stands for the
+ * file block <figure data-file="12"> in the exported note bodies; the
+ * importer stores each file anew (same checks as an upload) and points the
+ * blocks to it. A JSON without the ZIP keeps the blocks as they are.
  *
  * Ids are only references inside the file; importing always creates new
  * records – except for the galaxy board ("galaxy": true): every account has
@@ -35,7 +42,7 @@ use App\Support\Registry;
  * 6 = with folder "pinned" (missing = false), 7 = with "addons": {"<id>":
  * …} – one block per addon, written and read by the addon itself
  * (register(); missing = none; blocks of addons the user has not switched
- * on are skipped and named).
+ * on are skipped and named), 8 = with "files" (missing = none, see above).
  * Note bodies may contain links `<a data-note="ID">` with the exported note
  * ids; the importer points them to the new notes (others become text).
  */
@@ -43,10 +50,13 @@ final class NotesFormat
 {
     public const NAME = 'sep7-notes';
 
-    public const VERSION = 7;
+    public const VERSION = 8;
 
     /** Versions the importer can read. */
-    public const READABLE = [1, 2, 3, 4, 5, 6, 7];
+    public const READABLE = [1, 2, 3, 4, 5, 6, 7, 8];
+
+    /** Name of the JSON inside an export ZIP. */
+    public const ZIP_JSON = 'notizen.json';
 
     /**
      * An addon's own block in the file. $export(User $user, ?Folder $root,

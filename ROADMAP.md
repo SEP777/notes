@@ -49,16 +49,16 @@ Schritte:
 - [x] **Step 75 – Export/Import und Prüfungen mit Addons:** eigener Datenblock pro Addon im Format `sep7-notes`, `QueryCountTest`, Sicherheits- und CSP-Prüfungen laufen mit eingeschalteten Addons. _Gebaut:_ Format 7 (`addons`-Block, `NotesFormat::register`, Übersprungenes wird gemeldet), `useFixtureAddon` als Testhilfe, Abfragen- und CSP-Prüfung mit Addon; dazu Addons als eigene Git-Repositories (`.gitignore`, Update-Schritt „Addons holen“).
 - [x] **Step 76 – Für Entwickler:** Gerüst per `notes:make-addon` (lauffähiges Beispiel-Addon mit Seite, Tabelle, Test), Anleitungskapitel „Eigenes Addon entwickeln“ (nur Admins), Testhilfen.
 - [x] **Step 77 – Benutzerverwaltung für den Admin:** Seite „Benutzer“ unter **System**: alle Konten als Liste (Name, E-Mail, verifiziert, Admin, angelegt, letzte Aktivität, Anzahl Notizen), Suche. Aktionen: E-Mail manuell als verifiziert markieren, Mail zum Passwort-Zurücksetzen senden, Admin-Rechte geben/nehmen, Konto löschen (mit Rückfrage; nie das eigene, nie der letzte Admin). Alles mit Policy, Tests gegen Nicht-Admins und ohne Passwörter oder Notizinhalte im Log. _Gebaut:_ Seite `admin/Users` (`Admin\UserController`, `UserPolicy` mit `demote`/`delete`), letzte Aktivität aus der Sitzungstabelle, Löschen über `App\Actions\Users\DeleteUser` (auch für das eigene Konto: Dateien gehen mit), Eintrag in der Befehlspalette.
-- [ ] **Step 78 – Freigaben und Vorgaben pro Nutzer:** Der Admin legt je Addon und Addon-Theme fest, wer es nutzen darf (alle oder ausgewählte Konten) und ob es erzwungen ist: ein erzwungenes Addon ist für diese Nutzer immer an und lässt sich nicht ausschalten, ein erzwungenes Theme ist fest eingestellt (Nutzer sehen es als gesperrt mit Hinweis). Gilt überall, wo Addons heute pro Nutzer geprüft werden (`Addons::allows`), auch in Export/Import und Claude-Werkzeugen.
+- [x] **Step 78 – Freigaben und Vorgaben pro Nutzer:** Der Admin legt je Addon und Addon-Theme fest, wer es nutzen darf (alle oder ausgewählte Konten) und ob es erzwungen ist: ein erzwungenes Addon ist für diese Nutzer immer an und lässt sich nicht ausschalten, ein erzwungenes Theme ist fest eingestellt (Nutzer sehen es als gesperrt mit Hinweis). Gilt überall, wo Addons heute pro Nutzer geprüft werden (`Addons::allows`), auch in Export/Import und Claude-Werkzeugen. _Gebaut:_ Spalten `access`/`forced`/`forced_theme` an `addons`, Tabelle `addon_access`, `Addons::permitted`/`forced`/`forcedTheme`/`setAccess`, Dialog „Freigabe …“ auf der System-Seite, gesperrte Anzeige unter Einstellungen → Erweiterungen und Darstellung; nicht mehr freigegebene Addon-Themes fallen auf „Standard“ zurück.
 
 Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel arbeitende Agents bekommen nur Aufgaben mit getrennten Dateien (eigener Worktree), jeder Auftrag enthält die Regeln aus `CLAUDE.md` – auch die graphify-Regel für alles, was Code erkundet. Änderungen an der Addon-Schnittstelle (Registries, Manifest, Slots) macht nur ein Agent zur Zeit; zusammengeführt wird erst, wenn Tests, Pint, PHPStan, Typprüfung und Build grün sind.
 
 ## Meilenstein 3 – Dateien vollständig
 
-- Dateien im Export (ZIP) und Import.
-- PDF-Vorschau am Handy (pdf.js).
-- Claude kann Dateiinhalte lesen.
-- Markdown-Abschnitte: der Schalter „ganze Notiz als Markdown“ wird ein Markdown-Block.
+- [x] **Step 79 – Dateien im Export und Import:** Export mit Fotos/Dateien als ZIP (`notizen.json` + `dateien/`), Import liest ZIP und JSON. _Gebaut:_ Format 8 (`files`), `ExportNotes::attachments/zip`, Import mit denselben Prüfungen wie beim Hochladen (Allowlist, echter Inhalt, 20 MB, Speicherplatz), Größengrenzen gegen ZIP-Bomben, aufgeräumte Dateien bei Fehlern; Import bis 24 MB (Server-Grenze).
+- [ ] **Step 80 – PDF-Vorschau am Handy (pdf.js).**
+- [ ] **Step 81 – Claude kann Dateiinhalte lesen.**
+- [ ] **Step 82 – Markdown-Abschnitte:** der Schalter „ganze Notiz als Markdown“ wird ein Markdown-Block.
 
 ## Meilenstein 4 – Kalender aufs Handy
 

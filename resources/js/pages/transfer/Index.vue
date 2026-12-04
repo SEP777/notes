@@ -73,8 +73,9 @@ const exportUrl = TransferController.export.url();
                 Lädt alles als eine Datei herunter:
                 {{ counts.folders }} Ordner, {{ counts.notes }} Notizen,
                 {{ counts.boards }} Pinwände – mit Farben, Formatierung,
-                Anordnung und Fäden. Einzelne Ordner exportierst du im Ordner
-                über „…“ → „Ordner exportieren“.
+                Anordnung und Fäden. Haben Notizen Fotos oder Dateien, kommt
+                alles als ZIP. Einzelne Ordner exportierst du im Ordner über „…“
+                → „Ordner exportieren“.
             </p>
             <div>
                 <Button as-child size="lg">
@@ -100,7 +101,7 @@ const exportUrl = TransferController.export.url();
 
             <form class="grid gap-4" @submit.prevent="submit">
                 <div class="grid gap-1.5">
-                    <Label for="import-file">Datei (.json)</Label>
+                    <Label for="import-file">Datei (.json oder .zip)</Label>
                     <label
                         for="import-file"
                         class="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-dashed px-4 py-3 text-sm focus-within:ring-2 focus-within:ring-ring hover:bg-accent"
@@ -115,7 +116,7 @@ const exportUrl = TransferController.export.url();
                             id="import-file"
                             ref="fileInput"
                             type="file"
-                            accept=".json,application/json"
+                            accept=".json,.zip,application/json,application/zip"
                             class="sr-only"
                             @change="pick"
                         />

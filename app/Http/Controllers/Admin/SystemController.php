@@ -6,11 +6,14 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Addons\Addons;
 use App\Addons\Manifest;
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Support\Themes;
 use App\System\ServerTasks;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
@@ -76,6 +79,29 @@ class SystemController extends Controller
         return to_route('admin.system');
     }
 
+    /** Who may use an addon, whether it is forced on, which of its themes is forced (Step 78). */
+    public function access(Request $request, Addons $addons, string $addon): RedirectResponse
+    {
+        abort_unless(isset($addons->installed()[$addon]), 404);
+        $data = $request->validate([
+            'access' => ['required', Rule::in(['all', 'some'])],
+            'forced' => ['required', 'boolean'],
+            'forced_theme' => ['nullable', 'string', Rule::in(array_column(Themes::ofAddon($addon), 'id'))],
+            'users' => ['array'],
+            'users.*' => ['integer', 'distinct', Rule::exists('users', 'id')],
+        ], [], ['access' => 'Freigabe', 'forced_theme' => 'Theme', 'users' => 'Konten']);
+
+        /** @var list<int> $users */
+        $users = array_map('intval', $data['users'] ?? []);
+        $addons->setAccess($addon, $data['access'], (bool) $data['forced'], $data['forced_theme'] ?? null, $users);
+        Log::channel('stack')->info('Addon access changed', ['user_id' => $request->user()?->id, 'addon' => $addon,
+            'access' => $data['access'], 'forced' => (bool) $data['forced'], 'users' => count($users)]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Freigabe gespeichert.']);
+
+        return to_route('admin.system');
+    }
+
     /** @return array<string, mixed> */
     private function payload(): array
     {
@@ -89,6 +115,9 @@ class SystemController extends Controller
             ],
             'registration' => CreateNewUser::registrationOpen(),
             'addons' => $this->addonList(),
+            // For choosing who may use an addon.
+            'accounts' => User::query()->orderBy('name')->get(['id', 'name', 'email'])
+                ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name, 'email' => $u->email])->values(),
             'environment' => app()->environment(),
             'php' => PHP_VERSION,
             'laravel' => app()->version(),
@@ -112,8 +141,16 @@ class SystemController extends Controller
                 'per_user' => $manifest->perUser,
                 'permissions' => array_map(fn (string $p) => Addons::PERMISSIONS[$p], $manifest->permissions),
                 'error' => null,
+                'installed' => $row !== null,
+                'access' => $row->access ?? 'all',
+                'forced' => $row->forced ?? false,
+                'forced_theme' => $row?->forced_theme,
+                'users' => $row !== null && $row->access === 'some' ? $addons->accessUsers($id) : [],
+                // Its themes are known only while it is switched on (it registers them when loaded).
+                'themes' => Themes::ofAddon($id),
             ] : ['id' => $id, 'name' => $id, 'description' => '', 'version' => null,
-                'enabled' => false, 'per_user' => false, 'permissions' => [], 'error' => $manifest];
+                'enabled' => false, 'per_user' => false, 'permissions' => [], 'error' => $manifest,
+                'installed' => false, 'access' => 'all', 'forced' => false, 'forced_theme' => null, 'users' => [], 'themes' => []];
         }
 
         return $list;

@@ -2,7 +2,9 @@
 
 namespace App\Actions\Transfer;
 
+use App\Actions\Notes\StoreAttachment;
 use App\Events\ImportFinished;
+use App\Models\Attachment;
 use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
@@ -12,8 +14,12 @@ use App\Support\NoteLinks;
 use App\Support\NoteTypes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Throwable;
+use ZipArchive;
 
 /**
  * Reads a NotesFormat file and creates everything anew below $target
@@ -39,11 +45,14 @@ class ImportNotes
         'max' => ':attribute ist zu lang oder zu groß (höchstens :max).',
     ];
 
+    public function __construct(private readonly StoreAttachment $store) {}
+
     /**
      * @param  array<mixed>  $data
-     * @return array{folders: int, notes: int, boards: int, skipped: list<string>}
+     * @param  ZipArchive|null  $zip  the export ZIP the data came from (version 8): its files are imported too
+     * @return array{folders: int, notes: int, boards: int, files: int, skipped: list<string>}
      */
-    public function handle(User $user, array $data, ?Folder $target = null): array
+    public function handle(User $user, array $data, ?Folder $target = null, ?ZipArchive $zip = null): array
     {
         $this->validate($data, $user);
 
@@ -55,137 +64,209 @@ class ImportNotes
         $boards = array_values($data['boards'] ?? []);
 
         $order = $this->folderOrder($folders);
+        /** @var list<string> $stored files written so far: removed again if the import fails */
+        $stored = [];
 
-        $counts = DB::transaction(function () use ($user, $target, $folders, $notes, $boards, $order, $data) {
-            /** @var array<string, Folder> $folderMap */
-            $folderMap = [];
-            foreach ($order as $index) {
-                $row = $folders[$index];
-                $folder = new Folder([
-                    'name' => trim($row['name']),
-                    'color' => isset($row['color']) ? strtolower($row['color']) : null,
-                    'parent_id' => $row['parent'] !== null ? $folderMap[$row['parent']]->id : $target?->id,
-                    'pinned' => (bool) ($row['pinned'] ?? false),
-                ]);
-                $folder->user_id = $user->id;
-                $folder->template = isset($row['template']) && $row['template'] !== '' ? NoteHtml::sanitize((string) $row['template']) : null;
-                $folder->save();
-                $folderMap[$row['id']] = $folder;
-            }
-
-            /** @var array<string, Note> $noteMap */
-            $noteMap = [];
-            foreach ($notes as $index => $row) {
-                $note = new Note([
-                    // Links to other notes are set below, once all ids are known.
-                    'body' => NoteLinks::remap((string) ($row['body'] ?? ''), []),
-                    'custom_title' => isset($row['title']) ? (string) $row['title'] : null,
-                    'pinned' => (bool) ($row['pinned'] ?? false),
-                    'markdown' => (bool) ($row['markdown'] ?? false),
-                    // References to other notes follow once all notes exist.
-                    'type' => $row['type'] ?? null,
-                    'properties' => isset($row['type']) && is_array($row['properties'] ?? null)
-                        ? array_diff_key($row['properties'], array_flip(NoteTypes::refKeys($row['type'])))
-                        : null,
-                    'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
-                ]);
-                $note->user_id = $user->id;
-                if (! empty($row['created_at'])) {
-                    $note->created_at = Carbon::parse((string) $row['created_at']);
-                }
-                if (! empty($row['updated_at'])) {
-                    $note->updated_at = Carbon::parse((string) $row['updated_at']);
-                }
-                $note->save();
-                $noteMap[(string) ($row['id'] ?? "#{$index}")] = $note;
-            }
-
-            // Links in the text pointed to the exported notes: point them to the new ones.
-            $newIds = [];
-            foreach ($noteMap as $ref => $note) {
-                if (preg_match('/^n(\d+)$/', $ref, $m) === 1) {
-                    $newIds[(int) $m[1]] = $note->id;
-                }
-            }
-            foreach ($notes as $index => $row) {
-                $body = (string) ($row['body'] ?? '');
-                if (str_contains($body, 'data-note=')) {
-                    $note = $noteMap[(string) ($row['id'] ?? "#{$index}")];
-                    $note->body = NoteLinks::remap($body, $newIds);
-                    $note->save();
-                }
-            }
-
-            foreach ($notes as $index => $row) {
-                $keys = NoteTypes::refKeys($row['type'] ?? null);
-                $properties = is_array($row['properties'] ?? null) ? $row['properties'] : [];
-                $refs = array_intersect_key($properties, array_flip($keys));
-                if ($refs === []) {
-                    continue;
-                }
-                $note = $noteMap[(string) ($row['id'] ?? "#{$index}")];
-                $mapped = $note->properties ?? [];
-                foreach ($refs as $key => $value) {
-                    $ids = array_values(array_filter(array_map(
-                        fn ($ref) => is_string($ref) && isset($noteMap[$ref]) ? $noteMap[$ref]->id : null,
-                        (array) $value,
-                    )));
-                    if ($ids !== []) {
-                        $mapped[$key] = is_array($value) ? $ids : $ids[0];
-                    }
-                }
-                $note->properties = $mapped;
-                $note->save();
-            }
-
-            foreach ($boards as $row) {
-                if (($row['galaxy'] ?? false) === true) {
-                    // Only one galaxy board per account: merge into it.
-                    $board = $user->galaxyBoard();
-                } else {
-                    $board = new Board([
-                        'name' => trim((string) $row['name']),
-                        'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
-                    ]);
-                    $board->user_id = $user->id;
-                    $board->save();
-                }
-
-                foreach ($row['cards'] ?? [] as $card) {
-                    $note = $noteMap[$card['note']];
-                    // Only notes that the board actually shows get a place.
-                    if (! $board->shows($note)) {
-                        continue;
-                    }
-                    $board->items()->updateOrCreate(['note_id' => $note->id], [
-                        'x' => (int) $card['x'],
-                        'y' => (int) $card['y'],
-                        'width' => (int) $card['width'],
-                        'height' => (int) $card['height'],
-                    ]);
-                }
-
-                foreach ($row['links'] ?? [] as [$from, $to]) {
-                    $a = $noteMap[$from];
-                    $b = $noteMap[$to];
-                    if ($a->id === $b->id || ! $board->shows($a) || ! $board->shows($b)) {
-                        continue;
-                    }
-                    $board->links()->firstOrCreate([
-                        'from_note_id' => min($a->id, $b->id),
-                        'to_note_id' => max($a->id, $b->id),
-                    ]);
-                }
-            }
-
-            // Blocks of addons (format 7): each addon reads its own, in this transaction.
-            $skipped = NotesFormat::importAddons($user, is_array($data['addons'] ?? null) ? $data['addons'] : [], $noteMap);
-
-            return ['folders' => count($folderMap), 'notes' => count($noteMap), 'boards' => count($boards), 'skipped' => $skipped];
-        });
+        try {
+            $counts = DB::transaction(function () use ($user, $target, $folders, $notes, $boards, $order, $data, $zip, &$stored) {
+                return $this->create($user, $target, $folders, $notes, $boards, $order, $data, $zip, $stored);
+            });
+        } catch (Throwable $e) {
+            Storage::disk('local')->delete($stored);
+            throw $e;
+        }
         ImportFinished::dispatch($user, $counts);
 
         return $counts;
+    }
+
+    /**
+     * @param  list<array{id: string, parent: string|null, name: string, color: string|null, template?: string|null, pinned?: bool}>  $folders
+     * @param  list<array<string, mixed>>  $notes
+     * @param  list<array<string, mixed>>  $boards
+     * @param  list<int>|null  $order
+     * @param  array<mixed>  $data
+     * @param  list<string>  $stored
+     * @return array{folders: int, notes: int, boards: int, files: int, skipped: list<string>}
+     */
+    private function create(User $user, ?Folder $target, array $folders, array $notes, array $boards, ?array $order, array $data, ?ZipArchive $zip, array &$stored): array
+    {
+        /** @var array<string, Folder> $folderMap */
+        $folderMap = [];
+        foreach ($order ?? [] as $index) {
+            $row = $folders[$index];
+            $folder = new Folder([
+                'name' => trim($row['name']),
+                'color' => isset($row['color']) ? strtolower($row['color']) : null,
+                'parent_id' => $row['parent'] !== null ? $folderMap[$row['parent']]->id : $target?->id,
+                'pinned' => (bool) ($row['pinned'] ?? false),
+            ]);
+            $folder->user_id = $user->id;
+            $folder->template = isset($row['template']) && $row['template'] !== '' ? NoteHtml::sanitize((string) $row['template']) : null;
+            $folder->save();
+            $folderMap[$row['id']] = $folder;
+        }
+
+        /** @var array<string, Note> $noteMap */
+        $noteMap = [];
+        foreach ($notes as $index => $row) {
+            $note = new Note([
+                // Links to other notes are set below, once all ids are known.
+                'body' => NoteLinks::remap((string) ($row['body'] ?? ''), []),
+                'custom_title' => isset($row['title']) ? (string) $row['title'] : null,
+                'pinned' => (bool) ($row['pinned'] ?? false),
+                'markdown' => (bool) ($row['markdown'] ?? false),
+                // References to other notes follow once all notes exist.
+                'type' => $row['type'] ?? null,
+                'properties' => isset($row['type']) && is_array($row['properties'] ?? null)
+                    ? array_diff_key($row['properties'], array_flip(NoteTypes::refKeys($row['type'])))
+                    : null,
+                'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
+            ]);
+            $note->user_id = $user->id;
+            if (! empty($row['created_at'])) {
+                $note->created_at = Carbon::parse((string) $row['created_at']);
+            }
+            if (! empty($row['updated_at'])) {
+                $note->updated_at = Carbon::parse((string) $row['updated_at']);
+            }
+            $note->save();
+            $noteMap[(string) ($row['id'] ?? "#{$index}")] = $note;
+        }
+
+        // Links in the text pointed to the exported notes: point them to the new ones.
+        $newIds = [];
+        foreach ($noteMap as $ref => $note) {
+            if (preg_match('/^n(\d+)$/', $ref, $m) === 1) {
+                $newIds[(int) $m[1]] = $note->id;
+            }
+        }
+        foreach ($notes as $index => $row) {
+            $body = (string) ($row['body'] ?? '');
+            if (str_contains($body, 'data-note=')) {
+                $note = $noteMap[(string) ($row['id'] ?? "#{$index}")];
+                $note->body = NoteLinks::remap($body, $newIds);
+                $note->save();
+            }
+        }
+
+        foreach ($notes as $index => $row) {
+            $keys = NoteTypes::refKeys($row['type'] ?? null);
+            $properties = is_array($row['properties'] ?? null) ? $row['properties'] : [];
+            $refs = array_intersect_key($properties, array_flip($keys));
+            if ($refs === []) {
+                continue;
+            }
+            $note = $noteMap[(string) ($row['id'] ?? "#{$index}")];
+            $mapped = $note->properties ?? [];
+            foreach ($refs as $key => $value) {
+                $ids = array_values(array_filter(array_map(
+                    fn ($ref) => is_string($ref) && isset($noteMap[$ref]) ? $noteMap[$ref]->id : null,
+                    (array) $value,
+                )));
+                if ($ids !== []) {
+                    $mapped[$key] = is_array($value) ? $ids : $ids[0];
+                }
+            }
+            $note->properties = $mapped;
+            $note->save();
+        }
+
+        $files = $zip !== null ? $this->importFiles($user, $zip, array_values($data['files'] ?? []), $noteMap, $stored) : 0;
+
+        foreach ($boards as $row) {
+            if (($row['galaxy'] ?? false) === true) {
+                // Only one galaxy board per account: merge into it.
+                $board = $user->galaxyBoard();
+            } else {
+                $board = new Board([
+                    'name' => trim((string) $row['name']),
+                    'folder_id' => isset($row['folder']) ? $folderMap[$row['folder']]->id : $target?->id,
+                ]);
+                $board->user_id = $user->id;
+                $board->save();
+            }
+
+            foreach ($row['cards'] ?? [] as $card) {
+                $note = $noteMap[$card['note']];
+                // Only notes that the board actually shows get a place.
+                if (! $board->shows($note)) {
+                    continue;
+                }
+                $board->items()->updateOrCreate(['note_id' => $note->id], [
+                    'x' => (int) $card['x'],
+                    'y' => (int) $card['y'],
+                    'width' => (int) $card['width'],
+                    'height' => (int) $card['height'],
+                ]);
+            }
+
+            foreach ($row['links'] ?? [] as [$from, $to]) {
+                $a = $noteMap[$from];
+                $b = $noteMap[$to];
+                if ($a->id === $b->id || ! $board->shows($a) || ! $board->shows($b)) {
+                    continue;
+                }
+                $board->links()->firstOrCreate([
+                    'from_note_id' => min($a->id, $b->id),
+                    'to_note_id' => max($a->id, $b->id),
+                ]);
+            }
+        }
+
+        // Blocks of addons (format 7): each addon reads its own, in this transaction.
+        $skipped = NotesFormat::importAddons($user, is_array($data['addons'] ?? null) ? $data['addons'] : [], $noteMap);
+
+        return ['folders' => count($folderMap), 'notes' => count($noteMap), 'boards' => count($boards), 'files' => $files, 'skipped' => $skipped];
+    }
+
+    /**
+     * Files of an export ZIP (version 8): each is stored anew like an upload
+     * (allowlist, real content, size, quota) for the first note showing it,
+     * and the file blocks are pointed to it. Files no note shows are left out.
+     *
+     * @param  list<array{id: string, name: string, path: string}>  $files
+     * @param  array<string, Note>  $notes
+     * @param  list<string>  $stored
+     */
+    private function importFiles(User $user, ZipArchive $zip, array $files, array $notes, array &$stored): int
+    {
+        $map = [];
+        foreach ($files as $file) {
+            $old = substr($file['id'], 1);
+            $note = collect($notes)->first(fn (Note $n) => str_contains($n->body, '<figure data-file="'.$old.'"'));
+            $stream = $note !== null ? $zip->getStream($file['path']) : false;
+            if ($stream === false) {
+                continue;
+            }
+            // Read at most one byte over the limit, whatever the ZIP claims (no ZIP bombs).
+            $tmp = (string) tempnam(sys_get_temp_dir(), 'notes-import');
+            try {
+                $out = fopen($tmp, 'wb');
+                if ($out === false) {
+                    throw new RuntimeException('Temp file could not be opened.');
+                }
+                stream_copy_to_stream($stream, $out, Attachment::MAX_KB * 1024 + 1);
+                fclose($out);
+                fclose($stream);
+                $attachment = $this->store->handle($user, $note, $file['name'], $tmp);
+            } finally {
+                @unlink($tmp);
+            }
+            $stored[] = $attachment->path;
+            $map[$old] = $attachment->id;
+        }
+        if ($map !== []) {
+            foreach ($notes as $note) {
+                $body = preg_replace_callback('/<figure data-file="(\d+)"/', fn ($m) => '<figure data-file="'.($map[$m[1]] ?? $m[1]).'"', $note->body) ?? $note->body;
+                if ($body !== $note->body) {
+                    $note->body = $body;
+                    $note->save();
+                }
+            }
+        }
+
+        return count($map);
     }
 
     /** @param  array<mixed>  $data */
@@ -238,6 +319,11 @@ class ImportNotes
             'boards.*.links.*' => ['array', 'size:2'],
             'boards.*.links.*.*' => ['string', 'max:64'],
             'addons' => ['sometimes', 'array', 'max:50'],
+            'files' => ['sometimes', 'array', 'max:5000'],
+            'files.*' => ['array'],
+            'files.*.id' => ['required', 'string', 'regex:/^a\d{1,12}$/', 'distinct'],
+            'files.*.name' => ['required', 'string', 'max:200'],
+            'files.*.path' => ['required', 'string', 'max:300'],
         ], self::MESSAGES);
 
         $validator->after(function ($validator) use ($data, $user) {

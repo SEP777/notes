@@ -59,7 +59,7 @@ const coreFeatures = [
     {
         icon: Download,
         title: 'Deine Daten',
-        text: 'Selbst gehostet. Export als JSON, Markdown oder Text, Import jederzeit möglich.',
+        text: 'Selbst gehostet. Export als JSON (mit Fotos und Dateien als ZIP), Markdown oder Text, Import jederzeit möglich.',
     },
     {
         icon: CalendarDays,
