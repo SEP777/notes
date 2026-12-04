@@ -123,7 +123,7 @@ it('lets Claude write Markdown blocks', function () {
     $user->save();
 
     NotesServer::actingAs($user)->tool(CreateNote::class, ['text' => "# Plan\n**fett**", 'markdown' => true])->assertOk();
-    $note = Note::where('user_id', $user->id)->sole();
+    $note = Note::where('user_id', $user->id)->where('title', 'Plan')->sole();
     expect($note->body)->toBe('<pre data-markdown="1"># Plan'."\n".'**fett**</pre>');
 
     NotesServer::actingAs($user)->tool(GetNote::class, ['id' => $note->id])
