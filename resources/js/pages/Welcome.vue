@@ -2,24 +2,26 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     Bot,
-    CalendarDays,
-    ChevronRight,
+    Check,
     Download,
-    FileText,
-    Folder,
-    FolderOpen,
-    FolderTree,
+    Inbox,
+    LayoutGrid,
+    ListFilter,
     Mail,
     Mic,
-    Orbit,
-    Pin,
+    Network,
+    Palette,
     Puzzle,
     Search,
+    Shapes,
+    Smartphone,
+    Tags,
     Waypoints,
 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import type { Directive } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import WelcomeGalaxy from '@/components/welcome/WelcomeGalaxy.vue';
 import { login, register } from '@/routes';
 import { start as startDemo } from '@/routes/demo';
 
@@ -34,47 +36,128 @@ const demoError = computed(() => usePage().props.errors?.demo);
 
 // Public landing page for guests (see CLAUDE.md: keep it in step with the
 // features). Texts short and true; motion only without "reduce motion".
+// The screenshots in public/images/welcome are real pages of the app with
+// sample data.
 
-const coreFeatures = [
+/** What Notes is for: capture, sort, connect. */
+const pillars = [
     {
-        icon: FolderTree,
-        title: 'Ordner und Notizen',
-        text: 'Ordner beliebig tief, mit Farben und Vorlagen; Wichtiges angeheftet in der Seitenleiste. Notizen mit Formatierung, Checklisten, Markdown-Blöcken, Fotos und Dateien samt Vorschau; Personen und Termine mit Eigenschaften.',
+        icon: Inbox,
+        title: 'Erfassen',
+        text: 'Schnellnotiz mit einem Tipp, Teilen vom Handy, Diktieren und Sprachbefehle. Alles landet erst im Eingang.',
+    },
+    {
+        icon: Tags,
+        title: 'Ordnen',
+        text: 'Ordner in beliebiger Tiefe, mit Farben und Vorlagen. Personen und Termine sind Notizen mit Eigenschaften.',
     },
     {
         icon: Waypoints,
-        title: 'Verknüpfen',
-        text: 'Mit [[Verweisen]] im Text und auf Pinwänden, auf denen Fäden Zusammenhänge zeigen.',
+        title: 'Verbinden',
+        text: '[[Verweise]] im Text, Fäden auf Pinwänden und die Galaxie zeigen, was zusammengehört.',
+    },
+];
+
+/** Feature rows with a real screenshot each. */
+const showcase = [
+    {
+        id: 'notizen',
+        eyebrow: 'Notizen',
+        title: 'Schreiben, abhaken, verweisen.',
+        text: 'Ein schneller Editor mit Formatierung, Checklisten, Markdown-Blöcken, Fotos und Dateien samt Vorschau. Ein [[Verweis]] auf eine andere Notiz wird zum Link, mit Rückverweisen.',
+        points: [
+            'Speichert automatisch',
+            'Bilder, PDFs und Office-Dateien',
+            'Export als Markdown, Text oder JSON',
+        ],
+        image: '/images/welcome/phone-note.webp',
+        phone: true,
+        alt: 'Notiz „Hochbeet anlegen“ mit Checkliste und einem Verweis auf Anna Berger, am Handy',
     },
     {
-        icon: Orbit,
-        title: 'Galaxie',
-        text: 'Alle Ordner und Notizen als 3D-Galaxie: Ordner sind Sonnen und Planeten, Notizen kreisen um sie, Verbindungen leuchten – auch für große Ablagen mit Wurmlöchern. Dazu eine flache Sternenkarte als kompakter Überblick.',
+        id: 'pinwaende',
+        eyebrow: 'Pinwände',
+        title: 'Zusammenhänge sichtbar machen.',
+        text: 'Eine Pinwand zeigt alle Notizen ihres Ordners als Karten. Fäden verbinden, was zusammengehört, und laufen um andere Karten herum.',
+        points: [
+            'Immer aktuell: neue Notizen erscheinen von selbst',
+            'Karten frei verschieben und vergrößern',
+            'Eine Galaxie-Pinwand für das ganze Konto',
+        ],
+        image: '/images/welcome/desktop-board.webp',
+        phone: false,
+        alt: 'Projekt-Pinwand mit Notiz-Karten, einer Tabelle und einem roten Faden',
     },
     {
-        icon: Mic,
-        title: 'Schnell erfasst',
-        text: 'Schnellnotiz mit einem Tipp, vom Handy aus teilen und die App per Sprache steuern.',
+        id: 'kalender',
+        eyebrow: 'Kalender',
+        title: 'Termine sind auch nur Notizen.',
+        text: 'Notizen vom Typ Termin erscheinen im Kalender, dazu die Geburtstage deiner Personen. Mehrtägiges als durchgehender Balken, Wiederholungen und Erinnerungen inklusive.',
+        points: [
+            'Per Abo oder CalDAV im Kalender des Handys',
+            'Änderungen vom Handy nur mit deiner Zustimmung',
+            'Alter wird aus dem Geburtstag berechnet',
+        ],
+        image: '/images/welcome/desktop-calendar.webp',
+        phone: false,
+        alt: 'Monatsansicht Dezember mit Terminen und Geburtstagen',
     },
+    {
+        id: 'karte',
+        eyebrow: 'Sternenkarte',
+        title: 'Die ganze Ablage auf einen Blick.',
+        text: 'Ordner als Ringe, Notizen als Äste, Verbindungen als Linien. Die Sternenkarte ist der kompakte Überblick neben der 3D-Galaxie.',
+        points: [
+            'Tiefe wählbar, Rest als „+N“ zusammengefasst',
+            'Doppelklick öffnet Notiz oder Ordner',
+            'Jeder Ordner als eigene Galaxie',
+        ],
+        image: '/images/welcome/desktop-map.webp',
+        phone: false,
+        alt: 'Sternenkarte mit Ordnern und Notizen als Radialbaum',
+    },
+];
+
+const coreFeatures = [
     {
         icon: Bot,
         title: 'Claude-Connector',
-        text: 'Claude liest deine Notizen, trägt Termine ein, pflegt Personen und legt Dateien ab – ändern und löschen nur, wenn du es erlaubst.',
+        text: 'Claude liest Notizen, trägt Termine ein, pflegt Personen und legt Dateien ab. Ändern und Löschen nur, wenn du es erlaubst.',
+    },
+    {
+        icon: Mic,
+        title: 'Sprachsteuerung',
+        text: '„Öffne Garten“, „Neue Notiz …“, „Zeig den Dezember“: die App folgt ganzen Sätzen, Löschen nur mit Rückfrage.',
+    },
+    {
+        icon: Search,
+        title: 'Suche und Befehle',
+        text: 'Findet Titel, Text und Eigenschaften. Strg+K öffnet jede Notiz und jeden Befehl.',
+    },
+    {
+        icon: LayoutGrid,
+        title: 'Übersicht',
+        text: 'Notizen, Ordner und Kalender nebeneinander in einem frei anordenbaren Raster.',
+    },
+    {
+        icon: Smartphone,
+        title: 'Mobil zuerst',
+        text: 'Als App installierbar, große Tippflächen, Wischen zurück, Teilen aus anderen Apps.',
     },
     {
         icon: Download,
         title: 'Deine Daten',
-        text: 'Selbst gehostet. Export als JSON (mit Fotos und Dateien als ZIP), Markdown oder Text, Import jederzeit möglich.',
+        text: 'Selbst gehostet. Export als JSON (mit Dateien als ZIP), Markdown oder Text; Import jederzeit.',
     },
     {
-        icon: CalendarDays,
-        title: 'Kalender',
-        text: 'Termine sind Notizen vom Typ Termin – der Kalender zeigt sie im Monat, dazu die Geburtstage deiner Personen. Wiederholungen und Erinnerungen; per Abo oder CalDAV (DAVx⁵) auch im Kalender des Handys – per CalDAV auf Wunsch in beide Richtungen, jede Änderung mit Rückfrage.',
+        icon: Palette,
+        title: 'Themes',
+        text: 'Hell und dunkel, mehrere Themes und eigene Farbschemata pro Konto.',
     },
     {
-        icon: Search,
-        title: 'Suche und Übersicht',
-        text: 'Die Suche findet Text, Titel und Eigenschaften; Strg+K öffnet alles, eine geführte Tour zeigt das Wichtigste. Eine Übersicht zeigt Notizen, Ordner und Kalender in einem frei anordenbaren Raster.',
+        icon: Puzzle,
+        title: 'Erweiterungen',
+        text: 'Addons bringen Notiztypen, Themes, Seiten und Claude-Werkzeuge mit, ohne den Kern zu ändern.',
     },
 ];
 // Plus what the addons the admin switched on bring along.
@@ -83,163 +166,27 @@ const features = computed(() => [
     ...(props.addonFeatures ?? []).map((f) => ({ ...f, icon: Puzzle })),
 ]);
 
-// --- Interactive example tree (made-up sample content) ----------------------
-type DemoNote = {
-    id: string;
-    title: string;
-    lines: Array<{ text: string; check?: boolean; link?: string }>;
-    pinned?: boolean;
-};
-type DemoFolder = {
-    id: string;
-    name: string;
-    color: string;
-    folders?: DemoFolder[];
-    notes?: DemoNote[];
-};
-
-const demoTree: DemoFolder[] = [
-    {
-        id: 'projekte',
-        name: 'Projekte',
-        color: '#8b5cf6',
-        folders: [
-            {
-                id: 'auto',
-                name: 'Oldtimer',
-                color: '#ef4444',
-                folders: [
-                    {
-                        id: 'garage',
-                        name: 'Garage',
-                        color: '#14b8a6',
-                        notes: [
-                            {
-                                id: 'einkauf',
-                                title: 'Einkaufsliste Werkstatt',
-                                lines: [
-                                    { text: 'Zündkerzen', check: true },
-                                    { text: 'Motoröl 10W-40', check: false },
-                                    { text: 'Bremsenreiniger', check: false },
-                                ],
-                            },
-                        ],
-                    },
-                ],
-                notes: [
-                    {
-                        id: 'wartung',
-                        title: 'Wartungsplan',
-                        pinned: true,
-                        lines: [
-                            { text: 'Ölwechsel alle 7 500 km.' },
-                            {
-                                text: 'Teile stehen in der ',
-                                link: 'Einkaufsliste Werkstatt',
-                            },
-                        ],
-                    },
-                ],
-            },
-        ],
-    },
-    {
-        id: 'haushalt',
-        name: 'Haushalt',
-        color: '#f59e0b',
-        folders: [
-            {
-                id: 'rezepte',
-                name: 'Rezepte',
-                color: '#f43f5e',
-                notes: [
-                    {
-                        id: 'kuchen',
-                        title: 'Schokokuchen',
-                        lines: [
-                            {
-                                text: 'Zutaten: 200 g Zartbitter, 4 Eier, 150 g Butter',
-                            },
-                            { text: '25 Minuten bei 180 °C.' },
-                        ],
-                    },
-                ],
-            },
-        ],
-    },
-    {
-        id: 'wissen',
-        name: 'Wissen',
-        color: '#0ea5e9',
-        notes: [
-            {
-                id: 'formate',
-                title: 'Formate für Termine',
-                lines: [{ text: 'TT.MM. – Uhrzeit – Was – Wo' }],
-            },
-        ],
-    },
-];
-
-const openFolders = ref(new Set(['projekte', 'auto']));
-const selected = ref<DemoNote>(demoTree[0].folders![0].notes![0]);
-const selectedPath = ref(['Projekte', 'Oldtimer']);
-
-type Row =
-    | { kind: 'folder'; folder: DemoFolder; depth: number; path: string[] }
-    | { kind: 'note'; note: DemoNote; depth: number; path: string[] };
-
-/** The tree as visible rows (children only of open folders). */
-const rows = computed(() => {
-    const out: Row[] = [];
-    const walk = (folders: DemoFolder[], depth: number, path: string[]) => {
-        for (const folder of folders) {
-            out.push({ kind: 'folder', folder, depth, path });
-            if (!openFolders.value.has(folder.id)) {
-                continue;
-            }
-            const inner = [...path, folder.name];
-            walk(folder.folders ?? [], depth + 1, inner);
-            for (const note of folder.notes ?? []) {
-                out.push({ kind: 'note', note, depth: depth + 1, path: inner });
-            }
-        }
-    };
-    walk(demoTree, 0, []);
-
-    return out;
-});
-
-function toggleFolder(id: string) {
-    const next = new Set(openFolders.value);
-    if (next.has(id)) {
-        next.delete(id);
-    } else {
-        next.add(id);
-    }
-    openFolders.value = next;
-}
-
-function pick(note: DemoNote, path: string[]) {
-    selected.value = note;
-    selectedPath.value = path;
-}
-
+/** Planned, not built yet (same as ROADMAP.md). */
 const outlook = [
     {
-        icon: CalendarDays,
-        title: 'Kalender aufs Handy',
-        text: 'Abgleich mit dem Handy in beide Richtungen – Termine auch am Handy anlegen und ändern.',
+        icon: ListFilter,
+        title: 'Ansichten',
+        text: 'Filter über Eigenschaften, z. B. „alle Freunde“.',
     },
     {
-        icon: Puzzle,
-        title: 'Erweiterungen',
-        text: 'Addons ergänzen Notes um neue Funktionen und Themes, ohne den Kern umzubauen.',
+        icon: Shapes,
+        title: 'Eigene Typen',
+        text: 'Neben Person und Termin eigene Notiztypen mit eigenen Feldern.',
+    },
+    {
+        icon: Network,
+        title: 'Übersichten überall',
+        text: 'Mehrere benannte Übersichten, auf dem Server gespeichert und auf allen Geräten gleich.',
     },
     {
         icon: Mail,
         title: 'E-Mail',
-        text: 'Als erstes Addon: Postfach-Ordner werden Ordner in Notes, jede Mail eine Notiz vom Typ E-Mail.',
+        text: 'Als Addon: Postfach-Ordner werden Ordner in Notes, jede Mail eine Notiz vom Typ E-Mail.',
     },
 ];
 
@@ -253,14 +200,6 @@ const stack = [
     'three.js',
     'PostgreSQL',
 ];
-
-/** Small twinkling stars of the hero (fixed positions, no randomness per load). */
-const stars = Array.from({ length: 36 }, (_, i) => ({
-    left: (i * 37.3) % 100,
-    top: (i * 61.7) % 100,
-    size: 1 + (i % 3),
-    delay: (i * 0.37) % 4,
-}));
 
 /** Fades sections in once they scroll into view. */
 const vReveal: Directive<HTMLElement> = {
@@ -290,17 +229,42 @@ const vReveal: Directive<HTMLElement> = {
     <Head title="Notes – Notizen, sortiert und verknüpft" />
 
     <div
-        class="min-h-dvh bg-amber-50/60 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100"
+        class="min-h-dvh bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100"
     >
         <!-- Header -->
         <header
-            class="sticky top-0 z-20 border-b border-zinc-900/5 bg-amber-50/70 backdrop-blur dark:border-white/5 dark:bg-zinc-950/70"
+            class="sticky top-0 z-20 border-b border-zinc-900/5 bg-white/80 backdrop-blur dark:border-white/5 dark:bg-zinc-950/80"
         >
             <div
-                class="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 md:px-6"
+                class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 md:px-6"
             >
                 <AppLogoIcon class="size-8 text-amber-500" />
                 <span class="font-display text-lg font-semibold">Notes</span>
+                <nav
+                    class="ml-8 hidden gap-6 text-sm text-zinc-600 md:flex dark:text-zinc-400"
+                    aria-label="Abschnitte"
+                >
+                    <a
+                        href="#funktionen"
+                        class="hover:text-zinc-900 dark:hover:text-white"
+                        >Funktionen</a
+                    >
+                    <a
+                        href="#galaxie"
+                        class="hover:text-zinc-900 dark:hover:text-white"
+                        >Galaxie</a
+                    >
+                    <a
+                        href="#technik"
+                        class="hover:text-zinc-900 dark:hover:text-white"
+                        >Technik</a
+                    >
+                    <a
+                        href="#ausblick"
+                        class="hover:text-zinc-900 dark:hover:text-white"
+                        >Ausblick</a
+                    >
+                </nav>
                 <Link
                     :href="login()"
                     class="ml-auto inline-flex min-h-11 items-center rounded-full bg-zinc-900 px-5 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
@@ -313,42 +277,54 @@ const vReveal: Directive<HTMLElement> = {
 
         <main>
             <!-- Hero -->
-            <section
-                class="mx-auto grid max-w-5xl items-center gap-10 px-4 pt-12 pb-16 md:grid-cols-[1.1fr_1fr] md:px-6 md:pt-20 md:pb-24"
-            >
-                <div class="hero-text">
+            <section class="relative overflow-hidden">
+                <div
+                    class="pointer-events-none absolute inset-x-0 top-0 h-[36rem] bg-[radial-gradient(60%_60%_at_50%_0%,rgb(245_158_11/0.16),transparent)]"
+                    aria-hidden="true"
+                />
+                <div
+                    class="hero-text relative mx-auto max-w-3xl px-4 pt-14 text-center md:px-6 md:pt-24"
+                >
                     <p
                         class="text-sm font-medium tracking-wide text-amber-700 uppercase dark:text-amber-400"
                     >
                         Selbst gehostete Notiz-App
                     </p>
                     <h1
-                        class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight md:text-5xl"
+                        class="mt-4 font-display text-4xl leading-[1.1] font-semibold tracking-tight text-balance md:text-6xl"
                     >
                         Notizen, sortiert und verknüpft.
                     </h1>
                     <p
-                        class="mt-4 max-w-md text-lg text-zinc-600 dark:text-zinc-400"
+                        class="mx-auto mt-5 max-w-2xl text-lg text-pretty text-zinc-600 md:text-xl dark:text-zinc-400"
                     >
-                        Für das Handy gebaut, am Rechner genauso schnell.
-                        Ordner, Pinwände und eine Galaxie, die zeigt, wie dein
-                        Wissen zusammenhängt.
+                        Gedanken, Aufgaben, Termine und Kontakte an einem Ort –
+                        in Ordnern sortiert, mit Verweisen verbunden und als
+                        Galaxie sichtbar. Für das Handy gebaut, am Rechner
+                        genauso schnell.
                     </p>
-                    <div class="mt-8 flex flex-wrap items-center gap-3">
-                        <Link
-                            :href="login()"
-                            class="inline-flex min-h-12 items-center rounded-full bg-amber-500 px-6 font-medium text-zinc-950 shadow-lg shadow-amber-500/20 transition hover:-translate-y-0.5 hover:bg-amber-400"
-                        >
-                            Anmelden
-                        </Link>
+                    <div
+                        class="mt-8 flex flex-wrap items-center justify-center gap-3"
+                    >
                         <Link
                             v-if="canDemo"
                             :href="startDemo()"
                             as="button"
-                            class="inline-flex min-h-12 items-center rounded-full border border-zinc-300 px-6 font-medium transition hover:-translate-y-0.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                            class="inline-flex min-h-12 items-center rounded-full bg-amber-500 px-6 font-medium text-zinc-950 shadow-lg shadow-amber-500/25 transition hover:bg-amber-400"
                             data-welcome="demo"
                         >
                             Demo ausprobieren
+                        </Link>
+                        <Link
+                            :href="login()"
+                            class="inline-flex min-h-12 items-center rounded-full px-6 font-medium transition"
+                            :class="
+                                canDemo
+                                    ? 'border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900'
+                                    : 'bg-amber-500 text-zinc-950 shadow-lg shadow-amber-500/25 hover:bg-amber-400'
+                            "
+                        >
+                            Anmelden
                         </Link>
                         <Link
                             v-if="canRegister"
@@ -373,244 +349,252 @@ const vReveal: Directive<HTMLElement> = {
                     </p>
                 </div>
 
-                <!-- A small galaxy: systems circling a black hole -->
+                <!-- Real screenshots: desktop with the phone in front -->
                 <div
-                    class="hero-galaxy relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-[2rem] bg-[radial-gradient(circle_at_50%_45%,#1e1b4b_0%,#0b0a1a_60%,#05050c_100%)] shadow-2xl shadow-indigo-950/30"
-                    aria-hidden="true"
+                    class="hero-shot relative mx-auto mt-12 max-w-6xl px-4 pb-6 md:mt-16 md:px-6"
                 >
-                    <span
-                        v-for="(star, i) in stars"
-                        :key="i"
-                        class="star absolute rounded-full bg-white"
-                        :style="{
-                            left: `${star.left}%`,
-                            top: `${star.top}%`,
-                            width: `${star.size}px`,
-                            height: `${star.size}px`,
-                            animationDelay: `${star.delay}s`,
-                        }"
-                    />
-                    <div class="arms absolute inset-[12%] rounded-full" />
-                    <div class="system absolute inset-0">
-                        <div class="orbit orbit-1">
-                            <span class="planet bg-sky-400" />
+                    <figure
+                        class="overflow-hidden rounded-xl border border-zinc-900/10 bg-zinc-100 shadow-2xl shadow-zinc-900/15 md:rounded-2xl dark:border-white/10 dark:bg-zinc-900 dark:shadow-black/50"
+                    >
+                        <div
+                            class="flex h-7 items-center gap-1.5 border-b border-zinc-900/5 px-3 md:h-9 dark:border-white/5"
+                            aria-hidden="true"
+                        >
+                            <span
+                                class="size-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700"
+                            />
+                            <span
+                                class="size-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700"
+                            />
+                            <span
+                                class="size-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700"
+                            />
                         </div>
-                        <div class="orbit orbit-2">
-                            <span class="planet bg-rose-400" />
-                        </div>
-                        <div class="orbit orbit-3">
-                            <span class="planet bg-emerald-400" />
-                        </div>
-                    </div>
-                    <div
-                        class="core absolute top-1/2 left-1/2 size-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black"
-                    />
+                        <img
+                            src="/images/welcome/desktop-notes.webp"
+                            width="1600"
+                            height="1000"
+                            alt="Notes am Rechner: Seitenleiste, Ordner und Notizliste"
+                            class="block w-full"
+                            fetchpriority="high"
+                        />
+                    </figure>
+                    <figure
+                        class="phone absolute right-6 -bottom-2 w-[28%] max-w-[15rem] md:right-12 md:-bottom-8"
+                    >
+                        <img
+                            src="/images/welcome/phone-notes.webp"
+                            width="640"
+                            height="1090"
+                            alt="Notes am Handy"
+                            class="block w-full"
+                        />
+                    </figure>
                 </div>
             </section>
 
-            <!-- Features -->
-            <section class="mx-auto max-w-5xl px-4 pb-16 md:px-6 md:pb-24">
-                <h2
-                    v-reveal
-                    class="font-display text-2xl font-semibold tracking-tight md:text-3xl"
-                >
-                    Was Notes kann
-                </h2>
-                <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <li
-                        v-for="(feature, i) in features"
-                        :key="feature.title"
-                        v-reveal
-                        :style="{ transitionDelay: `${(i % 3) * 80}ms` }"
-                        class="feature rounded-2xl border border-zinc-900/5 bg-white/70 p-5 transition hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-white/5"
+            <!-- What for / what we want -->
+            <section class="mx-auto max-w-6xl px-4 py-20 md:px-6 md:py-28">
+                <div v-reveal class="max-w-2xl">
+                    <h2
+                        class="font-display text-3xl font-semibold tracking-tight md:text-4xl"
                     >
-                        <span
-                            class="inline-flex size-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                        Ein Ort für alles, was man sich merken will.
+                    </h2>
+                    <p class="mt-4 text-lg text-zinc-600 dark:text-zinc-400">
+                        Notes soll Erfassen so schnell machen wie einen Zettel
+                        und Wiederfinden so leicht wie eine Suche – auf dem
+                        eigenen Server, mit Export jederzeit.
+                    </p>
+                </div>
+                <ul class="mt-12 grid gap-8 md:grid-cols-3">
+                    <li
+                        v-for="(item, i) in pillars"
+                        :key="item.title"
+                        v-reveal
+                        :style="{ transitionDelay: `${i * 80}ms` }"
+                    >
+                        <div
+                            class="grid size-11 place-items-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400"
                         >
-                            <component :is="feature.icon" class="size-5" />
-                        </span>
-                        <h3 class="mt-4 font-semibold">{{ feature.title }}</h3>
+                            <component :is="item.icon" class="size-5" />
+                        </div>
+                        <h3 class="mt-4 text-lg font-semibold">
+                            {{ item.title }}
+                        </h3>
                         <p
-                            class="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"
+                            class="mt-1.5 leading-relaxed text-zinc-600 dark:text-zinc-400"
                         >
-                            {{ feature.text }}
+                            {{ item.text }}
                         </p>
                     </li>
                 </ul>
             </section>
 
-            <!-- Interactive example tree -->
-            <section class="mx-auto max-w-5xl px-4 pb-16 md:px-6 md:pb-24">
-                <div v-reveal>
-                    <h2
-                        class="font-display text-2xl font-semibold tracking-tight md:text-3xl"
-                    >
-                        Probier es aus
-                    </h2>
-                    <p class="mt-2 text-zinc-600 dark:text-zinc-400">
-                        Ein Beispiel, wie Notes Ordner und Notizen ordnet. Tippe
-                        auf Ordner und Notizen.
-                    </p>
-                </div>
+            <!-- Feature rows with screenshots -->
+            <section
+                id="funktionen"
+                class="scroll-mt-16 border-t border-zinc-900/5 bg-zinc-50 dark:border-white/5 dark:bg-zinc-900/40"
+            >
                 <div
-                    v-reveal
-                    class="mt-6 grid overflow-hidden rounded-3xl border border-zinc-900/5 bg-white/70 md:grid-cols-[1fr_1.2fr] dark:border-white/10 dark:bg-white/5"
+                    class="mx-auto flex max-w-6xl flex-col gap-20 px-4 py-20 md:gap-28 md:px-6 md:py-28"
                 >
-                    <TransitionGroup
-                        tag="ul"
-                        name="tree"
-                        class="relative border-b border-zinc-900/5 p-2 md:border-r md:border-b-0 dark:border-white/10"
-                        aria-label="Beispiel-Ordner"
+                    <article
+                        v-for="(row, i) in showcase"
+                        :key="row.id"
+                        v-reveal
+                        class="grid items-center gap-8 md:grid-cols-[2fr_3fr] md:gap-14"
+                        :data-welcome="row.id"
                     >
-                        <li
-                            v-for="row in rows"
-                            :key="
-                                row.kind === 'folder'
-                                    ? 'f-' + row.folder.id
-                                    : 'n-' + row.note.id
-                            "
-                        >
-                            <button
-                                v-if="row.kind === 'folder'"
-                                type="button"
-                                class="flex min-h-11 w-full items-center gap-2 rounded-xl pr-3 text-left transition hover:bg-zinc-900/5 dark:hover:bg-white/5"
-                                :style="{
-                                    paddingLeft: `${8 + row.depth * 20}px`,
-                                }"
-                                :aria-expanded="openFolders.has(row.folder.id)"
-                                @click="toggleFolder(row.folder.id)"
+                        <div :class="i % 2 ? 'md:order-2' : ''">
+                            <p
+                                class="text-sm font-medium text-amber-700 dark:text-amber-400"
                             >
-                                <ChevronRight
-                                    class="size-4 shrink-0 text-zinc-400 transition-transform duration-200"
-                                    :class="
-                                        openFolders.has(row.folder.id)
-                                            ? 'rotate-90'
-                                            : ''
-                                    "
-                                />
-                                <component
-                                    :is="
-                                        openFolders.has(row.folder.id)
-                                            ? FolderOpen
-                                            : Folder
-                                    "
-                                    class="size-5 shrink-0"
-                                    :style="{ color: row.folder.color }"
-                                />
-                                <span class="truncate font-medium">{{
-                                    row.folder.name
-                                }}</span>
-                            </button>
-                            <button
-                                v-else
-                                type="button"
-                                class="flex min-h-11 w-full items-center gap-2 rounded-xl pr-3 text-left text-sm transition"
-                                :class="
-                                    selected.id === row.note.id
-                                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                                        : 'hover:bg-zinc-900/5 dark:hover:bg-white/5'
-                                "
-                                :style="{
-                                    paddingLeft: `${30 + row.depth * 20}px`,
-                                }"
-                                :aria-pressed="selected.id === row.note.id"
-                                @click="pick(row.note, row.path)"
-                            >
-                                <FileText class="size-4 shrink-0 opacity-70" />
-                                <span class="truncate">{{
-                                    row.note.title
-                                }}</span>
-                            </button>
-                        </li>
-                    </TransitionGroup>
-
-                    <Transition name="note" mode="out-in">
-                        <article
-                            :key="selected.id"
-                            class="p-5 md:p-8"
-                            aria-live="polite"
-                        >
-                            <p class="text-xs text-zinc-500">
-                                {{ selectedPath.join(' / ') }}
+                                {{ row.eyebrow }}
                             </p>
                             <h3
-                                class="mt-1 flex items-center gap-2 font-display text-xl font-semibold"
+                                class="mt-2 font-display text-2xl font-semibold tracking-tight md:text-3xl"
                             >
-                                {{ selected.title }}
-                                <Pin
-                                    v-if="selected.pinned"
-                                    class="size-4 fill-current text-amber-500"
-                                    aria-label="angeheftet"
-                                />
+                                {{ row.title }}
                             </h3>
-                            <ul class="mt-4 space-y-2">
+                            <p
+                                class="mt-3 leading-relaxed text-zinc-600 dark:text-zinc-400"
+                            >
+                                {{ row.text }}
+                            </p>
+                            <ul class="mt-5 space-y-2">
                                 <li
-                                    v-for="(line, i) in selected.lines"
-                                    :key="i"
-                                    class="flex items-start gap-2 text-zinc-700 dark:text-zinc-300"
+                                    v-for="point in row.points"
+                                    :key="point"
+                                    class="flex gap-2.5 text-sm text-zinc-700 dark:text-zinc-300"
                                 >
-                                    <span
-                                        v-if="line.check !== undefined"
-                                        class="mt-1 inline-flex size-4 shrink-0 items-center justify-center rounded border border-zinc-400 text-[10px] leading-none dark:border-zinc-500"
-                                        :class="
-                                            line.check
-                                                ? 'border-amber-500 bg-amber-500 text-zinc-950'
-                                                : ''
-                                        "
-                                        aria-hidden="true"
-                                        >{{ line.check ? '✓' : '' }}</span
-                                    >
-                                    <span
-                                        :class="
-                                            line.check
-                                                ? 'text-zinc-400 line-through'
-                                                : ''
-                                        "
-                                        >{{ line.text
-                                        }}<span
-                                            v-if="line.link"
-                                            class="text-violet-700 underline decoration-dotted underline-offset-4 dark:text-violet-300"
-                                            >{{ line.link }}</span
-                                        ></span
-                                    >
+                                    <Check
+                                        class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                                    />
+                                    {{ point }}
                                 </li>
                             </ul>
-                            <p
-                                v-if="selected.lines.some((l) => l.link)"
-                                class="mt-6 text-xs text-zinc-500"
-                            >
-                                Verweise werden zu Fäden – auf der Pinwand und
-                                in der Galaxie.
-                            </p>
-                        </article>
-                    </Transition>
+                        </div>
+                        <figure
+                            v-if="row.phone"
+                            class="phone mx-auto w-full max-w-[17rem]"
+                        >
+                            <img
+                                :src="row.image"
+                                width="640"
+                                height="1090"
+                                :alt="row.alt"
+                                loading="lazy"
+                                decoding="async"
+                                class="block w-full"
+                            />
+                        </figure>
+                        <figure
+                            v-else
+                            class="overflow-hidden rounded-xl border border-zinc-900/10 shadow-xl shadow-zinc-900/10 dark:border-white/10 dark:shadow-black/40"
+                        >
+                            <img
+                                :src="row.image"
+                                width="1600"
+                                height="1000"
+                                :alt="row.alt"
+                                loading="lazy"
+                                decoding="async"
+                                class="block w-full"
+                            />
+                        </figure>
+                    </article>
                 </div>
+            </section>
+
+            <!-- Live galaxy -->
+            <section id="galaxie" class="scroll-mt-16 bg-[#05060b] text-white">
+                <div class="mx-auto max-w-6xl px-4 py-20 md:px-6 md:py-28">
+                    <div v-reveal class="max-w-2xl">
+                        <p class="text-sm font-medium text-amber-400">
+                            Galaxie
+                        </p>
+                        <h2
+                            class="mt-2 font-display text-3xl font-semibold tracking-tight md:text-4xl"
+                        >
+                            Dein Wissen als Galaxie.
+                        </h2>
+                        <p class="mt-4 text-lg text-white/70">
+                            Ordner sind Sonnen und Planeten, Notizen kreisen um
+                            sie, Verbindungen leuchten als Fäden. Große Ablagen
+                            fasst die Galaxie in Wurmlöchern zusammen. Probier
+                            es aus – das ist die echte Ansicht mit
+                            Beispieldaten.
+                        </p>
+                    </div>
+                    <div class="mt-10">
+                        <WelcomeGalaxy />
+                    </div>
+                </div>
+            </section>
+
+            <!-- More features -->
+            <section class="mx-auto max-w-6xl px-4 py-20 md:px-6 md:py-28">
+                <h2
+                    v-reveal
+                    class="font-display text-3xl font-semibold tracking-tight md:text-4xl"
+                >
+                    Außerdem
+                </h2>
+                <ul
+                    class="mt-10 grid gap-px overflow-hidden rounded-2xl border border-zinc-900/10 bg-zinc-900/10 sm:grid-cols-2 lg:grid-cols-4 dark:border-white/10 dark:bg-white/10"
+                >
+                    <li
+                        v-for="item in features"
+                        :key="item.title"
+                        class="bg-white p-6 dark:bg-zinc-950"
+                    >
+                        <component
+                            :is="item.icon"
+                            class="size-5 text-amber-600 dark:text-amber-400"
+                        />
+                        <h3 class="mt-3 font-semibold">{{ item.title }}</h3>
+                        <p
+                            class="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"
+                        >
+                            {{ item.text }}
+                        </p>
+                    </li>
+                </ul>
             </section>
 
             <!-- Tech -->
             <section
-                v-reveal
-                class="mx-auto max-w-5xl px-4 pb-16 md:px-6 md:pb-24"
+                id="technik"
+                class="mx-auto max-w-6xl scroll-mt-16 px-4 pb-20 md:px-6 md:pb-28"
             >
                 <div
-                    class="rounded-3xl border border-zinc-900/5 bg-white/70 p-6 md:p-10 dark:border-white/10 dark:bg-white/5"
+                    v-reveal
+                    class="grid gap-8 rounded-3xl bg-zinc-50 p-6 md:grid-cols-2 md:p-10 dark:bg-zinc-900/60"
                 >
-                    <h2
-                        class="font-display text-2xl font-semibold tracking-tight"
-                    >
-                        Gebaut mit Laravel und Vue.js
-                    </h2>
-                    <p class="mt-3 max-w-2xl text-zinc-600 dark:text-zinc-400">
-                        Laravel kümmert sich um Daten, Anmeldung und Rechte –
-                        jedes Konto sieht nur seine eigenen Notizen. Vue.js
-                        sorgt über Inertia für eine Oberfläche, die sich wie
-                        eine App anfühlt. Die Galaxie zeichnet three.js.
-                    </p>
-                    <ul class="mt-6 flex flex-wrap gap-2">
+                    <div>
+                        <h2
+                            class="font-display text-2xl font-semibold tracking-tight md:text-3xl"
+                        >
+                            Technik
+                        </h2>
+                        <p
+                            class="mt-3 leading-relaxed text-zinc-600 dark:text-zinc-400"
+                        >
+                            Laravel verwaltet Daten, Anmeldung und Rechte –
+                            jedes Konto sieht nur seine eigenen Notizen, geprüft
+                            auf dem Server. Vue.js sorgt über Inertia für eine
+                            Oberfläche, die sich wie eine App anfühlt; die
+                            Galaxie zeichnet three.js. Notiztext wird beim
+                            Speichern bereinigt, Skripte laden nur vom eigenen
+                            Server.
+                        </p>
+                    </div>
+                    <ul class="flex flex-wrap content-start gap-2">
                         <li
                             v-for="item in stack"
                             :key="item"
-                            class="rounded-full border border-zinc-900/10 px-3 py-1 text-sm text-zinc-700 dark:border-white/15 dark:text-zinc-300"
+                            class="rounded-full border border-zinc-900/10 bg-white px-3 py-1.5 text-sm text-zinc-700 dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-300"
                         >
                             {{ item }}
                         </li>
@@ -619,7 +603,10 @@ const vReveal: Directive<HTMLElement> = {
             </section>
 
             <!-- Outlook: planned, not built yet -->
-            <section class="mx-auto max-w-5xl px-4 pb-16 md:px-6 md:pb-24">
+            <section
+                id="ausblick"
+                class="mx-auto max-w-6xl scroll-mt-16 px-4 pb-20 md:px-6 md:pb-28"
+            >
                 <div v-reveal class="flex flex-wrap items-baseline gap-3">
                     <h2
                         class="font-display text-2xl font-semibold tracking-tight md:text-3xl"
@@ -631,7 +618,7 @@ const vReveal: Directive<HTMLElement> = {
                         >in Planung</span
                     >
                 </div>
-                <ul class="mt-6 grid gap-4 md:grid-cols-2">
+                <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <li
                         v-for="(item, i) in outlook"
                         :key="item.title"
@@ -652,6 +639,45 @@ const vReveal: Directive<HTMLElement> = {
                     </li>
                 </ul>
             </section>
+
+            <!-- Closing call to action -->
+            <section class="px-4 pb-20 md:px-6 md:pb-28">
+                <div
+                    v-reveal
+                    class="mx-auto max-w-3xl rounded-3xl bg-zinc-900 px-6 py-12 text-center text-white md:py-16 dark:bg-white/5 dark:ring-1 dark:ring-white/10"
+                >
+                    <h2
+                        class="font-display text-2xl font-semibold tracking-tight md:text-3xl"
+                    >
+                        Selbst ansehen.
+                    </h2>
+                    <p class="mx-auto mt-3 max-w-md text-white/70">
+                        {{
+                            canDemo
+                                ? 'Die Demo zeigt die echte App mit Beispieldaten. Nach 24 Stunden wird sie gelöscht.'
+                                : 'Melde dich an, um deine Notizen zu öffnen.'
+                        }}
+                    </p>
+                    <div
+                        class="mt-8 flex flex-wrap items-center justify-center gap-3"
+                    >
+                        <Link
+                            v-if="canDemo"
+                            :href="startDemo()"
+                            as="button"
+                            class="inline-flex min-h-12 items-center rounded-full bg-amber-500 px-6 font-medium text-zinc-950 transition hover:bg-amber-400"
+                        >
+                            Demo ausprobieren
+                        </Link>
+                        <Link
+                            :href="login()"
+                            class="inline-flex min-h-12 items-center rounded-full border border-white/20 px-6 font-medium transition hover:bg-white/10"
+                        >
+                            Anmelden
+                        </Link>
+                    </div>
+                </div>
+            </section>
         </main>
 
         <footer
@@ -671,8 +697,20 @@ const vReveal: Directive<HTMLElement> = {
 .hero-text {
     animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.hero-galaxy {
+.hero-shot {
     animation: rise 1s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* A phone frame around a phone screenshot. */
+.phone {
+    padding: 0.45rem;
+    border-radius: 2.2rem;
+    background: #18181b;
+    box-shadow:
+        0 0 0 1px rgb(255 255 255 / 0.08) inset,
+        0 30px 60px -15px rgb(0 0 0 / 0.45);
+}
+.phone img {
+    border-radius: 1.8rem;
 }
 .reveal {
     opacity: 0;
@@ -685,146 +723,15 @@ const vReveal: Directive<HTMLElement> = {
     opacity: 1;
     transform: none;
 }
-.star {
-    opacity: 0.5;
-    animation: twinkle 4s ease-in-out infinite;
-}
-/* Soft spiral arms around the core. */
-.arms {
-    background: conic-gradient(
-        from 0deg,
-        transparent 0deg,
-        rgb(147 197 253 / 0.35) 40deg,
-        transparent 110deg,
-        transparent 180deg,
-        rgb(196 181 253 / 0.35) 220deg,
-        transparent 290deg
-    );
-    mask: radial-gradient(
-        circle,
-        #000 8%,
-        rgb(0 0 0 / 0.6) 40%,
-        transparent 70%
-    );
-    filter: blur(10px);
-    animation: spin 40s linear infinite;
-}
-/* Orbits seen from the side, each with a planet riding it. */
-.system {
-    transform: perspective(600px) rotateX(64deg);
-}
-.orbit {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    border: 1px solid rgb(165 180 252 / 0.25);
-    border-radius: 9999px;
-    animation: spin linear infinite;
-}
-.orbit-1 {
-    width: 34%;
-    height: 34%;
-    margin: -17% 0 0 -17%;
-    animation-duration: 9s;
-}
-.orbit-2 {
-    width: 58%;
-    height: 58%;
-    margin: -29% 0 0 -29%;
-    animation-duration: 16s;
-}
-.orbit-3 {
-    width: 82%;
-    height: 82%;
-    margin: -41% 0 0 -41%;
-    animation-duration: 26s;
-}
-.planet {
-    position: absolute;
-    top: -5px;
-    left: calc(50% - 5px);
-    width: 10px;
-    height: 10px;
-    border-radius: 9999px;
-    box-shadow: 0 0 14px 3px currentColor;
-    color: rgb(255 255 255 / 0.5);
-}
-.core {
-    box-shadow:
-        0 0 0 3px rgb(254 243 199 / 0.9),
-        0 0 24px 10px rgb(251 191 36 / 0.55),
-        0 0 70px 30px rgb(245 158 11 / 0.25);
-    animation: breathe 5s ease-in-out infinite;
-}
 @keyframes rise {
     from {
         opacity: 0;
         transform: translateY(20px);
     }
 }
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-@keyframes twinkle {
-    50% {
-        opacity: 1;
-    }
-}
-@keyframes breathe {
-    50% {
-        box-shadow:
-            0 0 0 3px rgb(254 243 199 / 0.9),
-            0 0 30px 12px rgb(251 191 36 / 0.65),
-            0 0 90px 36px rgb(245 158 11 / 0.3);
-    }
-}
-.tree-enter-active,
-.tree-leave-active {
-    transition:
-        opacity 0.22s ease,
-        transform 0.22s ease;
-}
-.tree-enter-from,
-.tree-leave-to {
-    opacity: 0;
-    transform: translateY(-6px);
-}
-.tree-leave-active {
-    position: absolute;
-    width: calc(100% - 1rem);
-}
-.tree-move {
-    transition: transform 0.22s ease;
-}
-.note-enter-active,
-.note-leave-active {
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease;
-}
-.note-enter-from {
-    opacity: 0;
-    transform: translateX(8px);
-}
-.note-leave-to {
-    opacity: 0;
-}
 @media (prefers-reduced-motion: reduce) {
-    .tree-enter-active,
-    .tree-leave-active,
-    .tree-move,
-    .note-enter-active,
-    .note-leave-active {
-        transition: none;
-    }
     .hero-text,
-    .hero-galaxy,
-    .star,
-    .arms,
-    .orbit,
-    .core {
+    .hero-shot {
         animation: none;
     }
 }
