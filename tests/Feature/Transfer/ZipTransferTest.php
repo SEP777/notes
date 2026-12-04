@@ -45,7 +45,7 @@ it('exports notes with files as a ZIP with notizen.json and the files', function
     $zip->open($response->baseResponse->getFile()->getPathname());
     $data = json_decode((string) $zip->getFromName('notizen.json'), true);
 
-    expect($data['version'])->toBe(8)
+    expect($data['version'])->toBe(9)
         ->and($data['files'])->toBe([['id' => "a{$file->id}", 'name' => 'liste.txt', 'path' => "dateien/{$file->id}-liste.txt"]])
         ->and($zip->getFromName("dateien/{$file->id}-liste.txt"))->toBe('Milch, Brot');
 });

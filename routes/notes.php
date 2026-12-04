@@ -3,6 +3,7 @@
 use App\Http\Controllers\Notes\AttachmentController;
 use App\Http\Controllers\Notes\FolderController;
 use App\Http\Controllers\Notes\LinkPreviewController;
+use App\Http\Controllers\Notes\MarkdownPreviewController;
 use App\Http\Controllers\Notes\NoteController;
 use App\Http\Controllers\Notes\ShareController;
 use App\Http\Controllers\Notes\UploadLinkController;
@@ -12,6 +13,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('notes', [NoteController::class, 'index'])->name('notes.index');
     Route::get('notes/vorschlaege', [NoteController::class, 'suggest'])->middleware('throttle:120,1,note-suggest')->name('notes.suggest');
     Route::get('link-vorschau', LinkPreviewController::class)->middleware('throttle:30,1,link-preview')->name('link-preview');
+    Route::post('markdown-vorschau', MarkdownPreviewController::class)->middleware('throttle:120,1,markdown-preview')->name('markdown-preview');
     // Android share menu / app shortcut (see public/manifest.webmanifest).
     Route::get('teilen', [ShareController::class, 'show'])->name('share.show');
     Route::post('teilen', [ShareController::class, 'store'])->middleware('throttle:30,1,share')->name('share.store');

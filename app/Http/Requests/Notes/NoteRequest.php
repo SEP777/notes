@@ -29,7 +29,6 @@ class NoteRequest extends FormRequest
                 Rule::exists('folders', 'id')->where('user_id', $this->user()?->id),
             ],
             'pinned' => ['sometimes', 'boolean'],
-            'markdown' => ['sometimes', 'boolean'],
             // A type can be chosen (or removed); one that is not selectable
             // (e-mail) may only stay as it is.
             'type' => ['sometimes', 'nullable', 'string', Rule::in([...NoteTypes::selectable($this->user()), ...($this->currentType() !== null ? [$this->currentType()] : [])])],

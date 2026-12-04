@@ -6,24 +6,29 @@ use App\Models\Note;
 use Illuminate\Support\Str;
 
 /**
- * Notes shown "als Markdown": the text the person (or Claude) wrote is the
+ * Markdown blocks in notes (`<pre data-markdown="1">`): their text is the
  * Markdown source, rendered with CommonMark + GitHub extras (tables, task
  * lists, strikethrough). Raw HTML in the source is escaped and unsafe links
  * (javascript: …) are dropped, so the output is safe to show.
  */
 final class NoteMarkdown
 {
-    /** The Markdown source: one line per line, [[Titel]] for note links. */
-    public static function source(Note $note): string
+    /** The note body with every Markdown block rendered (for display). */
+    public static function expand(string $body): string
     {
-        return NoteHtml::toMarkdown($note->body);
+        return (string) preg_replace_callback(
+            '#<pre data-markdown="1">(.*?)</pre>#s',
+            fn (array $m) => '<div class="note-markdown" data-markdown-view>'.self::render($m[1]).'</div>',
+            $body,
+        );
     }
 
-    public static function render(Note $note): string
+    /** Render the stored (escaped) source of one block. */
+    public static function render(string $block): string
     {
         // Keep the targets of note links: [Titel](note:ID) while rendering.
-        $html = (string) preg_replace('#<a data-note="(\d+)">(.*?)</a>#s', '[$2](note:$1)', $note->body);
-        $source = NoteHtml::toMarkdown($html);
+        $source = (string) preg_replace('#<a data-note="(\d+)">(.*?)</a>#s', '[$2](note:$1)', $block);
+        $source = html_entity_decode($source, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         $rendered = (string) Str::markdown($source, [
             'html_input' => 'escape',
@@ -47,13 +52,13 @@ final class NoteMarkdown
     /** What a single-note export as .md contains. */
     public static function file(Note $note): string
     {
-        $source = self::source($note);
+        $source = NoteHtml::toMarkdown($note->body, fences: false);
         // Typed notes: their properties as a list above the text.
         if ($note->properties_text !== null) {
             $list = '- '.str_replace("\n", "\n- ", $note->properties_text);
             $source = $source === '' ? $list : "{$list}\n\n{$source}";
         }
-        if ($note->markdown || $note->custom_title === null) {
+        if ($note->custom_title === null) {
             return $source;
         }
 

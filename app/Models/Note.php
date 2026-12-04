@@ -28,7 +28,6 @@ use Illuminate\Support\Str;
  * @property string $body
  * @property string $body_text
  * @property bool $pinned
- * @property bool $markdown
  * @property string|null $type
  * @property array<string, mixed>|null $properties
  * @property string|null $properties_text
@@ -36,7 +35,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $updated_at
  * @property-read Folder|null $folder
  */
-#[Fillable(['body', 'custom_title', 'folder_id', 'pinned', 'markdown', 'type', 'properties'])]
+#[Fillable(['body', 'custom_title', 'folder_id', 'pinned', 'type', 'properties'])]
 class Note extends Model
 {
     /** @use HasFactory<NoteFactory> */
@@ -47,7 +46,6 @@ class Note extends Model
         'body' => '',
         'body_text' => '',
         'pinned' => false,
-        'markdown' => false,
     ];
 
     protected static function booted(): void
@@ -69,11 +67,7 @@ class Note extends Model
                 $text = implode("\n", NoteTypes::lines($note->type, $properties, $note->user_id));
                 $note->properties_text = $text === '' ? null : $text;
             }
-            $title = $note->custom_title ?? self::titleFrom($note->body_text);
-            // Markdown notes: "# Plan" as first line means the title "Plan".
-            $note->title = $note->custom_title === null && $note->markdown
-                ? (string) preg_replace('/^#{1,6}\s+/u', '', $title)
-                : $title;
+            $note->title = $note->custom_title ?? self::titleFrom($note->body_text);
         });
         // Its files go with the note – unless another own note still shows them.
         static::deleting(function (Note $note) {
@@ -102,7 +96,6 @@ class Note extends Model
     {
         return [
             'pinned' => 'boolean',
-            'markdown' => 'boolean',
             'properties' => 'array',
         ];
     }
@@ -139,7 +132,8 @@ class Note extends Model
     public static function titleFrom(string $body): string
     {
         foreach (preg_split('/\R/u', $body) ?: [] as $line) {
-            $line = trim($line);
+            // A Markdown heading ("# Plan") gives the title "Plan".
+            $line = trim((string) preg_replace('/^\s*#{1,6}\s+/u', '', $line));
             if ($line !== '') {
                 return Str::limit($line, 197, '…');
             }

@@ -83,8 +83,7 @@ class GalaxyController extends Controller
 
         return response()->json([
             'id' => $note->id,
-            'html' => $note->markdown ? NoteMarkdown::render($note) : $note->body,
-            'markdown' => $note->markdown,
+            'html' => NoteMarkdown::expand($note->body),
         ]);
     }
 }

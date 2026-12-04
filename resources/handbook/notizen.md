@@ -112,9 +112,9 @@ In der verknüpften Notiz steht oben **Hier verwiesen von …** mit allen Notize
 
 Mit der **Stecknadel** oben in der Notiz heftest du sie an. Angeheftete Notizen stehen in ihrem Ordner (bzw. auf der Startseite) ganz oben unter „Angeheftet“. Sie erscheinen außerdem in der Seitenleiste unter **Ordner** (aufgeklappt). Ein zweites Tippen löst sie wieder.
 
-## Als Markdown interpretieren
+## Markdown-Blöcke
 
-Mit dem **#-Symbol** oben in der Notiz (oder **…** → **Als Markdown interpretieren**) wird der Text als **Markdown** gelesen und fertig dargestellt. So bekommen Notizen mehr Struktur als mit der normalen Formatierung:
+Mit dem **#-Symbol** in der Werkzeugleiste fügst du an der Stelle des Cursors einen **Markdown-Block** ein. Sein Text wird als **Markdown** gelesen und fertig dargestellt – mitten in einer normalen Notiz, so oft du willst. So bekommen Teile einer Notiz mehr Struktur als mit der normalen Formatierung:
 
 - Überschriften: `# Groß`, `## Mittel`, `### Klein`
 - Listen: `- Punkt` oder `1. Punkt`, eingerückt verschachtelt; Aufgaben mit `- [ ]` und `- [x]`
@@ -122,9 +122,11 @@ Mit dem **#-Symbol** oben in der Notiz (oder **…** → **Als Markdown interpre
 - `**fett**`, `*kursiv*`, `~~durchgestrichen~~`, `` `Code` `` und Code-Blöcke zwischen ` ``` `
 - Zitate mit `> `, Trennlinien mit `---`, Links als `[Text](https://…)`; `[[Verweise]]` auf Notizen funktionieren weiter
 
-Eine Markdown-Notiz öffnet sich in der **Ansicht** (oben steht „Markdown“). Mit **Bearbeiten** siehst du den Quelltext und änderst ihn wie gewohnt, mit **Ansehen** kommst du zurück zur fertigen Darstellung. Ein erneutes Tippen auf **#** schaltet zurück auf eine normale Notiz; der Text bleibt dabei, wie er ist.
+Ein neuer Block öffnet sich gleich mit seinem Textfeld (Quelltext). Mit **Fertig** (oder Esc, oder einfach woanders hintippen) siehst du ihn fertig dargestellt, mit **Bearbeiten** wieder den Quelltext. Der Papierkorb im Block entfernt ihn. Beginnt die Notiz mit `# Überschrift`, wird diese ohne `#` zum Titel.
 
-Claude kann Markdown-Notizen selbst anlegen (siehe **Claude verbinden**) – praktisch für Pläne, Tabellen oder Anleitungen. Auch in der Galaxie zeigt das Notiz-Panel sie fertig dargestellt. Eigenes HTML im Text wird aus Sicherheitsgründen nur als Text gezeigt.
+Notizen, die früher als Ganzes „als Markdown interpretiert“ wurden, bestehen jetzt aus genau einem Markdown-Block – sie sehen aus wie vorher.
+
+Claude kann Markdown-Blöcke selbst schreiben (siehe **Claude verbinden**) – praktisch für Pläne, Tabellen oder Anleitungen. Auch in der Galaxie und auf Pinwänden erscheinen sie fertig dargestellt. Eigenes HTML im Text wird aus Sicherheitsgründen nur als Text gezeigt.
 
 ## Fotos und Dateien
 
@@ -169,7 +171,6 @@ Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin). Die **S
 - **Anheften / Nicht mehr anheften**
 - **In die Übersicht**: die Notiz und ihr Ordner bekommen je ein Feld in der Übersicht (siehe **Übersicht**)
 - **Typ**: Person, Termin oder keiner (siehe oben)
-- **Als Markdown interpretieren** (siehe oben)
 - **Exportieren als** **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**: lädt nur diese Notiz herunter. Markdown behält Formatierung, Checklisten und `[[Verweise]]`, Text ist reiner Text ohne Formatierung – bei Personen und Terminen stehen die Eigenschaften jeweils oben –, JSON ist das Notes-Format und lässt sich unter **Import & Export** wieder importieren.
 - **Notiz löschen**: nach einer Rückfrage endgültig gelöscht
 

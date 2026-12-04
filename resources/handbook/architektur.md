@@ -26,7 +26,7 @@ Die Routen sind nach Bereichen aufgeteilt: `routes/web.php` (Galaxie, Kalender, 
 | -------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `users`                                | Konto, Admin-Flag, Theme, Claude-Rechte, Eingang- und Claude-Ordner, Galaxie-Tempo                |
 | `folders`                              | Ordnerbaum über `parent_id`, Farbe, Vorlage, angeheftet                                           |
-| `notes`                                | Text (`body` als HTML, `body_text` als Klartext), Titel, Typ und Eigenschaften, Markdown-Schalter |
+| `notes`                                | Text (`body` als HTML, `body_text` als Klartext), Titel, Typ und Eigenschaften |
 | `attachments`                          | Dateien in Notizen (die Datei selbst liegt unter `storage/app/private/attachments/{user}/`)       |
 | `boards`, `board_notes`, `board_links` | Pinwände: nur Position/Größe der Karten und die Fäden                                             |
 | `remote_commands`                      | Kommandos der Fernsteuerung (30 s gültig)                                                         |
@@ -48,7 +48,7 @@ Grundsätze:
 3. **Bereinigung:** Der Model-Hook `saving` von `Note` schickt jeden Text durch `App\Support\NoteHtml::sanitize` – alles außerhalb der Teilmenge fliegt raus. Dazu kommen `NoteTypes::clean` (nur Felder des Typs, Verweise nur auf eigene Notizen) und `NoteLinks` (`[[Titel]]` wird zum Verweis, jeder Verweis zum Faden auf der Galaxie-Pinwand).
 4. **Ableitungen:** `body_text` (Klartext), `title` (eigener Titel oder erste Zeile) und `properties_text` entstehen beim Speichern.
 5. **Suche:** Die Suche vergleicht `title`, `body_text` und `properties_text` per `LIKE` (ohne Groß/Klein), überall über `Note::containing` bzw. `App\Support\Like`.
-6. **Anzeige:** Gespeichertes HTML ist bereits bereinigt. Markdown-Notizen werden nur auf dem Server gerendert (`NoteMarkdown`, HTML im Markdown wird maskiert).
+6. **Anzeige:** Gespeichertes HTML ist bereits bereinigt. Markdown-Blöcke (`<pre data-markdown="1">`) werden nur auf dem Server gerendert (`NoteMarkdown`, HTML im Markdown wird maskiert; der Editor holt die Ansicht über `/markdown-vorschau`).
 
 Neue Formatierungen kommen immer an drei Stellen gleichzeitig dazu: Editor, `NoteHtml`, Anleitung.
 

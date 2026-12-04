@@ -5,6 +5,7 @@ import {
     ChevronDown,
     ClipboardCheck,
     Copy,
+    Hash,
     Italic,
     ListChecks,
     Mic,
@@ -33,6 +34,15 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ reorder: []; attach: [] }>();
+
+/** A new, empty Markdown block below the cursor (opens in its text field). */
+function insertMarkdown() {
+    props.editor
+        ?.chain()
+        .focus()
+        .insertContent({ type: 'markdownBlock', attrs: { source: '' } })
+        .run();
+}
 
 const FORMAT_KEY = 'notes.formatBarOpen';
 function readFormatOpen(): boolean {
@@ -479,6 +489,19 @@ const iconButton =
                 @click="emit('attach')"
             >
                 <Paperclip class="size-5" />
+            </button>
+            <button
+                type="button"
+                :class="iconButton"
+                title="Markdown-Block einfügen"
+                aria-label="Markdown-Block einfügen"
+                data-action="insert-markdown"
+                :disabled="reordering"
+                @pointerdown.prevent
+                @mousedown.prevent
+                @click="insertMarkdown"
+            >
+                <Hash class="size-5" />
             </button>
             <AddonSlot
                 name="note-toolbar"

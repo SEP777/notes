@@ -7,6 +7,7 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import StarterKit from '@tiptap/starter-kit';
 import { VueNodeViewRenderer } from '@tiptap/vue-3';
 import FileBlockView from '@/components/notes/FileBlockView.vue';
+import MarkdownBlockView from '@/components/notes/MarkdownBlockView.vue';
 
 /**
  * Editor setup for notes. Only paragraphs, line breaks and the marks bold,
@@ -33,6 +34,7 @@ export function noteExtensions(placeholder: () => string): Extensions {
         NoteLink,
         Checklist,
         FileBlock,
+        MarkdownBlock,
     ];
 }
 
@@ -305,6 +307,52 @@ export const FileBlock = Node.create({
     },
     addNodeView() {
         return VueNodeViewRenderer(FileBlockView);
+    },
+});
+
+/** Source of a stored Markdown block: text, note links as [[Titel]]. */
+function markdownSource(el: HTMLElement): string {
+    return Array.from(el.childNodes)
+        .map((child) =>
+            child instanceof HTMLElement && child.matches('a[data-note]')
+                ? `[[${child.textContent ?? ''}]]`
+                : (child.textContent ?? ''),
+        )
+        .join('');
+}
+
+/**
+ * Markdown block (`<pre data-markdown="1">Quelltext</pre>`): an atom with its
+ * source as attribute, shown rendered by the server (MarkdownBlockView,
+ * App\Support\NoteMarkdown), edited as plain text. [[Titel]] in the source
+ * becomes a note link when saved.
+ */
+export const MarkdownBlock = Node.create({
+    name: 'markdownBlock',
+    group: 'block',
+    atom: true,
+    selectable: true,
+    draggable: true,
+    addAttributes() {
+        return {
+            source: {
+                default: '',
+                parseHTML: (el: HTMLElement) => markdownSource(el),
+                renderHTML: () => ({}),
+            },
+        };
+    },
+    parseHTML() {
+        return [{ tag: 'pre[data-markdown]', priority: 60 }];
+    },
+    renderHTML({ node }) {
+        return ['pre', { 'data-markdown': '1' }, node.attrs.source as string];
+    },
+    renderText({ node }) {
+        return node.attrs.source as string;
+    },
+    addNodeView() {
+        return VueNodeViewRenderer(MarkdownBlockView);
     },
 });
 

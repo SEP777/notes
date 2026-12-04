@@ -72,11 +72,8 @@ class UpdateNote extends WriteTool
             }
             $note->properties = NoteTypes::clean($note->type, $merged, $user->id, $note->id, keep: $note->getOriginal('properties') ?? []);
         }
-        if (isset($data['markdown'])) {
-            $note->markdown = (bool) $data['markdown'];
-        }
-        // Markdown notes keep the text literally (it is the source).
-        $convert = fn (string $text): string => $note->markdown ? NoteHtml::fromPlainText($text) : NoteHtml::fromMarkdown($text);
+        // markdown: text/append is one Markdown block (kept literally).
+        $convert = fn (string $text): string => ($data['markdown'] ?? false) ? NoteHtml::markdownBlock($text) : NoteHtml::fromMarkdown($text);
         if (isset($data['text'])) {
             $note->body = $convert($data['text']);
         }
@@ -117,7 +114,7 @@ class UpdateNote extends WriteTool
             'pinned' => $schema->boolean()->description('Angeheftet ja/nein.'),
             'type' => $schema->string()->description('Typ ändern: person, event oder "" (keiner). Beim Wechsel fallen die alten Eigenschaften weg.'),
             'properties' => $schema->object()->description('Eigenschaften ändern (werden ergänzt, nicht ersetzt; null entfernt ein Feld). Listen werden als ganze Liste gesetzt – vorher get-note lesen.'),
-            'markdown' => $schema->boolean()->description('Als Markdown-Notiz anzeigen ja/nein. Bei Markdown-Notizen ist text/append Markdown-Quelltext.'),
+            'markdown' => $schema->boolean()->description('text/append ist Markdown-Quelltext und wird ein Markdown-Block (statt :::markdown … ::: zu schreiben).'),
         ];
     }
 }

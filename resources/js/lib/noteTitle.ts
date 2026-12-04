@@ -8,12 +8,12 @@ export function cleanTitle(value: string | null | undefined): string | null {
     return trimmed === '' ? null : trimmed;
 }
 
-/** First non-empty line of a text. */
+/** First non-empty line of a text; a Markdown heading loses its "#". */
 export function firstLine(text: string): string {
     return (
         text
             .split(/\r?\n/)
-            .map((line) => line.trim())
+            .map((line) => line.replace(/^\s*#{1,6}\s+/, '').trim())
             .find((line) => line !== '') ?? ''
     );
 }
