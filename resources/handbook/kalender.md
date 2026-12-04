@@ -38,10 +38,13 @@ Mit dem **Mikrofon** (siehe **Sprachbefehle**) oder über Claude öffnest du den
 Mit **Aufs Handy** oben auf der Kalender-Seite bekommst du eine **geheime Adresse**, die dein Handy abonniert. Es gibt zwei: **Termine** (alle Termin-Notizen) und **Geburtstage** (jedes Jahr, als eigener Kalender). Das Handy sieht Titel, Uhrzeit, Ort, Wiederholung, Erinnerung und einen Link zur Notiz – **nicht** den Notiztext. Das Abo ist nur zum Lesen: Termine änderst du weiter in Notes.
 
 1. Tippe auf **Aufs Handy** → **Adresse erzeugen** und kopiere die Adressen. Sie werden **nur dieses eine Mal** angezeigt.
-2. **Android** (z. B. Samsung Kalender): Installiere die App **ICSx⁵** (kostenlos, z. B. aus F-Droid oder dem Play Store). Tippe dort auf **+**, füge die Adresse ein und bestätige. Für die Geburtstage wiederholst du das mit der zweiten Adresse. Die Kalender erscheinen danach in deiner Kalender-App (dort ggf. unter den angezeigten Kalendern einschalten).
+2. **Android** (Google Kalender, auch im Samsung Kalender mit eingebundenem Google-Konto) – kostenlos, ohne zusätzliche App. Das Hinzufügen geht nur auf der Google-Kalender-Webseite, nicht in der App:
+    1. Öffne **calendar.google.com** am Rechner oder am Handy in **Chrome** (dort über **⋮** → **Desktopwebsite**, sonst springt Google in die App) und melde dich mit dem Google-Konto deines Handys an.
+    2. Links bei **Weitere Kalender** auf **+** → **Per URL**, die Termin-Adresse einfügen → **Kalender hinzufügen**. Für die Geburtstage wiederholst du das mit der zweiten Adresse.
+    3. In der **Google-Kalender-App**: Menü (☰) → **Einstellungen** → den neuen Kalender antippen → **Synchronisieren** einschalten.
 3. **iPhone**: Einstellungen → **Kalender** → **Accounts** → **Account hinzufügen** → **Andere** → **Kalenderabo hinzufügen**, Adresse einfügen.
 
-Das Handy holt Änderungen von selbst nach – je nach App etwa stündlich (in ICSx⁵ kannst du das Intervall einstellen, frühestens alle 15 Minuten).
+Änderungen kommen von selbst nach, aber nicht sofort: **Google** holt die Adresse nur alle paar Stunden ab (das erste Mal kann es auch einige Stunden dauern) – wann, bestimmt Google. Das iPhone fragt etwa stündlich. Was du im Google Kalender einträgst, kommt **nicht** in Notes an: Das Abo geht nur in eine Richtung. Schneller geht es mit der direkten Verbindung unten.
 
 Wer die Adresse kennt, sieht deine Termine. Gib sie darum nicht weiter. Mit **Neue Adresse erzeugen** wird die alte sofort ungültig (trag dann die neue auf deinen Geräten ein), **Abo beenden** schaltet sie ganz ab.
 
@@ -50,7 +53,7 @@ Wer die Adresse kennt, sieht deine Termine. Gib sie darum nicht weiter. Mit **Ne
 Statt des Abos kannst du dein Handy auch **direkt** mit Notes verbinden. Notes ist dann ein Kalender-Server (CalDAV): Änderungen kommen schneller an, und der Kalender ist für den späteren Abgleich in beide Richtungen vorbereitet. Vorerst ist auch er **nur zum Lesen**.
 
 1. In Notes: **Einstellungen** → **Geräte (Kalender)** → Namen eingeben (z. B. „Samsung-Handy“) → **App-Passwort erzeugen** und kopieren. Es wird nur einmal angezeigt.
-2. **Android:** Installiere die App **DAVx⁵**. Tippe auf **+** → **Mit URL und Benutzername anmelden**. Basis-URL: die **Server-Adresse** von der Geräte-Seite (oder einfach die Adresse von Notes), Benutzername: deine E-Mail, Passwort: das App-Passwort. Wähle danach die Kalender **Notes** und **Notes – Geburtstage** aus. Sie erscheinen im Samsung Kalender.
+2. **Android:** Installiere die App **DAVx⁵** (kostenlos über F-Droid, im Play Store kostenpflichtig). Tippe auf **+** → **Mit URL und Benutzername anmelden**. Basis-URL: die **Server-Adresse** von der Geräte-Seite (oder einfach die Adresse von Notes), Benutzername: deine E-Mail, Passwort: das App-Passwort. Wähle danach die Kalender **Notes** und **Notes – Geburtstage** aus. Sie erscheinen im Samsung Kalender.
 3. **iPhone:** Einstellungen → **Kalender** → **Accounts** → **Account hinzufügen** → **Andere** → **CalDAV-Account hinzufügen**: Server = Adresse von Notes, Benutzername = E-Mail, Passwort = App-Passwort.
 
 Nutze entweder das Abo **oder** die direkte Verbindung, sonst stehen die Termine doppelt im Kalender. Ein Gerät entfernst du auf der Geräte-Seite – es kann sich danach sofort nicht mehr verbinden. Nach mehreren falschen Passwörtern hintereinander wartet Notes eine Minute.

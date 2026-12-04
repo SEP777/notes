@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 /**
  * Calendar subscription for phones: a secret address per account, read
- * only (ICSx⁵ on Android, directly on the iPhone). Only the SHA-256 of the
+ * only (Google Calendar "from URL", directly on the iPhone). Only the SHA-256 of the
  * token is stored, so the address is shown once; a new one ends the old.
  */
 class CalendarFeedController extends Controller

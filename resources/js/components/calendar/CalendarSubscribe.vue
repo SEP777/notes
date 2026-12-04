@@ -116,10 +116,14 @@ const date = (iso: string) => new Date(iso).toLocaleDateString('de-DE');
                 </div>
                 <ul class="list-disc space-y-1 pl-5 text-sm">
                     <li>
-                        <strong>Android</strong> (z. B. Samsung Kalender): App
-                        <strong>ICSx⁵</strong> installieren, dort „+“ und die
-                        Adresse einfügen. Die Termine erscheinen danach in
-                        deiner Kalender-App.
+                        <strong>Android</strong> (Google/Samsung Kalender,
+                        kostenlos): <strong>calendar.google.com</strong> im
+                        Browser öffnen (am Handy in Chrome über ⋮ →
+                        „Desktopwebsite“), links bei „Weitere Kalender“ auf „+“
+                        → „Per URL“, Adresse einfügen. Danach in der
+                        Google-Kalender-App unter Einstellungen den Kalender
+                        antippen und „Synchronisieren“ einschalten. Google holt
+                        Änderungen nur alle paar Stunden ab.
                     </li>
                     <li>
                         <strong>iPhone</strong>: Einstellungen → Kalender →
