@@ -1,17 +1,17 @@
 # Graph Report - notes  (2026-12-04)
 
 ## Corpus Check
-- 532 files · ~184,386 words
+- 532 files · ~184,905 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 41 file(s) not represented in the graph (top: (none) 19, .stub 7, .service 4)
 
 ## Summary
-- 4030 nodes · 8796 edges · 255 communities (165 shown, 90 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 532 edges (avg confidence: 0.89)
+- 4040 nodes · 8816 edges · 249 communities (160 shown, 89 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 533 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `88d9db2a`
+- Built from commit: `7c5f05db`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -34,21 +34,21 @@
 - boards/Show.vue
 - sidebar/index.ts
 - global.d.ts
-- lib/utils.ts
+- vue
 - workspace/Index.vue
 - Illuminate\Http\Request
-- @inertiajs/vue3
-- useAppearance.ts
-- Illuminate\Http\Request
-- types/index.ts
+- TwoFactorSetupModal.vue
+- ThemeEditor.vue
+- ParseVoiceCommand.php
+- AppSidebarLayout.vue
 - Sidebar.vue
 - boardRouting.ts
 - notes/Index.vue
 - BoardTest.php
-- vue
-- NoteList.vue
+- @lucide/vue
+- ExportNotes
 - dependencies
-- RegistryTest.php
+- Regeln
 - FortifyServiceProvider
 - AppSidebar.vue
 - with
@@ -66,26 +66,27 @@
 - SidebarProvider.vue
 - System-Architektur
 - transfer/Index.vue
-- Inertia\Inertia
+- addons.ts
 - NoteProperties.vue
 - GalaxyScene
 - Illuminate\Http\JsonResponse
 - now
 - ExportNotes.php
 - noteEditor.ts
+- RemoteTest.php
 - System.vue
 - NotesKnowledge
 - Note
 - NoteTypes
-- Appearance.vue
+- linkPreview.ts
 - Welcome.vue
 - aliases
-- Illuminate\Database\Eloquent\Relations\BelongsTo
+- App\Models\Note
 - Illuminate\Database\Schema\Blueprint
-- TwoFactorSetupModal.vue
+- @inertiajs/vue3
 - PerformVoiceAction
 - Inertia\Response
-- ref_routes_notes
+- cleanTitle
 - InputOTPSlot.vue
 - Sprachbefehle
 - Layout.vue
@@ -100,7 +101,7 @@
 - composer.json
 - require-dev
 - updates
-- AddonsTest.php
+- BoardLink
 - AttachFileTest.php
 - VoiceWriteTest.php
 - Erste Schritte
@@ -114,25 +115,24 @@
 - UsersTest.php
 - UserInfo.vue
 - Attachment
-- UserTheme
-- CalendarController.php
+- AppContent.vue
 - NotesServerTest.php
 - Administration
 - config
 - scripts
-- App\Http\Controllers\PaletteController
+- ProfileUpdateTest
 - CalendarTest.php
-- dragMove.ts
+- Breadcrumbs.vue
 - performStep
 - install-server.sh
 - psr-4
 - laravel
 - FilePreview
-- CLAUDE.md – Notes
+- .boards
 - 0001_01_01_000000_create_users_table.php
 - WriteToolsTest.php
 - 2026_11_30_000001_create_folders_and_notes_tables.php
-- Regeln
+- galaxy/Index.vue
 - 2026_12_04_000002_create_oauth_access_tokens_table.php
 - 2026_12_04_000004_create_oauth_clients_table.php
 - MarkdownNoteTest.php
@@ -140,22 +140,22 @@
 - PrincipalBackend
 - DatabaseSeeder.php
 - MarkdownBlockView.vue
-- AppServiceProvider.php
+- HelloAddon.php
 - CalendarBackend
 - pnpm-workspace.yaml
-- PasswordResetTest.php
 - AttachmentTest.php
 - FileBlockView.vue
 - Import & Export
 - Verschieben und Ordnen
 - Suchen
-- Laravel\Fortify\Features
+- SecurityTest
 - galaxyLayout.ts
 - AuthenticationTest
 - Kalender
-- @vueuse/core
+- DialogContent.vue
 - ImportNotes.php
-- 2026_12_08_000001_add_galaxy_board.php
+- Illuminate\Support\Facades\DB
+- SystemTest.php
 - Erledigt (Step 19–65)
 - NotesServer.php
 - 2026_12_06_000001_add_claude_permissions_and_remote_commands.php
@@ -171,22 +171,22 @@
 - ListEvents.php
 - LoadHandbook
 - AlertError.vue
-- 2026_12_09_000001_add_template_to_folders.php
+- addTile
 - 2026_12_13_000001_add_inbox_folder_to_users.php
 - 2026_12_03_000001_create_boards_tables.php
-- AddonAccessTest.php
+- Themes
 - .fromMarkdown
 - ThemeTest.php
 - Übersicht
 - Addons.php
 - 2026_11_27_000001_add_is_admin_to_users_table.php
-- 2026_12_15_000001_add_pinned_to_folders.php
+- Illuminate\Database\Migrations\Migration
 - 2026_12_15_000002_add_galaxy_speed_to_users.php
 - 2026_12_16_000001_allow_half_galaxy_speed.php
-- AuthBackend
 - 2026_12_22_000001_add_calendar_feed_to_users.php
-- vite.config.ts
+- MailFailureTest.php
 - devDependencies
+- 2026_12_20_000001_add_access_to_addons.php
 - ZipTransferTest.php
 - PdfPreview.vue
 - Eigenes Addon entwickeln
@@ -199,11 +199,11 @@
 - remoteCommands.ts
 - 2026_12_04_000001_create_oauth_auth_codes_table.php
 - Feature/SecurityTest.php
-- ClaudeFolderTest.php
-- CommandPalette.vue
+- plan
+- FolderRequest
 - CalendarFeedTest.php
-- CreateNewUser
-- Illuminate\Database\Migrations\Migration
+- TwoFactorAuthenticationRequest
+- 2026_12_11_000001_add_markdown_to_notes.php
 - 2026_12_05_000001_add_theme_to_users_table.php
 - 2026_12_17_000001_index_foreign_keys.php
 - 2026_12_18_000001_create_addons_tables.php
@@ -211,37 +211,32 @@
 - Button.vue
 - ProfileValidationRules
 - Calendar.php
-- RemoteControl
+- Dialog.vue
+- DialogTitle.vue
 - .fromMarkdown
 - Hallo
 - .sanitize
 - SheetContent.vue
-- NotesServer
-- CalendarRequests.vue
+- swipeBack.ts
 - AvatarFallback.vue
 - CommandPalette.vue
 - SidebarMenuSkeleton.vue
 - 2026_12_10_000001_add_claude_folder_to_users.php
 - clampScale
 - RemoteCommand
-- UserPolicy
 - BoardRequest
 - WrapFolderRequest
 - 2026_12_24_000001_calendar_two_way.php
 - QueryCountTest.php
-- Separator.vue
 - Roadmap
-- 2026_12_21_000001_markdown_blocks_instead_of_markdown_notes.php
 - gridPath
-- 2026_12_23_000001_create_app_passwords_table.php
-- clsx
 - computeRoutes
 
 ## God Nodes (most connected - your core abstractions)
-1. `User` - 258 edges
+1. `User` - 255 edges
 2. `vue` - 146 edges
 3. `Note` - 130 edges
-4. `Regeln` - 128 edges
+4. `Regeln` - 127 edges
 5. `Folder` - 91 edges
 6. `cn()` - 78 edges
 7. `@inertiajs/vue3` - 73 edges
@@ -250,55 +245,47 @@
 10. `NotesKnowledge` - 56 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Arbeitsweise` --references--> `NotesFormat`  [INFERRED]
-  CLAUDE.md → app/Actions/Transfer/NotesFormat.php
-- `Später` --references--> `ServerTasks`  [INFERRED]
-  ROADMAP.md → app/System/ServerTasks.php
+- `Regeln` --references--> `NoteHtml`  [INFERRED]
+  resources/handbook/addon-entwicklung.md → app/Support/NoteHtml.php
 - `Komfort` --references--> `NoteHtml`  [INFERRED]
   ROADMAP.md → app/Support/NoteHtml.php
+- `Server und Betrieb` --references--> `ServerTasks`  [INFERRED]
+  resources/handbook/architektur.md → app/System/ServerTasks.php
+- `Später` --references--> `ServerTasks`  [INFERRED]
+  ROADMAP.md → app/System/ServerTasks.php
 - `Galaxie` --references--> `GalaxyController`  [INFERRED]
   resources/handbook/architektur.md → app/Http/Controllers/GalaxyController.php
-- `Import und Export` --references--> `NotesFormat`  [INFERRED]
-  resources/handbook/architektur.md → app/Actions/Transfer/NotesFormat.php
 
 ## Import Cycles
 - 2-file cycle: `resources/js/components/ui/alert/Alert.vue -> resources/js/components/ui/alert/index.ts -> resources/js/components/ui/alert/Alert.vue`
 - 2-file cycle: `resources/js/components/ui/button/Button.vue -> resources/js/components/ui/button/index.ts -> resources/js/components/ui/button/Button.vue`
 - 3-file cycle: `resources/js/components/ui/sidebar/SidebarMenuButton.vue -> resources/js/components/ui/sidebar/SidebarMenuButtonChild.vue -> resources/js/components/ui/sidebar/index.ts -> resources/js/components/ui/sidebar/SidebarMenuButton.vue`
 
-## Communities (255 total, 90 thin omitted)
+## Communities (249 total, 89 thin omitted)
 
 ### Community 0 - "Folder"
-Cohesion: 0.07
-Nodes (15): {closure#1}(), DeleteFolder, {closure#1}(), {closure#5}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+7 more)
-
-### Community 1 - "ParseVoiceCommand"
 Cohesion: 0.10
-Nodes (6): {closure#1}(), {closure#2}(), {closure#5}(), {closure#6}(), {closure#7}(), ParseVoiceCommand
+Nodes (12): {closure#1}(), DeleteFolder, SaveFolder, {closure#1}(), WrapInNewFolder, BoardList, {closure#2}(), {closure#3}() (+4 more)
 
 ### Community 2 - "Board"
-Cohesion: 0.12
-Nodes (9): {closure#8}(), BoardController, {closure#1}(), {closure#6}(), {closure#1}(), {closure#2}(), {closure#1}(), Board (+1 more)
+Cohesion: 0.17
+Nodes (6): {closure#8}(), BoardController, {closure#1}(), {closure#1}(), {closure#1}(), Board
 
 ### Community 3 - "reka-ui"
-Cohesion: 0.05
-Nodes (43): reka-ui, @vueuse/core, emits, forwarded, props, delegatedProps, emits, forwarded (+35 more)
-
-### Community 4 - "Illuminate\Foundation\Http\FormRequest"
-Cohesion: 0.18
-Nodes (3): FolderRequest, PasswordUpdateRequest, TwoFactorAuthenticationRequest
+Cohesion: 0.04
+Nodes (44): reka-ui, @vueuse/core, props, delegatedProps, forwardedProps, props, props, emits (+36 more)
 
 ### Community 5 - "@inertiajs/vue3"
-Cohesion: 0.07
-Nodes (27): @laravel/passkeys, formAction, open, props, passwordInput, emit, name, { register, isLoading, error, isSupported } (+19 more)
+Cohesion: 0.08
+Nodes (22): @laravel/passkeys, emit, name, { register, isLoading, error, isSupported }, showForm, Props, props, { verify, isLoading, error, isSupported } (+14 more)
 
 ### Community 6 - "FolderDialog.vue"
-Cohesion: 0.05
-Nodes (39): busy, copied, create(), end(), failed, urls, emit, open (+31 more)
+Cohesion: 0.06
+Nodes (34): formAction, open, props, busy, copied, copy(), failed, urls (+26 more)
 
 ### Community 8 - "Addons"
-Cohesion: 0.09
-Nodes (10): Addons, Manifest, {closure#2}(), AddonController, {closure#1}(), {closure#2}(), {closure#3}(), {closure#10}() (+2 more)
+Cohesion: 0.06
+Nodes (16): Addons, Manifest, {closure#2}(), AddonController, {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}() (+8 more)
 
 ### Community 9 - "GalaxyView.vue"
 Cohesion: 0.04
@@ -306,11 +293,11 @@ Nodes (63): autoRotate, beyondOf, bornAfter(), card, choose(), collapsed, contai
 
 ### Community 10 - "Edit.vue"
 Cohesion: 0.04
-Nodes (55): fetchLinkPreview(), firstUrl(), LinkPreview, loneUrl(), editorText(), cleanTitle(), firstLine(), addLinkPreview() (+47 more)
+Nodes (36): applyType(), backLabel, boardHref, body, chooseType(), confirmDelete, deleting, exportFormats (+28 more)
 
 ### Community 11 - "Illuminate\Contracts\JsonSchema\JsonSchema"
 Cohesion: 0.20
-Nodes (3): ClaudeContext, ListBoards, ReadFile
+Nodes (4): ClaudeContext, {closure#2}(), ListBoards, ReadFile
 
 ### Community 12 - "EditorToolbar.vue"
 Cohesion: 0.07
@@ -320,9 +307,13 @@ Nodes (27): checklist, copySelection(), cursorPlaced, dictating, emit, formatBut
 Cohesion: 0.09
 Nodes (30): busy, canListen, Choice, choices, close(), expanded, flash, focusInput() (+22 more)
 
+### Community 14 - "DavController.php"
+Cohesion: 0.11
+Nodes (4): AuthBackend, Sapi, DavController, {closure#1}()
+
 ### Community 15 - "calendar/Index.vue"
-Cohesion: 0.13
-Nodes (19): Birthday, byDay, CalendarEvent, creating, days, go(), isoDate(), monthDate (+11 more)
+Cohesion: 0.05
+Nodes (45): busy, CalendarRequest, verbs, creating, HIDDEN_ON, page, visible, attach() (+37 more)
 
 ### Community 16 - "boards/Show.vue"
 Cohesion: 0.07
@@ -333,36 +324,36 @@ Cohesion: 0.07
 Nodes (18): sidebarMenuButtonVariants, SidebarMenuButtonVariants, props, props, props, props, props, delegatedProps (+10 more)
 
 ### Community 18 - "global.d.ts"
-Cohesion: 0.07
-Nodes (27): entries, page, props, addonComponent(), addonComponents, addonPages, AddonSlotEntry, AddonSlots (+19 more)
+Cohesion: 0.12
+Nodes (16): @inertiajs/core, InertiaConfig, vite/client, ImportMeta, ImportMetaEnv, vue, ComponentCustomProperties, GlobalDirectives (+8 more)
 
-### Community 19 - "lib/utils.ts"
-Cohesion: 0.07
-Nodes (23): props, props, props, props, props, props, props, props (+15 more)
+### Community 19 - "vue"
+Cohesion: 0.06
+Nodes (36): vue, props, props, props, props, props, props, props (+28 more)
 
 ### Community 20 - "workspace/Index.vue"
-Cohesion: 0.10
-Nodes (22): placeTile(), removeTile(), Tile, updateTile(), add(), cancelDrag(), cells, choices (+14 more)
+Cohesion: 0.12
+Nodes (16): placeTile(), cancelDrag(), cells, choices, clamp(), Drag, drag, endDrag() (+8 more)
 
 ### Community 21 - "Illuminate\Http\Request"
-Cohesion: 0.09
-Nodes (10): ContentSecurityPolicy, EnsureAddonEnabled, EnsureAdmin, HandleAppearance, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+2 more)
+Cohesion: 0.05
+Nodes (23): ConnectorController, ContentSecurityPolicy, EnsureAddonEnabled, EnsureAdmin, HandleAppearance, IntendedRedirect, {closure#1}(), {closure#10}() (+15 more)
 
-### Community 22 - "@inertiajs/vue3"
+### Community 22 - "TwoFactorSetupModal.vue"
 Cohesion: 0.06
-Nodes (25): @inertiajs/vue3, Props, Props, Props, { hasSetupData, clearTwoFactorAuthData }, Props, showSetupModal, isRecoveryCodesVisible (+17 more)
+Nodes (25): { hasSetupData, clearTwoFactorAuthData }, showSetupModal, isRecoveryCodesVisible, recoveryCodeSectionRef, { recoveryCodesList, fetchRecoveryCodes, errors }, code, { copy, copied }, isOpen (+17 more)
 
-### Community 23 - "useAppearance.ts"
-Cohesion: 0.13
-Nodes (18): { appearance, updateAppearance }, tabs, appearance, getStoredAppearance(), handleSystemThemeChange(), initializeTheme(), mediaQuery(), prefersDark() (+10 more)
+### Community 23 - "ThemeEditor.vue"
+Cohesion: 0.06
+Nodes (41): { appearance, updateAppearance }, tabs, busy, DARK, errors, LIGHT, name, open (+33 more)
 
-### Community 24 - "Illuminate\Http\Request"
-Cohesion: 0.10
-Nodes (11): ConnectorController, DeviceController, IntendedRedirect, {closure#1}(), {closure#10}(), {closure#11}(), {closure#3}(), {closure#4}() (+3 more)
+### Community 24 - "ParseVoiceCommand.php"
+Cohesion: 0.12
+Nodes (5): {closure#1}(), {closure#2}(), {closure#5}(), {closure#6}(), {closure#7}()
 
-### Community 25 - "types/index.ts"
-Cohesion: 0.08
-Nodes (12): className, Props, props, Props, Props, Props, stops, { breadcrumbs = [] } (+4 more)
+### Community 25 - "AppSidebarLayout.vue"
+Cohesion: 0.18
+Nodes (5): Props, stops, { breadcrumbs = [] }, isEmbedded, BreadcrumbItem
 
 ### Community 26 - "Sidebar.vue"
 Cohesion: 0.09
@@ -373,28 +364,24 @@ Cohesion: 0.13
 Nodes (25): anchor(), Bezier, bezierAt(), catmullRom(), center(), densify(), hits(), inflate() (+17 more)
 
 ### Community 28 - "notes/Index.vue"
-Cohesion: 0.06
-Nodes (22): isSwipeBack(), onSwipeBack(), scrollsSideways(), backDropKey, backHref, backLabel, boardDialog, confirmDelete (+14 more)
+Cohesion: 0.05
+Nodes (29): create(), end(), nextSpeed(), armed, busy, remove(), typeIcons, vDragMove (+21 more)
 
-### Community 30 - "vue"
+### Community 30 - "@lucide/vue"
 Cohesion: 0.09
-Nodes (18): @lucide/vue, vue, count, page, props, props, props, props (+10 more)
-
-### Community 32 - "NoteList.vue"
-Cohesion: 0.11
-Nodes (18): vue-sonner@^2.0.0, vue-sonner, nextSpeed(), armed, busy, remove(), typeIcons, formatListDate() (+10 more)
+Nodes (17): @lucide/vue, count, page, delegatedProps, emits, forwarded, props, delegatedProps (+9 more)
 
 ### Community 33 - "dependencies"
-Cohesion: 0.07
-Nodes (29): dependencies, class-variance-authority@^0.7.1, @fontsource/instrument-sans@^5.3.0, @fontsource-variable/bricolage-grotesque@^5.3.0, @inertiajs/vue3@^3.0.0, @laravel/passkeys@^0.2.0, @lucide/vue@^1.17.0, pdfjs-dist@^6.5.438 (+21 more)
+Cohesion: 0.08
+Nodes (24): dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, @fontsource/instrument-sans@^5.3.0, @fontsource-variable/bricolage-grotesque@^5.3.0, @inertiajs/vue3@^3.0.0, @laravel/passkeys@^0.2.0, @lucide/vue@^1.17.0 (+16 more)
 
-### Community 34 - "RegistryTest.php"
-Cohesion: 0.14
-Nodes (12): FolderDeleted, ImportFinished, NoteDeleted, NoteSaved, {closure#10}(), {closure#11}(), {closure#5}(), {closure#6}() (+4 more)
+### Community 34 - "Regeln"
+Cohesion: 0.10
+Nodes (20): FolderDeleted, ImportFinished, NoteDeleted, NoteSaved, {closure#1}(), Registry, Regeln, Der Provider (+12 more)
 
 ### Community 37 - "AppSidebar.vue"
-Cohesion: 0.07
-Nodes (17): activeFolderId, activeNoteId, addonLinks, isAdmin, { isCurrentUrl, isCurrentOrParentUrl }, openPalette(), page, pinned (+9 more)
+Cohesion: 0.04
+Nodes (23): Props, activeFolderId, activeNoteId, addonLinks, isAdmin, { isCurrentUrl, isCurrentOrParentUrl }, page, pinned (+15 more)
 
 ### Community 38 - "with"
 Cohesion: 0.10
@@ -405,12 +392,12 @@ Cohesion: 0.13
 Nodes (20): optionalDependencies, @laravel/multiplex@^0.4.1, lightningcss-linux-x64-gnu@^1.29.1, lightningcss-win32-x64-msvc@^1.29.1, @rollup/rollup-linux-x64-gnu@4.9.5, @rollup/rollup-win32-x64-msvc@4.9.5, @tailwindcss/oxide-linux-x64-gnu@^4.0.1, @tailwindcss/oxide-win32-x64-msvc@^4.0.1 (+12 more)
 
 ### Community 41 - "TransferTest.php"
-Cohesion: 0.16
-Nodes (18): {closure#10}(), {closure#11}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#18}(), {closure#19}() (+10 more)
+Cohesion: 0.17
+Nodes (17): {closure#10}(), {closure#11}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#18}(), {closure#19}() (+9 more)
 
 ### Community 42 - "Connector.vue"
 Cohesion: 0.06
-Nodes (22): copy(), copyText(), Addon, saving, App, busy, copied, copy() (+14 more)
+Nodes (26): copyText(), formatListDate(), formatLongDate(), long, short, startOfDay(), time, weekday (+18 more)
 
 ### Community 43 - "Notes auf den Server bringen"
 Cohesion: 0.11
@@ -425,76 +412,72 @@ Cohesion: 0.21
 Nodes (21): allowPhone(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#16}(), {closure#18}() (+13 more)
 
 ### Community 46 - "User"
-Cohesion: 0.07
-Nodes (10): NotesFormat, {closure#1}(), {closure#2}(), {closure#2}(), {closure#3}(), User, NotePolicy, {closure#1}() (+2 more)
+Cohesion: 0.06
+Nodes (13): {closure#1}(), {closure#2}(), {closure#1}(), {closure#3}(), User, AttachmentPolicy, BoardPolicy, NotePolicy (+5 more)
 
 ### Community 47 - "ServerTasks"
-Cohesion: 0.19
-Nodes (3): SystemController, ServerTasks, {closure#1}()
+Cohesion: 0.14
+Nodes (5): {closure#1}(), {closure#2}(), {closure#4}(), ServerTasks, {closure#1}()
 
 ### Community 48 - "save"
 Cohesion: 0.19
-Nodes (13): applyType(), changeProperties(), chooseType(), dirty(), makeTemplate(), onBeforeUnload(), onHidden(), openBesideNote() (+5 more)
+Nodes (13): vue-sonner@^2.0.0, vue-sonner, changeProperties(), dirty(), makeTemplate(), moveTo(), onBeforeUnload(), onHidden() (+5 more)
 
 ### Community 49 - "Illuminate\Database\Eloquent\Factories\Factory"
-Cohesion: 0.09
-Nodes (5): BoardFactory, FolderFactory, NoteFactory, {closure#2}(), UserFactory
+Cohesion: 0.10
+Nodes (4): BoardFactory, FolderFactory, NoteFactory, UserFactory
 
 ### Community 50 - "SidebarProvider.vue"
-Cohesion: 0.16
-Nodes (14): emits, isMobile, open, openMobile, props, setOpen(), state, toggleSidebar() (+6 more)
+Cohesion: 0.14
+Nodes (17): openPalette(), stop, emits, isMobile, open, openMobile, props, setOpen() (+9 more)
 
 ### Community 51 - "System-Architektur"
-Cohesion: 0.18
-Nodes (9): AttachmentPolicy, Dateien, Datenmodell, Galaxie, Import und Export, Leistung, Qualität und Werkzeuge, Server und Betrieb (+1 more)
+Cohesion: 0.12
+Nodes (12): NotesFormat, Arbeitsweise, Befehle, CLAUDE.md – Notes, graphify, Stack, Galaxie, Import und Export (+4 more)
 
 ### Community 52 - "transfer/Index.vue"
 Cohesion: 0.12
 Nodes (15): blockers(), options, buildFolderTree(), descendantIds(), flattenFolderTree(), folderDropBlockers(), FolderNode, subfolderBlockers() (+7 more)
 
-### Community 53 - "Inertia\Inertia"
-Cohesion: 0.11
-Nodes (4): ApplyCalendarChange, CalendarRequestController, {closure#5}(), GET /()
+### Community 53 - "addons.ts"
+Cohesion: 0.17
+Nodes (11): entries, page, props, addonComponent(), addonComponents, addonPages, AddonSlotEntry, AddonSlots (+3 more)
 
 ### Community 54 - "NoteProperties.vue"
 Cohesion: 0.13
 Nodes (17): addRef(), addValue(), drafts, emit, fields, icons, ids(), onDraftKey() (+9 more)
 
 ### Community 56 - "Illuminate\Http\JsonResponse"
-Cohesion: 0.09
-Nodes (8): CalendarFeedController, Controller, GalaxyController, LinkPreviewController, MarkdownPreviewController, NoteController, PaletteController, RemoteController
+Cohesion: 0.06
+Nodes (13): SystemController, {closure#2}(), {closure#5}(), CalendarFeedController, Controller, {closure#1}(), GalaxyController, LinkPreviewController (+5 more)
 
 ### Community 57 - "now"
-Cohesion: 0.14
-Nodes (9): {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), EmailVerificationTest, {closure#10}() (+1 more)
+Cohesion: 0.15
+Nodes (8): {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), EmailVerificationTest
 
 ### Community 58 - "ExportNotes.php"
-Cohesion: 0.10
-Nodes (14): {closure#10}(), {closure#11}(), {closure#12}(), {closure#6}(), {closure#7}(), {closure#9}(), {closure#1}(), {closure#3}() (+6 more)
+Cohesion: 0.15
+Nodes (6): {closure#10}(), {closure#6}(), {closure#7}(), {closure#9}(), {closure#1}(), BoardNote
 
 ### Community 59 - "noteEditor.ts"
 Cohesion: 0.13
 Nodes (18): @tiptap/core@3.33.1, @tiptap/core, autoScroll(), changed, draggingKey, emit, { groups, gaps }, Item (+10 more)
 
 ### Community 61 - "System.vue"
-Cohesion: 0.06
-Nodes (22): access, Account, AddonAccess, filter, forced, forcedTheme, open, props (+14 more)
-
-### Community 62 - "NotesKnowledge"
-Cohesion: 0.17
-Nodes (6): {closure#2}(), NotesKnowledge, {closure#4}(), {closure#1}(), {closure#1}(), Claude-Connector
+Cohesion: 0.05
+Nodes (24): access, Account, AddonAccess, filter, forced, forcedTheme, open, props (+16 more)
 
 ### Community 63 - "Note"
 Cohesion: 0.06
-Nodes (16): {closure#2}(), BoardList, {closure#2}(), {closure#1}(), {closure#3}(), {closure#7}(), {closure#9}(), {closure#1}() (+8 more)
+Nodes (27): CalendarController, {closure#2}(), {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#8}() (+19 more)
 
 ### Community 64 - "NoteTypes"
 Cohesion: 0.16
-Nodes (4): {closure#6}(), NoteRequest, NoteTypes, {closure#8}()
+Nodes (4): {closure#6}(), NoteRequest, {closure#1}(), NoteTypes
 
-### Community 65 - "Appearance.vue"
-Cohesion: 0.13
-Nodes (14): applyTheme(), initializeThemes(), setOwnThemeCss(), ThemeInfo, choose(), current, currentTheme, editing (+6 more)
+### Community 65 - "linkPreview.ts"
+Cohesion: 0.17
+Nodes (12): fetchLinkPreview(), firstUrl(), LinkPreview, loneUrl(), addLinkPreview(), attachFiles(), chooseLink(), editor (+4 more)
 
 ### Community 66 - "Welcome.vue"
 Cohesion: 0.11
@@ -504,25 +487,29 @@ Nodes (15): coreFeatures, DemoFolder, DemoNote, demoTree, features, openFolders,
 Cohesion: 0.12
 Nodes (15): aliases, components, composables, lib, ui, utils, iconLibrary, $schema (+7 more)
 
-### Community 68 - "Illuminate\Database\Eloquent\Relations\BelongsTo"
-Cohesion: 0.12
-Nodes (3): {closure#2}(), AppPassword, CalendarChange
+### Community 68 - "App\Models\Note"
+Cohesion: 0.08
+Nodes (9): {closure#1}(), {closure#2}(), {closure#5}(), AppPassword, CalendarChange, {closure#1}(), {closure#2}(), {closure#4}() (+1 more)
 
 ### Community 69 - "Illuminate\Database\Schema\Blueprint"
-Cohesion: 0.11
-Nodes (12): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#3}(), {closure#5}() (+4 more)
+Cohesion: 0.12
+Nodes (11): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#3}(), {closure#5}() (+3 more)
 
-### Community 70 - "TwoFactorSetupModal.vue"
-Cohesion: 0.08
-Nodes (17): code, { copy, copied }, isOpen, modalConfig, pinInputContainerRef, Props, props, { qrCodeSvg, manualSetupKey, clearSetupData, fetchSetupData, errors } (+9 more)
+### Community 70 - "@inertiajs/vue3"
+Cohesion: 0.10
+Nodes (16): @inertiajs/vue3, Props, Props, Props, Chapter, props, query, results (+8 more)
 
 ### Community 71 - "PerformVoiceAction"
 Cohesion: 0.21
 Nodes (4): {closure#4}(), {closure#8}(), PerformVoiceAction, Fernsteuerung und Sprache
 
-### Community 73 - "ref_routes_notes"
-Cohesion: 0.29
-Nodes (4): creating, HIDDEN_ON, page, visible
+### Community 72 - "Inertia\Response"
+Cohesion: 0.07
+Nodes (6): DeleteUser, {closure#1}(), ShareController, DeviceController, ProfileController, SecurityController
+
+### Community 73 - "cleanTitle"
+Cohesion: 0.22
+Nodes (9): editorText(), cleanTitle(), firstLine(), extensions, headTitle, isBlank, stopCommands, tidyTitle() (+1 more)
 
 ### Community 74 - "InputOTPSlot.vue"
 Cohesion: 0.11
@@ -533,7 +520,7 @@ Cohesion: 0.17
 Nodes (11): Anlegen, schreiben und ändern, Auch über Claude, Datenschutz, Diktieren in einer Notiz, Gut zu wissen, Mehrere Befehle in einem Satz, Nur in der Galaxie, So geht's (+3 more)
 
 ### Community 76 - "Layout.vue"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (11): currentUrlReactive, page, useCurrentUrl(), isCurrentOrParentUrl(), isCurrentUrl(), whenCurrentUrl(), UseCurrentUrlReturn, { isCurrentOrParentUrl } (+3 more)
 
 ### Community 77 - "Notizen schreiben"
@@ -549,16 +536,16 @@ Cohesion: 0.15
 Nodes (13): scripts, ci:check, dev, lint, lint:check, post-autoload-dump, post-create-project-cmd, post-root-package-install (+5 more)
 
 ### Community 80 - "TestCase"
-Cohesion: 0.14
-Nodes (5): {closure#1}(), PasswordConfirmationTest, ExampleTest, ProfileUpdateTest, TestCase
+Cohesion: 0.16
+Nodes (8): {closure#1}(), PasswordConfirmationTest, {closure#1}(), TwoFactorChallengeTest, ExampleTest, {closure#1}(), {closure#2}(), TestCase
 
 ### Community 82 - "galaxyScene.ts"
-Cohesion: 0.12
-Nodes (20): DiscMotion, DiscStar, folderSystem(), milkyWay(), ageGlow(), CORE_HOLE, FolderNode, G_NOTES (+12 more)
+Cohesion: 0.13
+Nodes (16): DiscMotion, DiscStar, folderSystem(), milkyWay(), ageGlow(), seeded(), wormholeSize(), BOARD_STRING (+8 more)
 
 ### Community 83 - "noteEditor.ts"
-Cohesion: 0.17
-Nodes (15): Checklist, FileBlock, isBlankNode(), MarkdownBlock, markdownSource(), noteExtensions(), NoteLink, paragraphAround() (+7 more)
+Cohesion: 0.11
+Nodes (21): @tiptap/extensions@3.33.1, @tiptap/pm@3.33.1, @tiptap/starter-kit@3.33.1, @tiptap/extensions, @tiptap/pm, @tiptap/starter-kit, Checklist, FileBlock (+13 more)
 
 ### Community 84 - "Pinwände"
 Cohesion: 0.20
@@ -576,9 +563,9 @@ Nodes (12): require-dev, fakerphp/faker, larastan/larastan, laravel/pail, larave
 Cohesion: 0.17
 Nodes (11): default-days, patterns, github-actions, interval, updates, cooldown, directory, groups (+3 more)
 
-### Community 88 - "AddonsTest.php"
-Cohesion: 0.13
-Nodes (7): {closure#1}(), {closure#11}(), {closure#6}(), {closure#9}(), reloadAddons(), {closure#1}(), {closure#4}()
+### Community 88 - "BoardLink"
+Cohesion: 0.22
+Nodes (8): {closure#11}(), {closure#12}(), {closure#3}(), {closure#4}(), {closure#3}(), {closure#2}(), {closure#3}(), BoardLink
 
 ### Community 89 - "AttachFileTest.php"
 Cohesion: 0.09
@@ -593,8 +580,8 @@ Cohesion: 0.29
 Nodes (6): Als App auf den Home-Bildschirm, Anmelden, Die erste Notiz, Die Seitenleiste, Die Startseite, Erste Schritte
 
 ### Community 92 - "ConnectorTest.php"
-Cohesion: 0.16
-Nodes (4): {closure#1}(), {closure#3}(), {closure#5}(), connectedClient()
+Cohesion: 0.10
+Nodes (12): {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), instructionsFor(), {closure#1}() (+4 more)
 
 ### Community 93 - "TypedNotesTest.php"
 Cohesion: 0.22
@@ -617,8 +604,8 @@ Cohesion: 0.22
 Nodes (8): Anheften, Anlegen, Löschen, Name und Farbe, Ordner, Unterordner, Vorlage für neue Notizen, Zählung
 
 ### Community 98 - "workspace.ts"
-Cohesion: 0.19
-Nodes (19): addTile(), appPath(), fits(), freeCell(), GRID, inGrid(), interceptBesideClicks(), isWorkspacePage() (+11 more)
+Cohesion: 0.22
+Nodes (13): appPath(), GRID, interceptBesideClicks(), isWorkspacePage(), load(), openBeside(), overview, pageTitle() (+5 more)
 
 ### Community 99 - "UsersTest.php"
 Cohesion: 0.16
@@ -629,12 +616,12 @@ Cohesion: 0.19
 Nodes (8): { getInitials }, Props, props, showAvatar, getInitial(), getInitials(), useInitials(), UseInitialsReturn
 
 ### Community 101 - "Attachment"
-Cohesion: 0.25
+Cohesion: 0.24
 Nodes (3): AttachmentController, Attachment, {closure#1}()
 
-### Community 103 - "CalendarController.php"
-Cohesion: 0.16
-Nodes (3): {closure#1}(), CalendarController, {closure#4}()
+### Community 103 - "AppContent.vue"
+Cohesion: 0.22
+Nodes (5): className, Props, props, Props, AppVariant
 
 ### Community 104 - "NotesServerTest.php"
 Cohesion: 0.14
@@ -652,17 +639,9 @@ Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optim
 Cohesion: 0.29
 Nodes (7): scripts, build, build:ssr, check, check:fix, dev, types:check
 
-### Community 108 - "App\Http\Controllers\PaletteController"
-Cohesion: 0.13
-Nodes (11): {closure#1}(), {closure#5}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#1}(), Like (+3 more)
-
 ### Community 109 - "CalendarTest.php"
 Cohesion: 0.13
 Nodes (3): calendarEvent(), {closure#1}(), {closure#11}()
-
-### Community 110 - "dragMove.ts"
-Cohesion: 0.26
-Nodes (12): attach(), autoScroll(), begin(), DragElement, DragSource, findTarget(), finish(), perform() (+4 more)
 
 ### Community 111 - "performStep"
 Cohesion: 0.22
@@ -680,17 +659,13 @@ Nodes (5): autoload, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\
 Cohesion: 0.40
 Nodes (5): extra, laravel, post-create-project, dont-discover, installer
 
-### Community 117 - "CLAUDE.md – Notes"
-Cohesion: 0.33
-Nodes (5): Arbeitsweise, Befehle, CLAUDE.md – Notes, graphify, Stack
-
 ### Community 118 - "0001_01_01_000000_create_users_table.php"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
-### Community 121 - "Regeln"
-Cohesion: 0.15
-Nodes (10): {closure#7}(), {closure#1}(), Registry, Themes, Regeln, Der Provider, Erweiterbarkeit (im Aufbau), Meilenstein 2 – Addon-Fähigkeit (+2 more)
+### Community 121 - "galaxy/Index.vue"
+Cohesion: 0.29
+Nodes (6): GalaxyFolder, GalaxyNote, onAppCommand(), page, props, version
 
 ### Community 124 - "MarkdownNoteTest.php"
 Cohesion: 0.19
@@ -698,15 +673,15 @@ Nodes (5): {closure#10}(), {closure#11}(), {closure#12}(), {closure#3}(), noteWi
 
 ### Community 125 - "NoteTypeTest.php"
 Cohesion: 0.24
-Nodes (5): {closure#1}(), {closure#5}(), {closure#6}(), {closure#9}(), person()
+Nodes (5): {closure#5}(), {closure#6}(), {closure#8}(), {closure#9}(), person()
 
 ### Community 128 - "MarkdownBlockView.vue"
-Cohesion: 0.15
-Nodes (10): done(), draft, editable, editing, failed, field, html, props (+2 more)
+Cohesion: 0.13
+Nodes (12): @tiptap/vue-3@3.33.1, @tiptap/vue-3, done(), draft, editable, editing, failed, field (+4 more)
 
-### Community 129 - "AppServiceProvider.php"
-Cohesion: 0.16
-Nodes (6): Addon, {closure#1}(), {closure#2}(), {closure#4}(), EveryoneAddon, HelloAddon
+### Community 129 - "HelloAddon.php"
+Cohesion: 0.31
+Nodes (5): Addon, EveryoneAddon, {closure#1}(), {closure#2}(), HelloAddon
 
 ### Community 130 - "CalendarBackend"
 Cohesion: 0.15
@@ -732,65 +707,69 @@ Nodes (4): Drag & Drop, Verschieben-Dialog, Verschieben und Ordnen, Überordner 
 Cohesion: 0.50
 Nodes (3): Befehlspalette (Strg + K), So funktioniert die Suche, Suchen
 
-### Community 159 - "Laravel\Fortify\Features"
-Cohesion: 0.19
-Nodes (4): {closure#1}(), {closure#1}(), {closure#2}(), SecurityTest
-
 ### Community 160 - "galaxyLayout.ts"
-Cohesion: 0.11
-Nodes (20): advance(), buildLayout(), cloudRadius(), CLUSTER_NOTES, GalaxyFolder, GalaxyNote, galaxyPassage, kepler() (+12 more)
+Cohesion: 0.12
+Nodes (20): three@0.187.0, three, advance(), buildLayout(), cloudRadius(), CLUSTER_NOTES, CORE_HOLE, FolderNode (+12 more)
 
 ### Community 162 - "Kalender"
 Cohesion: 0.20
 Nodes (9): Aufs Handy holen (Abo), Direkt verbinden (DAVx⁵, CalDAV), Geburtstage, Kalender, Monat und Tag, Per Sprache oder über Claude, Termin anlegen, Termine am Handy ändern (+1 more)
 
-### Community 163 - "@vueuse/core"
-Cohesion: 0.06
-Nodes (23): emits, forwarded, props, props, delegatedProps, emits, forwarded, props (+15 more)
+### Community 163 - "DialogContent.vue"
+Cohesion: 0.25
+Nodes (6): delegatedProps, emits, forwarded, props, delegatedProps, props
 
 ### Community 165 - "ImportNotes.php"
 Cohesion: 0.07
-Nodes (8): StoreAttachment, ExportNotes, {closure#2}(), {closure#4}(), ImportNotes, {closure#1}(), UploadLinkController, TransferController
+Nodes (7): StoreAttachment, {closure#2}(), {closure#4}(), ImportNotes, {closure#1}(), UploadLinkController, TransferController
 
-### Community 166 - "2026_12_08_000001_add_galaxy_board.php"
-Cohesion: 0.40
-Nodes (3): {closure#1}(), {closure#2}(), up()
+### Community 166 - "Illuminate\Support\Facades\DB"
+Cohesion: 0.15
+Nodes (6): {closure#1}(), {closure#2}(), up(), {closure#2}(), {closure#3}(), {closure#1}()
+
+### Community 167 - "SystemTest.php"
+Cohesion: 0.10
+Nodes (4): {closure#2}(), {closure#6}(), {closure#12}(), {closure#14}()
 
 ### Community 168 - "Erledigt (Step 19–65)"
 Cohesion: 0.20
 Nodes (10): Bedienung, Dateien, Erledigt (Step 19–65), Galaxie, Grundlagen, Komfort, Notizen mit Typ und Eigenschaften, Verknüpfen (+2 more)
 
 ### Community 169 - "NotesServer.php"
-Cohesion: 0.08
-Nodes (16): AttachFile, CreateFolder, CreateNote, DeleteFolder, DeleteNote, LinkNotes, UpdateNote, WriteTool (+8 more)
+Cohesion: 0.07
+Nodes (18): NotesServer, AttachFile, CreateFolder, CreateNote, DeleteFolder, DeleteNote, LinkNotes, UpdateFolder (+10 more)
 
 ### Community 170 - "2026_12_06_000001_add_claude_permissions_and_remote_commands.php"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 175 - "HandleInertiaRequests.php"
-Cohesion: 0.16
-Nodes (6): {closure#2}(), {closure#4}(), {closure#5}(), HandleInertiaRequests, {closure#1}(), Überblick
+Cohesion: 0.17
+Nodes (5): {closure#2}(), {closure#4}(), {closure#7}(), HandleInertiaRequests, Überblick
 
 ### Community 176 - "Illuminate\Support\Facades\Schema"
-Cohesion: 0.15
-Nodes (3): {closure#1}(), {closure#1}(), {closure#1}()
+Cohesion: 0.12
+Nodes (4): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}()
 
 ### Community 180 - "ListEvents.php"
-Cohesion: 0.29
-Nodes (3): {closure#1}(), ListEvents, Calendar
+Cohesion: 0.18
+Nodes (4): {closure#2}(), {closure#1}(), ListEvents, Calendar
 
 ### Community 182 - "AlertError.vue"
-Cohesion: 0.15
-Nodes (8): class-variance-authority, Props, props, uniqueErrors, props, props, alertVariants, AlertVariants
+Cohesion: 0.14
+Nodes (8): Props, props, uniqueErrors, props, props, props, alertVariants, AlertVariants
+
+### Community 183 - "addTile"
+Cohesion: 0.29
+Nodes (7): addTile(), newKey(), updateTile(), add(), frameKey(), onCommand(), onMessage()
 
 ### Community 185 - "2026_12_03_000001_create_boards_tables.php"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
-### Community 186 - "AddonAccessTest.php"
-Cohesion: 0.20
-Nodes (8): {closure#1}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#7}(), {closure#9}(), saveAccess()
+### Community 186 - "Themes"
+Cohesion: 0.14
+Nodes (9): Themes, {closure#11}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#7}(), {closure#9}(), saveAccess() (+1 more)
 
 ### Community 187 - ".fromMarkdown"
 Cohesion: 0.21
@@ -805,16 +784,20 @@ Cohesion: 0.50
 Nodes (3): Anordnen, Felder füllen, Übersicht
 
 ### Community 190 - "Addons.php"
-Cohesion: 0.11
+Cohesion: 0.17
 Nodes (3): {closure#4}(), {closure#6}(), {closure#8}()
 
-### Community 198 - "vite.config.ts"
-Cohesion: 0.15
-Nodes (12): @inertiajs/vite@^3.0.0, laravel-vite-plugin@^3.0.0, @laravel/vite-plugin-wayfinder@^0.1.3, @tailwindcss/vite@^4.1.11, vite-plus@1.5.1, @vitejs/plugin-vue@^6.0.0, @inertiajs/vite, laravel-vite-plugin (+4 more)
+### Community 192 - "Illuminate\Database\Migrations\Migration"
+Cohesion: 0.14
+Nodes (4): {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}()
 
-### Community 199 - "devDependencies"
-Cohesion: 0.15
-Nodes (13): devDependencies, concurrently@^10.0.3, @types/node@^22.13.5, @types/three@0.187.0, typescript@^5.2.2, vite@npm:@voidzero-dev/vite-plus-core@1.5.1, vue-tsc@^3.3.13, concurrently (+5 more)
+### Community 198 - "devDependencies"
+Cohesion: 0.09
+Nodes (25): @inertiajs/vite@^3.0.0, laravel-vite-plugin@^3.0.0, devDependencies, concurrently@^10.0.3, @laravel/vite-plugin-wayfinder@^0.1.3, @tailwindcss/vite@^4.1.11, @types/node@^22.13.5, @types/three@0.187.0 (+17 more)
+
+### Community 199 - "2026_12_20_000001_add_access_to_addons.php"
+Cohesion: 0.33
+Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 200 - "ZipTransferTest.php"
 Cohesion: 0.23
@@ -837,44 +820,44 @@ Cohesion: 0.39
 Nodes (7): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), storedFile(), tinyPdf()
 
 ### Community 208 - "Illuminate\Http\RedirectResponse"
-Cohesion: 0.11
-Nodes (7): SaveFolder, WrapInNewFolder, DeleteUser, UserController, FolderController, ProfileController, ThemeController
+Cohesion: 0.14
+Nodes (5): ApplyCalendarChange, UserController, CalendarRequestController, ThemeController, UserTheme
 
 ### Community 209 - "remoteCommands.ts"
 Cohesion: 0.18
 Nodes (8): AppCommand, Handler, handlers, provideViewContext(), startRemotePolling(), poll(), ViewContext, waiting
 
-### Community 213 - "ClaudeFolderTest.php"
-Cohesion: 0.26
-Nodes (8): {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), instructionsFor(), {closure#9}()
+### Community 212 - "Feature/SecurityTest.php"
+Cohesion: 0.22
+Nodes (3): {closure#1}(), {closure#6}(), useFixtureAddon()
 
-### Community 214 - "CommandPalette.vue"
-Cohesion: 0.09
-Nodes (8): Props, Account, busy, deleteOpen, deleting, options, props, query
+### Community 213 - "plan"
+Cohesion: 0.47
+Nodes (6): fits(), freeCell(), inGrid(), overlaps(), plan(), verdict
 
 ### Community 215 - "CalendarFeedTest.php"
 Cohesion: 0.38
 Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#8}(), feedEvent(), feedLines(), subscribe()
 
-### Community 216 - "CreateNewUser"
-Cohesion: 0.22
-Nodes (5): CreateNewUser, {closure#2}(), {closure#6}(), {closure#12}(), {closure#14}()
-
-### Community 217 - "Illuminate\Database\Migrations\Migration"
-Cohesion: 0.14
-Nodes (4): {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}()
-
 ### Community 221 - "PasswordValidationRules"
 Cohesion: 0.27
-Nodes (3): ResetUserPassword, PasswordValidationRules, ProfileDeleteRequest
+Nodes (3): CreateNewUser, ResetUserPassword, PasswordValidationRules
 
 ### Community 222 - "Button.vue"
-Cohesion: 0.67
-Nodes (3): Props, props, ButtonVariants
+Cohesion: 0.50
+Nodes (4): Props, props, buttonVariants, ButtonVariants
 
 ### Community 224 - "Calendar.php"
-Cohesion: 0.29
-Nodes (4): {closure#1}(), Recurrence, Meilenstein 4 – Kalender aufs Handy, {closure#17}()
+Cohesion: 0.16
+Nodes (5): {closure#1}(), {closure#4}(), Recurrence, Meilenstein 4 – Kalender aufs Handy, {closure#17}()
+
+### Community 225 - "Dialog.vue"
+Cohesion: 0.50
+Nodes (3): emits, forwarded, props
+
+### Community 226 - "DialogTitle.vue"
+Cohesion: 0.50
+Nodes (3): delegatedProps, forwardedProps, props
 
 ### Community 230 - ".sanitize"
 Cohesion: 0.39
@@ -884,9 +867,9 @@ Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#
 Cohesion: 0.22
 Nodes (7): delegatedProps, emits, forwarded, props, SheetContentProps, delegatedProps, props
 
-### Community 235 - "CalendarRequests.vue"
-Cohesion: 0.25
-Nodes (3): busy, CalendarRequest, verbs
+### Community 234 - "swipeBack.ts"
+Cohesion: 0.83
+Nodes (3): isSwipeBack(), onSwipeBack(), scrollsSideways()
 
 ### Community 236 - "AvatarFallback.vue"
 Cohesion: 0.25
@@ -912,39 +895,31 @@ Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 Cohesion: 0.47
 Nodes (3): {closure#2}(), {closure#3}(), queriesPerPage()
 
-### Community 247 - "Separator.vue"
-Cohesion: 0.33
-Nodes (3): delegatedProps, props, props
-
 ### Community 248 - "Roadmap"
 Cohesion: 0.33
 Nodes (5): Meilenstein 3 – Dateien vollständig, Meilenstein 5 – Ansichten und Übersichten, Meilenstein 6 – E-Mail (erstes Code-Addon), Roadmap, Später
-
-### Community 253 - "clsx"
-Cohesion: 0.33
-Nodes (4): clsx@^2.1.1, tailwindcss@^4.1.1, clsx, tailwindcss
 
 ### Community 254 - "computeRoutes"
 Cohesion: 0.67
 Nodes (3): computeRoutes(), rectOf(), scheduleRoutes()
 
 ## Knowledge Gaps
-- **90 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **89 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Regeln` connect `Regeln` to `Folder`, `ParseVoiceCommand`, `CalendarBackend`, `Board`, `Addons`, `GalaxyView.vue`, `DavController.php`, `workspace/Index.vue`, `Illuminate\Http\Request`, `galaxyLayout.ts`, `RegistryTest.php`, `ImportNotes.php`, `NotesServer.php`, `TransferTest.php`, `User`, `ServerTasks`, `System-Architektur`, `ListEvents.php`, `Inertia\Inertia`, `GalaxyScene`, `Illuminate\Http\JsonResponse`, `.fromMarkdown`, `noteEditor.ts`, `NotesKnowledge`, `Note`, `NoteTypes`, `PerformVoiceAction`, `Inertia\Response`, `NoteHtml`, `ICalendar`, `Illuminate\Http\RedirectResponse`, `ICalendarImport.php`, `galaxyScene.ts`, `noteEditor.ts`, `remoteCommands.ts`, `ClaudeFolderTest.php`, `CreateNewUser`, `AttachFileTest.php`, `Calendar.php`, `RemoteControl`, `workspace.ts`, `Attachment`, `UserTheme`, `CalendarController.php`, `.sanitize`, `NotesServer`, `App\Http\Controllers\PaletteController`, `performStep`, `FilePreview`, `CLAUDE.md – Notes`?**
-  _High betweenness centrality (0.429) - this node is a cross-community bridge._
+- **Why does `Regeln` connect `Regeln` to `Folder`, `ParseVoiceCommand`, `CalendarBackend`, `Board`, `Addons`, `GalaxyView.vue`, `DavController.php`, `Illuminate\Http\Request`, `ExportNotes`, `galaxyLayout.ts`, `ImportNotes.php`, `RegistrationTest.php`, `SystemTest.php`, `NotesServer.php`, `User`, `ServerTasks`, `System-Architektur`, `ListEvents.php`, `GalaxyScene`, `Illuminate\Http\JsonResponse`, `Themes`, `.fromMarkdown`, `RemoteTest.php`, `noteEditor.ts`, `NotesKnowledge`, `Note`, `NoteTypes`, `PerformVoiceAction`, `Inertia\Response`, `NoteHtml`, `ICalendar`, `Illuminate\Http\RedirectResponse`, `ICalendarImport.php`, `galaxyScene.ts`, `noteEditor.ts`, `remoteCommands.ts`, `plan`, `Feature/SecurityTest.php`, `AttachFileTest.php`, `ConnectorTest.php`, `Calendar.php`, `workspace.ts`, `Attachment`, `.sanitize`, `performStep`, `FilePreview`, `.boards`, `galaxy/Index.vue`?**
+  _High betweenness centrality (0.465) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `Note` (e.g. with `.store()` and `.createClaudeFolder()`) actually correct?**
   _`Note` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Folder` be split into smaller, more focused modules?**
-  _Cohesion score 0.07207207207207207 - nodes in this community are weakly interconnected._
-- **Why does `User` connect `User` to `Folder`, `ParseVoiceCommand`, `CalendarBackend`, `Board`, `PasswordResetTest.php`, `AttachmentTest.php`, `HelpTest.php`, `Addons`, `Illuminate\Contracts\JsonSchema\JsonSchema`, `DavController.php`, `Illuminate\Http\Request`, `Illuminate\Http\Request`, `BoardTest.php`, `Laravel\Fortify\Features`, `NoteTest.php`, `AuthenticationTest`, `RegistryTest.php`, `FolderTest.php`, `ImportNotes.php`, `SystemTest.php`, `RegistrationTest.php`, `TransferTest.php`, `NotesServer.php`, `GalaxyTest.php`, `DavTest.php`, `Illuminate\Database\Eloquent\Factories\Factory`, `System-Architektur`, `ListEvents.php`, `LoadHandbook`, `now`, `ExportNotes.php`, `AddonAccessTest.php`, `RemoteTest.php`, `ThemeTest.php`, `Addons.php`, `NotesKnowledge`, `Note`, `NoteTypes`, `AuthBackend`, `MailFailureTest.php`, `PerformVoiceAction`, `ZipTransferTest.php`, `Inertia\Response`, `ReadFileTest.php`, `NoteLinkTest.php`, `Illuminate\Http\RedirectResponse`, `TestCase`, `Feature/SecurityTest.php`, `ClaudeFolderTest.php`, `CalendarFeedTest.php`, `CreateNewUser`, `AddonsTest.php`, `AttachFileTest.php`, `VoiceWriteTest.php`, `ConnectorTest.php`, `PasswordValidationRules`, `TypedNotesTest.php`, `ProfileValidationRules`, `RemoteControl`, `UsersTest.php`, `.fromMarkdown`, `UserTheme`, `CalendarController.php`, `NotesServerTest.php`, `App\Http\Controllers\PaletteController`, `CalendarTest.php`, `RemoteCommand`, `UserPolicy`, `QueryCountTest.php`, `WriteToolsTest.php`, `Regeln`, `MarkdownNoteTest.php`, `NoteTypeTest.php`, `DatabaseSeeder.php`?**
-  _High betweenness centrality (0.184) - this node is a cross-community bridge._
-- **Are the 127 inferred relationships involving `Regeln` (e.g. with `ApplyCalendarChange` and `SaveFolder`) actually correct?**
-  _`Regeln` has 127 INFERRED edges - model-reasoned connections that need verification._
-- **Should `ParseVoiceCommand` be split into smaller, more focused modules?**
-  _Cohesion score 0.10175763182238667 - nodes in this community are weakly interconnected._
-- **Why does `vue` connect `vue` to `MarkdownBlockView.vue`, `reka-ui`, `@inertiajs/vue3`, `FolderDialog.vue`, `GalaxyView.vue`, `Edit.vue`, `EditorToolbar.vue`, `VoiceCommand.vue`, `calendar/Index.vue`, `boards/Show.vue`, `sidebar/index.ts`, `global.d.ts`, `lib/utils.ts`, `workspace/Index.vue`, `@inertiajs/vue3`, `useAppearance.ts`, `types/index.ts`, `Sidebar.vue`, `FileBlockView.vue`, `notes/Index.vue`, `NoteList.vue`, `dependencies`, `galaxyLayout.ts`, `@vueuse/core`, `AppSidebar.vue`, `package.json`, `Connector.vue`, `SidebarProvider.vue`, `transfer/Index.vue`, `AlertError.vue`, `NoteProperties.vue`, `noteEditor.ts`, `System.vue`, `Appearance.vue`, `Welcome.vue`, `TwoFactorSetupModal.vue`, `PdfPreview.vue`, `ref_routes_notes`, `InputOTPSlot.vue`, `TooltipContent.vue`, `Layout.vue`, `CommandPalette.vue`, `Button.vue`, `workspace.ts`, `UserInfo.vue`, `SheetContent.vue`, `CalendarRequests.vue`, `AvatarFallback.vue`, `CommandPalette.vue`, `SidebarMenuSkeleton.vue`, `dragMove.ts`, `Separator.vue`?**
-  _High betweenness centrality (0.141) - this node is a cross-community bridge._
+  _Cohesion score 0.09743589743589744 - nodes in this community are weakly interconnected._
+- **Why does `vue` connect `vue` to `MarkdownBlockView.vue`, `reka-ui`, `@inertiajs/vue3`, `FolderDialog.vue`, `GalaxyView.vue`, `Edit.vue`, `EditorToolbar.vue`, `VoiceCommand.vue`, `calendar/Index.vue`, `boards/Show.vue`, `sidebar/index.ts`, `global.d.ts`, `workspace/Index.vue`, `TwoFactorSetupModal.vue`, `ThemeEditor.vue`, `AppSidebarLayout.vue`, `Sidebar.vue`, `FileBlockView.vue`, `notes/Index.vue`, `@lucide/vue`, `dependencies`, `DialogContent.vue`, `AppSidebar.vue`, `package.json`, `Connector.vue`, `SidebarProvider.vue`, `transfer/Index.vue`, `addons.ts`, `AlertError.vue`, `NoteProperties.vue`, `noteEditor.ts`, `System.vue`, `Welcome.vue`, `@inertiajs/vue3`, `PdfPreview.vue`, `InputOTPSlot.vue`, `TooltipContent.vue`, `Layout.vue`, `Button.vue`, `DialogTitle.vue`, `workspace.ts`, `UserInfo.vue`, `AppContent.vue`, `SheetContent.vue`, `AvatarFallback.vue`, `CommandPalette.vue`, `SidebarMenuSkeleton.vue`, `galaxy/Index.vue`?**
+  _High betweenness centrality (0.204) - this node is a cross-community bridge._
+- **Are the 126 inferred relationships involving `Regeln` (e.g. with `ApplyCalendarChange` and `SaveFolder`) actually correct?**
+  _`Regeln` has 126 INFERRED edges - model-reasoned connections that need verification._
+- **Should `reka-ui` be split into smaller, more focused modules?**
+  _Cohesion score 0.04371584699453552 - nodes in this community are weakly interconnected._
+- **Why does `User` connect `User` to `Folder`, `ParseVoiceCommand`, `CalendarBackend`, `Board`, `Illuminate\Foundation\Http\FormRequest`, `PasswordResetTest.php`, `AttachmentTest.php`, `HelpTest.php`, `Addons`, `HelloAddon.php`, `Illuminate\Contracts\JsonSchema\JsonSchema`, `DavController.php`, `Illuminate\Http\Request`, `ParseVoiceCommand.php`, `BoardTest.php`, `NoteTest.php`, `ExportNotes`, `AuthenticationTest`, `Regeln`, `FolderTest.php`, `ImportNotes.php`, `Illuminate\Support\Facades\DB`, `SystemTest.php`, `RegistrationTest.php`, `NotesServer.php`, `TransferTest.php`, `GalaxyTest.php`, `DavTest.php`, `Illuminate\Database\Eloquent\Factories\Factory`, `System-Architektur`, `ListEvents.php`, `LoadHandbook`, `Illuminate\Http\JsonResponse`, `now`, `ExportNotes.php`, `Themes`, `RemoteTest.php`, `ThemeTest.php`, `Addons.php`, `NotesKnowledge`, `Note`, `NoteTypes`, `NoteTypes.php`, `MailFailureTest.php`, `PerformVoiceAction`, `ZipTransferTest.php`, `Inertia\Response`, `ReadFileTest.php`, `NoteLinkTest.php`, `Illuminate\Http\RedirectResponse`, `TestCase`, `Feature/SecurityTest.php`, `CalendarFeedTest.php`, `AttachFileTest.php`, `VoiceWriteTest.php`, `ConnectorTest.php`, `PasswordValidationRules`, `TypedNotesTest.php`, `Calendar.php`, `UsersTest.php`, `.fromMarkdown`, `App\Support\Themes`, `NotesServerTest.php`, `ProfileUpdateTest`, `CalendarTest.php`, `RemoteCommand`, `.boards`, `QueryCountTest.php`, `WriteToolsTest.php`, `MarkdownNoteTest.php`, `NoteTypeTest.php`, `DatabaseSeeder.php`?**
+  _High betweenness centrality (0.154) - this node is a cross-community bridge._
