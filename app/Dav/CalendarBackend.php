@@ -21,16 +21,20 @@ use Sabre\DAV\Exception\Forbidden;
  * can be changed from the phone once the user allowed it (Step 86): every
  * change becomes a request (CalendarChange) that waits for "Erlauben"
  * unless "always allow" is on; meanwhile the phone sees its own version.
- * At most one event is changed or deleted per sync (LOCK seconds), so a
- * phone can never empty the calendar in one go.
+ * A phone that deletes many events at once (more than MASS_DELETE and
+ * over half of them within WINDOW seconds) looks like an accident: those
+ * deletions always wait for "Erlauben", even with "always allow".
  */
 final class CalendarBackend extends AbstractBackend
 {
-    /** After a change or deletion, others are refused for this long (one per sync). */
-    public const LOCK = 120;
+    /** Deletions from the phone are counted over this many seconds (about one sync). */
+    public const WINDOW = 120;
+
+    /** More deletions than this within WINDOW – and over half of the events – are held back. */
+    public const MASS_DELETE = 5;
 
     /** Most open requests per account. */
-    public const MAX_OPEN = 20;
+    public const MAX_OPEN = 100;
 
     /** @var array<string, array<string, array{data: string, modified: int|null}>> objects per calendar, built once per request */
     private array $cache = [];
@@ -85,9 +89,6 @@ final class CalendarBackend extends AbstractBackend
     public function createCalendarObject($calendarId, $objectUri, $calendarData): ?string
     {
         $this->guard((string) $calendarId);
-        if ($this->user->calendarChanges()->count() >= self::MAX_OPEN) {
-            throw new Forbidden('Zu viele offene Anfragen – bitte zuerst in Notes bestätigen oder ablehnen.');
-        }
 
         return $this->request('create', (string) $objectUri, $this->data($calendarData), null);
     }
@@ -166,13 +167,10 @@ final class CalendarBackend extends AbstractBackend
         }
 
         $open = $this->open($uri);
-        if ($action !== 'create' && $open === null) {
-            $lock = 'dav-change:'.$this->user->id;
-            $waiting = $this->user->calendarChanges()->whereIn('action', ['update', 'delete'])->exists();
-            if ($waiting || ! Cache::add($lock, true, self::LOCK)) {
-                throw new Forbidden('Pro Abgleich lässt sich nur ein Termin ändern oder löschen. Der nächste kommt beim nächsten Abgleich dran.');
-            }
+        if ($open === null && $this->user->calendarChanges()->count() >= self::MAX_OPEN) {
+            throw new Forbidden('Zu viele offene Anfragen – bitte zuerst in Notes bestätigen oder ablehnen.');
         }
+        $held = $action === 'delete' && $this->massDelete();
 
         $change = $open ?? new CalendarChange;
         $change->forceFill([
@@ -188,7 +186,7 @@ final class CalendarBackend extends AbstractBackend
         ])->save();
         $this->cache = [];
 
-        if ($this->user->calendar_auto_approve) {
+        if ($this->user->calendar_auto_approve && ! $held) {
             app(ApplyCalendarChange::class)->handle($change);
 
             return null;
@@ -235,6 +233,21 @@ final class CalendarBackend extends AbstractBackend
         }
 
         return $this->cache[$calendarId] = $objects;
+    }
+
+    /**
+     * Counts this deletion: true once the phone deleted more than
+     * MASS_DELETE events and over half of them within WINDOW seconds.
+     */
+    private function massDelete(): bool
+    {
+        $key = 'dav-deletes:'.$this->user->id;
+        Cache::add($key, 0, self::WINDOW);
+        $deleted = (int) Cache::increment($key);
+        // What is left plus what this burst already took away.
+        $before = count($this->objects('termine')) + $deleted - 1;
+
+        return $deleted > self::MASS_DELETE && $deleted * 2 > $before;
     }
 
     /** @return array<string, mixed> */

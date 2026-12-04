@@ -27,6 +27,24 @@ class CalendarRequestController extends Controller
         return back();
     }
 
+    /** Every waiting request at once. */
+    public function approveAll(Request $request, ApplyCalendarChange $apply): RedirectResponse
+    {
+        $changes = $request->user()->calendarChanges()->oldest('id')->get();
+        $changes->each(fn ($change) => $apply->handle($change));
+        Inertia::flash('toast', ['type' => 'success', 'message' => $changes->count().' Anfragen erlaubt.']);
+
+        return back();
+    }
+
+    public function rejectAll(Request $request): RedirectResponse
+    {
+        $count = $request->user()->calendarChanges()->delete();
+        Inertia::flash('toast', ['type' => 'success', 'message' => $count.' Anfragen abgelehnt – das Handy bekommt beim nächsten Abgleich wieder die Version aus Notes.']);
+
+        return back();
+    }
+
     public function reject(Request $request, int $change): RedirectResponse
     {
         $request->user()->calendarChanges()->findOrFail($change)->delete();

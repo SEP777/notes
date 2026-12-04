@@ -167,9 +167,10 @@ function confirmRemove() {
             <h3 class="text-sm font-medium">Was das Handy darf</h3>
             <p class="text-sm text-muted-foreground">
                 Lesen darf das Handy immer. Termine anlegen, ändern und löschen
-                schaltest du hier frei. Pro Abgleich ändert oder löscht das
-                Handy höchstens einen Termin – so kann es nie aus Versehen den
-                ganzen Kalender leeren. Geburtstage bleiben nur zum Lesen.
+                schaltest du hier frei. Löscht das Handy viele Termine auf
+                einmal, wartet das immer auf deine Bestätigung – so kann es nie
+                aus Versehen den ganzen Kalender leeren. Geburtstage bleiben nur
+                zum Lesen.
             </p>
             <div class="divide-y overflow-hidden rounded-xl border">
                 <label

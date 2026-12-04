@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Dav\CalendarBackend;
 use App\Models\AppPassword;
 use App\Models\CalendarChange;
 use App\Models\Note;
@@ -153,29 +154,57 @@ it('asks before a new event from the phone lands in the inbox', function () {
         ->assertSee("note-{$note->id}.ics")->assertDontSee('handy-1.ics');
 });
 
-it('changes at most one event per sync and keeps what the phone does not know', function () {
+it('changes several events in one sync and keeps what the phone does not know', function () {
     $user = User::factory()->create();
     $password = devicePassword($user);
     allowPhone($user);
     $a = davEvent($user, 'Zahnarzt', ['start' => '2026-12-02T15:30', 'calendar' => 'Arbeit']);
     $b = davEvent($user, 'Sport', ['start' => '2026-12-03T18:00']);
+    $c = davEvent($user, 'Kino', ['start' => '2026-12-04T20:00']);
     $put = fn (Note $note, string $title, string $start) => dav('PUT', "/dav/calendars/u{$user->id}/termine/note-{$note->id}.ics", $user, $password,
         phoneEvent("note-{$note->id}@x", $title, $start), ['Content-Type' => 'text/calendar']);
 
     $put($a, 'Zahnarzt neu', '20261202T163000')->assertNoContent();
-    $put($a, 'Zahnarzt ganz neu', '20261202T170000')->assertNoContent(); // the same event again: fine
-    $put($b, 'Sport anders', '20261203T190000')->assertForbidden();
-    dav('DELETE', "/dav/calendars/u{$user->id}/termine/note-{$b->id}.ics", $user, $password)->assertForbidden();
+    $put($a, 'Zahnarzt ganz neu', '20261202T170000')->assertNoContent(); // the same event again: one request
+    $put($b, 'Sport anders', '20261203T190000')->assertNoContent();
+    dav('DELETE', "/dav/calendars/u{$user->id}/termine/note-{$c->id}.ics", $user, $password)->assertNoContent();
+    expect($user->calendarChanges()->count())->toBe(3);
 
-    $this->actingAs($user)->post(route('calendar.requests.approve', $user->calendarChanges()->sole()->id))->assertRedirect();
+    $this->actingAs($user)->post(route('calendar.requests.approve-all'))->assertRedirect();
     expect($a->fresh()->title)->toBe('Zahnarzt ganz neu')
         ->and($a->fresh()->properties)->toMatchArray(['start' => '2026-12-02T17:00', 'calendar' => 'Arbeit'])
-        ->and($b->fresh()->title)->toBe('Sport');
+        ->and($b->fresh()->title)->toBe('Sport anders')
+        ->and($c->fresh()->type)->toBeNull()
+        ->and($user->calendarChanges()->count())->toBe(0);
+});
 
-    // Still the same sync: the next one waits.
-    $put($b, 'Sport anders', '20261203T190000')->assertForbidden();
-    $this->travel(3)->minutes();
-    $put($b, 'Sport anders', '20261203T190000')->assertNoContent();
+it('holds back a mass deletion from the phone even with "always allow"', function () {
+    $user = User::factory()->create();
+    $password = devicePassword($user);
+    allowPhone($user, always: true);
+    $events = collect(range(1, 10))->map(fn ($i) => davEvent($user, "Termin {$i}", ['start' => sprintf('2026-12-%02dT10:00', $i)]));
+    $delete = fn (Note $note) => dav('DELETE', "/dav/calendars/u{$user->id}/termine/note-{$note->id}.ics", $user, $password)->assertNoContent();
+
+    // A few deletions are fine and happen at once.
+    $events->take(CalendarBackend::MASS_DELETE)->each($delete);
+    expect($user->notes()->where('type', 'event')->count())->toBe(10 - CalendarBackend::MASS_DELETE)
+        ->and($user->calendarChanges()->count())->toBe(0);
+
+    // More within one sync, and over half the calendar: they wait for "Erlauben".
+    $events->slice(CalendarBackend::MASS_DELETE)->each($delete);
+    expect($user->notes()->where('type', 'event')->count())->toBe(10 - CalendarBackend::MASS_DELETE)
+        ->and($user->calendarChanges()->where('action', 'delete')->count())->toBe(10 - CalendarBackend::MASS_DELETE);
+
+    // Rejecting all brings them back to the phone.
+    $this->actingAs(User::factory()->create())->delete(route('calendar.requests.reject-all'))->assertRedirect();
+    expect($user->calendarChanges()->count())->toBe(10 - CalendarBackend::MASS_DELETE);
+    $this->actingAs($user)->delete(route('calendar.requests.reject-all'))->assertRedirect();
+    expect($user->calendarChanges()->count())->toBe(0);
+
+    // Later, deleting works normally again.
+    $this->travel(CalendarBackend::WINDOW + 1)->seconds();
+    $delete($events->last());
+    expect($events->last()->fresh()->type)->toBeNull();
 });
 
 it('deleting on the phone only takes the event away – rejecting brings it back', function () {
@@ -215,6 +244,8 @@ it('takes an event off the phone once Notes removes it – even while a change f
     $typed->forceFill(['type' => null, 'properties' => null])->save();
     expect($user->calendarChanges()->count())->toBe(0);
     $list()->assertDontSee("note-{$typed->id}.ics");
+    // Deleting it on the phone is no longer refused: it is gone (404 = done for DAVx⁵).
+    dav('DELETE', "/dav/calendars/u{$user->id}/termine/note-{$typed->id}.ics", $user, $password)->assertNotFound();
 
     // A change left over from before is ignored, too.
     $stale = new CalendarChange;

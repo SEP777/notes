@@ -17,12 +17,12 @@ export type CalendarRequest = {
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import { Smartphone } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import CalendarRequestController from '@/actions/App/Http/Controllers/CalendarRequestController';
 import { Button } from '@/components/ui/button';
 import { show as showNote } from '@/routes/notes';
 
-defineProps<{ requests: CalendarRequest[] }>();
+const props = defineProps<{ requests: CalendarRequest[] }>();
 
 const busy = ref<number | null>(null);
 const verbs = {
@@ -57,6 +57,28 @@ function approve(request: CalendarRequest, always = false) {
     );
 }
 
+const allBusy = ref(false);
+// Many deletions at once look like an accident (CalendarBackend::MASS_DELETE).
+const deletions = computed(
+    () => props.requests.filter((r) => r.action === 'delete').length,
+);
+
+function all(approve: boolean) {
+    const url = approve
+        ? CalendarRequestController.approveAll.url()
+        : CalendarRequestController.rejectAll.url();
+    const options = {
+        preserveScroll: true,
+        onStart: () => (allBusy.value = true),
+        onFinish: () => (allBusy.value = false),
+    };
+    if (approve) {
+        router.post(url, {}, options);
+    } else {
+        router.delete(url, options);
+    }
+}
+
 function reject(request: CalendarRequest) {
     router.delete(CalendarRequestController.reject.url(request.id), {
         preserveScroll: true,
@@ -73,6 +95,37 @@ function reject(request: CalendarRequest) {
         aria-label="Anfragen vom Handy"
         data-calendar-requests
     >
+        <div
+            v-if="requests.length > 1"
+            class="grid gap-3 rounded-xl border border-amber-500/50 bg-amber-500/10 p-4 text-sm"
+            data-requests-all
+        >
+            <p>
+                <strong>{{ requests.length }} Anfragen vom Handy.</strong>
+                <template v-if="deletions > 5">
+                    Darunter {{ deletions }} Löschungen auf einmal – das sieht
+                    nach einem Versehen aus. Bitte prüfen, bevor du alle
+                    erlaubst.
+                </template>
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <Button
+                    class="h-11 md:h-9"
+                    :disabled="allBusy"
+                    data-action="requests-approve-all"
+                    @click="all(true)"
+                    >Alle erlauben</Button
+                >
+                <Button
+                    variant="outline"
+                    class="h-11 md:h-9"
+                    :disabled="allBusy"
+                    data-action="requests-reject-all"
+                    @click="all(false)"
+                    >Alle ablehnen</Button
+                >
+            </div>
+        </div>
         <article
             v-for="request in requests"
             :key="request.id"
