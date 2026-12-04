@@ -27,6 +27,7 @@ Die Routen sind nach Bereichen aufgeteilt: `routes/web.php` (Galaxie, Kalender, 
 | `users`                                | Konto, Admin-Flag, Theme, Claude-Rechte, Eingang- und Claude-Ordner, Galaxie-Tempo, Kalender-Abo (Hash) |
 | `folders`                              | Ordnerbaum über `parent_id`, Farbe, Vorlage, angeheftet                                                 |
 | `notes`                                | Text (`body` als HTML, `body_text` als Klartext), Titel, Typ und Eigenschaften                          |
+| `app_passwords`                        | App-Passwörter für Geräte (nur Hash, nur für CalDAV)                                                    |
 | `attachments`                          | Dateien in Notizen (die Datei selbst liegt unter `storage/app/private/attachments/{user}/`)             |
 | `boards`, `board_notes`, `board_links` | Pinwände: nur Position/Größe der Karten und die Fäden                                                   |
 | `remote_commands`                      | Kommandos der Fernsteuerung (30 s gültig)                                                               |

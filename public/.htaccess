@@ -14,7 +14,9 @@
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
     # Redirect Trailing Slashes If Not A Folder...
+    # (not for CalDAV: its collections end with a slash)
     RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !^/dav/
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=308]
 

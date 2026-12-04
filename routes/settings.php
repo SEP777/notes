@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\AddonController;
 use App\Http\Controllers\Settings\ConnectorController;
+use App\Http\Controllers\Settings\DeviceController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\ThemeController;
@@ -38,6 +39,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('settings/claude', [ConnectorController::class, 'show'])->name('connector.show');
     Route::patch('settings/claude/rechte', [ConnectorController::class, 'permissions'])->name('connector.permissions');
     Route::delete('settings/claude/{client}', [ConnectorController::class, 'destroy'])->name('connector.destroy');
+
+    // App passwords for the calendar on the phone (CalDAV).
+    Route::get('settings/geraete', [DeviceController::class, 'show'])->middleware([RequirePassword::class])->name('devices.show');
+    Route::post('settings/geraete', [DeviceController::class, 'store'])->middleware([RequirePassword::class, 'throttle:10,1,devices'])->name('devices.store');
+    Route::delete('settings/geraete/{device}', [DeviceController::class, 'destroy'])->whereNumber('device')->name('devices.destroy');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

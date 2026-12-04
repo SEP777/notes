@@ -9,6 +9,7 @@ import { toUrl } from '@/lib/utils';
 import { show as showAddons } from '@/routes/addons';
 import { edit as editAppearance } from '@/routes/appearance';
 import { show as showConnector } from '@/routes/connector';
+import { show as showDevices } from '@/routes/devices';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
@@ -26,6 +27,10 @@ const sidebarNavItems = computed<NavItem[]>(() => [
     {
         title: 'Darstellung',
         href: editAppearance(),
+    },
+    {
+        title: 'Geräte (Kalender)',
+        href: showDevices(),
     },
     {
         title: 'Claude verbinden',

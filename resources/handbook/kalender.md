@@ -45,4 +45,14 @@ Das Handy holt Änderungen von selbst nach – je nach App etwa stündlich (in I
 
 Wer die Adresse kennt, sieht deine Termine. Gib sie darum nicht weiter. Mit **Neue Adresse erzeugen** wird die alte sofort ungültig (trag dann die neue auf deinen Geräten ein), **Abo beenden** schaltet sie ganz ab.
 
+## Direkt verbinden (DAVx⁵, CalDAV)
+
+Statt des Abos kannst du dein Handy auch **direkt** mit Notes verbinden. Notes ist dann ein Kalender-Server (CalDAV): Änderungen kommen schneller an, und der Kalender ist für den späteren Abgleich in beide Richtungen vorbereitet. Vorerst ist auch er **nur zum Lesen**.
+
+1. In Notes: **Einstellungen** → **Geräte (Kalender)** → Namen eingeben (z. B. „Samsung-Handy“) → **App-Passwort erzeugen** und kopieren. Es wird nur einmal angezeigt.
+2. **Android:** Installiere die App **DAVx⁵**. Tippe auf **+** → **Mit URL und Benutzername anmelden**. Basis-URL: die **Server-Adresse** von der Geräte-Seite (oder einfach die Adresse von Notes), Benutzername: deine E-Mail, Passwort: das App-Passwort. Wähle danach die Kalender **Notes** und **Notes – Geburtstage** aus. Sie erscheinen im Samsung Kalender.
+3. **iPhone:** Einstellungen → **Kalender** → **Accounts** → **Account hinzufügen** → **Andere** → **CalDAV-Account hinzufügen**: Server = Adresse von Notes, Benutzername = E-Mail, Passwort = App-Passwort.
+
+Nutze entweder das Abo **oder** die direkte Verbindung, sonst stehen die Termine doppelt im Kalender. Ein Gerät entfernst du auf der Geräte-Seite – es kann sich danach sofort nicht mehr verbinden. Nach mehreren falschen Passwörtern hintereinander wartet Notes eine Minute.
+
 Ein Abgleich in beide Richtungen (Termine am Handy anlegen und ändern) ist geplant, aber noch nicht da.
