@@ -22,17 +22,17 @@ Die Routen sind nach Bereichen aufgeteilt: `routes/web.php` (Galaxie, Kalender, 
 
 ## Datenmodell
 
-| Tabelle                                | Inhalt                                                                                            |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `users`                                | Konto, Admin-Flag, Theme, Claude-Rechte, Eingang- und Claude-Ordner, Galaxie-Tempo                |
-| `folders`                              | Ordnerbaum über `parent_id`, Farbe, Vorlage, angeheftet                                           |
-| `notes`                                | Text (`body` als HTML, `body_text` als Klartext), Titel, Typ und Eigenschaften |
-| `attachments`                          | Dateien in Notizen (die Datei selbst liegt unter `storage/app/private/attachments/{user}/`)       |
-| `boards`, `board_notes`, `board_links` | Pinwände: nur Position/Größe der Karten und die Fäden                                             |
-| `remote_commands`                      | Kommandos der Fernsteuerung (30 s gültig)                                                         |
-| `settings`                             | Systemweite Schalter, z. B. offene Registrierung                                                  |
-| `oauth_*`                              | Zugänge des Claude-Connectors (Passport)                                                          |
-| `sessions`, `cache`, `jobs`            | Laravel-intern, alles in der Datenbank                                                            |
+| Tabelle                                | Inhalt                                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `users`                                | Konto, Admin-Flag, Theme, Claude-Rechte, Eingang- und Claude-Ordner, Galaxie-Tempo          |
+| `folders`                              | Ordnerbaum über `parent_id`, Farbe, Vorlage, angeheftet                                     |
+| `notes`                                | Text (`body` als HTML, `body_text` als Klartext), Titel, Typ und Eigenschaften              |
+| `attachments`                          | Dateien in Notizen (die Datei selbst liegt unter `storage/app/private/attachments/{user}/`) |
+| `boards`, `board_notes`, `board_links` | Pinwände: nur Position/Größe der Karten und die Fäden                                       |
+| `remote_commands`                      | Kommandos der Fernsteuerung (30 s gültig)                                                   |
+| `settings`                             | Systemweite Schalter, z. B. offene Registrierung                                            |
+| `oauth_*`                              | Zugänge des Claude-Connectors (Passport)                                                    |
+| `sessions`, `cache`, `jobs`            | Laravel-intern, alles in der Datenbank                                                      |
 
 Grundsätze:
 
