@@ -2,6 +2,7 @@
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\CalendarFeedController;
 use App\Http\Controllers\GalaxyController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\PaletteController;
@@ -31,12 +32,18 @@ Route::get('update-status', fn (ServerTasks $tasks) => response()->json([
 // Fortify sends users to /dashboard after login; the notes list is the home screen.
 Route::middleware(['auth', 'verified'])->get('dashboard', fn () => to_route('notes.index'))->name('dashboard');
 
+// Calendar subscription for phones: no session, the secret token is the key.
+Route::get('kalender/abo/{token}/{feed}.ics', [CalendarFeedController::class, 'show'])
+    ->where('feed', 'termine|geburtstage')->middleware('throttle:60,1,calendar-feed')->name('calendar.feed');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('galaxie', GalaxyController::class)->name('galaxy');
     Route::get('kalender', [CalendarController::class, 'index'])->name('calendar');
     // Overview: a 3×3 grid of app pages (layout lives in the browser, lib/workspace.ts).
     Route::get('uebersicht', fn () => Inertia::render('workspace/Index'))->name('workspace');
     Route::post('kalender/termin', [CalendarController::class, 'store'])->middleware('throttle:30,1,calendar-store')->name('calendar.store');
+    Route::post('kalender/abo', [CalendarFeedController::class, 'store'])->middleware('throttle:10,1,calendar-feed-token')->name('calendar.subscribe');
+    Route::delete('kalender/abo', [CalendarFeedController::class, 'destroy'])->middleware('throttle:10,1,calendar-feed-token')->name('calendar.unsubscribe');
     Route::patch('galaxie/tempo', [GalaxyController::class, 'speed'])->middleware('throttle:30,1,galaxy-speed')->name('galaxy.speed');
     Route::get('galaxie/notiz/{note}', [GalaxyController::class, 'note'])->middleware('throttle:120,1,galaxy-note')->name('galaxy.note');
     Route::get('galaxie-pinwand', fn (Request $request) => to_route('boards.show', $request->user()->galaxyBoard()))->name('galaxy-board');

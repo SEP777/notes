@@ -8,6 +8,7 @@ import {
     MapPin,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
+import CalendarSubscribe from '@/components/calendar/CalendarSubscribe.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { calendar } from '@/routes';
@@ -33,6 +34,8 @@ const props = defineProps<{
     to: string;
     events: CalendarEvent[];
     birthdays: Birthday[];
+    /** Since when the phone subscription exists (null = none). */
+    subscription: string | null;
 }>();
 
 defineOptions({
@@ -209,6 +212,7 @@ function newEvent(day = selected.value) {
             >
                 {{ monthLabel }}
             </h2>
+            <CalendarSubscribe :since="subscription" />
             <Button variant="outline" class="h-11 md:h-9" @click="goToday"
                 >Heute</Button
             >
