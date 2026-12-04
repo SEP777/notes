@@ -7,9 +7,9 @@ use App\Models\Note;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
