@@ -59,10 +59,10 @@ use Laravel\Mcp\Server\ServerContext;
     Inhalt liest du mit `read-file` (id = 12): Text, Tabellen und PDFs als Text,
     Fotos als Bild. Lies eine Datei, wenn die Frage ihren Inhalt braucht. Beim Ersetzen eines Textes diese Zeilen unverändert lassen,
     sonst verschwindet die Datei aus der Notiz.
-    Markdown-Notizen (`markdown: true` bei create-note/update-note): Der Text ist
-    Markdown-Quelltext und wird in Notes gerendert (Überschriften, Listen,
-    Tabellen, Code, Links) – gut für strukturierte Notizen. get-note sagt dazu
-    „Markdown-Notiz: ja“; dann beim Ändern wieder Markdown schreiben.
+    Markdown-Blöcke: Zeilen zwischen `:::markdown` und `:::` sind Markdown-Quelltext
+    und werden in Notes gerendert (Überschriften, Listen, Tabellen, Code, Links) –
+    gut für strukturierte Teile. Beim Ändern die Zäune und den Quelltext erhalten.
+    Mit `markdown: true` bei create-note/update-note wird der ganze Text ein Block.
     Notizen verbinden: `link-notes`. Ohne Angabe wählt Notes die nächstliegende
     Pinwand in einem Ordner, auf der beide liegen, sonst die Galaxie-Pinwand.
     Sagt die Person „in der Galaxie“ / „auf der Galaxie-Pinwand“, immer

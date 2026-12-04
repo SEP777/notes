@@ -9,6 +9,7 @@ use App\Models\BoardLink;
 use App\Models\BoardNote;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Support\NoteMarkdown;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,7 +75,7 @@ class BoardController extends Controller
                 'title' => $note->title,
                 'folder' => $folder?->name,
                 'folder_color' => $folder?->color,
-                'html' => $note->body,
+                'html' => NoteMarkdown::expand($note->body),
                 ...$place,
             ];
         });

@@ -34,7 +34,7 @@ const coreFeatures = [
     {
         icon: FolderTree,
         title: 'Ordner und Notizen',
-        text: 'Ordner beliebig tief, mit Farben und Vorlagen; Wichtiges angeheftet in der Seitenleiste. Notizen mit Formatierung, Checklisten, Markdown, Fotos und Dateien samt Vorschau; Personen und Termine mit Eigenschaften.',
+        text: 'Ordner beliebig tief, mit Farben und Vorlagen; Wichtiges angeheftet in der Seitenleiste. Notizen mit Formatierung, Checklisten, Markdown-Blöcken, Fotos und Dateien samt Vorschau; Personen und Termine mit Eigenschaften.',
     },
     {
         icon: Waypoints,

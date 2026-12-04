@@ -59,7 +59,13 @@ class ImportNotes
         /** @var list<array{id: string, parent: string|null, name: string, color: string|null, template?: string|null, pinned?: bool}> $folders */
         $folders = array_values($data['folders'] ?? []);
         /** @var list<array<string, mixed>> $notes */
-        $notes = array_values($data['notes'] ?? []);
+        $notes = array_map(
+            // Before version 9: a "markdown" note is one Markdown block.
+            fn (array $row) => (bool) ($row['markdown'] ?? false)
+                ? [...$row, 'body' => NoteHtml::asMarkdownBlock(NoteHtml::sanitize((string) ($row['body'] ?? '')))]
+                : $row,
+            array_values($data['notes'] ?? []),
+        );
         /** @var list<array<string, mixed>> $boards */
         $boards = array_values($data['boards'] ?? []);
 
@@ -115,7 +121,6 @@ class ImportNotes
                 'body' => NoteLinks::remap((string) ($row['body'] ?? ''), []),
                 'custom_title' => isset($row['title']) ? (string) $row['title'] : null,
                 'pinned' => (bool) ($row['pinned'] ?? false),
-                'markdown' => (bool) ($row['markdown'] ?? false),
                 // References to other notes follow once all notes exist.
                 'type' => $row['type'] ?? null,
                 'properties' => isset($row['type']) && is_array($row['properties'] ?? null)

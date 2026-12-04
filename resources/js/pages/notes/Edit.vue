@@ -7,13 +7,10 @@ import {
     LayoutDashboard,
     Download,
     Ellipsis,
-    Eye,
     FolderInput,
     FolderUp,
-    Hash,
     Shapes,
     LayoutTemplate,
-    Pencil,
     Pin,
     PinOff,
     Trash2,
@@ -213,10 +210,7 @@ function tidyTitle() {
 }
 
 const titlePlaceholder = computed(
-    () =>
-        (props.note.markdown
-            ? firstLine(plainText.value).replace(/^#{1,6}\s+/, '')
-            : firstLine(plainText.value)) || 'Titel (optional)',
+    () => firstLine(plainText.value) || 'Titel (optional)',
 );
 
 // --- Leaving the editor -----------------------------------------------------
@@ -609,40 +603,6 @@ async function makeTemplate() {
     );
 }
 
-// --- Markdown: show the text rendered (server-side, safe HTML) -------------
-/** Rendered view of a Markdown note; off = edit the source. */
-const preview = ref(props.note.markdown);
-watch(
-    () => props.note.markdown,
-    (on) => (preview.value = on),
-);
-
-async function toggleMarkdown() {
-    await save();
-    router.patch(
-        update(props.note.id),
-        { markdown: !props.note.markdown },
-        { preserveScroll: true, preserveState: true },
-    );
-}
-
-async function showPreview() {
-    await save();
-    router.reload({
-        only: ['note'],
-        onSuccess: () => (preview.value = true),
-    });
-}
-
-/** [[Verweise]] in the rendered text: open the note in the app. */
-function onMarkdownClick(event: MouseEvent) {
-    const link = (event.target as HTMLElement).closest('a[data-note]');
-    if (link instanceof HTMLAnchorElement) {
-        event.preventDefault();
-        router.visit(link.href);
-    }
-}
-
 // --- Type and properties ----------------------------------------------------
 const properties = ref<Record<string, unknown>>({ ...props.note.properties });
 watch(
@@ -914,30 +874,6 @@ const headTitle = computed(
                 variant="ghost"
                 size="icon"
                 class="size-11 shrink-0 md:size-9"
-                :aria-label="
-                    note.markdown
-                        ? 'Nicht mehr als Markdown interpretieren'
-                        : 'Als Markdown interpretieren'
-                "
-                :title="
-                    note.markdown
-                        ? 'Nicht mehr als Markdown interpretieren'
-                        : 'Als Markdown interpretieren'
-                "
-                :aria-pressed="note.markdown"
-                data-action="toggle-markdown"
-                @click="toggleMarkdown"
-            >
-                <Hash
-                    class="size-5"
-                    :class="note.markdown ? 'text-amber-500' : ''"
-                />
-            </Button>
-
-            <Button
-                variant="ghost"
-                size="icon"
-                class="size-11 shrink-0 md:size-9"
                 :aria-label="note.pinned ? 'Nicht mehr anheften' : 'Anheften'"
                 :title="note.pinned ? 'Nicht mehr anheften' : 'Anheften'"
                 :aria-pressed="note.pinned"
@@ -1026,14 +962,6 @@ const headTitle = computed(
                             </DropdownMenuRadioGroup>
                         </DropdownMenuSubContent>
                     </DropdownMenuSub>
-                    <DropdownMenuItem class="py-2.5" @select="toggleMarkdown">
-                        <Hash />
-                        {{
-                            note.markdown
-                                ? 'Nicht mehr als Markdown'
-                                : 'Als Markdown interpretieren'
-                        }}
-                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuLabel class="text-xs text-muted-foreground"
                         >Exportieren als</DropdownMenuLabel
@@ -1098,54 +1026,8 @@ const headTitle = computed(
             @change="changeProperties"
         />
 
-        <div
-            v-if="note.markdown"
-            class="flex items-center gap-2 px-4 pt-2 md:px-6"
-        >
-            <span
-                class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300"
-                >Markdown</span
-            >
-            <Button
-                v-if="preview"
-                variant="outline"
-                size="sm"
-                class="ml-auto h-11 md:h-9"
-                data-action="markdown-edit"
-                @click="preview = false"
-            >
-                <Pencil class="size-4" /> Bearbeiten
-            </Button>
-            <Button
-                v-else
-                variant="outline"
-                size="sm"
-                class="ml-auto h-11 md:h-9"
-                data-action="markdown-preview"
-                @click="showPreview"
-            >
-                <Eye class="size-4" /> Ansehen
-            </Button>
-        </div>
-
-        <article
-            v-if="note.markdown && preview && note.markdown_html"
-            class="note-markdown flex-1 px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:px-6"
-            data-markdown-view
-            @click="onMarkdownClick"
-            v-html="note.markdown_html"
-        />
-
-        <p
-            v-else-if="note.markdown && preview"
-            class="px-4 pt-3 text-muted-foreground md:px-6"
-        >
-            Noch leer – tippe auf „Bearbeiten“.
-        </p>
-
         <!-- Text tools stay reachable right below the top bar in long notes. -->
         <EditorToolbar
-            v-show="!(note.markdown && preview)"
             class="sticky z-10 bg-background"
             :style="{ top: `${topBarHeight}px` }"
             :editor="editor"
@@ -1212,7 +1094,7 @@ const headTitle = computed(
             </Link>
         </nav>
         <EditorContent
-            v-show="!reordering && !(note.markdown && preview)"
+            v-show="!reordering"
             :editor="editor"
             class="flex-1 px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:px-6"
         />

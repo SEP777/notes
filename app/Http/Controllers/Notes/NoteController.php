@@ -10,7 +10,6 @@ use App\Models\Folder;
 use App\Models\Note;
 use App\Support\Like;
 use App\Support\NoteLinks;
-use App\Support\NoteMarkdown;
 use App\Support\NoteTypes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -109,9 +108,6 @@ class NoteController extends Controller
                 'body' => $note->body,
                 'title' => $note->custom_title,
                 'pinned' => $note->pinned,
-                'markdown' => $note->markdown,
-                // Rendered view of a Markdown note (safe HTML, see NoteMarkdown).
-                'markdown_html' => $note->markdown ? NoteMarkdown::render($note) : null,
                 'type' => $note->type,
                 'properties' => $note->properties ?? (object) [],
                 'folder_id' => $note->folder_id,

@@ -142,11 +142,6 @@ it('prunes files no note shows any more, after a day', function () {
     expect(Attachment::pluck('name')->all())->toBe(['used.png']);
 });
 
-it('links files in Markdown notes', function () {
-    $user = User::factory()->create();
-    $note = new Note(['body' => '<p># Plan</p>'.NoteHtml::figure(7, 'Skizze.png'), 'markdown' => true]);
-    $note->user_id = $user->id;
-    $note->save();
-
-    expect(NoteMarkdown::render($note))->toContain('<a href="/dateien/7" target="_blank" rel="noopener" data-file="7">📎 Skizze.png</a>');
+it('links files in Markdown blocks', function () {
+    expect(NoteMarkdown::render("# Plan\n\n📎 [Datei 7: Skizze.png]"))->toContain('<a href="/dateien/7" target="_blank" rel="noopener" data-file="7">📎 Skizze.png</a>');
 });

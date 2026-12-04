@@ -43,9 +43,6 @@ export type NoteDetail = {
     /** Own title; null = the first line is shown as title. */
     title: string | null;
     pinned: boolean;
-    /** Text is Markdown source, shown rendered (markdown_html). */
-    markdown: boolean;
-    markdown_html: string | null;
     /** Type (person, event, email) and its properties, see App\Support\NoteTypes. */
     type: string | null;
     properties: Record<string, unknown>;

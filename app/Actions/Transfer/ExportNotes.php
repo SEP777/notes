@@ -64,7 +64,6 @@ class ExportNotes
             'title' => $note->custom_title,
             'body' => $note->body,
             'pinned' => $note->pinned,
-            'markdown' => $note->markdown,
             'type' => $note->type,
             'properties' => $properties === [] ? null : $properties,
             'created_at' => $note->created_at?->toIso8601String(),

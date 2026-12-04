@@ -17,7 +17,7 @@ use App\Support\Registry;
  *   "folders": [{"id": "f1", "parent": null, "name": "…", "color": "#rrggbb"|null,
  *                "template": "<p>…</p>"|null, "pinned": false}],
  *   "notes":   [{"id": "n1", "folder": "f1"|null, "title": "…"|null, "body": "<p>…</p>" or plain text,
- *                "pinned": false, "markdown": false,
+ *                "pinned": false,
  *                "type": "person"|"event"|"email"|null, "properties": {…}|null, "created_at": "…", "updated_at": "…"}],
  *   "boards":  [{"id": "b1", "folder": "f1"|null, "name": "…", "galaxy": false,
  *                "cards": [{"note": "n1", "x": 0, "y": 0, "width": 280, "height": 220}],
@@ -42,7 +42,10 @@ use App\Support\Registry;
  * 6 = with folder "pinned" (missing = false), 7 = with "addons": {"<id>":
  * …} – one block per addon, written and read by the addon itself
  * (register(); missing = none; blocks of addons the user has not switched
- * on are skipped and named), 8 = with "files" (missing = none, see above).
+ * on are skipped and named), 8 = with "files" (missing = none, see above),
+ * 9 = without note "markdown": Markdown is a block in the body
+ * (`<pre data-markdown="1">`); older notes with "markdown": true are read
+ * as one such block.
  * Note bodies may contain links `<a data-note="ID">` with the exported note
  * ids; the importer points them to the new notes (others become text).
  */
@@ -50,10 +53,10 @@ final class NotesFormat
 {
     public const NAME = 'sep7-notes';
 
-    public const VERSION = 8;
+    public const VERSION = 9;
 
     /** Versions the importer can read. */
-    public const READABLE = [1, 2, 3, 4, 5, 6, 7, 8];
+    public const READABLE = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
     /** Name of the JSON inside an export ZIP. */
     public const ZIP_JSON = 'notizen.json';
