@@ -83,9 +83,10 @@ const STAR_VERTEX = /* glsl */ `
 const STAR_FRAGMENT = /* glsl */ `
     varying vec3 vColor;
     varying float vAlpha;
-    varying float vKind;
     #ifdef NOTE_EMPHASIS
+    // Only the star points (STAR_VERTEX) have these; the dust (DUST_VERTEX) shares this shader.
     varying float vNear;
+    varying float vKind;
     #endif
     void main() {
         float d = length(gl_PointCoord - 0.5);
@@ -101,6 +102,7 @@ const STAR_FRAGMENT = /* glsl */ `
         rgb += vec3(crisp * 0.9) + vColor * ring * 1.4;
         a = max(a, max(crisp, ring) * vAlpha);
         #endif
+        #ifdef NOTE_EMPHASIS
         // Folders are solid balls inside their soft glow: a sun (top level)
         // glows, planets and moons are lit from one side – unlike the notes,
         // which stay small points of light.
@@ -123,6 +125,7 @@ const STAR_FRAGMENT = /* glsl */ `
                 a = max(a, edge * max(vAlpha, 0.55));
             }
         }
+        #endif
         gl_FragColor = vec4(rgb, a);
     }
 `;

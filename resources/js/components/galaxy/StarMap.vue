@@ -565,7 +565,9 @@ function onKey(event: KeyboardEvent) {
         </div>
 
         <!-- Controls -->
-        <div class="absolute top-3 right-3 flex gap-2 md:top-4 md:right-4">
+        <div
+            class="absolute top-[4.5rem] right-3 flex gap-2 md:top-4 md:right-4"
+        >
             <button
                 type="button"
                 :class="iconButton"
