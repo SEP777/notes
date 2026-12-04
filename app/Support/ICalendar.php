@@ -27,7 +27,11 @@ final class ICalendar
         return self::lines([...$lines, 'END:VCALENDAR']);
     }
 
-    /** One event as its own calendar file (CalDAV object). @param list<string> $event */
+    /**
+     * One event as its own calendar file (CalDAV object).
+     *
+     * @param  list<string>  $event
+     */
     public static function single(array $event): string
     {
         return self::lines([...self::head(), ...$event, 'END:VCALENDAR']);

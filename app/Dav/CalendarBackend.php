@@ -43,10 +43,10 @@ final class CalendarBackend extends AbstractBackend
     /** @return list<array<string, mixed>> */
     public function getCalendarObjects($calendarId): array
     {
-        return array_values(array_map(
+        return array_map(
             fn (string $uri) => $this->object((string) $calendarId, $uri),
             array_keys($this->objects((string) $calendarId)),
-        ));
+        );
     }
 
     /** @return array<string, mixed>|null */
@@ -55,6 +55,7 @@ final class CalendarBackend extends AbstractBackend
         return isset($this->objects((string) $calendarId)[$objectUri]) ? $this->object((string) $calendarId, (string) $objectUri) : null;
     }
 
+    /** @param array<string, mixed> $properties */
     public function createCalendar($principalUri, $calendarUri, array $properties): never
     {
         throw new Forbidden('Notes legt keine weiteren Kalender an.');

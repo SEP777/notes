@@ -44,7 +44,10 @@ final class PrincipalBackend extends AbstractBackend
         // Nothing about the account changes over CalDAV.
     }
 
-    /** @return list<string> */
+    /**
+     * @param  array<string, mixed>  $searchProperties
+     * @return list<string>
+     */
     public function searchPrincipals($prefixPath, array $searchProperties, $test = 'allof'): array
     {
         return [];
@@ -62,6 +65,7 @@ final class PrincipalBackend extends AbstractBackend
         return [];
     }
 
+    /** @param array<string> $members */
     public function setGroupMemberSet($principal, array $members): void
     {
         throw new Forbidden('Nicht möglich.');
