@@ -8,6 +8,7 @@ import {
     Ellipsis,
     FolderPlus,
     FolderUp,
+    FolderX,
     LayoutTemplate,
     NotebookPen,
     Orbit,
@@ -42,6 +43,7 @@ import TransferController from '@/actions/App/Http/Controllers/Transfer/Transfer
 import { Spinner } from '@/components/ui/spinner';
 import { useSidebar } from '@/components/ui/sidebar';
 import { vDragMove } from '@/lib/dragMove';
+import { galaxy } from '@/routes';
 import { folderDropBlockers } from '@/lib/folders';
 import { onAppCommand, provideViewContext } from '@/lib/remoteCommands';
 import { onSwipeBack } from '@/lib/swipeBack';
@@ -234,19 +236,35 @@ function openRename() {
 }
 
 const confirmDelete = ref(false);
+const confirmDeleteAll = ref(false);
 const deleting = ref(false);
 
-function deleteFolder() {
+function deleteFolder(withSubfolders = false) {
     if (!props.folder) {
         return;
     }
     router.delete(destroyFolder(props.folder.id), {
+        data: withSubfolders ? { with_subfolders: 1 } : {},
         onStart: () => (deleting.value = true),
         onFinish: () => {
             deleting.value = false;
             confirmDelete.value = false;
+            confirmDeleteAll.value = false;
         },
     });
+}
+
+/** Pin or unpin a subfolder from the list (the folder itself stays where it is). */
+function toggleSubfolderPin(sub: FolderSummary) {
+    router.patch(
+        FolderController.update.url(sub.id),
+        {
+            name: sub.name,
+            parent_id: props.folder?.id ?? null,
+            pinned: !sub.pinned,
+        },
+        { preserveScroll: true },
+    );
 }
 
 const title = computed(() =>
@@ -268,16 +286,33 @@ const isEmpty = computed(
     >
         <!-- Heading with back link and folder actions -->
         <div class="flex flex-col gap-1">
-            <Link
-                v-if="backHref && !search"
-                :href="backHref"
-                :data-drop-folder="backDropKey"
-                :data-drop-label="backLabel"
-                class="-ml-1 flex w-fit items-center gap-1 rounded-md py-1 pr-2 text-sm text-amber-700 hover:underline dark:text-amber-400"
-            >
-                <ArrowLeft class="size-4" />
-                {{ backLabel }}
-            </Link>
+            <div v-if="!search" class="flex items-center gap-3">
+                <Link
+                    v-if="backHref"
+                    :href="backHref"
+                    :data-drop-folder="backDropKey"
+                    :data-drop-label="backLabel"
+                    class="-ml-1 flex w-fit items-center gap-1 rounded-md py-1 pr-2 text-sm text-amber-700 hover:underline dark:text-amber-400"
+                >
+                    <ArrowLeft class="size-4" />
+                    {{ backLabel }}
+                </Link>
+                <!-- The galaxy flies there – through wormholes if the folder is deep. -->
+                <Link
+                    :href="
+                        galaxy(
+                            folder
+                                ? { query: { zeige: `folder-${folder.id}` } }
+                                : undefined,
+                        )
+                    "
+                    data-action="show-in-galaxy"
+                    class="flex w-fit items-center gap-1 rounded-md py-1 pr-2 text-sm text-amber-700 hover:underline dark:text-amber-400"
+                >
+                    <Orbit class="size-4" />
+                    In Galaxie anzeigen
+                </Link>
+            </div>
             <div class="flex items-center gap-2">
                 <FolderIcon
                     v-if="folder && !search"
@@ -287,9 +322,31 @@ const isEmpty = computed(
                 />
                 <h1
                     class="min-w-0 flex-1 truncate font-display text-3xl font-semibold tracking-tight"
+                    :title="
+                        folder && !search
+                            ? 'Doppelklick: umbenennen'
+                            : undefined
+                    "
+                    @dblclick="folder && !search && openRename()"
                 >
                     {{ title }}
                 </h1>
+                <Button
+                    v-if="folder && !search"
+                    variant="ghost"
+                    size="icon"
+                    class="size-11 shrink-0 md:size-9"
+                    :class="folder.pinned ? 'text-amber-600' : ''"
+                    :aria-label="
+                        folder.pinned ? 'Nicht mehr anheften' : 'Anheften'
+                    "
+                    :title="folder.pinned ? 'Nicht mehr anheften' : 'Anheften'"
+                    data-action="pin-folder"
+                    @click="togglePin"
+                >
+                    <PinOff v-if="folder.pinned" class="size-5" />
+                    <Pin v-else class="size-5" />
+                </Button>
                 <Button
                     v-if="!search"
                     variant="ghost"
@@ -421,6 +478,14 @@ const isEmpty = computed(
                         >
                             <Trash2 class="text-destructive" /> Ordner löschen
                         </DropdownMenuItem>
+                        <DropdownMenuItem
+                            class="py-2.5 text-destructive focus:text-destructive"
+                            data-action="delete-with-subfolders"
+                            @select="confirmDeleteAll = true"
+                        >
+                            <FolderX class="text-destructive" /> Ordner inkl.
+                            Unterordner löschen
+                        </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
@@ -472,7 +537,11 @@ const isEmpty = computed(
                     Ordner
                 </h2>
                 <ul class="divide-y overflow-hidden rounded-xl border bg-card">
-                    <li v-for="sub in subfolders" :key="sub.id">
+                    <li
+                        v-for="sub in subfolders"
+                        :key="sub.id"
+                        class="flex items-center"
+                    >
                         <Link
                             v-drag-move="{
                                 type: 'folder',
@@ -483,7 +552,7 @@ const isEmpty = computed(
                             :data-drop-folder="sub.id"
                             :data-drop-label="sub.name"
                             :href="showFolder(sub.id)"
-                            class="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-accent/60 focus-visible:bg-accent focus-visible:outline-none active:bg-accent"
+                            class="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-4 transition-colors hover:bg-accent/60 focus-visible:bg-accent focus-visible:outline-none active:bg-accent"
                         >
                             <FolderIcon
                                 :color="sub.color"
@@ -500,6 +569,25 @@ const isEmpty = computed(
                                 class="size-4 shrink-0 text-muted-foreground"
                             />
                         </Link>
+                        <button
+                            type="button"
+                            class="mr-1 flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            :class="
+                                sub.pinned
+                                    ? 'text-amber-600'
+                                    : 'text-muted-foreground'
+                            "
+                            :aria-label="
+                                sub.pinned
+                                    ? `${sub.name} nicht mehr anheften`
+                                    : `${sub.name} anheften`
+                            "
+                            data-action="pin-subfolder"
+                            @click="toggleSubfolderPin(sub)"
+                        >
+                            <PinOff v-if="sub.pinned" class="size-4" />
+                            <Pin v-else class="size-4" />
+                        </button>
                     </li>
                 </ul>
             </section>
@@ -648,6 +736,15 @@ const isEmpty = computed(
         description="Notizen und Unterordner gehen nicht verloren: Sie wandern eine Ebene nach oben."
         confirm-label="Ordner löschen"
         :processing="deleting"
-        @confirm="deleteFolder"
+        @confirm="deleteFolder(false)"
+    />
+    <ConfirmDialog
+        v-if="folder"
+        v-model:open="confirmDeleteAll"
+        :title="`Ordner „${folder.name}“ samt Unterordnern löschen?`"
+        description="Der Ordner und alle seine Unterordner werden gelöscht. Die Notizen und Pinwände darin gehen nicht verloren: Sie wandern in den Ordner darüber."
+        confirm-label="Alles löschen"
+        :processing="deleting"
+        @confirm="deleteFolder(true)"
     />
 </template>

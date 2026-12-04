@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Board;
 use App\Models\BoardLink;
 use App\Models\Folder;
 use App\Models\Note;
@@ -40,6 +41,7 @@ class GalaxyController extends Controller
                 'folder_id' => $note->folder_id,
                 'excerpt' => $note->excerpt(120),
                 'pinned' => $note->pinned,
+                'type' => $note->type,
                 'type_label' => NoteTypes::label($note->type),
                 'created_at' => $note->created_at?->toIso8601String(),
                 'updated_at' => $note->updated_at?->toIso8601String(),
@@ -59,12 +61,31 @@ class GalaxyController extends Controller
             ])
             ->values();
 
+        // ?ansicht=galaxie|karte (links from folders, the map) picks the view and keeps it.
+        $asked = ['galaxie' => 'galaxy', 'karte' => 'map'][(string) $request->query('ansicht')] ?? null;
+        if ($asked !== null && $asked !== $user->galaxy_view) {
+            $user->forceFill(['galaxy_view' => $asked])->save();
+        }
+
         return Inertia::render('galaxy/Index', [
             'folders' => $folders,
             'notes' => $notes,
             'links' => $links,
+            // Pinboards: only the star map shows them.
+            'boards' => $user->boards()->orderBy('name')->get(['id', 'name', 'folder_id', 'is_galaxy'])
+                ->map(fn (Board $board) => ['id' => $board->id, 'name' => $board->name, 'folder_id' => $board->folder_id, 'is_galaxy' => $board->is_galaxy]),
             'speed' => $user->galaxy_speed,
+            'view' => $user->galaxy_view,
         ]);
+    }
+
+    /** The view used last (3D galaxy or 2D star map) becomes the one opened next time. */
+    public function view(Request $request): HttpResponse
+    {
+        $data = $request->validate(['view' => ['required', 'in:galaxy,map']]);
+        $request->user()->forceFill(['galaxy_view' => $data['view']])->save();
+
+        return response()->noContent();
     }
 
     /** Tempo of the orbits, saved with the account. */

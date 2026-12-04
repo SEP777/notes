@@ -16,7 +16,7 @@ Ordner lassen sich beliebig tief verschachteln. In einem Ordner siehst du zuerst
 
 ## Name und Farbe
 
-Im Ordner über **…** → **Name und Farbe**. Dort änderst du den Namen und die **Farbe** des Ordners. Die Farbe wählst du auch schon beim Anlegen.
+Im Ordner über **…** → **Name und Farbe** oder mit einem **Doppelklick auf den Ordnernamen** oben. Dort änderst du den Namen und die **Farbe** des Ordners. Die Farbe wählst du auch schon beim Anlegen.
 
 - Die erste Farbe (Bernstein) ist der **Standard**.
 - Dazu gibt es eine Palette, die zum Aussehen von Notes passt: Orange, Rot, Pink, Lila, Indigo, Blau, Himmelblau, Türkis, Grün, Limette und Stein.
@@ -26,7 +26,7 @@ Die Farbe sieht man überall, wo der Ordner auftaucht: in der Liste, in der Seit
 
 ## Anheften
 
-Ordner, die du oft brauchst, heftest du an: im Ordner über **…** → **Anheften**. Angeheftete Ordner stehen – zusammen mit angehefteten Notizen – in der Seitenleiste unter **Ordner** (mit dem Pfeil daneben auf- und zuklappen), egal wie tief sie verschachtelt sind. Ein Tipp öffnet den Ordner; Notizen und Ordner lassen sich auch dorthin **ziehen**. Über **…** → **Nicht mehr anheften** verschwindet er wieder aus der Seitenleiste. In den Listen bleibt die Reihenfolge der Ordner unverändert (nach Name). Es werden bis zu 20 Ordner und 20 Notizen angezeigt, nach Name sortiert. Auch Claude kann Ordner anheften, und Export/Import nehmen es mit.
+Ordner, die du oft brauchst, heftest du an: mit der **Pinnadel** hinter dem Ordnernamen (auch hinter jedem Unterordner in der Liste) oder im Ordner über **…** → **Anheften**. Angeheftete Ordner stehen – zusammen mit angehefteten Notizen – in der Seitenleiste unter **Ordner** (mit dem Pfeil daneben auf- und zuklappen), egal wie tief sie verschachtelt sind. Ein Tipp öffnet den Ordner; Notizen und Ordner lassen sich auch dorthin **ziehen**. Über **…** → **Nicht mehr anheften** verschwindet er wieder aus der Seitenleiste. In den Listen bleibt die Reihenfolge der Ordner unverändert (nach Name). Es werden bis zu 20 Ordner und 20 Notizen angezeigt, nach Name sortiert. Auch Claude kann Ordner anheften, und Export/Import nehmen es mit.
 
 ## Löschen
 
@@ -35,6 +35,12 @@ Eine **Notiz** löschst du direkt aus der Liste: Rechts in jeder Zeile steht ein
 Einen **Ordner** löschst du so:
 
 Im Ordner über **…** → **Ordner löschen**. Dabei geht **nichts verloren**: Die Notizen, Pinwände und Unterordner des gelöschten Ordners wandern eine Ebene nach oben. War es ein Ordner ganz oben, landen seine Notizen unter „Ohne Ordner“.
+
+Über **…** → **Ordner inkl. Unterordner löschen** verschwinden der Ordner **und alle seine Unterordner**. Auch dabei bleiben die Notizen und Pinwände erhalten: Sie landen in dem Ordner, der über dem gelöschten liegt.
+
+## In der Galaxie anzeigen
+
+Neben dem Zurück-Link steht **In Galaxie anzeigen**: Die Galaxie öffnet sich und fliegt zum Ordner – liegt er hinter einem Wurmloch, geht der Flug durch das Wurmloch hindurch.
 
 ## Zählung
 

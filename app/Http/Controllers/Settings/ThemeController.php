@@ -45,6 +45,18 @@ class ThemeController extends Controller
         return back();
     }
 
+    /** Own order of the side menu (keys are checked loosely: unknown ones are ignored by the menu). */
+    public function menu(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'order' => ['present', 'array', 'max:40'],
+            'order.*' => ['string', 'max:255', 'distinct'],
+        ]);
+        $request->user()->forceFill(['sidebar_order' => $data['order'] === [] ? null : array_values($data['order'])])->save();
+
+        return back();
+    }
+
     public function store(Request $request): RedirectResponse
     {
         /** @var User $user */

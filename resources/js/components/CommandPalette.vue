@@ -27,6 +27,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { runCommand } from '@/lib/remoteCommands';
 import { isPaletteKey, paletteOpen, togglePalette } from '@/lib/commandPalette';
 import { calendar, galaxy, galaxyBoard, palette, workspace } from '@/routes';
 import { system, users } from '@/routes/admin';
@@ -48,6 +49,8 @@ type Item = {
     hint?: string;
     icon: Component;
     run: () => void;
+    /** Where the galaxy flies to (→ while the galaxy is open). */
+    star?: { type: 'note' | 'folder'; id: number };
 };
 
 const page = usePage();
@@ -163,6 +166,7 @@ const items = computed<Item[]>(() => {
             hint: 'Notiz',
             icon: FileText,
             run: go(showNote(n.id).url),
+            star: { type: 'note' as const, id: n.id },
         })),
         ...found.value.folders.map((f) => ({
             key: `f${f.id}`,
@@ -170,6 +174,7 @@ const items = computed<Item[]>(() => {
             hint: 'Ordner',
             icon: Folder,
             run: go(showFolder(f.id).url),
+            star: { type: 'folder' as const, id: f.id },
         })),
         ...found.value.boards.map((b) => ({
             key: `b${b.id}`,
@@ -220,11 +225,22 @@ watch(paletteOpen, (open) => {
     }
 });
 
-function choose(item: Item | undefined) {
+function choose(item: Item | undefined, inGalaxy = false) {
     if (!item) {
         return;
     }
     paletteOpen.value = false;
+    // Galaxy open: fly to the star instead of leaving the page.
+    if (inGalaxy && item.star) {
+        runCommand({
+            action: 'show',
+            type: item.star.type,
+            target_id: item.star.id,
+            text: null,
+        });
+
+        return;
+    }
     item.run();
 }
 
@@ -243,6 +259,14 @@ function onKey(event: KeyboardEvent) {
     } else if (event.key === 'Enter') {
         event.preventDefault();
         choose(items.value[active.value]);
+    } else if (
+        event.key === 'ArrowRight' &&
+        items.value[active.value] &&
+        // only at the end of the text, so the caret can still move inside it
+        (event.target as HTMLInputElement).selectionStart === query.value.length
+    ) {
+        event.preventDefault();
+        choose(items.value[active.value], page.url.startsWith('/galaxie'));
     }
 }
 
@@ -334,8 +358,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey, true));
             <p
                 class="hidden border-t px-3 py-2 text-xs text-muted-foreground md:block"
             >
-                ↑ ↓ auswählen · Enter öffnen · Esc schließen · Strg + K öffnet
-                die Palette überall
+                ↑ ↓ auswählen · Enter oder → öffnen (in der Galaxie: hinfliegen)
+                · Esc schließen · Strg + K öffnet die Palette überall
             </p>
         </DialogContent>
     </Dialog>

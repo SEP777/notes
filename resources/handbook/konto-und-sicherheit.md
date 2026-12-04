@@ -27,6 +27,8 @@ Hat dein Admin ein Theme für dein Konto **festgelegt**, steht oben ein Hinweis 
 
 **Eigenes Theme** – unter den Themes auf **Eigenes Theme** tippen, einen Namen geben und sechs Farben wählen: Hintergrund, Text, Karten und Felder, Knöpfe, Seitenleiste und Akzent (Links, Markierungen, Bernstein-Stellen). Die kleine Vorschau zeigt sofort, wie es wirkt; Notes errechnet daraus alle übrigen Farben (Ränder, graue Texte, gut lesbare Schrift auf Knöpfen und in der Seitenleiste). Mit **Auch eine dunkle Variante** legst du zusätzlich dunkle Farben fest – dann folgt das Theme der Einstellung Hell/Dunkel, sonst gibt es es nur hell. Nach dem Speichern ist es gleich eingestellt. **Bearbeiten** und **Löschen** stehen an jedem eigenen Theme; wird das eingestellte gelöscht, gilt wieder „Standard“. Eigene Themes sieht nur dein Konto (höchstens 20).
 
+**Seitenmenü** – mit den Pfeilen an jedem Eintrag legst du fest, in welcher Reihenfolge Ordner, Galaxie, Kalender, Übersicht (und Einträge von Erweiterungen) links stehen. Es gilt für dein Konto; **Standard-Reihenfolge** setzt es zurück.
+
 **Hell oder dunkel** – gilt nur für das Gerät, auf dem du es einstellst: Hell, Dunkel oder wie das System. Bei Themes, die es nur hell gibt (z. B. „Windows XP“), ist diese Wahl ausgeblendet.
 
 Die Anmeldeseite zeigt immer das Standard-Theme; dein Theme greift, sobald du angemeldet bist.

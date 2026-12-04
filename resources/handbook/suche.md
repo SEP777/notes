@@ -18,4 +18,4 @@ Am Rechner öffnet **Strg + K** (am Mac **Cmd + K**) von überall ein Suchfenste
 - **Tippen** sucht in den Titeln deiner Notizen, Ordner und Pinwände – ein Treffer öffnet sie direkt.
 - **Befehle:** Neue Notiz, Schnellnotiz in den Eingang, Startseite, Galaxie, Kalender, Übersicht, Galaxie-Pinwand, Anleitung, Import & Export, Einstellungen, Claude verbinden (als Admin auch System und Benutzer verwalten). Auch sie findest du durch Tippen, z. B. „gal“.
 - Die letzte Zeile **In allen Notizen nach „…“ suchen** startet die volle Textsuche.
-- **↑ ↓** wählen, **Enter** öffnet, **Esc** schließt. Ohne Eingabe siehst du deine zuletzt bearbeiteten Notizen und alle Befehle.
+- **↑ ↓** wählen (auch gleich nach dem Tippen), **Enter** oder **→** öffnet, **Esc** schließt. Ist gerade die Galaxie offen, fliegt **→** zum Treffer auf der Karte, statt die Seite zu verlassen. Ohne Eingabe siehst du deine zuletzt bearbeiteten Notizen und alle Befehle.

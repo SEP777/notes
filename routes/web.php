@@ -47,6 +47,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('kalender/abo', [CalendarFeedController::class, 'destroy'])->middleware('throttle:10,1,calendar-feed-token')->name('calendar.unsubscribe');
     Route::post('kalender/anfragen/{change}', [CalendarRequestController::class, 'approve'])->whereNumber('change')->middleware('throttle:60,1,calendar-requests')->name('calendar.requests.approve');
     Route::delete('kalender/anfragen/{change}', [CalendarRequestController::class, 'reject'])->whereNumber('change')->middleware('throttle:60,1,calendar-requests')->name('calendar.requests.reject');
+    Route::patch('galaxie/ansicht', [GalaxyController::class, 'view'])->middleware('throttle:30,1,galaxy-view')->name('galaxy.view');
     Route::patch('galaxie/tempo', [GalaxyController::class, 'speed'])->middleware('throttle:30,1,galaxy-speed')->name('galaxy.speed');
     Route::get('galaxie/notiz/{note}', [GalaxyController::class, 'note'])->middleware('throttle:120,1,galaxy-note')->name('galaxy.note');
     Route::get('galaxie-pinwand', fn (Request $request) => to_route('boards.show', $request->user()->galaxyBoard()))->name('galaxy-board');

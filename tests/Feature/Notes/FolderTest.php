@@ -74,6 +74,23 @@ it('keeps notes and subfolders when a folder is deleted', function () {
         ->and($sub->fresh()->parent_id)->toBe($parent->id);
 });
 
+it('deletes subfolders too on request but keeps every note', function () {
+    $parent = Folder::factory()->create();
+    $folder = Folder::factory()->in($parent)->create();
+    $sub = Folder::factory()->in($folder)->create();
+    $deep = Folder::factory()->in($sub)->create();
+    $note = Note::factory()->in($deep)->create();
+    $other = Note::factory()->in($folder)->create();
+
+    $this->actingAs($parent->user)->delete(route('folders.destroy', $folder), ['with_subfolders' => 1])
+        ->assertRedirect(route('folders.show', $parent));
+
+    expect(Folder::whereIn('id', [$folder->id, $sub->id, $deep->id])->count())->toBe(0)
+        ->and($note->fresh()->folder_id)->toBe($parent->id)
+        ->and($other->fresh()->folder_id)->toBe($parent->id)
+        ->and(Folder::find($parent->id))->not->toBeNull();
+});
+
 it('keeps folders private', function () {
     $folder = Folder::factory()->create();
     $other = User::factory()->create();

@@ -44,7 +44,7 @@ const coreFeatures = [
     {
         icon: Orbit,
         title: 'Galaxie',
-        text: 'Alle Ordner und Notizen als 3D-Sternenkarte: Systeme kreisen um ihre Ordner, Verbindungen leuchten – auch für große Ablagen mit Wurmlöchern und Kugelsternhaufen.',
+        text: 'Alle Ordner und Notizen als 3D-Galaxie: Ordner sind Sonnen und Planeten, Notizen kreisen um sie, Verbindungen leuchten – auch für große Ablagen mit Wurmlöchern. Dazu eine flache Sternenkarte als kompakter Überblick.',
     },
     {
         icon: Mic,

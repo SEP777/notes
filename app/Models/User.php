@@ -37,6 +37,8 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  * @property int|null $claude_folder_id
  * @property int|null $inbox_folder_id
  * @property float $galaxy_speed
+ * @property list<string>|null $sidebar_order
+ * @property string $galaxy_view "galaxy" or "map": what was used last
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -52,7 +54,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
     use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /** @var array<string, mixed> Defaults also before a fresh load (same as the columns). */
-    protected $attributes = ['galaxy_speed' => 1];
+    protected $attributes = ['galaxy_speed' => 1, 'galaxy_view' => 'galaxy'];
 
     /**
      * Get the attributes that should be cast.
@@ -69,6 +71,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
             'claude_can_write' => 'boolean',
             'claude_can_delete' => 'boolean',
             'galaxy_speed' => 'float',
+            'sidebar_order' => 'array',
             'calendar_token_at' => 'datetime',
             'calendar_write' => 'boolean',
             'calendar_auto_approve' => 'boolean',
