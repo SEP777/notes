@@ -100,7 +100,7 @@ it('shows every occurrence of a repeating event in the month', function () {
 
     // 31st: no occurrence in months without it.
     $this->actingAs($user)->get(route('calendar', ['monat' => '2027-02']))
-        ->assertInertia(fn ($page) => $page->where('events', fn ($events) => collect($events)->where('title', 'Miete')->pluck('start')->values()->all() === ['2027-01-31T09:00']));
+        ->assertInertia(fn ($page) => $page->where('events', fn ($events) => collect($events)->where('title', 'Miete')->isEmpty()));
 });
 
 it('finds a daily event that started long ago without walking every day', function () {
