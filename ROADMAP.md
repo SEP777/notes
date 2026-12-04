@@ -57,7 +57,7 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 
 - [x] **Step 79 – Dateien im Export und Import:** Export mit Fotos/Dateien als ZIP (`notizen.json` + `dateien/`), Import liest ZIP und JSON. _Gebaut:_ Format 8 (`files`), `ExportNotes::attachments/zip`, Import mit denselben Prüfungen wie beim Hochladen (Allowlist, echter Inhalt, 20 MB, Speicherplatz), Größengrenzen gegen ZIP-Bomben, aufgeräumte Dateien bei Fehlern; Import bis 24 MB (Server-Grenze).
 - [x] **Step 80 – PDF-Vorschau am Handy (pdf.js).** _Gebaut:_ `PdfPreview.vue` zeichnet am Handy eine Seite nach der anderen (Blättern mit ‹ ›), pdf.js samt Worker nur dort nachgeladen; am Rechner bleibt die eingebettete Ansicht.
-- [ ] **Step 81 – Claude kann Dateiinhalte lesen.**
+- [x] **Step 81 – Claude kann Dateiinhalte lesen.** _Gebaut:_ Werkzeug `read-file`: Text/Office/PDF als Text (`FilePreview::content`, PDF über `smalot/pdfparser`, Größen begrenzt), Tabellen Tab-getrennt, Fotos als Bild (große per GD verkleinert); nur eigene Dateien.
 - [ ] **Step 82 – Markdown-Abschnitte:** der Schalter „ganze Notiz als Markdown“ wird ein Markdown-Block.
 
 ## Meilenstein 4 – Kalender aufs Handy
