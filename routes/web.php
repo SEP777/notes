@@ -51,6 +51,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('kalender/termin', [CalendarController::class, 'store'])->middleware('throttle:30,1,calendar-store')->name('calendar.store');
     Route::post('kalender/abo', [CalendarFeedController::class, 'store'])->middleware('throttle:10,1,calendar-feed-token')->name('calendar.subscribe');
     Route::delete('kalender/abo', [CalendarFeedController::class, 'destroy'])->middleware('throttle:10,1,calendar-feed-token')->name('calendar.unsubscribe');
+    Route::post('kalender/anfragen/alle', [CalendarRequestController::class, 'approveAll'])->middleware('throttle:20,1,calendar-requests-all')->name('calendar.requests.approve-all');
+    Route::delete('kalender/anfragen/alle', [CalendarRequestController::class, 'rejectAll'])->middleware('throttle:20,1,calendar-requests-all')->name('calendar.requests.reject-all');
     Route::post('kalender/anfragen/{change}', [CalendarRequestController::class, 'approve'])->whereNumber('change')->middleware('throttle:60,1,calendar-requests')->name('calendar.requests.approve');
     Route::delete('kalender/anfragen/{change}', [CalendarRequestController::class, 'reject'])->whereNumber('change')->middleware('throttle:60,1,calendar-requests')->name('calendar.requests.reject');
     Route::patch('galaxie/ansicht', [GalaxyController::class, 'view'])->middleware('throttle:30,1,galaxy-view')->name('galaxy.view');
