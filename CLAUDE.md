@@ -62,13 +62,17 @@ Intuitive Notiz-App, mobil optimiert. Läuft neben FinSight, Hexaria und BuildLo
 - Commit-Nachrichten auf Deutsch, pro Schritt ein Commit („Step N: …“).
 - Arbeit mit Agents (Subagents, parallele Sitzungen): jeder Auftrag enthält die Regeln aus dieser Datei (inkl. graphify-Regel für alles, was Code erkundet). Parallel nur mit getrennten Dateien und eigenem Worktree; Änderungen an gemeinsamen Schnittstellen (Registries, Addon-Manifest, Slots, `NotesFormat`) macht nur ein Agent zur Zeit. Ergebnisse von Agents vor dem Commit selbst prüfen (Diff lesen, alle Prüfungen grün).
 
+## Caveman
+
+Entwicklungswerkzeug für Claude Code (nicht Teil der App, wird nicht deployt): Plugin [Caveman](https://github.com/JuliusBrussee/caveman) für knappe Antworten. Eingeschaltet in der eingecheckten `.claude/settings.json` (Marktplatz `JuliusBrussee/caveman`, festgelegt auf `v5.1.0`; Versionen nur bewusst anheben). Claude Code fragt beim ersten Öffnen des Repositorys, ob es das Plugin installieren soll. Aus: „stop caveman“. Die Stimme gilt nur für Claudes Antworten im Chat – UI-Texte, Anleitung, Commit-Nachrichten („Step N: …“) und Code bleiben wie in den Regeln oben.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
 
 Einrichtung (Entwicklungswerkzeug, nicht Teil der App, wird nicht deployt):
 
-- CLI: `uv tool install "graphifyy==0.9.111"` (PyPI-Name mit Doppel-y, Repo Graphify-Labs/graphify; Versionen nur bewusst anheben). Danach `graphify claude install` – schreibt die Hooks nach `.claude/settings.json` (lokal, gitignored).
+- CLI: `uv tool install "graphifyy==0.9.111"` (PyPI-Name mit Doppel-y, Repo Graphify-Labs/graphify; Versionen nur bewusst anheben). Danach `graphify claude install` – schreibt die Hooks nach `.claude/settings.json`; diese Datei ist eingecheckt (Caveman, siehe unten), die graphify-Hooks darin nicht mit committen.
 - Eingecheckt sind nur `graphify-out/graph.json` und `GRAPH_REPORT.md`; Cache, Manifest und `graph.html` entstehen lokal. Komplett neu bauen: `graphify extract . --code-only` (nur lokale AST-Analyse) und `graphify label . --backend=claude-cli` für die Community-Namen.
 - `graphify query` mit Code-Namen/englischen Begriffen fragen (z. B. „PerformVoiceAction delete“), deutsche Freitext-Fragen finden meist nichts.
 
