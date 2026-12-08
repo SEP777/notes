@@ -3,7 +3,7 @@
     "name": "{{name}}",
     "description": "Was dieses Addon tut – ein Satz.",
     "version": "0.1.0",
-    "requires": "^1.0",
+    "requires": "^{{api}}",
     "permissions": ["notes.read"],
     "per_user": true
 }

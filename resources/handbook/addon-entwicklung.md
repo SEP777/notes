@@ -1,16 +1,21 @@
 # Eigenes Addon entwickeln
 
-Addons erweitern Notes um Funktionen, die nicht zum Kern gehören. Jedes Addon ist ein eigenes Git-Repository, das der Admin nach `addons/<id>` auf dem Server klont. Dieses Kapitel zeigt, wie man eines baut.
+Addons erweitern Notes um Funktionen, die nicht zum Kern gehören. Jedes Addon ist ein eigenes Git-Repository, das der Admin nach `addons/<id>` auf dem Server klont. Dieses Kapitel ist die verbindliche Beschreibung der **Addon-Schnittstelle** – für Menschen und für eine KI, die ein Addon baut. Was hier nicht steht, gehört nicht zur Schnittstelle.
+
+**Aktuelle Schnittstelle: 1.1** (`App\Addons\Addons::API`)
 
 ## Schnellstart
 
-Im Notes-Ordner (lokale Entwicklung):
+Es gibt zwei Wege:
+
+- **Starter-Projekt** (empfohlen zum Lernen): [github.com/SEP777/notes-addon-starter](https://github.com/SEP777/notes-addon-starter) ist ein vollständiges Beispiel-Addon „Lesezeichen“ mit je einem Beispiel für Seite, eigene Tabelle, Notiztyp, Zusatzfeld, Claude-Werkzeug, Export-Block, Anleitungs-Kapitel und Tests. Seine README erklärt, wie daraus ein eigenes Addon wird.
+- **Leeres Gerüst**: im Notes-Ordner
 
 ```
 php artisan notes:make-addon lesezeichen --name=Lesezeichen
 ```
 
-Das legt `addons/lesezeichen/` mit einem funktionierenden Gerüst an: Manifest, Provider, Route, Seite, Tabelle und Test. Danach:
+Das legt `addons/lesezeichen/` mit Manifest, Provider, Route, Seite, Tabelle und Test an. Danach:
 
 1. `npm run build` (Addon-Seiten werden mitgebaut).
 2. Unter **System → Erweiterungen** einschalten – dabei laufen die Migrationen des Addons.
@@ -32,50 +37,122 @@ addons/lesezeichen/
   tests/                         Pest-Tests
 ```
 
+## Versionen der Schnittstelle
+
+Ein Addon sagt im Manifest, welche Schnittstelle es braucht: `"requires": "^1.1"`. Notes lädt es nur, wenn die Hauptversion gleich ist und die Nebenversion mindestens so hoch. Passt sie nicht, bleibt das Addon aus, und **System → Erweiterungen** zeigt den Grund.
+
+- **Nebenversion** (1.0 → 1.1): Es kam etwas dazu. Ältere Addons laufen unverändert weiter.
+- **Hauptversion** (1.x → 2.0): Etwas wurde geändert oder entfernt. Addons müssen angepasst werden und ihr `requires` anheben.
+- Innerhalb einer Hauptversion wird nichts, was in diesem Kapitel steht, entfernt oder inkompatibel geändert.
+
+| Version | Seit    | Neu                                                                                                                                                                                                                |
+| ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.0     | Step 78 | Manifest, Provider mit Slots, Sprachbefehlen und Startseiten-Funktionen, Registries für Notiztypen, Themes, Anleitung, Claude-Werkzeuge und Export/Import, Kern-Ereignisse, Routen, Seiten, eigene Tabellen, Tests |
+| 1.1     | Step 98 | `NoteTypes::addField`; die Typ-Liste enthält Systemtypen (`s…`) und eigene Typen (`u…`) – Addons, die über Typen laufen, müssen mit ihnen rechnen                                                                  |
+
+Wer ein Addon schreibt, trägt die niedrigste Version ein, deren Funktionen es nutzt.
+
 ## Manifest `addon.json`
 
-- `id`: gleich dem Ordnernamen, a–z, 0–9 und `-`.
+- `id`: gleich dem Ordnernamen, mit Buchstabe vorn, dann a–z, 0–9 und `-` (2–31 Zeichen).
 - `name`, `description`: für die Listen unter System und Einstellungen.
-- `version`: `x.y.z`.
-- `requires`: Schnittstelle von Notes, z. B. `^1.0`. Passt sie nicht, lädt Notes das Addon nicht.
+- `version`: Version des Addons, `x.y.z`.
+- `requires`: Schnittstelle von Notes, z. B. `^1.1` (siehe oben).
 - `permissions`: was das Addon tut – `notes.read`, `notes.write`, `network`, `mail`. Das ist eine Angabe für den Admin, keine Sandbox: PHP-Code läuft mit vollen Rechten. Darum installiert nur der Admin Code-Addons.
-- `per_user`: Nutzer schalten das Addon selbst ein und aus.
+- `per_user`: Nutzer schalten das Addon selbst ein und aus. Ohne gilt es für alle, die der Admin freigibt.
 
-## Der Provider
+## Was ein Addon nutzen darf
 
-`src/<Name>Addon.php` erbt von `App\Addons\Addon` (ein normaler Laravel-Service-Provider). In `boot()` meldet das Addon an, was es beisteuert:
+### Der Provider
 
-- `$this->slot('sidebar' | 'palette' | 'settings', ['label' => …, 'href' => …])` – Links in Seitenleiste, Befehlspalette, Einstellungen.
-- `$this->slot('note-menu' | 'note-toolbar' | 'galaxy-card', ['component' => 'Name'])` – eine Vue-Komponente aus `resources/js/components`, sie bekommt die Prop `context` (Notiz, Editor bzw. Stern).
-- `$this->voice('wort', '/pfad', 'Name')` – „öffne Wort“ per Sprache.
+`src/<Name>Addon.php` erbt von `App\Addons\Addon` (ein normaler Laravel-Service-Provider). In `boot()` meldet das Addon an, was es beisteuert. `$this->manifest` enthält das gelesene Manifest (`id`, `name`, `path` …).
+
+- `$this->slot('sidebar' | 'palette' | 'settings', ['label' => …, 'href' => '/pfad'])` – Links in Seitenleiste, Befehlspalette, Einstellungen. `href` ist immer ein Pfad in Notes.
+- `$this->slot('note-menu' | 'note-toolbar' | 'galaxy-card', ['component' => 'Name'])` – eine Vue-Komponente aus `resources/js/components`; sie bekommt die Prop `context` (Notiz, Editor bzw. Stern).
+- `$this->voice('wort', '/pfad', 'Name')` – „öffne Wort“ / „zeig Wort“ per Sprache.
 - `$this->feature('Titel', 'Ein Satz')` – auf der Startseite für Gäste.
-- Registries: `NoteTypes::register` (Notiztypen), `NoteTypes::addField('person', 'schluessel', ['label' => …, 'kind' => …])` (ein Feld an einem eingebauten oder Addon-Typ – vorhandene Felder lassen sich so nicht ersetzen), `Themes::register` (Theme, CSS in `resources/css`), `LoadHandbook::register` (Kapitel), `NotesServer::register` (Claude-Werkzeuge), `NotesFormat::register` (eigener Block in Export/Import).
-- Ereignisse: `NoteSaved`, `NoteDeleted`, `FolderDeleted`, `ImportFinished` – normale Laravel-Listener.
 
-Was ein Addon anmeldet, sieht nur, wer es eingeschaltet hat. Notiztypen bleiben für alle lesbar, damit keine Daten verloren gehen.
+### Registries
 
-## Routen und Seiten
+| Aufruf                                                                    | Wofür                                                                                                                                   |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `NoteTypes::register('schluessel', ['label', 'selectable', 'fields'])`    | ein eigener Notiztyp; Feldarten wie im Kern (`text`, `email`, `date`, `datetime`, `bool`, `choice`, `choices`, `list`, `note`, `notes`) |
+| `NoteTypes::addField('person', 'schluessel', ['label', 'kind'])` (ab 1.1) | ein Feld an einem eingebauten oder Addon-Typ; vorhandene Felder lassen sich so nicht ersetzen – den Schlüssel mit der Addon-ID beginnen |
+| `Themes::register('id', 'Name', 'Beschreibung', $nurHell)`                | ein Theme, CSS in `resources/css`                                                                                                       |
+| `LoadHandbook::register('slug', 'Titel', 'Beschreibung', $datei)`         | ein Kapitel der Anleitung                                                                                                               |
+| `NotesServer::register(Tools\MeinWerkzeug::class)`                        | ein Claude-Werkzeug (siehe unten)                                                                                                       |
+| `NotesFormat::register('id', $export, $import)`                           | ein eigener Block in Export/Import (siehe unten)                                                                                        |
 
-`routes/web.php` läuft automatisch hinter Anmeldung, bestätigter E-Mail und der Prüfung, ob der Nutzer das Addon eingeschaltet hat. Seiten heißen `<id>::<Seite>`, z. B. `Inertia::render('lesezeichen::Index')` für `resources/js/pages/Index.vue`. Rate-Limits immer mit eigenem Schlüssel: `throttle:30,1,lesezeichen`.
+Was ein Addon anmeldet, sieht nur, wer es eingeschaltet hat. Notiztypen und Felder bleiben für alle lesbar, damit keine Daten verloren gehen. Einträge des Kerns lassen sich nicht überschreiben.
 
-## Tabellen
+### Kern-Ereignisse
 
-Nur eigene Tabellen mit dem Addon als Präfix (`lesezeichen_items`), jede mit `user_id` und Index. Kerntabellen ändert ein Addon nie.
+Normale Laravel-Listener (`Event::listen(...)` in `boot()`):
 
-## Regeln
+- `App\Events\NoteSaved` (`$note`), `App\Events\NoteDeleted` (`$note`)
+- `App\Events\FolderDeleted` (`$folder`)
+- `App\Events\ImportFinished` (`$user`, `$counts`)
 
-Für Addons gelten dieselben Regeln wie für den Kern:
+### Routen und Seiten
 
-- Jede Abfrage auf den angemeldeten Nutzer begrenzen; fremde Daten per Test als gesperrt nachweisen.
-- Notiztext nur über `NoteHtml` speichern, nie ungeprüftes HTML ausgeben.
-- Keine Shell-Befehle; Server-Aufgaben gibt es nur im Kern.
-- Content-Security-Policy: keine fremden Skripte, keine Inline-Handler.
-- Texte auf Deutsch, mobil zuerst, alle Themes.
-- Keine Passwörter oder Notizinhalte in Logs.
+`routes/web.php` läuft automatisch hinter Anmeldung, bestätigter E-Mail und der Prüfung, ob der Nutzer das Addon eingeschaltet hat (`addon:<id>`). Seiten heißen `<id>::<Seite>`, z. B. `Inertia::render('lesezeichen::Index')` für `resources/js/pages/Index.vue`. Rate-Limits immer mit eigenem Schlüssel: `throttle:30,1,lesezeichen`.
 
-## Tests
+In Vue-Dateien darf ein Addon die Bausteine des Kerns nutzen: `@/components/ui/*` (Button, Input, Dialog …), `@/components/Heading.vue`, `@/components/InputError.vue`, Icons aus `@lucide/vue` und Inertia (`@inertiajs/vue3`).
 
-Tests liegen in `tests/` des Addons und laufen mit `php artisan test`. `useAddon('lesezeichen', $user)` schaltet das Addon für den Test ein (Admin und Nutzer) und lädt es samt Migrationen.
+### Daten des Kerns
+
+- **Lesen und schreiben nur über den angemeldeten Nutzer**: `$user->notes()`, `$user->folders()`, `$user->boards()` bzw. `Note`, `Folder`, `Board` mit `where('user_id', …)`. Beim Speichern einer Notiz bereinigen die Hooks des Kerns Text und Eigenschaften selbst.
+- **Text**: `NoteHtml::fromPlainText($text)` macht aus Klartext Notiz-HTML, `NoteHtml::toPlainText($html)` umgekehrt; fremdes HTML nur über `NoteHtml::sanitize`.
+- **Typen**: `NoteTypes::forUser($user)` bzw. `NoteTypes::selectable($user)` – nie die Konstante `NoteTypes::TYPES`.
+- **Suchen**: `Like::where($query, ['spalte'], $begriff)` statt eigenem `LIKE`.
+
+### Claude-Werkzeuge
+
+Ein Werkzeug erbt von `Laravel\Mcp\Server\Tool` (nur lesen, mit `#[IsReadOnly]`) oder von `App\Mcp\Tools\WriteTool` (ändert etwas: `$this->denied($user)` prüft, ob der Nutzer Claude das Schreiben erlaubt hat). Name per `#[Name('mein-werkzeug')]`, Beschreibung per `#[Description('…')]` auf Deutsch. Jede Abfrage auf `$request->user()` begrenzen.
+
+### Export und Import
+
+`NotesFormat::register('id', $export, $import)`:
+
+- `$export(User $user, ?Folder $root, array $noteRefs): mixed` – die Daten als JSON-fähiger Wert (`null` = nichts). `$noteRefs` übersetzt Notiz-IDs in die IDs der Datei (`n12`).
+- `$import(User $user, mixed $block, array $notes): void` – läuft in der Transaktion des Imports; `$notes` ist Datei-ID → neue Notiz. Der Block wird selbst geprüft; eine `ValidationException` mit deutscher Meldung bricht den ganzen Import ab.
+
+Blöcke von Addons, die der Nutzer nicht eingeschaltet hat, überspringt der Import und meldet sie.
+
+### Tabellen
+
+Nur eigene Tabellen mit der Addon-ID als Präfix (`lesezeichen_links`), jede mit `user_id`, Fremdschlüssel auf `users` mit `cascadeOnDelete` und eigenem Index. Migrationen liegen in `database/migrations` und laufen beim Einschalten.
+
+### Tests
+
+Tests liegen in `tests/` des Addons und laufen mit `php artisan test` (Testsuite „Addons“). `useAddon('lesezeichen', $user)` schaltet das Addon für den Test ein (Admin und Nutzer) und lädt es samt Migrationen. Die Factories des Kerns (`User::factory()`, `Note::factory()`) stehen zur Verfügung.
+
+## Was ein Addon nicht darf
+
+- **Kerntabellen ändern**: keine Spalten, Indizes oder Migrationen an Tabellen des Kerns – nur eigene Tabellen mit Präfix.
+- **Kern-Dateien ändern** oder Klassen des Kerns ersetzen. Alles unter `App\`, was oben nicht genannt ist, ist intern und kann sich ohne Versionssprung ändern.
+- **Rechte umgehen**: keine Daten anderer Konten lesen oder schreiben, keine eigene Anmeldung, keine Routen außerhalb von `routes/web.php`, Prüfungen nie nur im Frontend.
+- **Shell-Befehle** oder Server-Aufgaben ausführen – die gibt es nur im Kern.
+- **Ungeprüftes HTML** speichern oder ausgeben, fremde Skripte laden, Inline-Handler (`onclick=`) oder die Content-Security-Policy aufweichen.
+- **Freies CSS von Nutzern** übernehmen; Themes nur als eigene CSS-Datei des Addons.
+- **Notizinhalte, Passwörter oder Tokens loggen.**
+- **Die App zum Absturz bringen**: Fehler im Addon dürfen den Kern nicht mitreißen; Netzwerkzugriffe mit kurzer Zeitgrenze.
+
+## Regeln wie im Kern
+
+- Texte auf Deutsch, mobil zuerst (Tippflächen ab 44 px, Eingaben mit 16 px Schrift), Hell- und Dunkelmodus, alle Themes; Akzentfarben über `amber`.
+- Zu jeder Route ein Test, der fremde Daten als gesperrt nachweist.
+- Jede Änderung des Addons in seiner eigenen Anleitung beschreiben.
+
+## Kurz für eine KI
+
+Wer mit einer KI ein Addon baut, gibt ihr dieses Kapitel mit. Die wichtigsten Punkte:
+
+1. `requires` = niedrigste Schnittstelle, deren Funktionen genutzt werden (zurzeit höchstens `^1.1`).
+2. Nur die oben genannten Klassen und Aufrufe nutzen; alles andere unter `App\` ist intern.
+3. Eigene Tabellen mit Präfix und `user_id`, jede Abfrage auf den angemeldeten Nutzer begrenzt, Tests für fremde Daten.
+4. Keine Änderungen am Kern, keine Shell, kein ungeprüftes HTML, keine Notizinhalte in Logs.
+5. Deutsche Texte, mobil zuerst, mit Tests und eigenem Anleitungs-Kapitel.
 
 ## Veröffentlichen und installieren
 

@@ -35,7 +35,7 @@ it('lists addons with their state and errors for the admin', function () {
             ->where('addons.0.id', 'broken')
             ->where('addons.0.error', '„id“ fehlt, ist ungültig oder passt nicht zum Ordnernamen.')
             ->where('addons.2.id', 'future')
-            ->where('addons.2.error', 'Braucht die Addon-Schnittstelle ^2.0, Notes bietet 1.0.')
+            ->where('addons.2.error', 'Braucht die Addon-Schnittstelle ^2.0, Notes bietet 1.1.')
             ->where('addons.3.id', 'hello')
             ->where('addons.3.version', '1.2.0')
             ->where('addons.3.enabled', false)

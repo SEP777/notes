@@ -23,6 +23,10 @@ Intuitive Notiz-App, fürs Handy optimiert. Geplante Adresse: `https://notes.sep
 
 **Anleitung** in der App (Seitenleiste → Anleitung), Kapitel in `resources/handbook/`. Sie wird bei jeder Änderung mitgepflegt (siehe `CLAUDE.md`).
 
+## Addons
+
+Erweiterungen sind eigene Git-Repositories unter `addons/<id>`. Startpunkt: das Starter-Projekt [SEP777/notes-addon-starter](https://github.com/SEP777/notes-addon-starter) (Beispiel-Addon mit Tests und CI) oder `php artisan notes:make-addon <id>`. Die Schnittstelle (aktuell 1.1) beschreibt [resources/handbook/addon-entwicklung.md](resources/handbook/addon-entwicklung.md).
+
 ## Stack
 
 Derselbe Stack wie FinSight, Hexaria und BuildLog:
