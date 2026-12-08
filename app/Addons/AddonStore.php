@@ -30,9 +30,10 @@ class AddonStore
         if ($fresh) {
             Cache::forget(self::CACHE_KEY);
         }
-        $list = Cache::get(self::CACHE_KEY);
-        if (is_array($list)) {
-            return $list;
+        /** @var list<array{id: string, repo: string, description: string, url: string, updated_at: string|null}>|null $cached only fetch() writes it */
+        $cached = Cache::get(self::CACHE_KEY);
+        if ($cached !== null) {
+            return $cached;
         }
 
         $list = $this->fetch();
