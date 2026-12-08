@@ -22,7 +22,8 @@ use App\Support\Registry;
  *   "boards":  [{"id": "b1", "folder": "f1"|null, "name": "…", "galaxy": false,
  *                "cards": [{"note": "n1", "x": 0, "y": 0, "width": 280, "height": 220}],
  *                "links": [["n1", "n2"]]}],
- *   "files":   [{"id": "a12", "name": "Foto.jpg", "path": "dateien/12-Foto.jpg"}]
+ *   "files":   [{"id": "a12", "name": "Foto.jpg", "path": "dateien/12-Foto.jpg"}],
+ *   "types":   [{"id": "u3", "label": "Rezept", "fields": {"zutaten": {"label": "Zutaten", "kind": "list"}}}]
  * }
  *
  * Files (version 8): an export with attached files is a ZIP with this JSON
@@ -45,7 +46,10 @@ use App\Support\Registry;
  * on are skipped and named), 8 = with "files" (missing = none, see above),
  * 9 = without note "markdown": Markdown is a block in the body
  * (`<pre data-markdown="1">`); older notes with "markdown": true are read
- * as one such block.
+ * as one such block, 10 = with "types": own types the notes use (note
+ * "type": "u3"). The importer reuses an own type with the same name and
+ * fields, else creates one; if the account may not, the notes come
+ * without type (missing = none).
  * Note bodies may contain links `<a data-note="ID">` with the exported note
  * ids; the importer points them to the new notes (others become text).
  */
@@ -53,10 +57,10 @@ final class NotesFormat
 {
     public const NAME = 'sep7-notes';
 
-    public const VERSION = 9;
+    public const VERSION = 10;
 
     /** Versions the importer can read. */
-    public const READABLE = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    public const READABLE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
     /** Name of the JSON inside an export ZIP. */
     public const ZIP_JSON = 'notizen.json';

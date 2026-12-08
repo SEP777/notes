@@ -25,6 +25,7 @@ Route::middleware(['auth', 'verified', EnsureAdmin::class])->prefix('admin')->na
     Route::middleware('throttle:30,1,admin-users')->group(function () {
         Route::patch('users/{user}/verify', [UserController::class, 'verify'])->name('users.verify');
         Route::post('users/{user}/password-reset', [UserController::class, 'passwordReset'])->name('users.password-reset');
+        Route::patch('users/{user}/types', [UserController::class, 'types'])->name('users.types');
         Route::patch('users/{user}/admin', [UserController::class, 'admin'])->name('users.admin');
         Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     });

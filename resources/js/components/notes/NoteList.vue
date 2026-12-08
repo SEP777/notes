@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import { Pin, Trash2 } from '@lucide/vue';
-import { TYPE_ICONS as typeIcons } from '@/lib/noteTypeIcons';
+import { typeIcon } from '@/lib/noteTypeIcons';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
 import { formatListDate } from '@/lib/date';
@@ -61,8 +61,8 @@ async function remove(note: NoteListItem) {
             >
                 <span class="flex items-center gap-2">
                     <component
-                        :is="typeIcons[note.type]"
-                        v-if="note.type && typeIcons[note.type]"
+                        :is="typeIcon(note.type)"
+                        v-if="note.type"
                         class="size-4 shrink-0 text-amber-600 dark:text-amber-400"
                         :aria-label="note.type_label ?? undefined"
                     />

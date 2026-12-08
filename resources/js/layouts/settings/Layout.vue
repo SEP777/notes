@@ -8,6 +8,7 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
 import { show as showAddons } from '@/routes/addons';
 import { edit as editAppearance } from '@/routes/appearance';
+import { index as typesIndex } from '@/routes/note-types';
 import { show as showConnector } from '@/routes/connector';
 import { show as showDevices } from '@/routes/devices';
 import { edit as editProfile } from '@/routes/profile';
@@ -27,6 +28,10 @@ const sidebarNavItems = computed<NavItem[]>(() => [
     {
         title: 'Darstellung',
         href: editAppearance(),
+    },
+    {
+        title: 'Eigene Typen',
+        href: typesIndex(),
     },
     {
         title: 'Geräte (Kalender)',

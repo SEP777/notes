@@ -16,7 +16,7 @@ import {
     Puzzle,
     Settings2,
 } from '@lucide/vue';
-import { TYPE_ICONS as typeIcons } from '@/lib/noteTypeIcons';
+import { typeIcon } from '@/lib/noteTypeIcons';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -286,11 +286,11 @@ const iconButton =
                                             <Link :href="showNote(note.id)">
                                                 <component
                                                     :is="
-                                                        (note.type &&
-                                                            typeIcons[
-                                                                note.type
-                                                            ]) ||
-                                                        NotebookText
+                                                        note.type
+                                                            ? typeIcon(
+                                                                  note.type,
+                                                              )
+                                                            : NotebookText
                                                     "
                                                 />
                                                 <span
@@ -356,12 +356,11 @@ const iconButton =
                                                             item.kind ===
                                                             'board'
                                                                 ? Presentation
-                                                                : (item.type &&
-                                                                      typeIcons[
-                                                                          item
-                                                                              .type
-                                                                      ]) ||
-                                                                  NotebookText
+                                                                : item.type
+                                                                  ? typeIcon(
+                                                                        item.type,
+                                                                    )
+                                                                  : NotebookText
                                                         "
                                                     />
                                                     <span

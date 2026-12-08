@@ -153,6 +153,11 @@ const coreFeatures = [
         text: 'Hell und dunkel, mehrere Themes und eigene Farbschemata pro Konto.',
     },
     {
+        icon: Shapes,
+        title: 'Eigene Typen',
+        text: 'Eigene Notiztypen mit eigenen Feldern – etwa Rezept, Buch oder Pflanze – neben Person, Termin, Aufgabe und Projekt.',
+    },
+    {
         icon: Puzzle,
         title: 'Erweiterungen',
         text: 'Addons bringen Notiztypen, Themes, Seiten und Claude-Werkzeuge mit, ohne den Kern zu ändern.',
@@ -166,11 +171,6 @@ const features = computed(() => [
 
 /** Planned, not built yet (same as ROADMAP.md). */
 const outlook = [
-    {
-        icon: Shapes,
-        title: 'Eigene Typen',
-        text: 'Eigene Notiztypen mit eigenen Feldern, neben Person, Termin, Aufgabe und Projekt.',
-    },
     {
         icon: Inbox,
         title: 'Ordner-Vorschläge',

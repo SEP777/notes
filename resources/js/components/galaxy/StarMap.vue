@@ -13,7 +13,7 @@ import {
     UserRound,
     X,
 } from '@lucide/vue';
-import { TYPE_ICONS } from '@/lib/noteTypeIcons';
+import { typeIcon } from '@/lib/noteTypeIcons';
 import type { Component } from 'vue';
 import {
     computed,
@@ -219,7 +219,6 @@ const showNoteNames = computed(
     () => view.k > 1.1 || (view.k > 0.5 && visible.value.length < 160),
 );
 
-const ICON = TYPE_ICONS;
 const iconOf = (node: MapNode): Component =>
     node.kind === 'root'
         ? Orbit
@@ -229,7 +228,9 @@ const iconOf = (node: MapNode): Component =>
             ? node.isGalaxy
                 ? Orbit
                 : Presentation
-            : (node.type && ICON[node.type]) || FileText;
+            : node.type
+              ? typeIcon(node.type)
+              : FileText;
 const FOLDER_COLOR = '#f59e0b';
 const colorOf = (node: MapNode) =>
     node.kind === 'folder'

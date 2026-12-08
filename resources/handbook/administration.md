@@ -20,6 +20,7 @@ Unter **System → Benutzer** (oder in der Befehlspalette „Benutzer verwalten�
 
 - **E-Mail als bestätigt markieren** – wenn die Bestätigungs-Mail nicht ankommt.
 - **Mail zum Passwort-Zurücksetzen** – schickt dem Konto den üblichen Link zum Zurücksetzen. Dein Admin-Konto sieht das Passwort nie.
+- **Eigene Typen sperren** bzw. **Eigene Typen erlauben** – ob das Konto eigene Notiz-Typen anlegen und ändern darf (Standard: erlaubt). Gesperrt bleiben vorhandene Typen an ihren Notizen, lassen sich aber nicht mehr ändern oder neu vergeben.
 - **Zum Admin machen** bzw. **Admin-Rechte entziehen** – dir selbst kannst du sie nicht entziehen, und der letzte Admin bleibt immer Admin.
 - **Konto löschen …** – nach einer Rückfrage wird das Konto mit allen Notizen, Ordnern, Pinwänden und Dateien endgültig gelöscht. Dein eigenes Konto und den letzten Admin kannst du hier nicht löschen (dein eigenes löschst du unter **Einstellungen → Profil**).
 

@@ -22,6 +22,7 @@ interface Account {
     email: string;
     verified: boolean;
     is_admin: boolean;
+    can_create_types: boolean;
     created_at: string | null;
     last_seen: string | null;
     notes: number;
@@ -70,6 +71,8 @@ const resetPassword = (u: Account) =>
     router.post(UserController.passwordReset.url(u.id), {}, options);
 const setAdmin = (u: Account, admin: boolean) =>
     router.patch(UserController.admin.url(u.id), { admin }, options);
+const setTypes = (u: Account, allowed: boolean) =>
+    router.patch(UserController.types.url(u.id), { allowed }, options);
 
 const deleting = ref<Account | null>(null);
 const deleteOpen = ref(false);
@@ -204,6 +207,15 @@ const dateTime = (iso: string | null) =>
                             data-action="remove-admin"
                             @select="setAdmin(u, false)"
                             >Admin-Rechte entziehen</DropdownMenuItem
+                        >
+                        <DropdownMenuItem
+                            data-action="toggle-types"
+                            @select="setTypes(u, !u.can_create_types)"
+                            >{{
+                                u.can_create_types
+                                    ? 'Eigene Typen sperren'
+                                    : 'Eigene Typen erlauben'
+                            }}</DropdownMenuItem
                         >
                         <template v-if="u.can_delete">
                             <DropdownMenuSeparator />
