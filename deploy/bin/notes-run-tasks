@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Executes task requests the web app dropped into /var/lib/notes/requests.
 # Only allow-listed task names do anything; the file content is ignored.
-# Addon tasks carry the addon id in the file name (addon-install.<id>);
-# notes-update checks the id again before it touches anything.
+# Addon tasks carry the addon id (and for installing the repository name after
+# notes_addon_) in the file name: addon-install.<id>.<name>, addon-uninstall.<id>.
+# notes-update checks both again before it touches anything.
 set -uo pipefail
 
 REQUESTS=/var/lib/notes/requests
@@ -15,7 +16,12 @@ for file in "$REQUESTS"/*.request; do
         update) /usr/local/bin/notes-update || true ;;
         addon-install.* | addon-uninstall.*)
             action=${task%%.*}
-            /usr/local/bin/notes-update "${action#addon-}" "${task#*.}" || true
+            rest=${task#*.}
+            if [ "$action" = addon-install ]; then
+                /usr/local/bin/notes-update install "${rest%%.*}" "${rest#*.}" || true
+            else
+                /usr/local/bin/notes-update uninstall "$rest" || true
+            fi
             ;;
         *) echo "Unbekannter Auftrag ignoriert: $task" ;;
     esac

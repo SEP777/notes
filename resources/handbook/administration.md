@@ -84,9 +84,9 @@ Addons bringen zusätzliche Funktionen. Jedes liegt auf dem Server in einem eige
 
 ### Addon-Store
 
-Unter **System → Erweiterungen → Addon-Store** stehen alle Addons, die es bei GitHub im Konto SEP777 gibt – erkannt am Repository-Namen `notes_addon_<id>` (z. B. `notes_addon_statistik` → Addon `statistik`). Oben die installierten, darunter die verfügbaren, jeweils mit Beschreibung, letzter Änderung und Link zu GitHub.
+Unter **System → Erweiterungen → Addon-Store** stehen alle Addons, die es bei GitHub im Konto SEP777 gibt – erkannt am Repository-Namen, der mit `notes_addon_` beginnt (z. B. `notes_addon_statistics`). Name, Beschreibung, Version und die ID des Addons liest Notes aus der `addon.json` im Repository – die ID bestimmt den Ordner auf dem Server (`notes_addon_statistics` mit der ID `statistik` landet in `addons/statistik`). Oben die installierten, darunter die verfügbaren, jeweils mit letzter Änderung und Link zu GitHub. Addons ohne gültige `addon.json` oder mit einer zu neuen Schnittstelle stehen mit dem Grund da und lassen sich nicht installieren.
 
-- **Installieren:** lädt das Addon auf den Server (Ordner `addons/<id>`) und führt danach das normale Update aus – Notes ist dabei ein bis zwei Minuten im Wartungsmodus und kommt auf den neuesten Stand. Anschließend schaltest du das Addon unter **System → Erweiterungen** ein.
+- **Installieren:** lädt das Addon auf den Server (Ordner `addons/<id>` nach der ID aus `addon.json`) und führt danach das normale Update aus – Notes ist dabei ein bis zwei Minuten im Wartungsmodus und kommt auf den neuesten Stand. Anschließend schaltest du das Addon unter **System → Erweiterungen** ein.
 - **Deinstallieren** (mit Rückfrage): schaltet das Addon aus, löscht seinen Ordner und aktualisiert. Seine Daten bleiben in der Datenbank und sind nach einer neuen Installation wieder da.
 - Es läuft immer nur ein Auftrag: Während ein Update oder ein anderes Addon in Arbeit ist, sind die Knöpfe gesperrt, die Seite aktualisiert sich von selbst.
 - Die Liste kommt von GitHub und wird 10 Minuten zwischengespeichert; **Liste von GitHub neu laden** holt sie sofort. Ist GitHub nicht erreichbar, laufen installierte Addons ganz normal weiter.

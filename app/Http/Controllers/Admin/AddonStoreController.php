@@ -27,16 +27,18 @@ class AddonStoreController extends Controller
         return Inertia::render('admin/AddonStore', [
             'owner' => AddonStore::OWNER,
             'prefix' => AddonStore::PREFIX,
-            'addons' => $available === null ? null : array_map(function (array $addon) use ($found, $installed) {
-                $manifest = $found[$addon['id']] ?? null;
+            'addons' => $available === null ? null : array_map(function (array $addon) use ($addons, $found, $installed) {
+                $folder = $this->folder($addons, $addon);
+                $local = $folder !== null ? $found[$folder] : null;
 
-                return $addon + [
-                    'installed' => $manifest !== null,
-                    'name' => $manifest instanceof Manifest ? $manifest->name : null,
-                    'version' => $manifest instanceof Manifest ? $manifest->version : null,
-                    'error' => is_string($manifest) ? $manifest : null,
-                    'enabled' => $installed[$addon['id']]->enabled ?? false,
-                ];
+                return array_merge($addon, [
+                    'folder' => $folder,
+                    'installed' => $folder !== null,
+                    'version' => $local instanceof Manifest ? $local->version : $addon['version'],
+                    // A broken local copy matters more than what GitHub says.
+                    'error' => is_string($local) ? $local : ($folder === null ? $addon['error'] : null),
+                    'enabled' => $folder !== null && ($installed[$folder]->enabled ?? false),
+                ]);
             }, $available),
             'pending' => $this->tasks->pendingAddons(),
             'busy' => $this->tasks->busy(),
@@ -45,31 +47,51 @@ class AddonStoreController extends Controller
 
     public function install(Request $request, Addons $addons, string $addon): RedirectResponse
     {
-        // Only what the store lists, and only into a free folder.
-        abort_unless(in_array($addon, array_column($this->store->available() ?? [], 'id'), true), 404);
-        if (isset($addons->found()[$addon])) {
+        $entry = $this->store->find($addon);
+        abort_if($entry === null, 404); // only what the store lists
+        if ($this->folder($addons, $entry) !== null) {
             return $this->back('info', 'Dieses Addon ist schon installiert.');
         }
-
-        return $this->queue($request, 'install', $addon);
+        if ($entry['id'] === null || $entry['error'] !== null) {
+            return $this->back('error', 'Dieses Addon lässt sich nicht installieren: '.$entry['error']);
+        }
+        return $this->queue($request, 'install', $entry['id'], $entry['key']);
     }
 
     public function uninstall(Request $request, Addons $addons, string $addon): RedirectResponse
     {
-        $manifest = $addons->found()[$addon] ?? null;
-        abort_unless($manifest !== null && in_array($addon, array_column($this->store->available() ?? [], 'id'), true), 404);
+        $entry = $this->store->find($addon);
+        $folder = $entry !== null ? $this->folder($addons, $entry) : null;
+        abort_if($folder === null, 404);
 
         // Off first, so a later reinstall does not switch it on by itself. Its data stays.
-        if ($manifest instanceof Manifest && ($addons->installed()[$addon]->enabled ?? false)) {
-            $addons->setEnabled($addon, false);
+        if ($addons->found()[$folder] instanceof Manifest && ($addons->installed()[$folder]->enabled ?? false)) {
+            $addons->setEnabled($folder, false);
         }
 
-        return $this->queue($request, 'uninstall', $addon);
+        return $this->queue($request, 'uninstall', $folder);
     }
 
-    private function queue(Request $request, string $action, string $addon): RedirectResponse
+    /**
+     * The folder in addons/ that holds this store addon: named after its id,
+     * else after the repository (how the first store version installed it).
+     *
+     * @param  array{key: string, id: string|null}  $addon
+     */
+    private function folder(Addons $addons, array $addon): ?string
     {
-        $queued = $this->tasks->requestAddon($action, $addon, (string) $request->user()?->email);
+        foreach ([$addon['id'], $addon['key']] as $folder) {
+            if ($folder !== null && isset($addons->found()[$folder])) {
+                return $folder;
+            }
+        }
+
+        return null;
+    }
+
+    private function queue(Request $request, string $action, string $addon, ?string $key = null): RedirectResponse
+    {
+        $queued = $this->tasks->requestAddon($action, $addon, (string) $request->user()?->email, $key);
         Log::channel('stack')->info('Addon store task requested', ['user_id' => $request->user()?->id,
             'action' => $action, 'addon' => $addon, 'queued' => $queued]);
 
