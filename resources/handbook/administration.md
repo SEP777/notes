@@ -82,9 +82,18 @@ Addons bringen zusätzliche Funktionen. Jedes liegt auf dem Server in einem eige
     - ob eines seiner Themes **festgelegt** ist (nur bei Addons mit Themes, solange das Addon eingeschaltet ist): Die freigegebenen Konten haben dann fest dieses Theme und sehen es unter Darstellung als gesperrt. Legen mehrere Addons ein Theme fest, gilt das des Addons, das alphabetisch zuerst kommt.
       Unter dem Addon steht kurz, was gerade gilt (z. B. „Freigabe: Nur 2 ausgewählte Konten · erzwungen“). Wer ein Addon-Theme eingestellt hat, das er nicht mehr nutzen darf, bekommt wieder „Standard“.
 
-### Addon installieren
+### Addon-Store
 
-Jedes Addon (auch ein Theme-Paket) ist ein eigenes Git-Repository. Notes selbst enthält keine Addons; der Ordner `addons/` gehört nicht zum Notes-Repository.
+Unter **System → Erweiterungen → Addon-Store** stehen alle Addons, die es bei GitHub im Konto SEP777 gibt – erkannt am Repository-Namen `notes_addon_<id>` (z. B. `notes_addon_statistik` → Addon `statistik`). Oben die installierten, darunter die verfügbaren, jeweils mit Beschreibung, letzter Änderung und Link zu GitHub.
+
+- **Installieren:** lädt das Addon auf den Server (Ordner `addons/<id>`) und führt danach das normale Update aus – Notes ist dabei ein bis zwei Minuten im Wartungsmodus und kommt auf den neuesten Stand. Anschließend schaltest du das Addon unter **System → Erweiterungen** ein.
+- **Deinstallieren** (mit Rückfrage): schaltet das Addon aus, löscht seinen Ordner und aktualisiert. Seine Daten bleiben in der Datenbank und sind nach einer neuen Installation wieder da.
+- Es läuft immer nur ein Auftrag: Während ein Update oder ein anderes Addon in Arbeit ist, sind die Knöpfe gesperrt, die Seite aktualisiert sich von selbst.
+- Die Liste kommt von GitHub und wird 10 Minuten zwischengespeichert; **Liste von GitHub neu laden** holt sie sofort. Ist GitHub nicht erreichbar, laufen installierte Addons ganz normal weiter.
+
+### Addon von Hand installieren
+
+Jedes Addon (auch ein Theme-Paket) ist ein eigenes Git-Repository. Notes selbst enthält keine Addons; der Ordner `addons/` gehört nicht zum Notes-Repository. Addons aus anderen Quellen (oder private Repositories) installierst du von Hand:
 
 1. Auf dem Server als Nutzer `notes` in den Addon-Ordner klonen – der Ordnername muss der `id` aus `addon.json` entsprechen:
    `sudo -u notes git clone <Repository-Adresse> /var/www/notes/addons/<id>`
@@ -92,7 +101,7 @@ Jedes Addon (auch ein Theme-Paket) ist ein eigenes Git-Repository. Notes selbst 
 2. Unter **System** auf **Jetzt aktualisieren** tippen – das baut die Oberfläche mit den Seiten und dem CSS des Addons neu.
 3. Danach das Addon unter **System → Erweiterungen** einschalten.
 
-**Updates:** Jedes Update holt zuerst Notes und dann den neuesten Stand jedes Addon-Repositories (Schritt „Addons holen“, nur Vorspulen). Ist ein Addon-Repository nicht erreichbar, bleibt dieses Addon auf dem alten Stand und das Update läuft weiter; das Protokoll nennt es. **Entfernen:** Addon ausschalten, dann seinen Ordner löschen und aktualisieren. Eigene Composer-Pakete können Addons bisher nicht mitbringen.
+**Updates:** Jedes Update holt zuerst Notes und dann den neuesten Stand jedes Addon-Repositories (Schritt „Addons holen“, nur Vorspulen). Ist ein Addon-Repository nicht erreichbar, bleibt dieses Addon auf dem alten Stand und das Update läuft weiter; das Protokoll nennt es. **Entfernen:** im Addon-Store über **Deinstallieren**, sonst von Hand: Addon ausschalten, dann seinen Ordner löschen und aktualisieren. Eigene Composer-Pakete können Addons bisher nicht mitbringen.
 
 ## Claude-Connector auf dem Server
 

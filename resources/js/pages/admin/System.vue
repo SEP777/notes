@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link, router } from '@inertiajs/vue3';
-import { BookOpen, RefreshCw, Shapes, Users } from '@lucide/vue';
+import { BookOpen, Download, RefreshCw, Shapes, Users } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SystemController from '@/actions/App/Http/Controllers/Admin/SystemController';
 import AddonAccessDialog from '@/components/admin/AddonAccessDialog.vue';
@@ -8,7 +8,7 @@ import type { Account } from '@/components/admin/AddonAccessDialog.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { system, types, users } from '@/routes/admin';
+import { addonStore, system, types, users } from '@/routes/admin';
 import { show as helpChapter } from '@/routes/help';
 import { status as systemStatus } from '@/routes/admin/system';
 
@@ -309,7 +309,20 @@ const fmt = (iso?: string) =>
         </section>
 
         <section class="grid gap-3 rounded-xl border p-4" data-addons>
-            <h2 class="text-sm font-semibold">Erweiterungen (Addons)</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-semibold">Erweiterungen (Addons)</h2>
+                <Button
+                    as-child
+                    variant="outline"
+                    class="min-h-11"
+                    data-link="addon-store"
+                >
+                    <Link :href="addonStore()">
+                        <Download />
+                        Addon-Store
+                    </Link>
+                </Button>
+            </div>
             <p class="text-xs text-muted-foreground">
                 Addons liegen auf dem Server im Ordner
                 <code class="rounded bg-muted px-1">addons/</code>. Sie laufen

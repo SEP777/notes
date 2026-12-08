@@ -22,6 +22,9 @@ use InvalidArgumentException;
  */
 final class Manifest
 {
+    /** Allowed addon ids (= folder name); deploy/bin/notes-update checks the same pattern. */
+    public const ID = '/^[a-z][a-z0-9-]{1,30}$/';
+
     /** @param list<string> $permissions */
     private function __construct(
         public readonly string $id,
@@ -44,7 +47,7 @@ final class Manifest
         }
 
         $id = $data['id'] ?? null;
-        if (! is_string($id) || ! preg_match('/^[a-z][a-z0-9-]{1,30}$/', $id) || $id !== basename($path)) {
+        if (! is_string($id) || ! preg_match(self::ID, $id) || $id !== basename($path)) {
             throw new InvalidArgumentException('„id“ fehlt, ist ungültig oder passt nicht zum Ordnernamen.');
         }
         foreach (['name', 'version', 'requires'] as $key) {
