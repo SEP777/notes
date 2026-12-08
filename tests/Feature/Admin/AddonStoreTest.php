@@ -21,7 +21,9 @@ beforeEach(function () {
         'name' => $name, 'description' => "Beschreibung {$name}", 'archived' => false, 'private' => false,
         'pushed_at' => '2026-12-01T10:00:00Z', 'html_url' => 'https://evil.example/'.$name,
     ];
-    Http::fake(['api.github.com/*' => Http::response([
+    // A closure, so a test can swap the answer (a second Http::fake would only append).
+    Http::fake(['api.github.com/*' => fn () => $this->github]);
+    $this->github = Http::response([
         $repo('notes_addon_neu'),
         $repo('notes_addon_hello'),
         $repo('notes_addon_broken'),
@@ -29,7 +31,7 @@ beforeEach(function () {
         $repo('notes-addon-starter'),                     // wrong prefix
         $repo('notes_addon_Bad_Name'),                    // not a valid id
         $repo('notes_addon_alt', ['archived' => true]),   // archived
-    ])]);
+    ]);
 
     $this->admin = User::factory()->create(['is_admin' => true]);
 });
@@ -73,7 +75,7 @@ it('lists only notes_addon_ repositories and marks the installed ones', function
 });
 
 it('shows a notice when GitHub cannot be reached', function () {
-    Http::fake(['api.github.com/*' => Http::response('down', 503)]);
+    $this->github = Http::response('down', 503);
 
     storePage()->assertOk()->assertInertia(fn ($page) => $page->where('addons', null));
 });
