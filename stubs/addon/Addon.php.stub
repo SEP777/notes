@@ -25,6 +25,7 @@ class {{Studly}}Addon extends Addon
         // $this->slot('note-menu', ['component' => 'NoteMenuItem']);   // resources/js/components/NoteMenuItem.vue
         // $this->feature('{{name}}', 'Ein Satz für die Startseite.');
         // \App\Support\NoteTypes::register('{{id}}', ['label' => '…', 'selectable' => true, 'fields' => []]);
+        // \App\Support\NoteTypes::addField('person', '{{id}}_feld', ['label' => '…', 'kind' => 'text']);
         // \App\Support\Themes::register('{{id}}-theme', '…');           // CSS in resources/css/theme.css
         // \App\Actions\Help\LoadHandbook::register('{{id}}', '{{name}}', '…', $this->manifest->path.'/resources/handbook/{{id}}.md');
         // \App\Mcp\Servers\NotesServer::register(Tools\MyTool::class);

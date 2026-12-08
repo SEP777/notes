@@ -5,9 +5,11 @@ namespace App\Support;
 use Illuminate\Support\Str;
 
 /**
- * Own note types (Step 96): the definition a user sends (name, fields) in
- * its stored form. Field keys are made once from the label and kept when the
- * label changes later, so existing properties stay attached.
+ * Type definitions people make: own types (Step 96), the admin's system
+ * types (Step 97) and the admin's extra fields on built-in types (Step 98).
+ * Turns what the form sends into the stored form. Field keys are made once
+ * from the label and kept when the label changes later, so existing
+ * properties stay attached.
  */
 final class CustomTypes
 {
@@ -29,12 +31,20 @@ final class CustomTypes
 
     public const MAX_FIELDS = 30;
 
-    /** @return array<string, list<string>> */
-    public static function rules(): array
+    /** System types the admin can make (Step 97). */
+    public const MAX_SYSTEM_TYPES = 50;
+
+    /**
+     * Form rules; without $label only the fields (extra fields need no name
+     * and may be empty to remove them all).
+     *
+     * @return array<string, list<string>>
+     */
+    public static function rules(bool $label = true): array
     {
         return [
-            'label' => ['required', 'string', 'max:60'],
-            'fields' => ['required', 'array', 'min:1', 'max:'.self::MAX_FIELDS],
+            ...($label ? ['label' => ['required', 'string', 'max:60']] : []),
+            'fields' => [$label ? 'required' : 'present', 'array', ...($label ? ['min:1'] : []), 'max:'.self::MAX_FIELDS],
             'fields.*' => ['array'],
             'fields.*.key' => ['nullable', 'string', 'regex:/^[a-z0-9_]{1,40}$/'],
             'fields.*.label' => ['required', 'string', 'max:60'],
@@ -52,19 +62,21 @@ final class CustomTypes
 
     /**
      * Stored form: key => [label, kind, options]. A sent key is kept only if
-     * the type had it before ($old), new fields get one from their label.
+     * the type had it before ($old), new fields get one from their label –
+     * with $prefix in front and never one of $reserved (fixed fields).
      *
      * @param  list<array{key?: string|null, label: string, kind: string, options?: list<string|null>|null}>  $fields
      * @param  array<string, mixed>  $old
+     * @param  list<string>  $reserved
      * @return array<string, array{label: string, kind: string, options?: list<string>}>
      */
-    public static function fields(array $fields, array $old = []): array
+    public static function fields(array $fields, array $old = [], string $prefix = '', array $reserved = []): array
     {
         $out = [];
         foreach ($fields as $field) {
             $key = isset($field['key']) && array_key_exists($field['key'], $old) && ! isset($out[$field['key']])
                 ? $field['key']
-                : self::freeKey($field['label'], [...array_keys($old), ...array_keys($out)]);
+                : self::freeKey($prefix, $field['label'], [...$reserved, ...array_keys($old), ...array_keys($out)]);
             $entry = ['label' => trim($field['label']), 'kind' => $field['kind']];
             $options = array_values(array_unique(array_filter(array_map(fn ($o) => trim((string) $o), $field['options'] ?? []))));
             if (in_array($field['kind'], ['choice', 'choices'], true) && $options !== []) {
@@ -77,9 +89,9 @@ final class CustomTypes
     }
 
     /** @param list<string> $taken */
-    private static function freeKey(string $label, array $taken): string
+    private static function freeKey(string $prefix, string $label, array $taken): string
     {
-        $base = substr(Str::slug($label, '_', 'de') ?: 'feld', 0, 36);
+        $base = $prefix.substr(Str::slug($label, '_', 'de') ?: 'feld', 0, 36 - strlen($prefix));
         $key = $base;
         for ($i = 2; in_array($key, $taken, true); $i++) {
             $key = "{$base}_{$i}";

@@ -155,7 +155,7 @@ const coreFeatures = [
     {
         icon: Shapes,
         title: 'Eigene Typen',
-        text: 'Eigene Notiztypen mit eigenen Feldern – etwa Rezept, Buch oder Pflanze – neben Person, Termin, Aufgabe und Projekt.',
+        text: 'Eigene Notiztypen mit eigenen Feldern – etwa Rezept, Buch oder Pflanze. Admins geben Typen für alle oder ausgewählte Konten frei und ergänzen die eingebauten um Felder.',
     },
     {
         icon: Puzzle,

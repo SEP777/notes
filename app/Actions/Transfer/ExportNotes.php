@@ -10,6 +10,7 @@ use App\Models\BoardNote;
 use App\Models\Folder;
 use App\Models\Note;
 use App\Models\NoteType;
+use App\Models\SystemType;
 use App\Models\User;
 use App\Support\NoteTypes;
 use Illuminate\Database\Eloquent\Collection;
@@ -74,22 +75,26 @@ class ExportNotes
     }
 
     /**
-     * Definitions of the own types the exported notes use (format 10).
+     * Definitions of the own types (format 10) and system types (format 11)
+     * the exported notes use, so another account or server can rebuild them.
      *
      * @param  array<mixed>  $used
      * @return list<array{id: string, label: string, fields: array<string, mixed>}>
      */
     private static function types(User $user, array $used): array
     {
-        $ids = [];
-        foreach (array_unique(array_filter($used)) as $type) {
-            if (preg_match('/^u(\d+)$/', (string) $type, $m) === 1) {
-                $ids[] = (int) $m[1];
+        $ids = ['u' => [], 's' => []];
+        foreach (array_unique(array_filter($used, 'is_string')) as $type) {
+            if (preg_match('/^([us])(\d+)$/', $type, $m) === 1) {
+                $ids[$m[1]][] = (int) $m[2];
             }
         }
+        $row = fn (NoteType|SystemType $t) => ['id' => $t->key(), 'label' => $t->label, 'fields' => $t->fields];
 
-        return $ids === [] ? [] : array_values($user->noteTypes()->whereIn('id', $ids)->orderBy('id')->get()
-            ->map(fn (NoteType $t) => ['id' => $t->key(), 'label' => $t->label, 'fields' => $t->fields])->all());
+        return [
+            ...($ids['s'] === [] ? [] : SystemType::query()->whereIn('id', $ids['s'])->orderBy('id')->get()->map($row)->all()),
+            ...($ids['u'] === [] ? [] : $user->noteTypes()->whereIn('id', $ids['u'])->orderBy('id')->get()->map($row)->all()),
+        ];
     }
 
     /**

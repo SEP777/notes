@@ -59,7 +59,7 @@ it('keeps pinned folders in export and import', function () {
 
     $response = $this->actingAs($user)->get(route('transfer.export'));
     $data = json_decode($response->streamedContent(), true);
-    expect($data['version'])->toBe(10)
+    expect($data['version'])->toBe(11)
         ->and(collect($data['folders'])->firstWhere('name', 'Oben')['pinned'])->toBeTrue();
 
     $other = User::factory()->create();

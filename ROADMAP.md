@@ -8,13 +8,13 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 
 | Meilenstein | Inhalt                                                                    | Stand            |
 | ----------- | ------------------------------------------------------------------------- | ---------------- |
-| 6           | Typen-System: Aufgabe, Projekt, E-Mail, eigene Typen                      | **als Nächstes** |
-| 7           | Addon-Doku und Starter-Projekt                                            | geplant          |
+| 7           | Addon-Doku und Starter-Projekt                                            | **als Nächstes** |
 | 8           | Ordner-Vorschläge beim Schreiben                                          | geplant          |
 | 9           | Update-Newsletter                                                         | geplant          |
 | 10          | Geräte-Sessions                                                           | geplant          |
 | 11          | Sprechertrennung                                                          | geplant          |
 | –           | Später: Ansichten, Übersichten, E-Mail-Postfach, Admin-Galaxie, Web-Suche | ohne Termin      |
+| 6           | Typen-System (Step 95–98)                                                 | erledigt         |
 | 5           | Quick Wins (Step 90–94)                                                   | erledigt         |
 | 4           | Kalender aufs Handy (Step 83–86, 89)                                      | erledigt         |
 | 3           | Dateien vollständig (Step 79–82)                                          | erledigt         |
@@ -25,17 +25,6 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 ---
 
 # Geplant
-
-## Meilenstein 6 – Typen-System
-
-Grundlage für Addons, Ordner-Vorschläge und Claude.
-
-- [x] **Step 95 – Systemtypen „Aufgabe“ und „Projekt“:** Aufgabe (Status, Fällig, Priorität, Projekt, Zuständig) und Projekt (Status, Beginn, Ziel, Beteiligte) in `NoteTypes`; Verweis-Felder werden Fäden. Symbole pro Typ an einer Stelle (`lib/noteTypeIcons.ts`), die Sternenkarte nimmt den Typ-Namen vom Server. „E-Mail“ gibt es schon als Systemtyp (vom Postfach gefüllt, nicht von Hand wählbar).
-- [x] **Step 96 – Eigene Typen pro Konto:** unter Einstellungen → Eigene Typen (Name + Felder aus zehn Feldarten, Schlüssel `u<id>`, höchstens 20 Typen/30 Felder); nur für das eigene Konto sichtbar, der Admin kann sie pro Konto sperren (`users.can_create_types`). Claude, Suche, Export/Import (Format v10 mit `types`) kennen sie.
-- Admin legt Systemtypen an, die für alle, keine oder ausgewählte Nutzer gelten.
-- Admin und Addons können Systemtypen Eigenschaften hinzufügen und verwalten.
-- Schutz: Systemtypen und ihre festen Eigenschaften sind nicht lösch- oder änderbar.
-- Claude-Werkzeuge kennen die neuen Typen.
 
 ## Meilenstein 7 – Addon-Doku und Starter-Projekt
 
@@ -77,6 +66,15 @@ Grundlage für Addons, Ordner-Vorschläge und Claude.
 # Erledigt
 
 Neueste zuerst.
+
+## Meilenstein 6 – Typen-System
+
+Grundlage für Addons, Ordner-Vorschläge und Claude.
+
+- [x] **Step 95 – Systemtypen „Aufgabe“ und „Projekt“:** Aufgabe (Status, Fällig, Priorität, Projekt, Zuständig) und Projekt (Status, Beginn, Ziel, Beteiligte) in `NoteTypes`; Verweis-Felder werden Fäden. Symbole pro Typ an einer Stelle (`lib/noteTypeIcons.ts`), die Sternenkarte nimmt den Typ-Namen vom Server. „E-Mail“ gibt es schon als Systemtyp (vom Postfach gefüllt, nicht von Hand wählbar).
+- [x] **Step 96 – Eigene Typen pro Konto:** unter Einstellungen → Eigene Typen (Name + Felder aus zehn Feldarten, Schlüssel `u<id>`, höchstens 20 Typen/30 Felder); nur für das eigene Konto sichtbar, der Admin kann sie pro Konto sperren (`users.can_create_types`). Claude, Suche, Export/Import (Format v10 mit `types`) kennen sie.
+- [x] **Step 97 – Systemtypen vom Admin:** unter System → Notiz-Typen (Schlüssel `s<id>`, höchstens 50); Freigabe pro Typ für alle, niemanden oder ausgewählte Konten (`system_types.access`, `system_type_user`). Nicht freigegebene Typen bleiben auf vorhandenen Notizen lesbar und bearbeitbar, nur nicht neu wählbar; wer sie nutzen darf, sehen andere Konten nicht. Export/Import Format v11 (Systemtypen im `types`-Block, beim Import wiederverwendet oder als eigener Typ angelegt).
+- [x] **Step 98 – Zusatzfelder an eingebauten Typen, Schutz und Claude:** Der Admin ergänzt Person, Termin, Aufgabe, Projekt, E-Mail und Addon-Typen um Felder (`type_extensions`, Schlüssel `x_…`), Addons per `NoteTypes::addField`. Feste Felder bleiben unantastbar: Zusatzfelder stehen immer dahinter und können keinen vorhandenen Schlüssel ersetzen, eingebaute Typen lassen sich nicht löschen oder umbenennen. Claude bekommt alle Typen beschrieben, die das Konto nutzen kann (inkl. Zusatzfeldern), Werkzeuge prüfen gegen die Typen des Kontos.
 
 ## Meilenstein 5 – Quick Wins
 

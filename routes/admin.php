@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\NoteTypeController;
 use App\Http\Controllers\Admin\SystemController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Middleware\EnsureAdmin;
@@ -20,6 +21,16 @@ Route::middleware(['auth', 'verified', EnsureAdmin::class])->prefix('admin')->na
     Route::patch('system/addons/{addon}/access', [SystemController::class, 'access'])
         ->middleware('throttle:20,1,system-addon-access')
         ->name('system.addon-access');
+
+    // Note types for everyone (Step 97) and extra fields on built-in types (Step 98).
+    Route::get('typen', [NoteTypeController::class, 'index'])->middleware('password.confirm')->name('types');
+    Route::middleware('throttle:30,1,admin-types')->group(function () {
+        Route::post('typen', [NoteTypeController::class, 'store'])->name('types.store');
+        Route::put('typen/felder/{type}', [NoteTypeController::class, 'fields'])->where('type', '[a-z0-9_-]{1,40}')->name('types.fields');
+        Route::patch('typen/{type}', [NoteTypeController::class, 'update'])->whereNumber('type')->name('types.update');
+        Route::patch('typen/{type}/freigabe', [NoteTypeController::class, 'access'])->whereNumber('type')->name('types.access');
+        Route::delete('typen/{type}', [NoteTypeController::class, 'destroy'])->whereNumber('type')->name('types.destroy');
+    });
 
     Route::get('users', [UserController::class, 'index'])->middleware('password.confirm')->name('users');
     Route::middleware('throttle:30,1,admin-users')->group(function () {

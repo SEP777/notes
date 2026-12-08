@@ -16,6 +16,7 @@ import {
     Puzzle,
     Search,
     Settings,
+    Shapes,
     Sparkles,
     Users,
     Wrench,
@@ -32,7 +33,8 @@ import { runCommand } from '@/lib/remoteCommands';
 import { isPaletteKey, paletteOpen, togglePalette } from '@/lib/commandPalette';
 import { requestTour } from '@/lib/tour';
 import { calendar, galaxy, galaxyBoard, palette, workspace } from '@/routes';
-import { system, users } from '@/routes/admin';
+import { system, types as adminTypes, users } from '@/routes/admin';
+import { index as ownTypes } from '@/routes/note-types';
 import { show as showBoard } from '@/routes/boards';
 import { show as connector } from '@/routes/connector';
 import { show as showFolder } from '@/routes/folders';
@@ -129,6 +131,12 @@ const commands = computed<Item[]>(() => [
         run: go(profile().url),
     },
     {
+        key: 'own-types',
+        label: 'Eigene Typen',
+        icon: Shapes,
+        run: go(ownTypes().url),
+    },
+    {
         key: 'claude',
         label: 'Claude verbinden',
         icon: Sparkles,
@@ -147,6 +155,12 @@ const commands = computed<Item[]>(() => [
                   label: 'Benutzer verwalten',
                   icon: Users,
                   run: go(users().url),
+              },
+              {
+                  key: 'admin-types',
+                  label: 'Notiz-Typen verwalten',
+                  icon: Shapes,
+                  run: go(adminTypes().url),
               },
           ]
         : []),

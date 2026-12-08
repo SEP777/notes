@@ -73,7 +73,7 @@ class SearchNotes extends Tool
     {
         return [
             'query' => $schema->string()->description('Suchwörter, z. B. "Ölwechsel Filter". Durchsucht auch Eigenschaften (Beziehung, Vorlieben, Ort …).'),
-            'type' => $schema->string()->description('Nur Notizen dieses Typs, z. B. person oder ein eigener Typ wie u12 (ohne query = alle Personen).'),
+            'type' => $schema->string()->description('Nur Notizen dieses Typs, z. B. person, ein Systemtyp wie s3 oder ein eigener Typ wie u12 (ohne query = alle Personen).'),
             'folder_id' => $schema->integer()->description('Optional: nur in diesem Ordner und seinen Unterordnern suchen (ID aus list-folders).'),
             'limit' => $schema->integer()->description('Höchstzahl Treffer (1–50, Standard 20).'),
         ];
