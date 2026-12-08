@@ -283,6 +283,7 @@ class Addons
         $routes = $manifest->path.'/routes/web.php';
         // Also with a route cache (php artisan optimize): an addon switched on
         // later must work without a new cache; cached duplicates match first.
+        // Needs the cache loaded before this (AppServiceProvider::register).
         if (is_file($routes)) {
             Route::middleware(['web', 'auth', 'verified', 'addon:'.$manifest->id])->group($routes);
         }

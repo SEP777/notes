@@ -6,6 +6,7 @@ use App\Addons\Addons;
 use App\System\ServerTasks;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterval;
+use Illuminate\Foundation\Support\Providers\RouteServiceProvider;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -21,6 +22,11 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ServerTasks::class, fn () => new ServerTasks((string) config('notes.tasks_dir')));
         $this->app->singleton(Addons::class, fn ($app) => new Addons($app, (string) config('notes.addons_path')));
+
+        // Load the route cache (php artisan optimize) right when the routing provider
+        // boots. Laravel would otherwise load it in a booted callback after
+        // Addons::load, and setCompiledRoutes would drop every addon route (404).
+        RouteServiceProvider::loadCachedRoutesUsing(fn () => require $this->app->getCachedRoutesPath());
     }
 
     /**
