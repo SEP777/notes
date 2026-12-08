@@ -26,6 +26,7 @@ import FolderController from '@/actions/App/Http/Controllers/Notes/FolderControl
 import AddonSlot from '@/components/AddonSlot.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EditorToolbar from '@/components/notes/EditorToolbar.vue';
+import FolderHints from '@/components/notes/FolderHints.vue';
 import FolderIcon from '@/components/notes/FolderIcon.vue';
 import MoveNoteDialog from '@/components/notes/MoveNoteDialog.vue';
 import NoteProperties from '@/components/notes/NoteProperties.vue';
@@ -1031,6 +1032,13 @@ const headTitle = computed(
                 </DropdownMenuContent>
             </DropdownMenu>
         </div>
+
+        <FolderHints
+            :key="note.folder_id ?? 0"
+            :note-id="note.id"
+            :saved-at="updatedAt"
+            @move="moveTo"
+        />
 
         <p class="px-4 pt-4 text-center text-xs text-muted-foreground md:px-6">
             {{ formatLongDate(updatedAt) }}
