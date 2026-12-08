@@ -5,9 +5,13 @@ use App\Http\Controllers\Notes\FolderController;
 use App\Http\Controllers\Notes\LinkPreviewController;
 use App\Http\Controllers\Notes\MarkdownPreviewController;
 use App\Http\Controllers\Notes\NoteController;
+use App\Http\Controllers\Notes\NoteReadLinkController;
 use App\Http\Controllers\Notes\ShareController;
 use App\Http\Controllers\Notes\UploadLinkController;
 use Illuminate\Support\Facades\Route;
+
+// Read-aloud link for phone automations: no session, the secret token is the key.
+Route::get('vorlesen/{token}.txt', [NoteReadLinkController::class, 'show'])->middleware('throttle:60,1,note-read')->name('notes.read');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('notes', [NoteController::class, 'index'])->name('notes.index');
@@ -21,6 +25,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('notes/{note}', [NoteController::class, 'show'])->name('notes.show');
     Route::patch('notes/{note}', [NoteController::class, 'update'])->name('notes.update');
     Route::delete('notes/{note}', [NoteController::class, 'destroy'])->name('notes.destroy');
+    Route::post('notes/{note}/vorlesen', [NoteReadLinkController::class, 'store'])->middleware('throttle:10,1,note-read-link')->name('notes.read-link');
+    Route::delete('notes/{note}/vorlesen', [NoteReadLinkController::class, 'destroy'])->middleware('throttle:10,1,note-read-link')->name('notes.read-link.end');
     Route::post('notes/{note}/dateien', [AttachmentController::class, 'store'])->middleware('throttle:60,1,attachment-upload')->name('attachments.store');
     Route::get('dateien/{attachment}', [AttachmentController::class, 'show'])->middleware('throttle:300,1,attachment-show')->name('attachments.show');
     Route::get('dateien/{attachment}/vorschau', [AttachmentController::class, 'preview'])->middleware('throttle:120,1,attachment-preview')->name('attachments.preview');

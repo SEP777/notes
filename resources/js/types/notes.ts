@@ -58,6 +58,8 @@ export type NoteDetail = {
     folder_id: number | null;
     created_at: string | null;
     updated_at: string | null;
+    /** Since when a secret read-aloud link exists (NoteReadLinkController), else null. */
+    read_link_at: string | null;
 };
 
 /** A field of a note type (App\Support\NoteTypes). */

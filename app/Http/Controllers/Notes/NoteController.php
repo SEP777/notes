@@ -115,6 +115,7 @@ class NoteController extends Controller
                 'folder_id' => $note->folder_id,
                 'created_at' => $note->created_at?->toIso8601String(),
                 'updated_at' => $note->updated_at?->toIso8601String(),
+                'read_link_at' => $note->read_token_at?->toIso8601String(),
             ],
             'trail' => $note->folder
                 ? collect($note->folder->ancestry())->map(fn (Folder $f) => ['id' => $f->id, 'name' => $f->name])->all()

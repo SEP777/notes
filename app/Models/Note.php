@@ -10,6 +10,7 @@ use App\Support\NoteLinks;
 use App\Support\NoteTypes;
 use Database\Factories\NoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -31,11 +32,14 @@ use Illuminate\Support\Str;
  * @property string|null $type
  * @property array<string, mixed>|null $properties
  * @property string|null $properties_text
+ * @property string|null $read_token SHA-256 of the secret read-aloud link
+ * @property Carbon|null $read_token_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Folder|null $folder
  */
 #[Fillable(['body', 'custom_title', 'folder_id', 'pinned', 'type', 'properties'])]
+#[Hidden(['read_token'])]
 class Note extends Model
 {
     /** @use HasFactory<NoteFactory> */
@@ -101,6 +105,7 @@ class Note extends Model
         return [
             'pinned' => 'boolean',
             'properties' => 'array',
+            'read_token_at' => 'datetime',
         ];
     }
 

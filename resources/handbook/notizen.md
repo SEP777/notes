@@ -189,11 +189,22 @@ Eigene Typen gelten nur für dein Konto (höchstens 20 Typen mit je 30 Feldern).
 - **Überordner erstellen**: neuen Ordner anlegen und die Notiz hineinlegen
 - **Anheften / Nicht mehr anheften**
 - **In die Übersicht**: die Notiz und ihr Ordner bekommen je ein Feld in der Übersicht (siehe **Übersicht**)
+- **Vorlese-Link …**: eine geheime Adresse, die die Notiz als reinen Text liefert (siehe unten)
 - **Typ**: Person, Termin, Aufgabe, Projekt, ein Systemtyp, ein eigener Typ oder keiner (siehe oben)
 - **Exportieren als** **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**: lädt nur diese Notiz herunter. Markdown behält Formatierung, Checklisten und `[[Verweise]]`, Text ist reiner Text ohne Formatierung – bei Personen und Terminen stehen die Eigenschaften jeweils oben –, JSON ist das Notes-Format und lässt sich unter **Import & Export** wieder importieren.
 - **Notiz löschen**: nach einer Rückfrage endgültig gelöscht (schneller geht es mit dem Papierkorb rechts in der Ordner-Liste, siehe **Ordner**)
 
 Über den Zurück-Link oben links kommst du in den Ordner der Notiz zurück. Am Handy geht das auch mit einem Wisch von links nach rechts über die Notiz (nicht ganz vom Bildschirmrand aus, der gehört dem Browser): Die Seite folgt dabei deinem Finger, lässt du früh los, springt sie zurück. Der Text wird vorher gespeichert.
+
+## Vorlese-Link
+
+Über **… → Vorlese-Link …** bekommt eine Notiz eine geheime Adresse, die ihren Text ohne Anmeldung und ohne Formatierung ausgibt. Damit kann dein Handy sie vorlesen, zum Beispiel jeden Morgen ein Briefing, das Claude in diese Notiz schreibt.
+
+- Die Adresse wird nur einmal angezeigt – gleich kopieren. **Neue Adresse erzeugen** beendet die alte, **Link beenden** schaltet sie ab.
+- Wer die Adresse kennt, kann die Notiz lesen. Gib sie nicht weiter.
+- Mit `?heute=1` am Ende kommt der Text nur, wenn die Notiz heute geändert wurde; sonst ein kurzer Hinweis. So hörst du kein altes Briefing.
+- **Android (MacroDroid, kostenlos)**: Makro mit Auslöser „Wecker beendet“ (oder ein Widget-Knopf), Aktion „HTTP-Anfrage“ (GET auf die Adresse, Antwort in eine Variable), dann „Text sprechen“ mit dieser Variable.
+- **iPhone (Kurzbefehle)**: Automation „Wecker – wird gestoppt“, Aktionen „Inhalte von URL abrufen“ und „Text sprechen“.
 
 ## Schnellnotiz (Eingang)
 
