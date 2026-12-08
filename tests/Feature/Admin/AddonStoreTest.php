@@ -9,6 +9,7 @@ use App\Models\User;
 use App\System\ServerTasks;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
     $this->dir = sys_get_temp_dir().'/notes-tasks-'.uniqid();
@@ -35,7 +36,7 @@ beforeEach(function () {
 
 afterEach(fn () => File::deleteDirectory($this->dir));
 
-function storePage(): Illuminate\Testing\TestResponse
+function storePage(): TestResponse
 {
     return test()->actingAs(test()->admin)->withSession(['auth.password_confirmed_at' => time()])
         ->get(route('admin.addon-store'));
