@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('show-in-app')]
-#[Description('Steuert die gerade geöffnete Notes-App der Person (Handy oder Rechner): öffnet eine Notiz, einen Ordner, eine Pinwand, die Galaxie, den Kalender (type "calendar", optional text = Monat 2026-12 oder Tag 2026-12-24) oder die Startseite (action "open"), zeigt sie (action "show": ist die Galaxie offen, fliegt sie zu dem Punkt, sonst wird geöffnet), startet eine Suche (action "search" mit text), bedient die Galaxie (action "view" mit text zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close) oder geht eine Seite zurück (action "back"). Ändert keine Daten.')]
+#[Description('Steuert die gerade geöffnete Notes-App der Person (Handy oder Rechner): öffnet eine Notiz, einen Ordner, eine Pinwand, die Galaxie, die Sternenkarte (type "starmap", 2D-Karte der Galaxie), den Kalender (type "calendar", optional text = Monat 2026-12 oder Tag 2026-12-24) oder die Startseite (action "open"), zeigt sie (action "show": ist die Galaxie offen, fliegt sie zu dem Punkt, sonst wird geöffnet), startet eine Suche (action "search" mit text), bedient die Galaxie (action "view" mit text zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close) oder geht eine Seite zurück (action "back"). Ändert keine Daten.')]
 #[IsReadOnly(false)]
 #[IsDestructive(false)]
 class ShowInApp extends Tool
@@ -26,7 +26,7 @@ class ShowInApp extends Tool
     {
         $data = $request->validate([
             'action' => ['required', 'string', 'in:open,show,search,view,back'],
-            'type' => ['nullable', 'string', 'in:note,folder,board,galaxy,home,calendar'],
+            'type' => ['nullable', 'string', 'in:note,folder,board,galaxy,starmap,home,calendar'],
             'id' => ['nullable', 'integer'],
             'text' => ['nullable', 'string', 'max:200'],
         ]);
@@ -67,7 +67,7 @@ class ShowInApp extends Tool
             $label = 'die Suche nach „'.trim((string) $data['text']).'“';
         } else {
             if ($type === null) {
-                return Response::error('Bitte type angeben (note, folder, board, galaxy, calendar oder home).');
+                return Response::error('Bitte type angeben (note, folder, board, galaxy, starmap, calendar oder home).');
             }
             if (in_array($type, ['note', 'folder', 'board'], true) && $id === null) {
                 return Response::error('Bitte die id angeben.');
@@ -84,6 +84,7 @@ class ShowInApp extends Tool
                 'folder' => ($folder = $knowledge->folder((int) $id)) ? "den Ordner „{$knowledge->path($folder->id)}“" : null,
                 'board' => ($board = $user->boards()->find($id)) ? "die Pinwand „{$board->name}“" : null,
                 'galaxy' => 'die Galaxie',
+                'starmap' => 'die Sternenkarte',
                 'calendar' => 'den Kalender'.($when !== null ? ' ('.ParseVoiceCommand::calendarLabel($when).')' : ''),
                 default => 'die Startseite',
             };
@@ -107,7 +108,7 @@ class ShowInApp extends Tool
     {
         return [
             'action' => $schema->string()->enum(['open', 'show', 'search', 'view', 'back'])->description('open = öffnen, show = zeigen (Galaxie fliegt hin), search = suchen, view = Galaxie bedienen, back = eine Seite zurück.')->required(),
-            'type' => $schema->string()->enum(['note', 'folder', 'board', 'galaxy', 'calendar', 'home'])->description('Art des Ziels (nur bei open und show). calendar: Kalender, optional text = Monat (2026-12) oder Tag (2026-12-24).'),
+            'type' => $schema->string()->enum(['note', 'folder', 'board', 'galaxy', 'starmap', 'calendar', 'home'])->description('Art des Ziels (nur bei open und show). starmap: Sternenkarte (2D-Karte der Galaxie). calendar: Kalender, optional text = Monat (2026-12) oder Tag (2026-12-24).'),
             'id' => $schema->integer()->description('ID von Notiz, Ordner oder Pinwand.'),
             'text' => $schema->string()->description('Suchbegriff bei search; bei open/show calendar optional Monat (2026-12) oder Tag (2026-12-24); bei view: zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close, fullscreen-on (Galaxie im Vollbild, öffnet sie bei Bedarf) oder fullscreen-off (normale Ansicht).'),
         ];

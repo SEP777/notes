@@ -82,7 +82,7 @@ Kleine Verbesserungen, sofort sichtbar und von nichts anderem abhängig.
 - [x] **Step 91 – „Zuletzt“ im Seitenmenü:** die letzten 3 geöffneten Notizen/Pinwände unter den angehefteten Einträgen, mit Trenner „Zuletzt“. Pro Gerät in der Sitzung (`App\Support\RecentItems`, nur IDs; Titel frisch, gelöschte und fremde fallen weg), geteilter Prop `recent`.
 - [x] **Step 92 – Rechtschreibprüfung beim Schreiben:** die eingebaute Prüfung des Browsers (`spellcheck`) jetzt fest mit deutschem Wörterbuch (`lang="de"`) in Titel und Text, unabhängig von `APP_LOCALE`. Eigene Lösung nur, wenn die nicht reicht.
 - [x] **Step 93 – Claude: ganztägige Termine:** `create-note`/`update-note` nehmen bei Terminen ein Datum ohne Uhrzeit als ganztägig (`NoteTypes::allDayDates`: Beginn/Ende 00:00, Ende = letzter Tag, `all_day`), wie der Kalender-Import.
-- Claude: Sternenkarte per `show-in-app` öffnen.
+- [x] **Step 94 – Claude: Sternenkarte öffnen:** `show-in-app` mit `type` `starmap` (`RemoteCommand::TYPES`), die App öffnet `/galaxie?ansicht=karte`; `galaxy` öffnet jetzt ausdrücklich `?ansicht=galaxie`, weil die Seite sich die letzte Ansicht merkt.
 
 ## Meilenstein 6 – Typen-System
 
