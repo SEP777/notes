@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { CalendarClock, Mail, Pin, Trash2, UserRound } from '@lucide/vue';
+import { Pin, Trash2 } from '@lucide/vue';
+import { TYPE_ICONS as typeIcons } from '@/lib/noteTypeIcons';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
 import { formatListDate } from '@/lib/date';
@@ -8,13 +9,6 @@ import { vDragMove } from '@/lib/dragMove';
 import { sendJson } from '@/lib/http';
 import { destroy, show } from '@/routes/notes';
 import type { NoteListItem } from '@/types';
-
-/** Small symbol for typed notes (App\Support\NoteTypes). */
-const typeIcons: Record<string, typeof Pin> = {
-    person: UserRound,
-    event: CalendarClock,
-    email: Mail,
-};
 
 defineProps<{
     notes: NoteListItem[];

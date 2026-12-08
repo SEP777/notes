@@ -47,7 +47,7 @@ const pillars = [
     {
         icon: Tags,
         title: 'Ordnen',
-        text: 'Ordner in beliebiger Tiefe, mit Farben und Vorlagen. Personen und Termine sind Notizen mit Eigenschaften.',
+        text: 'Ordner in beliebiger Tiefe, mit Farben und Vorlagen. Personen, Termine, Aufgaben und Projekte sind Notizen mit Eigenschaften.',
     },
     {
         icon: Waypoints,
@@ -168,8 +168,8 @@ const features = computed(() => [
 const outlook = [
     {
         icon: Shapes,
-        title: 'Mehr Typen',
-        text: 'Aufgaben, Projekte und eigene Notiztypen mit eigenen Feldern.',
+        title: 'Eigene Typen',
+        text: 'Eigene Notiztypen mit eigenen Feldern, neben Person, Termin, Aufgabe und Projekt.',
     },
     {
         icon: Inbox,

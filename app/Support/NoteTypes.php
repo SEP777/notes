@@ -55,6 +55,27 @@ final class NoteTypes
                 'attendees' => ['label' => 'Teilnehmer', 'kind' => 'notes'],
             ],
         ],
+        'task' => [
+            'label' => 'Aufgabe',
+            'selectable' => true,
+            'fields' => [
+                'status' => ['label' => 'Status', 'kind' => 'choice', 'options' => ['Offen', 'In Arbeit', 'Erledigt']],
+                'due' => ['label' => 'Fällig', 'kind' => 'date'],
+                'priority' => ['label' => 'Priorität', 'kind' => 'choice', 'options' => ['Hoch', 'Mittel', 'Niedrig']],
+                'project' => ['label' => 'Projekt', 'kind' => 'note'],
+                'assignee' => ['label' => 'Zuständig', 'kind' => 'note'],
+            ],
+        ],
+        'project' => [
+            'label' => 'Projekt',
+            'selectable' => true,
+            'fields' => [
+                'status' => ['label' => 'Status', 'kind' => 'choice', 'options' => ['Geplant', 'Aktiv', 'Pausiert', 'Abgeschlossen']],
+                'start' => ['label' => 'Beginn', 'kind' => 'date'],
+                'due' => ['label' => 'Ziel', 'kind' => 'date'],
+                'members' => ['label' => 'Beteiligte', 'kind' => 'notes'],
+            ],
+        ],
         'email' => [
             'label' => 'E-Mail',
             // Made by the mailbox (later), not chosen by hand.

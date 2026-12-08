@@ -154,15 +154,17 @@ Den Typ wählst du über **…** → **Typ**:
 
 - **Person:** Beziehung (Familie, Freund, Arbeitskollege, Bekannter, Dienstleister oder ein eigener Wert – mehrere möglich), Geburtstag (das Alter rechnet Notes selbst aus), Telefon, E-Mail, Adresse, Vorlieben und **Arbeitet bei** (eine andere Notiz).
 - **Termin:** Beginn, Ende, ganztägig, **Wiederholen** (täglich, wöchentlich, alle 2 Wochen, monatlich, jährlich) mit **Wiederholen bis**, **Erinnern** (zu Beginn bis 1 Woche vorher), Ort, Kalender (z. B. Privat oder Arbeit) und **Teilnehmer** (Personen-Notizen).
+- **Aufgabe:** Status (Offen, In Arbeit, Erledigt), **Fällig** (Datum), Priorität (Hoch, Mittel, Niedrig), **Projekt** (eine Projekt-Notiz) und **Zuständig** (z. B. eine Person).
+- **Projekt:** Status (Geplant, Aktiv, Pausiert, Abgeschlossen), Beginn, **Ziel** (Datum) und **Beteiligte** (Personen-Notizen).
 - **Keiner:** wieder eine normale Notiz.
 
 So füllst du die Eigenschaften aus:
 
 - **Vorschläge** (gestrichelt, mit +) antippen, um sie zu übernehmen; mit dem **×** entfernst du einen Wert. Eigene Werte tippst du ins Feld und bestätigst mit **Enter**.
-- Bei **Arbeitet bei** und **Teilnehmer** suchst du eine andere Notiz und tippst sie an. Die Verbindung wird automatisch ein **violetter Faden** in der Galaxie; ein Tipp auf den Namen öffnet die Notiz.
+- Bei **Arbeitet bei**, **Teilnehmer**, **Projekt**, **Zuständig** und **Beteiligte** suchst du eine andere Notiz und tippst sie an. Die Verbindung wird automatisch ein **violetter Faden** in der Galaxie; ein Tipp auf den Namen öffnet die Notiz.
 - Gespeichert wird von selbst, wie beim Text.
 
-Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin). Die **Suche** findet auch Eigenschaften: Suchst du „Autos“, findest du Max, wenn das bei seinen Vorlieben steht. Wechselst du den Typ, fragt Notes vorher nach – die bisherigen Eigenschaften gehen dabei verloren, der Text bleibt.
+Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin, Aufgabe, Projekt). Die **Suche** findet auch Eigenschaften: Suchst du „Autos“, findest du Max, wenn das bei seinen Vorlieben steht. Wechselst du den Typ, fragt Notes vorher nach – die bisherigen Eigenschaften gehen dabei verloren, der Text bleibt.
 
 ## Weitere Aktionen
 

@@ -88,9 +88,9 @@ use Laravel\Mcp\Server\ServerContext;
     vor dem Löschen nachfragen.
 
     Notizen mit Typ: „Ordner sagen wo, Eigenschaften sagen was.“ Eine Notiz kann
-    eine Person (person) oder ein Termin (event) sein und hat dann Eigenschaften
-    (create-note/update-note mit type und properties; get-note zeigt sie, auch
-    als JSON). Die Typen und Felder stehen unten. Beziehungen wie Freund oder
+    eine Person (person), ein Termin (event), eine Aufgabe (task) oder ein
+    Projekt (project) sein und hat dann Eigenschaften (create-note/update-note
+    mit type und properties; get-note zeigt sie, auch als JSON). Die Typen und Felder stehen unten. Beziehungen wie Freund oder
     Arbeitskollege sind Eigenschaften, keine Ordner.
 
     Personen: Nennt die Person jemanden namentlich, such zuerst mit

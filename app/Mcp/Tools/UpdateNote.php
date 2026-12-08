@@ -51,7 +51,7 @@ class UpdateNote extends WriteTool
         if (array_key_exists('type', $data)) {
             $type = in_array($data['type'], ['', null], true) ? null : $data['type'];
             if ($type !== null && $type !== $note->type && ! in_array($type, NoteTypes::selectable($user), true)) {
-                return Response::error('Typ nur person, event oder "" (keiner).');
+                return Response::error('Typ nur '.implode(', ', NoteTypes::selectable($user)).' oder "" (keiner).');
             }
             if ($type !== $note->type) {
                 $note->type = $type;
@@ -61,7 +61,7 @@ class UpdateNote extends WriteTool
         // Properties are merged: given fields change, null removes one.
         if (isset($data['properties'])) {
             if ($note->type === null) {
-                return Response::error('Die Notiz hat keinen Typ – erst type setzen (person oder event).');
+                return Response::error('Die Notiz hat keinen Typ – erst type setzen (z. B. person, event, task oder project).');
             }
             $merged = NoteTypes::allDayDates($note->type, array_filter(
                 array_replace($note->properties ?? [], (array) $data['properties']),
@@ -112,7 +112,7 @@ class UpdateNote extends WriteTool
             'title' => $schema->string()->description('Eigener Titel; leerer Text entfernt ihn.'),
             'folder_id' => $schema->integer()->description('Ziel-Ordner; 0 = Startseite (ohne Ordner).'),
             'pinned' => $schema->boolean()->description('Angeheftet ja/nein.'),
-            'type' => $schema->string()->description('Typ ändern: person, event oder "" (keiner). Beim Wechsel fallen die alten Eigenschaften weg.'),
+            'type' => $schema->string()->description('Typ ändern: person, event, task, project oder "" (keiner). Beim Wechsel fallen die alten Eigenschaften weg.'),
             'properties' => $schema->object()->description('Eigenschaften ändern (werden ergänzt, nicht ersetzt; null entfernt ein Feld). Listen werden als ganze Liste gesetzt – vorher get-note lesen.'),
             'markdown' => $schema->boolean()->description('text/append ist Markdown-Quelltext und wird ein Markdown-Block (statt :::markdown … ::: zu schreiben).'),
         ];
