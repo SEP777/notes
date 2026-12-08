@@ -170,6 +170,15 @@ it('removes only installed addons the store lists', function () {
     expect(File::exists($this->dir.'/requests'))->toBeFalse();
 });
 
+it('shows the outcome of the last server task', function () {
+    File::ensureDirectoryExists($this->dir.'/status');
+    File::put($this->dir.'/status/update.json', json_encode(['state' => 'failed', 'message' => 'Ungültiger Auftrag – Details im Log.',
+        'finished_at' => '2026-12-08T15:06:00+01:00', 'from' => 'abc']));
+
+    storePage()->assertInertia(fn ($page) => $page
+        ->where('last', ['state' => 'failed', 'message' => 'Ungültiger Auftrag – Details im Log.', 'finished_at' => '2026-12-08T15:06:00+01:00']));
+});
+
 it('waits while an update runs', function () {
     File::ensureDirectoryExists($this->dir.'/status');
     File::put($this->dir.'/status/update.json', json_encode(['state' => 'running']));
@@ -205,5 +214,7 @@ it('uses the same owner and patterns as the root update script', function () {
 
     expect($script)->toContain('STORE_OWNER='.AddonStore::OWNER."\n")
         ->toContain('[[ $ADDON_ID =~ '.trim(Manifest::ID, '/').' ]]')
-        ->toContain('[[ $ADDON_REPO =~ '.trim(AddonStore::KEY, '/').' ]]');
+        ->toContain('[[ $ADDON_REPO =~ '.trim(AddonStore::KEY, '/').' ]]')
+        // Arguments are checked only after the status file is set up, so a refused task is reported.
+        ->and(strpos($script, 'usage() {'))->toBeGreaterThan((int) strpos($script, 'status() {'));
 });

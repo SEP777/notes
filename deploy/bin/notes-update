@@ -24,21 +24,6 @@ STORE_OWNER=SEP777
 ADDON_ACTION=${1:-}
 ADDON_ID=${2:-}
 ADDON_REPO=${3:-}
-usage() {
-    echo "Aufruf: notes-update [install <addon-id> <name> | uninstall <addon-id>]" >&2
-    exit 1
-}
-case "$ADDON_ACTION" in
-    "") ;;
-    install | uninstall)
-        # Same patterns as App\Addons\Manifest::ID and AddonStore::KEY – nothing else reaches a path.
-        [[ $ADDON_ID =~ ^[a-z][a-z0-9-]{1,30}$ ]] || usage
-        if [ "$ADDON_ACTION" = install ]; then
-            [[ $ADDON_REPO =~ ^[a-z0-9][a-z0-9_-]{0,50}$ ]] || usage
-        fi
-        ;;
-    *) usage ;;
-esac
 
 mkdir -p "$STATUS_DIR"
 exec 9>"$LOCK"
@@ -82,6 +67,26 @@ on_error() {
     status failed "Fehlgeschlagen, Details im Log." ""
 }
 trap 'on_error $LINENO "$BASH_COMMAND"' ERR
+
+# Checked only here, after log and status are set up: a refused task shows up
+# as "failed" in the admin area instead of vanishing.
+usage() {
+    echo "!! Ungültiger Auftrag: ${ADDON_ACTION:-?} ${ADDON_ID:-?} ${ADDON_REPO:-}"
+    echo "   Aufruf: notes-update [install <addon-id> <name> | uninstall <addon-id>]"
+    status failed "Ungültiger Auftrag – Details im Log." ""
+    exit 1
+}
+case "$ADDON_ACTION" in
+    "") ;;
+    install | uninstall)
+        # Same patterns as App\Addons\Manifest::ID and AddonStore::KEY – nothing else reaches a path.
+        [[ $ADDON_ID =~ ^[a-z][a-z0-9-]{1,30}$ ]] || usage
+        if [ "$ADDON_ACTION" = install ]; then
+            [[ $ADDON_REPO =~ ^[a-z0-9][a-z0-9_-]{0,50}$ ]] || usage
+        fi
+        ;;
+    *) usage ;;
+esac
 
 echo "== Notes-Update gestartet $(now)"
 FROM=$(as_app 'git rev-parse --short HEAD')

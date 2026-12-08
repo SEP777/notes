@@ -88,7 +88,8 @@ Unter **System → Erweiterungen → Addon-Store** stehen alle Addons, die es be
 
 - **Installieren:** lädt das Addon auf den Server (Ordner `addons/<id>` nach der ID aus `addon.json`) und führt danach das normale Update aus – Notes ist dabei ein bis zwei Minuten im Wartungsmodus und kommt auf den neuesten Stand. Anschließend schaltest du das Addon unter **System → Erweiterungen** ein.
 - **Deinstallieren** (mit Rückfrage): schaltet das Addon aus, löscht seinen Ordner und aktualisiert. Seine Daten bleiben in der Datenbank und sind nach einer neuen Installation wieder da.
-- Es läuft immer nur ein Auftrag: Während ein Update oder ein anderes Addon in Arbeit ist, sind die Knöpfe gesperrt, die Seite aktualisiert sich von selbst.
+- Es läuft immer nur ein Auftrag: Während ein Update oder ein anderes Addon in Arbeit ist, sind die Knöpfe gesperrt, die Seite aktualisiert sich von selbst. Danach steht oben das Ergebnis des letzten Server-Auftrags; ist er fehlgeschlagen, findest du die Details im Protokoll unter **System**.
+- Passiert nach „Installation angefordert“ gar nichts, sind auf dem Server meist noch die alten Hilfsprogramme installiert – siehe `deploy/README.md` (Programme in `/usr/local/bin` erneuern).
 - Die Liste kommt von GitHub und wird 10 Minuten zwischengespeichert; **Liste von GitHub neu laden** holt sie sofort. Ist GitHub nicht erreichbar, laufen installierte Addons ganz normal weiter.
 
 ### Addon von Hand installieren

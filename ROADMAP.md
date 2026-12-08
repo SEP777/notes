@@ -13,7 +13,7 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 | 10          | Geräte-Sessions                                                           | geplant          |
 | 11          | Sprechertrennung                                                          | geplant          |
 | –           | Später: Ansichten, Übersichten, E-Mail-Postfach, Admin-Galaxie, Web-Suche | ohne Termin      |
-| –           | Zwischendurch: Addon-Store (Step 101–102)                                 | erledigt         |
+| –           | Zwischendurch: Addon-Store (Step 101–103)                                 | erledigt         |
 | 7           | Addon-Doku und Starter-Projekt (Step 99–100)                              | erledigt         |
 | 6           | Typen-System (Step 95–98)                                                 | erledigt         |
 | 5           | Quick Wins (Step 90–94)                                                   | erledigt         |
@@ -66,6 +66,7 @@ Neueste zuerst.
 
 - [x] **Step 101 – Addon-Store für den Admin:** unter System → Erweiterungen → Addon-Store alle öffentlichen Repositories `notes_addon_<id>` von SEP777 (installiert/verfügbar, Beschreibung, letzte Änderung, Link). „Installieren“ klont das Repository nach `addons/<id>`, „Deinstallieren“ schaltet aus und entfernt den Ordner (Daten bleiben) – beides als Server-Auftrag über den root-Runner, danach das normale Update. Später denkbar: Einstellungen pro Addon.
 - [x] **Step 102 – Addon-ID aus `addon.json`:** Der Store liest von jedem Repository die `addon.json` – ID (= Ordner), Name, Beschreibung, Version und Schnittstelle kommen von dort, nicht aus dem Repository-Namen. Zu neue oder kaputte Addons sind nicht installierbar; von Hand installierte Addons werden erkannt, ein unter dem Repository-Namen abgelegter Ordner lässt sich deinstallieren.
+- [x] **Step 103 – Rückmeldung zu Server-Aufträgen:** Ein abgelehnter Auftrag (z. B. von einem veralteten Hilfsprogramm auf dem Server) erscheint als „fehlgeschlagen“ mit Protokoll statt still zu verschwinden; der Store zeigt das Ergebnis des letzten Auftrags.
 
 ## Meilenstein 7 – Addon-Doku und Starter-Projekt
 
