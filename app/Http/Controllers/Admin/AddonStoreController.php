@@ -42,6 +42,8 @@ class AddonStoreController extends Controller
             }, $available),
             'pending' => $this->tasks->pendingAddons(),
             'busy' => $this->tasks->busy(),
+            // Outcome of the last server task (update or addon), so a failure does not go unnoticed.
+            'last' => array_intersect_key($this->tasks->status('update'), array_flip(['state', 'message', 'finished_at'])),
         ]);
     }
 

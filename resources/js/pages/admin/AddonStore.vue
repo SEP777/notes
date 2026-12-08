@@ -40,6 +40,11 @@ const props = defineProps<{
     addons: StoreAddon[] | null;
     pending: Array<{ action: 'install' | 'uninstall'; id: string }>;
     busy: boolean;
+    last: {
+        state?: 'running' | 'success' | 'failed';
+        message?: string;
+        finished_at?: string | null;
+    };
 }>();
 
 const installed = computed(() =>
@@ -54,6 +59,13 @@ function pendingAction(addon: StoreAddon) {
         props.pending.find((p) => p.id === addon.id || p.id === addon.folder)
             ?.action ?? null
     );
+}
+
+function fmt(iso: string): string {
+    return new Date(iso).toLocaleString('de-DE', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+    });
 }
 
 function changed(addon: StoreAddon): string {
@@ -102,7 +114,10 @@ watch(
         window.clearInterval(timer);
         if (busy) {
             timer = window.setInterval(
-                () => router.reload({ only: ['busy', 'pending', 'addons'] }),
+                () =>
+                    router.reload({
+                        only: ['busy', 'pending', 'addons', 'last'],
+                    }),
                 4000,
             );
         }
@@ -159,6 +174,32 @@ function refresh() {
                 selbst.</span
             >
         </div>
+
+        <p
+            v-if="!busy && last.state && last.state !== 'running'"
+            class="rounded-xl border p-4 text-sm"
+            :class="
+                last.state === 'failed'
+                    ? 'border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300'
+                    : 'text-muted-foreground'
+            "
+            data-last
+        >
+            <span class="font-semibold"
+                >Letzter Server-Auftrag
+                {{ last.state === 'failed' ? 'fehlgeschlagen' : 'erledigt'
+                }}{{
+                    last.finished_at ? ` (${fmt(last.finished_at)})` : ''
+                }}:</span
+            >
+            {{ last.message }}
+            <Link
+                v-if="last.state === 'failed'"
+                :href="system()"
+                class="font-medium underline underline-offset-4"
+                >Protokoll unter System</Link
+            >
+        </p>
 
         <div
             v-if="addons === null"
