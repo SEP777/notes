@@ -203,6 +203,7 @@ Eigene Typen gelten nur für dein Konto (höchstens 20 Typen mit je 30 Feldern).
 - Die Adresse wird nur einmal angezeigt – gleich kopieren. **Neue Adresse erzeugen** beendet die alte, **Link beenden** schaltet sie ab.
 - Wer die Adresse kennt, kann die Notiz lesen. Gib sie nicht weiter.
 - Mit `?heute=1` am Ende kommt der Text nur, wenn die Notiz heute geändert wurde; sonst ein kurzer Hinweis. So hörst du kein altes Briefing.
+- **Als Audio**: Ist ein Vorlese-Addon eingeschaltet (z. B. „Vorlesen“), liefert dieselbe Adresse mit `.wav` statt `.txt` eine Audiodatei. Solange es für den aktuellen Text noch keine gibt, antwortet sie mit „nicht gefunden“ – dein Handy kann dann den Text vorlesen.
 - **Android (MacroDroid, kostenlos)**: Makro mit Auslöser „Wecker beendet“ (oder ein Widget-Knopf), Aktion „HTTP-Anfrage“ (GET auf die Adresse, Antwort in eine Variable), dann „Text sprechen“ mit dieser Variable.
 - **iPhone (Kurzbefehle)**: Automation „Wecker – wird gestoppt“, Aktionen „Inhalte von URL abrufen“ und „Text sprechen“.
 

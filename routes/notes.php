@@ -11,7 +11,7 @@ use App\Http\Controllers\Notes\UploadLinkController;
 use Illuminate\Support\Facades\Route;
 
 // Read-aloud link for phone automations: no session, the secret token is the key.
-Route::get('vorlesen/{token}.txt', [NoteReadLinkController::class, 'show'])->middleware('throttle:60,1,note-read')->name('notes.read');
+Route::get('vorlesen/{token}.{format}', [NoteReadLinkController::class, 'show'])->where('format', 'txt|wav')->middleware('throttle:60,1,note-read')->name('notes.read');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('notes', [NoteController::class, 'index'])->name('notes.index');

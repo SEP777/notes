@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Models\Note;
 use App\Models\User;
+use App\Support\ReadAudio;
+use Illuminate\Support\Facades\Storage;
 
 /** Read-aloud link: a secret address that returns one note as plain text. */
 function makeReadLink(User $user, Note $note): string
@@ -59,7 +61,28 @@ it('refuses foreign notes and unknown tokens', function () {
 
     test()->actingAs($other)->postJson(route('notes.read-link', $note))->assertForbidden();
     test()->actingAs($other)->deleteJson(route('notes.read-link.end', $note))->assertForbidden();
-    test()->get(route('notes.read', ['token' => str_repeat('a', 40)]))->assertNotFound();
-    test()->get(route('notes.read', ['token' => 'kurz']))->assertNotFound();
+    test()->get(route('notes.read', ['token' => str_repeat('a', 40), 'format' => 'txt']))->assertNotFound();
+    test()->get(route('notes.read', ['token' => 'kurz', 'format' => 'txt']))->assertNotFound();
     expect($note->fresh()->read_token)->toBeNull();
+});
+
+it('serves the audio version only while it matches the current text', function () {
+    Storage::fake('local');
+    $user = User::factory()->create();
+    $note = Note::factory()->for($user)->create(['body' => '<p>Briefing</p>']);
+    $wav = str_replace('.txt', '.wav', makeReadLink($user, $note));
+    auth()->logout();
+
+    test()->get($wav)->assertNotFound();
+
+    ReadAudio::put($note, 'RIFF-Audio');
+    test()->get($wav)->assertOk()->assertHeader('content-type', 'audio/wav');
+
+    $this->travel(5)->seconds();
+    $note->update(['body' => '<p>Neuer Text</p>']);
+    test()->get($wav)->assertNotFound();
+
+    ReadAudio::put($note, 'RIFF-Audio');
+    $note->delete();
+    expect(Storage::disk('local')->exists(ReadAudio::path($note)))->toBeFalse();
 });

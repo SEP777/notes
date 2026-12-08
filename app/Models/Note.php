@@ -8,6 +8,7 @@ use App\Support\Like;
 use App\Support\NoteHtml;
 use App\Support\NoteLinks;
 use App\Support\NoteTypes;
+use App\Support\ReadAudio;
 use Database\Factories\NoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -97,7 +98,10 @@ class Note extends Model
             }
             NoteSaved::dispatch($note);
         });
-        static::deleted(fn (Note $note) => NoteDeleted::dispatch($note));
+        static::deleted(function (Note $note) {
+            ReadAudio::forget($note);
+            NoteDeleted::dispatch($note);
+        });
     }
 
     protected function casts(): array
