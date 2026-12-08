@@ -122,3 +122,21 @@ it('tells Claude the types, their fields and today', function () {
         ->toContain('Heute ist Mittwoch, 2. Dezember 2026.')
         ->toContain('search-notes (type=person');
 });
+
+it('lets Claude create all-day events with a bare date', function () {
+    $user = typedWriter();
+
+    NotesServer::actingAs($user)->tool(CreateNote::class, [
+        'title' => 'Weihnachten', 'type' => 'event', 'properties' => ['start' => '2026-12-24', 'end' => '2026-12-26'],
+    ])->assertOk();
+    $note = Note::where('title', 'Weihnachten')->sole();
+    expect($note->properties)->toMatchArray(['start' => '2026-12-24T00:00', 'end' => '2026-12-26T00:00', 'all_day' => true]);
+
+    // A bare end on an all-day event stays all day; a bare date never sneaks into a timed one.
+    NotesServer::actingAs($user)->tool(UpdateNote::class, ['id' => $note->id, 'properties' => ['end' => '2026-12-27']])->assertOk();
+    expect($note->fresh()->properties['end'])->toBe('2026-12-27T00:00');
+
+    NotesServer::actingAs($user)->tool(CreateNote::class, [
+        'title' => 'X', 'type' => 'event', 'properties' => ['start' => '2026-12-24T10:00', 'end' => '2026-12-24'],
+    ])->assertHasErrors();
+});

@@ -104,6 +104,7 @@ use Laravel\Mcp\Server\ServerContext;
     bekannt; Vorlieben, Arbeitgeber), gehört in die Eigenschaften.
 
     Termine: Notizen vom Typ event mit start/end (JJJJ-MM-TTTHH:MM, Ortszeit).
+    Ganztägig: start (und end = letzter Tag) nur als Datum JJJJ-MM-TT.
     „Trag mir … ein“: create-note mit title, type=event und properties – ohne
     Ende eine Stunde ansetzen, Teilnehmer als Personen-Notiz-IDs. „Was habe
     ich …?“: list-events. Der Kalender in Notes zeigt alle Termine; „Zeig mir

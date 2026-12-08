@@ -45,6 +45,9 @@ class CreateNote extends WriteTool
         if ($type === null && $properties !== []) {
             return Response::error('Eigenschaften gehen nur mit type (person oder event).');
         }
+        if ($type !== null) {
+            $properties = NoteTypes::allDayDates($type, $properties);
+        }
         if ($type !== null && ($error = NoteTypes::error($type, $properties, $user->id)) !== null) {
             return Response::error($error);
         }
@@ -77,7 +80,7 @@ class CreateNote extends WriteTool
         return [
             'text' => $schema->string()->description('Inhalt der Notiz (bei Terminen/Personen optional, dann title angeben).'),
             'type' => $schema->string()->enum(NoteTypes::selectable())->description('Typ der Notiz: person (Person) oder event (Termin). Ohne = normale Notiz.'),
-            'properties' => $schema->object()->description('Eigenschaften des Typs, z. B. {"relation": ["Freund"], "birthday": "1991-03-12"} oder {"start": "2026-12-11T15:00", "end": "2026-12-11T16:00", "location": "Praxis"}. Felder siehe Server-Anweisungen.'),
+            'properties' => $schema->object()->description('Eigenschaften des Typs, z. B. {"relation": ["Freund"], "birthday": "1991-03-12"} oder {"start": "2026-12-11T15:00", "end": "2026-12-11T16:00", "location": "Praxis"}; ganztägig nur mit Datum, z. B. {"start": "2026-12-24", "end": "2026-12-26"}. Felder siehe Server-Anweisungen.'),
             'title' => $schema->string()->description('Eigener Titel. Ohne Titel gilt die erste Zeile als Titel.'),
             'folder_id' => $schema->integer()->description('Ordner-ID aus list-folders.'),
             'pinned' => $schema->boolean()->description('Oben anheften.'),

@@ -26,6 +26,7 @@ export type AppCommand = {
         | 'folder'
         | 'board'
         | 'galaxy'
+        | 'starmap'
         | 'home'
         | 'calendar'
         | 'page'
@@ -133,8 +134,12 @@ export function runCommand(command: AppCommand): boolean {
                 router.visit(showBoard(id));
             }
             break;
+        // The galaxy page remembers its last view: name it, so both always open what was asked.
         case 'galaxy':
-            router.visit(galaxy());
+            router.visit(galaxy({ query: { ansicht: 'galaxie' } }));
+            break;
+        case 'starmap':
+            router.visit(galaxy({ query: { ansicht: 'karte' } }));
             break;
         case 'home':
             router.visit(notesIndex());

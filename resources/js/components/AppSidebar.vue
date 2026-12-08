@@ -14,6 +14,7 @@ import {
     Mail,
     NotebookText,
     Orbit,
+    Presentation,
     Puzzle,
     Settings2,
     UserRound,
@@ -45,6 +46,7 @@ import { CORE_ENTRIES, addonKey, sortEntries } from '@/lib/sidebarOrder';
 import { folderDropBlockers } from '@/lib/folders';
 import { calendar, galaxy, workspace } from '@/routes';
 import { system } from '@/routes/admin';
+import { show as showBoard } from '@/routes/boards';
 import { show as showFolder } from '@/routes/folders';
 import { index as helpIndex } from '@/routes/help';
 import { index as transferIndex } from '@/routes/transfer';
@@ -55,6 +57,7 @@ const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 const { setOpenMobile } = useSidebar();
 
 const pinned = computed(() => page.props.pinned ?? { folders: [], notes: [] });
+const recent = computed(() => page.props.recent ?? []);
 const addonLinks = computed(() =>
     (page.props.addonSlots?.sidebar ?? []).filter((entry) => entry.href),
 );
@@ -322,6 +325,71 @@ const iconButton =
                                     Noch nichts angeheftet – heftet Ordner oder
                                     Notizen über ihr Menü an.
                                 </p>
+                                <template v-if="recent.length">
+                                    <p
+                                        class="mx-3.5 mt-2 border-l border-sidebar-border px-2.5 pt-1 text-xs font-medium text-muted-foreground"
+                                        data-sidebar-recent
+                                    >
+                                        Zuletzt
+                                    </p>
+                                    <SidebarMenuSub
+                                        class="mr-0 pr-0"
+                                        aria-label="Zuletzt geöffnet"
+                                    >
+                                        <SidebarMenuSubItem
+                                            v-for="item in recent"
+                                            :key="`${item.kind}${item.id}`"
+                                        >
+                                            <SidebarMenuSubButton
+                                                as-child
+                                                :is-active="
+                                                    item.kind === 'note'
+                                                        ? activeNoteId ===
+                                                          item.id
+                                                        : isCurrentUrl(
+                                                              showBoard(item.id)
+                                                                  .url,
+                                                          )
+                                                "
+                                                class="h-11 md:h-9"
+                                            >
+                                                <Link
+                                                    :href="
+                                                        item.kind === 'note'
+                                                            ? showNote(item.id)
+                                                            : showBoard(item.id)
+                                                    "
+                                                >
+                                                    <component
+                                                        :is="
+                                                            item.kind ===
+                                                            'board'
+                                                                ? Presentation
+                                                                : (item.type &&
+                                                                      typeIcons[
+                                                                          item
+                                                                              .type
+                                                                      ]) ||
+                                                                  NotebookText
+                                                        "
+                                                    />
+                                                    <span
+                                                        class="truncate"
+                                                        :class="
+                                                            item.title
+                                                                ? ''
+                                                                : 'text-muted-foreground'
+                                                        "
+                                                        >{{
+                                                            item.title ||
+                                                            'Neue Notiz'
+                                                        }}</span
+                                                    >
+                                                </Link>
+                                            </SidebarMenuSubButton>
+                                        </SidebarMenuSubItem>
+                                    </SidebarMenuSub>
+                                </template>
                             </div>
                         </SidebarMenuItem>
                         <SidebarMenuItem v-else-if="entry.href">

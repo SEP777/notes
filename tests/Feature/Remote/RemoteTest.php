@@ -200,3 +200,13 @@ it('lets Claude open the calendar at a month or day', function () {
         ['action' => 'show', 'target_type' => 'calendar', 'text' => '2027-01'],
     ]);
 });
+
+it('lets Claude open the star map', function () {
+    $user = User::factory()->create();
+
+    NotesServer::actingAs($user)->tool(ShowInApp::class, ['action' => 'open', 'type' => 'starmap'])
+        ->assertOk()->assertSee('Sternenkarte');
+
+    expect($user->remoteCommands()->get(['action', 'target_type'])->toArray())
+        ->toBe([['action' => 'open', 'target_type' => 'starmap']]);
+});

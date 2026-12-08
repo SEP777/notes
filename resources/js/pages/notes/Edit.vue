@@ -322,6 +322,8 @@ const editor = useEditor({
             'aria-multiline': 'true',
             role: 'textbox',
             spellcheck: 'true',
+            // German dictionary for the browser's spell check, whatever APP_LOCALE says.
+            lang: 'de',
             autocapitalize: 'sentences',
         },
     },
@@ -1032,6 +1034,8 @@ const headTitle = computed(
             maxlength="200"
             autocomplete="off"
             autocapitalize="sentences"
+            spellcheck="true"
+            lang="de"
             enterkeyhint="next"
             :placeholder="titlePlaceholder"
             class="w-full bg-transparent px-4 pt-3 font-display text-2xl font-semibold tracking-tight outline-none placeholder:font-normal placeholder:text-muted-foreground/60 md:px-6"
