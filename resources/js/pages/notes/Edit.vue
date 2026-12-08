@@ -12,6 +12,7 @@ import {
     FolderUp,
     Shapes,
     LayoutTemplate,
+    Volume2,
     Pin,
     PinOff,
     Trash2,
@@ -29,6 +30,7 @@ import FolderIcon from '@/components/notes/FolderIcon.vue';
 import MoveNoteDialog from '@/components/notes/MoveNoteDialog.vue';
 import NoteProperties from '@/components/notes/NoteProperties.vue';
 import ParagraphReorder from '@/components/notes/ParagraphReorder.vue';
+import ReadLinkDialog from '@/components/notes/ReadLinkDialog.vue';
 import WrapFolderDialog from '@/components/notes/WrapFolderDialog.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -762,6 +764,7 @@ async function togglePin() {
 }
 
 const moveDialog = ref(false);
+const readLinkDialog = ref(false);
 const wrapDialog = ref(false);
 
 async function moveTo(folderId: number | null) {
@@ -946,6 +949,13 @@ const headTitle = computed(
                         @select="openBesideNote"
                     >
                         <LayoutDashboard /> In die Übersicht
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                        class="py-2.5"
+                        data-action="read-link"
+                        @select="readLinkDialog = true"
+                    >
+                        <Volume2 /> Vorlese-Link …
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         v-if="folder"
@@ -1181,6 +1191,12 @@ const headTitle = computed(
         v-model:open="moveDialog"
         :current="note.folder_id"
         @select="moveTo"
+    />
+
+    <ReadLinkDialog
+        v-model:open="readLinkDialog"
+        :note-id="note.id"
+        :since="note.read_link_at"
     />
 
     <WrapFolderDialog

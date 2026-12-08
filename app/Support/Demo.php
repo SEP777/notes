@@ -27,7 +27,7 @@ final class Demo
         'verification.send', 'password.confirm.store',
         'connector.permissions', 'connector.destroy',
         'devices.*',
-        'calendar.subscribe', 'calendar.unsubscribe',
+        'calendar.subscribe', 'calendar.unsubscribe', 'notes.read-link',
         'passport.*', 'mcp.*',
     ];
 
