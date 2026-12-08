@@ -63,10 +63,10 @@ class UpdateNote extends WriteTool
             if ($note->type === null) {
                 return Response::error('Die Notiz hat keinen Typ – erst type setzen (person oder event).');
             }
-            $merged = array_filter(
+            $merged = NoteTypes::allDayDates($note->type, array_filter(
                 array_replace($note->properties ?? [], (array) $data['properties']),
                 fn ($value) => $value !== null,
-            );
+            ));
             if (($error = NoteTypes::error($note->type, $merged, $user->id)) !== null) {
                 return Response::error($error);
             }

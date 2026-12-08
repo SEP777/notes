@@ -287,6 +287,33 @@ final class NoteTypes
     }
 
     /**
+     * Claude may give an event a bare date (Y-m-d): that means all day, stored like the
+     * calendar import does (start/end at 00:00, end = last day, all_day = true).
+     *
+     * @param  array<string, mixed>  $properties
+     * @return array<string, mixed>
+     */
+    public static function allDayDates(string $type, array $properties): array
+    {
+        if ($type !== 'event') {
+            return $properties;
+        }
+        $bare = fn (mixed $value): bool => is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', trim($value)) === 1;
+        if ($bare($properties['start'] ?? null)) {
+            $properties['all_day'] = true;
+        }
+        if (($properties['all_day'] ?? false) === true) {
+            foreach (['start', 'end'] as $field) {
+                if ($bare($properties[$field] ?? null)) {
+                    $properties[$field] = trim((string) $properties[$field]).'T00:00';
+                }
+            }
+        }
+
+        return $properties;
+    }
+
+    /**
      * First validation error for these properties (German), null = fine.
      * For callers outside a form request (Claude).
      *
