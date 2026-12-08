@@ -2,6 +2,7 @@
 
 namespace App\System;
 
+use App\Addons\Manifest;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -24,13 +25,56 @@ class ServerTasks
             throw new \InvalidArgumentException("Task {$task} is not allowed.");
         }
 
-        if ($this->isPending($task) || ($this->status($task)['state'] ?? null) === 'running') {
+        return $this->write($task, $requestedBy);
+    }
+
+    /**
+     * Install (git clone of the store repository) or remove addons/<id>, then
+     * run the normal update. The id travels in the file name and is checked
+     * again by the root runner.
+     */
+    public function requestAddon(string $action, string $id, string $requestedBy): bool
+    {
+        if (! in_array($action, ['install', 'uninstall'], true) || ! preg_match(Manifest::ID, $id)) {
+            throw new \InvalidArgumentException('Invalid addon task.');
+        }
+
+        return $this->write("addon-{$action}.{$id}", $requestedBy);
+    }
+
+    /**
+     * Addon tasks waiting for the runner.
+     *
+     * @return list<array{action: string, id: string}>
+     */
+    public function pendingAddons(): array
+    {
+        $pending = [];
+        foreach (glob($this->dir.'/requests/addon-*.request') ?: [] as $file) {
+            if (preg_match('/^addon-(install|uninstall)\.(.+)\.request$/', basename($file), $m)) {
+                $pending[] = ['action' => $m[1], 'id' => $m[2]];
+            }
+        }
+
+        return $pending;
+    }
+
+    /** One server task at a time: anything requested or an update (also for addons) running. */
+    public function busy(): bool
+    {
+        return (glob($this->dir.'/requests/*.request') ?: []) !== []
+            || ($this->status('update')['state'] ?? null) === 'running';
+    }
+
+    private function write(string $name, string $requestedBy): bool
+    {
+        if ($this->busy()) {
             return false;
         }
 
         File::ensureDirectoryExists($this->dir.'/requests');
-        File::put($this->dir."/requests/{$task}.request", (string) json_encode([
-            'task' => $task,
+        File::put($this->dir."/requests/{$name}.request", (string) json_encode([
+            'task' => $name,
             'requested_by' => $requestedBy,
             'requested_at' => now()->toIso8601String(),
         ]));

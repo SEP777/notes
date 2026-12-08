@@ -16,6 +16,6 @@ Gesucht wird nach der Zeichenfolge, so wie du sie eintippst: „milch“ findet 
 Am Rechner öffnet **Strg + K** (am Mac **Cmd + K**) von überall ein Suchfenster – immer dasselbe, egal ob du gerade im Editor, in der Galaxie (auch im Vollbild) oder in einem Feld der Übersicht bist; in der Seitenleiste gibt es dafür auch **Suchen & Befehle** (so auch am Handy).
 
 - **Tippen** sucht in den Titeln deiner Notizen, Ordner und Pinwände – ein Treffer öffnet sie direkt.
-- **Befehle:** Neue Notiz, Schnellnotiz in den Eingang, Startseite, Galaxie, Kalender, Übersicht, Galaxie-Pinwand, Anleitung, Import & Export, Einstellungen, Eigene Typen, Claude verbinden (als Admin auch System, Benutzer verwalten und Notiz-Typen verwalten). Auch sie findest du durch Tippen, z. B. „gal“.
+- **Befehle:** Neue Notiz, Schnellnotiz in den Eingang, Startseite, Galaxie, Kalender, Übersicht, Galaxie-Pinwand, Anleitung, Import & Export, Einstellungen, Eigene Typen, Claude verbinden (als Admin auch System, Benutzer verwalten, Notiz-Typen verwalten und Addon-Store). Auch sie findest du durch Tippen, z. B. „gal“.
 - Die letzte Zeile **In allen Notizen nach „…“ suchen** startet die volle Textsuche.
 - **↑ ↓** wählen (auch gleich nach dem Tippen), **Enter** oder **→** öffnet, **Esc** schließt. Ist gerade die Galaxie offen, fliegt **→** zum Treffer auf der Karte, statt die Seite zu verlassen. Ohne Eingabe siehst du deine zuletzt bearbeiteten Notizen und alle Befehle.

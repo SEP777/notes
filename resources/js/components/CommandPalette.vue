@@ -5,6 +5,7 @@ import {
     BookOpen,
     CalendarDays,
     Compass,
+    Download,
     FileText,
     Folder,
     Home,
@@ -33,7 +34,7 @@ import { runCommand } from '@/lib/remoteCommands';
 import { isPaletteKey, paletteOpen, togglePalette } from '@/lib/commandPalette';
 import { requestTour } from '@/lib/tour';
 import { calendar, galaxy, galaxyBoard, palette, workspace } from '@/routes';
-import { system, types as adminTypes, users } from '@/routes/admin';
+import { addonStore, system, types as adminTypes, users } from '@/routes/admin';
 import { index as ownTypes } from '@/routes/note-types';
 import { show as showBoard } from '@/routes/boards';
 import { show as connector } from '@/routes/connector';
@@ -161,6 +162,12 @@ const commands = computed<Item[]>(() => [
                   label: 'Notiz-Typen verwalten',
                   icon: Shapes,
                   run: go(adminTypes().url),
+              },
+              {
+                  key: 'addon-store',
+                  label: 'Addon-Store',
+                  icon: Download,
+                  run: go(addonStore().url),
               },
           ]
         : []),

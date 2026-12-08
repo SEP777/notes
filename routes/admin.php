@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AddonStoreController;
 use App\Http\Controllers\Admin\NoteTypeController;
 use App\Http\Controllers\Admin\SystemController;
 use App\Http\Controllers\Admin\UserController;
@@ -21,6 +22,11 @@ Route::middleware(['auth', 'verified', EnsureAdmin::class])->prefix('admin')->na
     Route::patch('system/addons/{addon}/access', [SystemController::class, 'access'])
         ->middleware('throttle:20,1,system-addon-access')
         ->name('system.addon-access');
+    Route::get('addon-store', [AddonStoreController::class, 'index'])->middleware('password.confirm')->name('addon-store');
+    Route::middleware('throttle:10,1,addon-store')->group(function () {
+        Route::post('addon-store/{addon}', [AddonStoreController::class, 'install'])->name('addon-store.install');
+        Route::delete('addon-store/{addon}', [AddonStoreController::class, 'uninstall'])->name('addon-store.uninstall');
+    });
 
     // Note types for everyone (Step 97) and extra fields on built-in types (Step 98).
     Route::get('typen', [NoteTypeController::class, 'index'])->middleware('password.confirm')->name('types');

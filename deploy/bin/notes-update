@@ -14,6 +14,27 @@ STATUS_DIR=$STATE/status
 LOG=$STATUS_DIR/update.log
 STATUS=$STATUS_DIR/update.json
 LOCK=/run/notes-update.lock
+# Addon store (admin → System → Addon-Store): repositories named notes_addon_<id>
+# of this GitHub account. Keep equal to App\Addons\AddonStore::OWNER.
+STORE_OWNER=SEP777
+
+# Optional: "install <id>" or "uninstall <id>" before the normal update.
+ADDON_ACTION=${1:-}
+ADDON_ID=${2:-}
+case "$ADDON_ACTION" in
+    "") ;;
+    install | uninstall)
+        # Same pattern as App\Addons\Manifest::ID – nothing else reaches a path.
+        if ! [[ $ADDON_ID =~ ^[a-z][a-z0-9-]{1,30}$ ]]; then
+            echo "Ungültige Addon-ID: $ADDON_ID" >&2
+            exit 1
+        fi
+        ;;
+    *)
+        echo "Aufruf: notes-update [install|uninstall <addon-id>]" >&2
+        exit 1
+        ;;
+esac
 
 mkdir -p "$STATUS_DIR"
 exec 9>"$LOCK"
@@ -60,7 +81,11 @@ trap 'on_error $LINENO "$BASH_COMMAND"' ERR
 
 echo "== Notes-Update gestartet $(now)"
 FROM=$(as_app 'git rev-parse --short HEAD')
-status running "Update läuft"
+case "$ADDON_ACTION" in
+    install) status running "Addon $ADDON_ID wird installiert" ;;
+    uninstall) status running "Addon $ADDON_ID wird entfernt" ;;
+    *) status running "Update läuft" ;;
+esac
 
 echo "== Wartungsmodus an"
 as_app 'php8.4 artisan down --retry=10 --refresh=10' || true
@@ -71,6 +96,17 @@ TO=$(as_app 'git rev-parse --short HEAD')
 echo "   $FROM -> $TO"
 
 echo "== Addons holen"
+if [ "$ADDON_ACTION" = install ]; then
+    if [ -e "$APP_DIR/addons/$ADDON_ID" ]; then
+        echo "!! addons/$ADDON_ID gibt es schon"
+        false
+    fi
+    echo "   $ADDON_ID: installieren aus $STORE_OWNER/notes_addon_$ADDON_ID"
+    as_app "mkdir -p addons && git clone --quiet --depth 1 https://github.com/$STORE_OWNER/notes_addon_$ADDON_ID.git addons/$ADDON_ID"
+elif [ "$ADDON_ACTION" = uninstall ]; then
+    echo "   $ADDON_ID: entfernen (Daten in der Datenbank bleiben)"
+    as_app "rm -rf -- addons/$ADDON_ID"
+fi
 # Each addon is its own git repository in addons/<id> (cloned by the admin).
 # A broken or unreachable addon repository does not stop the update.
 for dir in "$APP_DIR"/addons/*/; do
@@ -116,5 +152,9 @@ DATE=$(as_app 'git log -1 --pretty=%cI')
 printf '{"commit":"%s","subject":"%s","date":"%s","branch":"%s"}\n' "$COMMIT" "$SUBJECT" "$DATE" "$BRANCH" > "$STATUS_DIR/version.json"
 chmod 644 "$STATUS_DIR/version.json"
 
-status success "Aktualisiert auf $TO" "$TO"
+case "$ADDON_ACTION" in
+    install) status success "Addon $ADDON_ID installiert (Notes $TO)" "$TO" ;;
+    uninstall) status success "Addon $ADDON_ID entfernt (Notes $TO)" "$TO" ;;
+    *) status success "Aktualisiert auf $TO" "$TO" ;;
+esac
 echo "== Fertig $(now)"
