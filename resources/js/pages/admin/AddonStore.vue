@@ -17,13 +17,17 @@ import { Spinner } from '@/components/ui/spinner';
 import { addonStore, system } from '@/routes/admin';
 
 type StoreAddon = {
-    id: string;
+    /** Repository name after the prefix – what the buttons send. */
+    key: string;
+    /** "id" from its addon.json = folder in addons/ (null if unreadable). */
+    id: string | null;
+    folder: string | null;
     repo: string;
     description: string;
     url: string;
     updated_at: string | null;
     installed: boolean;
-    name: string | null;
+    name: string;
     version: string | null;
     error: string | null;
     enabled: boolean;
@@ -46,11 +50,10 @@ const available = computed(() =>
 );
 
 function pendingAction(addon: StoreAddon) {
-    return props.pending.find((p) => p.id === addon.id)?.action ?? null;
-}
-
-function title(addon: StoreAddon): string {
-    return addon.name ?? addon.id.charAt(0).toUpperCase() + addon.id.slice(1);
+    return (
+        props.pending.find((p) => p.id === addon.id || p.id === addon.folder)
+            ?.action ?? null
+    );
 }
 
 function changed(addon: StoreAddon): string {
@@ -66,8 +69,8 @@ const options = {
 };
 
 function install(addon: StoreAddon) {
-    sending.value = addon.id;
-    router.post(AddonStoreController.install.url(addon.id), {}, options);
+    sending.value = addon.key;
+    router.post(AddonStoreController.install.url(addon.key), {}, options);
 }
 
 const removing = ref<StoreAddon | null>(null);
@@ -85,9 +88,9 @@ function confirmRemove() {
     if (!addon) {
         return;
     }
-    sending.value = addon.id;
+    sending.value = addon.key;
     removing.value = null;
-    router.delete(AddonStoreController.uninstall.url(addon.id), options);
+    router.delete(AddonStoreController.uninstall.url(addon.key), options);
 }
 
 // While the server works, look again every few seconds. Once the update puts
@@ -211,9 +214,9 @@ function refresh() {
 
                 <article
                     v-for="addon in group.list"
-                    :key="addon.id"
+                    :key="addon.key"
                     class="flex flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-start"
-                    :data-addon="addon.id"
+                    :data-addon="addon.key"
                 >
                     <div
                         class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400"
@@ -223,9 +226,7 @@ function refresh() {
 
                     <div class="grid min-w-0 flex-1 gap-1 text-sm">
                         <p class="flex flex-wrap items-center gap-2">
-                            <span class="font-semibold">{{
-                                title(addon)
-                            }}</span>
+                            <span class="font-semibold">{{ addon.name }}</span>
                             <span
                                 v-if="addon.version"
                                 class="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
@@ -280,7 +281,7 @@ function refresh() {
                     </div>
 
                     <Button
-                        v-if="pendingAction(addon) || sending === addon.id"
+                        v-if="pendingAction(addon) || sending === addon.key"
                         variant="outline"
                         class="min-h-11 sm:w-44"
                         disabled
@@ -308,7 +309,7 @@ function refresh() {
                     <Button
                         v-else
                         class="min-h-11 sm:w-44"
-                        :disabled="busy"
+                        :disabled="busy || !!addon.error"
                         data-action="install"
                         @click="install(addon)"
                     >
@@ -346,7 +347,7 @@ function refresh() {
             title="Addon deinstallieren?"
             :description="
                 removing
-                    ? `„${title(removing)}“ wird ausgeschaltet und vom Server entfernt. Seine Daten bleiben in der Datenbank und sind nach einer neuen Installation wieder da.`
+                    ? `„${removing.name}“ wird ausgeschaltet und vom Server entfernt. Seine Daten bleiben in der Datenbank und sind nach einer neuen Installation wieder da.`
                     : ''
             "
             confirm-label="Deinstallieren"

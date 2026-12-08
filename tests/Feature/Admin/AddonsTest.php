@@ -33,7 +33,7 @@ it('lists addons with their state and errors for the admin', function () {
         ->get(route('admin.system'))
         ->assertInertia(fn ($page) => $page
             ->where('addons.0.id', 'broken')
-            ->where('addons.0.error', '„id“ fehlt, ist ungültig oder passt nicht zum Ordnernamen.')
+            ->where('addons.0.error', '„id“ fehlt oder ist ungültig (erlaubt: a–z, 0–9, -).')
             ->where('addons.2.id', 'future')
             ->where('addons.2.error', 'Braucht die Addon-Schnittstelle ^2.0, Notes bietet 1.1.')
             ->where('addons.3.id', 'hello')

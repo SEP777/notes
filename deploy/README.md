@@ -127,7 +127,7 @@ Schlägt ein Schritt fehl, wird der Wartungsmodus trotzdem beendet und der Statu
 
 ### Wie der Button sicher bleibt
 
-Die Web-App läuft als `notes` und kann **keine** Befehle ausführen. Sie legt nur eine Datei `/var/lib/notes/requests/update.request` ab. Die systemd-Path-Unit `notes-tasks.path` startet daraufhin `/usr/local/bin/notes-run-tasks` als root. Dieses Programm kennt nur die Aufträge `update` und – für den Addon-Store – `addon-install.<id>`/`addon-uninstall.<id>` (ruft `notes-update install|uninstall <id>` auf: klont `https://github.com/SEP777/notes_addon_<id>` bzw. löscht `addons/<id>`, danach das normale Update; die ID wird dort erneut geprüft). Alles andere wird ignoriert.
+Die Web-App läuft als `notes` und kann **keine** Befehle ausführen. Sie legt nur eine Datei `/var/lib/notes/requests/update.request` ab. Die systemd-Path-Unit `notes-tasks.path` startet daraufhin `/usr/local/bin/notes-run-tasks` als root. Dieses Programm kennt nur die Aufträge `update` und – für den Addon-Store – `addon-install.<id>.<name>`/`addon-uninstall.<id>` (ruft `notes-update install <id> <name>` bzw. `notes-update uninstall <id>` auf: klont `https://github.com/SEP777/notes_addon_<name>` nach `addons/<id>` bzw. löscht `addons/<id>`, danach das normale Update; beide Werte werden dort erneut geprüft). Alles andere wird ignoriert.
 
 Die root-Programme in `/usr/local/bin` werden bewusst **nicht** automatisch aus dem Repository erneuert. Nur ein erneuter Lauf von `install-server.sh` aktualisiert sie. So führt root nie Dateien aus, die die Web-App verändert haben könnte.
 

@@ -14,26 +14,30 @@ STATUS_DIR=$STATE/status
 LOG=$STATUS_DIR/update.log
 STATUS=$STATUS_DIR/update.json
 LOCK=/run/notes-update.lock
-# Addon store (admin → System → Addon-Store): repositories named notes_addon_<id>
+# Addon store (admin → System → Addon-Store): repositories named notes_addon_<name>
 # of this GitHub account. Keep equal to App\Addons\AddonStore::OWNER.
 STORE_OWNER=SEP777
 
-# Optional: "install <id>" or "uninstall <id>" before the normal update.
+# Optional before the normal update: "install <id> <name>" clones
+# notes_addon_<name> into addons/<id> (<id> = "id" in its addon.json),
+# "uninstall <id>" removes addons/<id>.
 ADDON_ACTION=${1:-}
 ADDON_ID=${2:-}
+ADDON_REPO=${3:-}
+usage() {
+    echo "Aufruf: notes-update [install <addon-id> <name> | uninstall <addon-id>]" >&2
+    exit 1
+}
 case "$ADDON_ACTION" in
     "") ;;
     install | uninstall)
-        # Same pattern as App\Addons\Manifest::ID – nothing else reaches a path.
-        if ! [[ $ADDON_ID =~ ^[a-z][a-z0-9-]{1,30}$ ]]; then
-            echo "Ungültige Addon-ID: $ADDON_ID" >&2
-            exit 1
+        # Same patterns as App\Addons\Manifest::ID and AddonStore::KEY – nothing else reaches a path.
+        [[ $ADDON_ID =~ ^[a-z][a-z0-9-]{1,30}$ ]] || usage
+        if [ "$ADDON_ACTION" = install ]; then
+            [[ $ADDON_REPO =~ ^[a-z0-9][a-z0-9_-]{0,50}$ ]] || usage
         fi
         ;;
-    *)
-        echo "Aufruf: notes-update [install|uninstall <addon-id>]" >&2
-        exit 1
-        ;;
+    *) usage ;;
 esac
 
 mkdir -p "$STATUS_DIR"
@@ -101,8 +105,8 @@ if [ "$ADDON_ACTION" = install ]; then
         echo "!! addons/$ADDON_ID gibt es schon"
         false
     fi
-    echo "   $ADDON_ID: installieren aus $STORE_OWNER/notes_addon_$ADDON_ID"
-    as_app "mkdir -p addons && git clone --quiet --depth 1 https://github.com/$STORE_OWNER/notes_addon_$ADDON_ID.git addons/$ADDON_ID"
+    echo "   $ADDON_ID: installieren aus $STORE_OWNER/notes_addon_$ADDON_REPO"
+    as_app "mkdir -p addons && git clone --quiet --depth 1 https://github.com/$STORE_OWNER/notes_addon_$ADDON_REPO.git addons/$ADDON_ID"
 elif [ "$ADDON_ACTION" = uninstall ]; then
     echo "   $ADDON_ID: entfernen (Daten in der Datenbank bleiben)"
     as_app "rm -rf -- addons/$ADDON_ID"

@@ -2,6 +2,7 @@
 
 namespace App\System;
 
+use App\Addons\AddonStore;
 use App\Addons\Manifest;
 use Illuminate\Support\Facades\File;
 
@@ -29,17 +30,22 @@ class ServerTasks
     }
 
     /**
-     * Install (git clone of the store repository) or remove addons/<id>, then
-     * run the normal update. The id travels in the file name and is checked
-     * again by the root runner.
+     * Install the store repository notes_addon_<key> into addons/<id> (git
+     * clone), or remove addons/<id>, then run the normal update. Id and key
+     * travel in the file name and are checked again by the root runner.
      */
-    public function requestAddon(string $action, string $id, string $requestedBy): bool
+    public function requestAddon(string $action, string $id, string $requestedBy, ?string $key = null): bool
     {
-        if (! in_array($action, ['install', 'uninstall'], true) || ! preg_match(Manifest::ID, $id)) {
+        $valid = preg_match(Manifest::ID, $id) && match ($action) {
+            'install' => $key !== null && preg_match(AddonStore::KEY, $key),
+            'uninstall' => $key === null,
+            default => false,
+        };
+        if (! $valid) {
             throw new \InvalidArgumentException('Invalid addon task.');
         }
 
-        return $this->write("addon-{$action}.{$id}", $requestedBy);
+        return $this->write("addon-{$action}.{$id}".($key !== null ? ".{$key}" : ''), $requestedBy);
     }
 
     /**
@@ -51,7 +57,7 @@ class ServerTasks
     {
         $pending = [];
         foreach (glob($this->dir.'/requests/addon-*.request') ?: [] as $file) {
-            if (preg_match('/^addon-(install|uninstall)\.(.+)\.request$/', basename($file), $m)) {
+            if (preg_match('/^addon-(install|uninstall)\.([^.]+)(\.[^.]+)?\.request$/', basename($file), $m)) {
                 $pending[] = ['action' => $m[1], 'id' => $m[2]];
             }
         }

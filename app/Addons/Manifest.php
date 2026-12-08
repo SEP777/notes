@@ -41,14 +41,29 @@ final class Manifest
     public static function read(string $path): self
     {
         $file = $path.'/addon.json';
-        $data = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        $manifest = self::parse(is_file($file) ? (string) file_get_contents($file) : '', $path);
+        if ($manifest->id !== basename($path)) {
+            throw new InvalidArgumentException("„id“ ist „{$manifest->id}“, der Ordner heißt aber „".basename($path).'“.');
+        }
+
+        return $manifest;
+    }
+
+    /**
+     * Check an addon.json (also one read from GitHub for the addon store).
+     *
+     * @throws InvalidArgumentException with a German message
+     */
+    public static function parse(string $json, string $path = ''): self
+    {
+        $data = json_decode($json, true);
         if (! is_array($data)) {
             throw new InvalidArgumentException('addon.json fehlt oder ist kein gültiges JSON.');
         }
 
         $id = $data['id'] ?? null;
-        if (! is_string($id) || ! preg_match(self::ID, $id) || $id !== basename($path)) {
-            throw new InvalidArgumentException('„id“ fehlt, ist ungültig oder passt nicht zum Ordnernamen.');
+        if (! is_string($id) || ! preg_match(self::ID, $id)) {
+            throw new InvalidArgumentException('„id“ fehlt oder ist ungültig (erlaubt: a–z, 0–9, -).');
         }
         foreach (['name', 'version', 'requires'] as $key) {
             if (! is_string($data[$key] ?? null) || trim($data[$key]) === '') {
