@@ -30,7 +30,7 @@ Bist du gerade in einem Ordner, landet die neue Notiz direkt in diesem Ordner.
 
 Über das Symbol oben links öffnest du die Seitenleiste. Dort findest du:
 
-- **Ordner**: zur Startseite mit allen Ordnern der obersten Ebene und den Notizen ohne Ordner. Mit dem Ordner-Plus-Symbol daneben legst du einen neuen Ordner an. Der Pfeil klappt deine **angehefteten** Ordner und Notizen auf und zu (Notes merkt sich das pro Gerät) – so erreichst du Wichtiges mit einem Tipp. Anheften geht über das **…**-Menü eines Ordners oder einer Notiz.
+- **Ordner**: zur Startseite mit allen Ordnern der obersten Ebene und den Notizen ohne Ordner. Mit dem Ordner-Plus-Symbol daneben legst du einen neuen Ordner an. Der Pfeil klappt deine **angehefteten** Ordner und Notizen auf und zu (Notes merkt sich das pro Gerät) – so erreichst du Wichtiges mit einem Tipp. Anheften geht über das **…**-Menü eines Ordners oder einer Notiz. Darunter steht **Zuletzt**: die drei Notizen oder Pinwände, die du auf diesem Gerät zuletzt geöffnet hast, die neueste oben.
 - **Galaxie**, **Kalender** und **Übersicht**
 - **Suchen & Befehle**: Suche über alles (am Rechner auch mit Strg + K)
 - **Anleitung**: diese Seiten

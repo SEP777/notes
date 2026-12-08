@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Addons\Addons;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Support\RecentItems;
 use App\Support\Themes;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -63,6 +64,8 @@ class HandleInertiaRequests extends Middleware
                 'notes' => $request->user()->notes()->where('pinned', true)->orderBy('title')->limit(20)->get(['id', 'title', 'type'])
                     ->map(fn (Note $note) => ['id' => $note->id, 'title' => $note->title, 'type' => $note->type]),
             ] : ['folders' => [], 'notes' => []],
+            // Last opened notes and pinboards on this device ("Zuletzt" in the sidebar).
+            'recent' => fn () => $request->user() ? RecentItems::for($request->user(), $request) : [],
             // What switched-on addons add to named places in the UI (AddonSlot.vue).
             'addonSlots' => fn () => $request->user() ? (object) app(Addons::class)->slotsFor($request->user()) : (object) [],
             // Light-only themes (Windows XP, own themes without dark colours) ignore the dark mode;

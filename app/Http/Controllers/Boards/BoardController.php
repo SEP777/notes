@@ -10,6 +10,7 @@ use App\Models\BoardNote;
 use App\Models\Folder;
 use App\Models\Note;
 use App\Support\NoteMarkdown;
+use App\Support\RecentItems;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,6 +46,7 @@ class BoardController extends Controller
     public function show(Request $request, Board $board): Response
     {
         Gate::authorize('view', $board);
+        RecentItems::push($request, $board);
 
         $folders = $request->user()->folders()->get(['id', 'name', 'color', 'parent_id'])->keyBy('id');
         $notes = $board->notesQuery()->orderBy('id')->get();

@@ -79,7 +79,7 @@ Ein Kalender „Notes“ am Handy (plus „Geburtstage“); wohin ein Termin inn
 Kleine Verbesserungen, sofort sichtbar und von nichts anderem abhängig.
 
 - [x] **Step 90 – Hell/Dunkel schneller umschalten:** „Hell oder dunkel“ steht ganz oben unter Darstellung; Knopf mit Sonne/Mond in der Kopfzeile rechts neben dem Mikrofon (`ThemeToggle.vue`), ausgeblendet bei Themes, die es nur hell gibt.
-- „Zuletzt“ im Seitenmenü: die letzten 3 geöffneten Notizen/Pinwände unter den angehefteten Einträgen, mit Trenner „Zuletzt“.
+- [x] **Step 91 – „Zuletzt“ im Seitenmenü:** die letzten 3 geöffneten Notizen/Pinwände unter den angehefteten Einträgen, mit Trenner „Zuletzt“. Pro Gerät in der Sitzung (`App\Support\RecentItems`, nur IDs; Titel frisch, gelöschte und fremde fallen weg), geteilter Prop `recent`.
 - Rechtschreibprüfung beim Schreiben: zuerst die eingebaute Prüfung des Browsers (`spellcheck`, `lang="de"`), eigene Lösung nur, wenn die nicht reicht.
 - Claude: ganztägige Termine (Datum ohne Uhrzeit).
 - Claude: Sternenkarte per `show-in-app` öffnen.

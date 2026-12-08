@@ -11,6 +11,7 @@ use App\Models\Note;
 use App\Support\Like;
 use App\Support\NoteLinks;
 use App\Support\NoteTypes;
+use App\Support\RecentItems;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -93,6 +94,7 @@ class NoteController extends Controller
     public function show(Request $request, Note $note): Response
     {
         Gate::authorize('view', $note);
+        RecentItems::push($request, $note);
 
         // Opened from a pinboard: the editor offers "back to the board".
         $board = $request->integer('board')

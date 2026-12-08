@@ -1,7 +1,7 @@
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
 import type { AddonSlots } from '@/lib/addons';
-import type { SharedFolder, SharedPinned } from '@/types/notes';
+import type { SharedFolder, SharedPinned, SharedRecent } from '@/types/notes';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -25,6 +25,7 @@ declare module '@inertiajs/core' {
             sidebarOrder: string[];
             folders: SharedFolder[];
             pinned: SharedPinned;
+            recent: SharedRecent;
             addonSlots: AddonSlots;
             [key: string]: unknown;
         };

@@ -27,6 +27,14 @@ export type SharedPinned = {
     notes: { id: number; title: string; type: string | null }[];
 };
 
+/** Shared prop `recent`: last opened notes/pinboards on this device ("Zuletzt"). */
+export type SharedRecent = {
+    kind: 'note' | 'board';
+    id: number;
+    title: string;
+    type: string | null;
+}[];
+
 export type NoteListItem = {
     id: number;
     title: string;
