@@ -13,6 +13,8 @@ Leerzeichen am Anfang und am Ende des Titels werden entfernt. Ein Titel, der nur
 
 Unter dem Titel schreibst du einfach los. Lange Notizen scrollst du ganz normal.
 
+**Rechtschreibung:** Titel und Text werden beim Schreiben auf deutsche Rechtschreibung geprüft – Tippfehler sind rot unterstrichen, ein Rechtsklick (am Handy: Wort antippen) zeigt Vorschläge. Die Prüfung macht dein Browser bzw. deine Handy-Tastatur; ist sie dort ausgeschaltet, erscheinen keine Unterstreichungen. Markdown-Quelltext wird nicht geprüft.
+
 ## Zeilen und Absätze
 
 - **Einmal Enter** beginnt eine **neue Zeile**. Sie gehört weiter zum selben Absatz. So bleibt eine Zeile, die du als Überschrift nutzt, bei ihrem Text.
