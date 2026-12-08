@@ -71,13 +71,14 @@ function storePage(): TestResponse
 function storeAddons(): Collection
 {
     $addons = collect();
-    storePage()->assertOk()->assertInertia(fn ($page) => $page
-        ->component('admin/AddonStore')
-        ->where('addons', function ($list) use (&$addons) {
+    // Not an arrow function: it would copy $addons instead of passing the reference on.
+    storePage()->assertOk()->assertInertia(function ($page) use (&$addons) {
+        $page->component('admin/AddonStore')->where('addons', function ($list) use (&$addons) {
             $addons = collect($list)->keyBy('key');
 
             return true;
-        }));
+        });
+    });
 
     return $addons;
 }
