@@ -76,7 +76,7 @@ class ExportNotes
     /**
      * Definitions of the own types the exported notes use (format 10).
      *
-     * @param  list<string|null>  $used
+     * @param  array<mixed>  $used
      * @return list<array{id: string, label: string, fields: array<string, mixed>}>
      */
     private static function types(User $user, array $used): array
@@ -88,8 +88,8 @@ class ExportNotes
             }
         }
 
-        return $ids === [] ? [] : $user->noteTypes()->whereIn('id', $ids)->orderBy('id')->get()
-            ->map(fn (NoteType $t) => ['id' => $t->key(), 'label' => $t->label, 'fields' => $t->fields])->values()->all();
+        return $ids === [] ? [] : array_values($user->noteTypes()->whereIn('id', $ids)->orderBy('id')->get()
+            ->map(fn (NoteType $t) => ['id' => $t->key(), 'label' => $t->label, 'fields' => $t->fields])->all());
     }
 
     /**

@@ -128,7 +128,7 @@ class ImportNotes
             'types.*.fields.*.options.*' => ['string', 'max:60'],
         ], self::MESSAGES);
         $validator->after(function ($validator) use ($data) {
-            foreach ($data['types'] ?? [] as $i => $type) {
+            foreach ($data['types'] as $i => $type) {
                 foreach (array_keys(is_array($type['fields'] ?? null) ? $type['fields'] : []) as $key) {
                     if (preg_match('/^[a-z0-9_]{1,40}$/', (string) $key) !== 1) {
                         $validator->errors()->add("types.{$i}.fields", 'Ein Feld eines eigenen Typs hat einen ungültigen Schlüssel.');
