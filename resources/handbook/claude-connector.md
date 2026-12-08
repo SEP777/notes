@@ -42,7 +42,7 @@ Hast du die Notiz gerade offen, während Claude sie ändert, lädt Notes sie neu
 
 ### Personen und Termine
 
-Claude kennt die **Typen** Person und Termin (siehe **Notizen** → „Typ und Eigenschaften“) und füllt ihre Eigenschaften selbst aus:
+Claude kennt alle **Typen**, die du nutzen kannst – Person, Termin, Aufgabe, Projekt, die Systemtypen deines Admins und deine eigenen Typen samt Zusatzfeldern (siehe **Notizen** → „Typ und Eigenschaften“) – und füllt ihre Eigenschaften selbst aus. Typen, die dein Admin dir nicht freigegeben hat, kann Claude nur lesen. Für Personen und Termine gelten feste Regeln:
 
 - **Personen:** Erzählst du von jemandem („Max ist ein Freund und Arbeitskollege, er mag Autos“), sucht Claude zuerst, ob es Max schon gibt. Wenn ja, ergänzt Claude seine Notiz, statt eine zweite anzulegen. Wenn nicht, fragt Claude kurz nach der Beziehung und legt eine Person-Notiz an – in deinem Ordner für Personen, falls es einen gibt.
 - **Termine eintragen:** „Trag mir Freitag 15 Uhr Zahnarzt ein“ legt eine Termin-Notiz mit Beginn, Ende (ohne Angabe eine Stunde später), Ort und Teilnehmern an. Sie erscheint sofort im **Kalender**. Ganztägige Termine gehen auch: „Trag mir vom 24. bis 26. Dezember Urlaub ein“ legt einen ganztägigen Termin über alle drei Tage an.

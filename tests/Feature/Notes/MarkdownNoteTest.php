@@ -96,7 +96,7 @@ it('exports blocks as Markdown source and as importable JSON', function () {
         ->assertStreamedContent("# Ölwechsel\n\nVorher\n# Plan\n\n- eins");
 
     $json = json_decode($this->actingAs($user)->get(route('transfer.note', [$note, 'json']))->streamedContent(), true);
-    expect($json['version'])->toBe(10)
+    expect($json['version'])->toBe(11)
         ->and($json['notes'][0])->not->toHaveKey('markdown')
         ->and($json['notes'][0]['body'])->toContain('<pre data-markdown="1"># Plan');
 });

@@ -5,6 +5,8 @@ namespace App\Support;
 use App\Addons\Addons;
 use App\Models\Note;
 use App\Models\NoteType;
+use App\Models\SystemType;
+use App\Models\TypeExtension;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
@@ -22,6 +24,15 @@ use Illuminate\Validation\Rules\Exists;
  * choices take own values besides the suggested options –, note (one own
  * note) and notes (several). Read-only fields are only set by Notes itself
  * (e.g. the mailbox for e-mails), never from a request.
+ *
+ * Besides these fixed types: addon types (register()), types the admin
+ * makes for all, no or chosen accounts ("s<id>", Step 97) and own types of
+ * an account ("u<id>", Step 96). Built-in and addon types can get extra
+ * fields from addons (addField()) and the admin (keys "x_…", Step 98) –
+ * always after their fixed fields, which nobody can change or remove.
+ *
+ * @phpstan-type Field array{label: string, kind: string, options?: list<string>, readonly?: bool}
+ * @phpstan-type Type array{label: string, selectable: bool, owner?: int, access?: string, users?: list<int>, fields: array<string, Field>}
  */
 final class NoteTypes
 {
@@ -92,75 +103,172 @@ final class NoteTypes
         ],
     ];
 
-    private const CUSTOM = 'note-types.custom';
+    private const LOADED = 'note-types.loaded';
 
     /**
-     * All types: the core's own, those added with register() and the own
-     * types of every account ("u<id>", owner = user id). Who may see or use
+     * All types: the core's own, those added with register(), the admin's
+     * system types and the own types of every account. Who may see or use
      * which: forUser().
      *
-     * @return array<string, array{label: string, selectable: bool, owner?: int, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>}>
+     * @return array<string, Type>
      */
     public static function all(): array
     {
-        /** @var array<string, array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>}> $added */
-        $added = Registry::get('note-types');
+        $loaded = self::loaded();
+        $types = self::builtIn();
+        foreach ($types as $key => $type) {
+            // "+": extra fields come after the fixed ones and never replace one.
+            $types[$key]['fields'] = $type['fields'] + self::extraFields($key, $loaded['extensions'][$key] ?? []);
+        }
 
-        return [...self::TYPES, ...array_diff_key($added, self::TYPES), ...self::custom()];
+        return [...$types, ...$loaded['system'], ...$loaded['own']];
     }
 
     /**
-     * Own types of all accounts, loaded once per request or queue job
-     * (scoped in the container, so workers and tests never see old ones).
+     * Built-in and addon types with only their fixed fields.
      *
-     * @return array<string, array{label: string, selectable: bool, owner: int, fields: array<string, array{label: string, kind: string, options?: list<string>}>}>
+     * @return array<string, Type>
      */
-    private static function custom(): array
+    public static function builtIn(): array
     {
-        if (! app()->bound(self::CUSTOM)) {
-            app()->scoped(self::CUSTOM, function () {
-                $types = [];
+        /** @var array<string, Type> $added */
+        $added = Registry::get('note-types');
+
+        return [...self::TYPES, ...array_diff_key($added, self::TYPES)];
+    }
+
+    /**
+     * Fields addons added to a built-in or addon type, then the admin's.
+     *
+     * @param  array<string, Field>  $admin
+     * @return array<string, Field>
+     */
+    private static function extraFields(string $type, array $admin): array
+    {
+        $fields = [];
+        foreach (self::addonFields($type) as $key => $entry) {
+            $fields[$key] = $entry['field'];
+        }
+
+        return $fields + $admin;
+    }
+
+    /**
+     * Fields addons added to a type, with the addon that added each.
+     *
+     * @return array<string, array{field: Field, addon: string|null}>
+     */
+    public static function addonFields(string $type): array
+    {
+        $fields = [];
+        /** @var array{type: string, key: string, field: Field} $entry */
+        foreach (Registry::get('note-type-fields') as $name => $entry) {
+            if ($entry['type'] === $type) {
+                $fields[$entry['key']] = ['field' => $entry['field'], 'addon' => Registry::owner('note-type-fields', $name)];
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
+     * The admin's extra fields of a built-in or addon type.
+     *
+     * @return array<string, Field>
+     */
+    public static function adminFields(string $type): array
+    {
+        return self::loaded()['extensions'][$type] ?? [];
+    }
+
+    /**
+     * Own types, system types and the admin's extra fields, loaded once per
+     * request or queue job (scoped in the container, so workers and tests
+     * never see old ones).
+     *
+     * @return array{own: array<string, Type>, system: array<string, Type>, extensions: array<string, array<string, Field>>}
+     */
+    private static function loaded(): array
+    {
+        if (! app()->bound(self::LOADED)) {
+            app()->scoped(self::LOADED, function () {
+                $own = [];
                 foreach (NoteType::query()->orderBy('id')->get() as $type) {
-                    $types[$type->key()] = ['label' => $type->label, 'selectable' => true, 'owner' => $type->user_id, 'fields' => $type->fields];
+                    $own[$type->key()] = ['label' => $type->label, 'selectable' => true, 'owner' => $type->user_id, 'fields' => $type->fields];
+                }
+                $system = [];
+                foreach (SystemType::query()->with('users:users.id')->orderBy('id')->get() as $type) {
+                    $system[$type->key()] = [
+                        'label' => $type->label,
+                        'selectable' => $type->access !== 'none',
+                        'access' => $type->access,
+                        'users' => $type->access === 'some' ? $type->users->pluck('id')->map(fn ($id) => (int) $id)->values()->all() : [],
+                        'fields' => $type->fields,
+                    ];
+                }
+                $extensions = [];
+                foreach (TypeExtension::query()->get() as $extension) {
+                    $extensions[$extension->type] = $extension->fields;
                 }
 
-                return $types;
+                return ['own' => $own, 'system' => $system, 'extensions' => $extensions];
             });
         }
 
-        return app(self::CUSTOM);
+        return app(self::LOADED);
     }
 
-    /** Forget the loaded own types (a type was saved or deleted). */
+    /** Forget the loaded types (a type or extra field was saved or deleted). */
     public static function flush(): void
     {
-        app()->forgetInstance(self::CUSTOM);
+        app()->forgetInstance(self::LOADED);
     }
 
-    /** @param array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>} $type */
+    /** @param array{label: string, selectable: bool, fields: array<string, Field>} $type */
     public static function register(string $key, array $type): void
     {
         Registry::add('note-types', $key, $type);
     }
 
     /**
-     * The types for a user's UI: types of addons the user has not switched on
-     * stay readable but cannot be chosen.
+     * Give a built-in or addon type one more field (for addons, Step 98).
+     * A key the type already has is ignored: fixed fields stay as they are.
      *
-     * @return array<string, array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>}>
+     * @param  Field  $field
+     */
+    public static function addField(string $type, string $key, array $field): void
+    {
+        Registry::add('note-type-fields', "{$type}.{$key}", ['type' => $type, 'key' => $key, 'field' => $field]);
+    }
+
+    /**
+     * The types for a user's UI. Readable but not selectable: types of
+     * addons the user has not switched on, system types the admin has not
+     * opened to the user, own types while the admin has switched them off.
+     * Own types of other accounts are left out.
+     *
+     * @return array<string, Type>
      */
     public static function forUser(User $user): array
     {
         $addons = app(Addons::class);
         $types = self::all();
         foreach ($types as $key => $type) {
-            // Own types of other accounts do not exist for this one; own ones only while allowed.
             if (isset($type['owner'])) {
                 if ($type['owner'] !== $user->id) {
                     unset($types[$key]);
                 } elseif (! $user->can_create_types) {
                     $types[$key]['selectable'] = false;
                 }
+
+                continue;
+            }
+            if (isset($type['access'])) {
+                if ($type['access'] === 'some' && ! in_array($user->id, $type['users'] ?? [], true)) {
+                    $types[$key]['selectable'] = false;
+                }
+                // Who else may use it is none of this account's business.
+                unset($types[$key]['users'], $types[$key]['access']);
 
                 continue;
             }

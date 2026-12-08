@@ -49,7 +49,11 @@ use App\Support\Registry;
  * as one such block, 10 = with "types": own types the notes use (note
  * "type": "u3"). The importer reuses an own type with the same name and
  * fields, else creates one; if the account may not, the notes come
- * without type (missing = none).
+ * without type (missing = none), 11 = "types" also holds the admin's
+ * system types ("s3"); the importer takes a system type opened to the
+ * account with the same name and fields, else treats it like an own type.
+ * Extra fields of built-in types ("x_…", Step 98) are plain properties: a
+ * server without that extra field drops them.
  * Note bodies may contain links `<a data-note="ID">` with the exported note
  * ids; the importer points them to the new notes (others become text).
  */
@@ -57,10 +61,10 @@ final class NotesFormat
 {
     public const NAME = 'sep7-notes';
 
-    public const VERSION = 10;
+    public const VERSION = 11;
 
     /** Versions the importer can read. */
-    public const READABLE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    public const READABLE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
     /** Name of the JSON inside an export ZIP. */
     public const ZIP_JSON = 'notizen.json';

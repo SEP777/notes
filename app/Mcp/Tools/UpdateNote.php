@@ -112,7 +112,7 @@ class UpdateNote extends WriteTool
             'title' => $schema->string()->description('Eigener Titel; leerer Text entfernt ihn.'),
             'folder_id' => $schema->integer()->description('Ziel-Ordner; 0 = Startseite (ohne Ordner).'),
             'pinned' => $schema->boolean()->description('Angeheftet ja/nein.'),
-            'type' => $schema->string()->description('Typ ändern: person, event, task, project oder "" (keiner). Beim Wechsel fallen die alten Eigenschaften weg.'),
+            'type' => $schema->string()->description('Typ ändern: person, event, task, project, ein Systemtyp (s3), ein eigener Typ (u12) oder "" (keiner). Beim Wechsel fallen die alten Eigenschaften weg.'),
             'properties' => $schema->object()->description('Eigenschaften ändern (werden ergänzt, nicht ersetzt; null entfernt ein Feld). Listen werden als ganze Liste gesetzt – vorher get-note lesen.'),
             'markdown' => $schema->boolean()->description('text/append ist Markdown-Quelltext und wird ein Markdown-Block (statt :::markdown … ::: zu schreiben).'),
         ];

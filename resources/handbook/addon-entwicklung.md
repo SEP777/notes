@@ -49,7 +49,7 @@ addons/lesezeichen/
 - `$this->slot('note-menu' | 'note-toolbar' | 'galaxy-card', ['component' => 'Name'])` – eine Vue-Komponente aus `resources/js/components`, sie bekommt die Prop `context` (Notiz, Editor bzw. Stern).
 - `$this->voice('wort', '/pfad', 'Name')` – „öffne Wort“ per Sprache.
 - `$this->feature('Titel', 'Ein Satz')` – auf der Startseite für Gäste.
-- Registries: `NoteTypes::register` (Notiztypen), `Themes::register` (Theme, CSS in `resources/css`), `LoadHandbook::register` (Kapitel), `NotesServer::register` (Claude-Werkzeuge), `NotesFormat::register` (eigener Block in Export/Import).
+- Registries: `NoteTypes::register` (Notiztypen), `NoteTypes::addField('person', 'schluessel', ['label' => …, 'kind' => …])` (ein Feld an einem eingebauten oder Addon-Typ – vorhandene Felder lassen sich so nicht ersetzen), `Themes::register` (Theme, CSS in `resources/css`), `LoadHandbook::register` (Kapitel), `NotesServer::register` (Claude-Werkzeuge), `NotesFormat::register` (eigener Block in Export/Import).
 - Ereignisse: `NoteSaved`, `NoteDeleted`, `FolderDeleted`, `ImportFinished` – normale Laravel-Listener.
 
 Was ein Addon anmeldet, sieht nur, wer es eingeschaltet hat. Notiztypen bleiben für alle lesbar, damit keine Daten verloren gehen.

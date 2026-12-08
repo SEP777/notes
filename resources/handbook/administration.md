@@ -26,6 +26,26 @@ Unter **System → Benutzer** (oder in der Befehlspalette „Benutzer verwalten�
 
 Jede dieser Aktionen steht im Log – nur mit Konto-Nummern, ohne Passwörter oder Notizinhalte.
 
+## Notiz-Typen
+
+Unter **System → Notiz-Typen** (oder in der Befehlspalette „Notiz-Typen verwalten“) verwaltest du Typen für alle Konten. Die Seite fragt beim Öffnen dein Passwort erneut ab.
+
+### Systemtypen
+
+Mit **Neuer Systemtyp** legst du einen Typ mit Name und Feldern an – genauso wie eigene Typen (siehe **Notizen** → „Eigene Typen“), z. B. „Kunde“ mit Kundennummer und Ansprechpartner. Ein neuer Systemtyp gilt zuerst für alle Konten. Über das Personen-Symbol (**Freigabe**) legst du fest, wer ihn neuen Notizen geben darf:
+
+- **Alle Konten** – auch Konten, die später dazukommen.
+- **Nur ausgewählte Konten** – du kreuzt die Konten in der Liste an (mit Suchfeld).
+- **Niemand** – zum Beispiel, um einen Typ auslaufen zu lassen.
+
+Notizen, die einen Systemtyp schon haben, behalten ihn immer und bleiben bearbeitbar; die Freigabe regelt nur, wer ihn neu vergeben kann. Wer einen Typ nutzen darf, sehen die anderen Konten nicht. Änderst du die Felder, gilt das für alle Konten; entfernte Felder verschwinden aus den Notizen beim nächsten Speichern. Löschst du einen Systemtyp, behalten seine Notizen – in allen Konten – ihren Text, verlieren aber Typ und Eigenschaften. Höchstens 50 Systemtypen.
+
+### Felder ergänzen
+
+Unter **Felder ergänzen** siehst du die eingebauten Typen (Person, Termin, Aufgabe, Projekt, E-Mail und Typen aus Erweiterungen) mit ihren Feldern. Feste Felder (Schloss-Symbol) und Felder aus Erweiterungen (Puzzle-Symbol) lassen sich nicht ändern oder entfernen. Mit **Zusatzfelder** ergänzt du eigene Felder, z. B. „Spitzname“ bei Personen – sie gelten für alle Konten und stehen unter den festen Feldern. Zusatzfelder kannst du umbenennen (die Werte bleiben), umsortieren und wieder entfernen.
+
+Jede Änderung an Typen steht im Log – nur mit Nummern, ohne Notizinhalte.
+
 ## Admin-Rechte und Registrierung
 
 Das erste Konto wird automatisch Admin, danach ist die Registrierung geschlossen.

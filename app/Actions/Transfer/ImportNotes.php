@@ -103,9 +103,11 @@ class ImportNotes
     }
 
     /**
-     * Own types of the file ("types", version 10): an own type with the same
-     * name and fields is reused, otherwise one is created – if the account
-     * may. Else the notes keep their text without type. Notes get the new keys.
+     * Types of the file ("types": own types from version 10, system types
+     * from version 11). Each one goes to a type the account can use with
+     * the same name and fields – a system type opened to it, else an own
+     * type –, otherwise a new own type is made, if the account may.
+     * Otherwise its notes come without type. Notes get the new keys.
      *
      * @param  array<mixed>  $data
      * @return array{0: array<mixed>, 1: list<string>}
@@ -116,9 +118,9 @@ class ImportNotes
             return [$data, []];
         }
         $validator = Validator::make($data, [
-            'types' => ['array', 'max:'.CustomTypes::MAX_TYPES],
+            'types' => ['array', 'max:'.(CustomTypes::MAX_TYPES + CustomTypes::MAX_SYSTEM_TYPES)],
             'types.*' => ['array'],
-            'types.*.id' => ['required', 'string', 'regex:/^u\d{1,12}$/', 'distinct'],
+            'types.*.id' => ['required', 'string', 'regex:/^[us]\d{1,12}$/', 'distinct'],
             'types.*.label' => ['required', 'string', 'max:60'],
             'types.*.fields' => ['required', 'array', 'min:1', 'max:'.CustomTypes::MAX_FIELDS],
             'types.*.fields.*' => ['array'],
@@ -131,7 +133,7 @@ class ImportNotes
             foreach ($data['types'] as $i => $type) {
                 foreach (array_keys(is_array($type['fields'] ?? null) ? $type['fields'] : []) as $key) {
                     if (preg_match('/^[a-z0-9_]{1,40}$/', (string) $key) !== 1) {
-                        $validator->errors()->add("types.{$i}.fields", 'Ein Feld eines eigenen Typs hat einen ungültigen Schlüssel.');
+                        $validator->errors()->add("types.{$i}.fields", 'Ein Feld eines Typs hat einen ungültigen Schlüssel.');
                     }
                 }
             }
@@ -140,7 +142,9 @@ class ImportNotes
             throw ValidationException::withMessages(['file' => 'Die Datei lässt sich nicht importieren: '.$validator->errors()->first()]);
         }
 
+        $kinds = fn (array $fields) => array_map(fn (array $field) => $field['kind'], $fields);
         $own = $user->noteTypes()->get();
+        $system = array_filter(NoteTypes::forUser($user), fn (array $type, string $key) => str_starts_with($key, 's') && $type['selectable'], ARRAY_FILTER_USE_BOTH);
         $map = [];
         $skipped = [];
         foreach ($data['types'] as $row) {
@@ -150,9 +154,12 @@ class ImportNotes
                     + (in_array($field['kind'], ['choice', 'choices'], true) && ! empty($field['options']) ? ['options' => array_values($field['options'])] : []);
             }
             $label = trim($row['label']);
-            $same = $own->first(fn ($t) => $t->label === $label && array_map(fn ($f) => $f['kind'], $t->fields) === array_map(fn ($f) => $f['kind'], $fields));
-            if ($same !== null) {
-                $map[$row['id']] = $same->key();
+            $sameSystem = array_key_first(array_filter($system, fn (array $type) => $type['label'] === $label && $kinds($type['fields']) === $kinds($fields)));
+            $sameOwn = $own->first(fn ($type) => $type->label === $label && $kinds($type->fields) === $kinds($fields));
+            if ($sameSystem !== null) {
+                $map[$row['id']] = $sameSystem;
+            } elseif ($sameOwn !== null) {
+                $map[$row['id']] = $sameOwn->key();
             } elseif ($user->can_create_types && $own->count() < CustomTypes::MAX_TYPES) {
                 $type = $user->noteTypes()->create(['label' => $label, 'fields' => $fields]);
                 $own->push($type);
