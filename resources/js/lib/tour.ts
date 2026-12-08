@@ -44,7 +44,7 @@ export const TOUR_STEPS: TourStep[] = [
     },
     {
         title: 'Neue Notiz',
-        text: 'Legt eine Notiz am aktuellen Ort an. Auf anderen Seiten schreibt der Stift unten rechts eine Schnellnotiz in den Eingang.',
+        text: 'Legt eine Notiz am aktuellen Ort an. Auf anderen Seiten schreibt der Stift unten rechts eine Schnellnotiz in den Eingang. Beim Schreiben schlägt Notes passende Ordner vor – ein Tipp verschiebt die Notiz.',
         url: notesIndex().url,
         target: '.new-note-fab',
     },

@@ -47,7 +47,7 @@ const pillars = [
     {
         icon: Tags,
         title: 'Ordnen',
-        text: 'Ordner in beliebiger Tiefe, mit Farben und Vorlagen. Personen, Termine, Aufgaben und Projekte sind Notizen mit Eigenschaften.',
+        text: 'Ordner in beliebiger Tiefe, mit Farben und Vorlagen; beim Schreiben schlägt Notes den passenden Ordner vor. Personen, Termine, Aufgaben und Projekte sind Notizen mit Eigenschaften.',
     },
     {
         icon: Waypoints,
@@ -171,11 +171,6 @@ const features = computed(() => [
 
 /** Planned, not built yet (same as ROADMAP.md). */
 const outlook = [
-    {
-        icon: Inbox,
-        title: 'Ordner-Vorschläge',
-        text: 'Schon beim Schreiben schlägt Notes passende Ordner vor – ein Tipp, und die Notiz liegt dort.',
-    },
     {
         icon: Mail,
         title: 'Update-Newsletter',

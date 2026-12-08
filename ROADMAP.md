@@ -60,6 +60,8 @@ Neueste zuerst.
 ## Meilenstein 8 – Ordner-Vorschläge beim Schreiben
 
 - [x] **Step 106 – Ordner-Vorschläge im Editor:** Unter der oberen Leiste einer Notiz erscheint „Passt in: …“ mit bis zu drei eigenen Ordnern, die besser passen als der aktuelle – ein Tipp verschiebt. Rein algorithmisch: gemeinsame Stichworte mit mehreren Notizen eines Ordners (seltene Wörter zählen mehr), Anteil gleichen Typs, Verweise und Rückverweise. Nie der Eingang, nie fremde Daten; aktualisiert sich nach dem Speichern, „ד blendet pro Notiz aus.
+- [x] **Step 107 – Tour und Startseite:** Die Tour nennt die Ordner-Vorschläge beim Schritt „Neue Notiz“, die Startseite führt sie unter „Ordnen“ statt im Ausblick.
+
 ## Zwischendurch – Addon-Store
 
 - [x] **Step 101 – Addon-Store für den Admin:** unter System → Erweiterungen → Addon-Store alle öffentlichen Repositories `notes_addon_<id>` von SEP777 (installiert/verfügbar, Beschreibung, letzte Änderung, Link). „Installieren“ klont das Repository nach `addons/<id>`, „Deinstallieren“ schaltet aus und entfernt den Ordner (Daten bleiben) – beides als Server-Auftrag über den root-Runner, danach das normale Update. Später denkbar: Einstellungen pro Addon.
