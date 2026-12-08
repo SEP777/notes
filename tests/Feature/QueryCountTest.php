@@ -50,6 +50,8 @@ function queriesPerPage(int $notes, int $folders, bool $addon = false): array
     }
     $board = Board::factory()->for($user)->create(['folder_id' => $ids[0]]);
 
+    // Same visit history for both accounts ("Zuletzt" lives in the session).
+    test()->flushSession();
     test()->actingAs($user);
     $version = (string) app(HandleInertiaRequests::class)->version(request());
     $counts = [];
