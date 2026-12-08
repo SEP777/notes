@@ -61,7 +61,7 @@ class FolderSuggestions
         foreach ($others as $other) {
             $f = (int) $other->folder_id;
             $size[$f] = ($size[$f] ?? 0) + 1;
-            foreach (array_intersect_key(array_flip(self::words($other->title.' '.$other->body_text)), $words) as $word => $_) {
+            foreach (array_intersect_key(self::words($other->title.' '.$other->body_text), $words) as $word => $_) {
                 $hits[$f][$word] = ($hits[$f][$word] ?? 0) + 1;
                 $df[$word] = ($df[$word] ?? 0) + 1;
             }
@@ -111,13 +111,13 @@ class FolderSuggestions
 
         $folders = $user->folders()->get(['id', 'name', 'color', 'parent_id'])->keyBy('id');
 
-        return array_values(array_map(fn (int $f) => [
+        return array_map(fn (int $f) => [
             'id' => $f,
             'name' => $folders[$f]->name,
             'path' => self::path($folders->all(), $f),
             'color' => $folders[$f]->color,
             'reason' => implode(' · ', $reasons[$f]),
-        ], array_keys($candidates)));
+        ], array_keys($candidates));
     }
 
     /**
