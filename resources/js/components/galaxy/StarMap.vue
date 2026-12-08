@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import {
-    CalendarClock,
     ChevronLeft,
     ChevronRight,
     FileText,
     Folder,
-    Mail,
     Minus,
     Orbit,
     Plus,
@@ -15,6 +13,7 @@ import {
     UserRound,
     X,
 } from '@lucide/vue';
+import { TYPE_ICONS } from '@/lib/noteTypeIcons';
 import type { Component } from 'vue';
 import {
     computed,
@@ -220,11 +219,7 @@ const showNoteNames = computed(
     () => view.k > 1.1 || (view.k > 0.5 && visible.value.length < 160),
 );
 
-const ICON: Record<string, Component> = {
-    person: UserRound,
-    event: CalendarClock,
-    email: Mail,
-};
+const ICON = TYPE_ICONS;
 const iconOf = (node: MapNode): Component =>
     node.kind === 'root'
         ? Orbit
@@ -259,13 +254,7 @@ const kindLabel = (node: MapNode) =>
             ? node.isGalaxy
                 ? 'Galaxie-Pinwand'
                 : 'Pinwand'
-            : node.type === 'person'
-              ? 'Person'
-              : node.type === 'event'
-                ? 'Termin'
-                : node.type === 'email'
-                  ? 'E-Mail'
-                  : 'Notiz';
+            : (node.typeLabel ?? 'Notiz');
 
 // --- Selecting and opening ------------------------------------------------------
 const selectedKey = ref<string | null>(null);

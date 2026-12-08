@@ -17,6 +17,7 @@ export type MapNote = {
     folder_id: number | null;
     /** "person", "event", "email" … (null = plain note). */
     type?: string | null;
+    type_label?: string | null;
 };
 export type MapBoard = {
     id: number;
@@ -38,6 +39,8 @@ export type MapNode = {
     parent: string | null;
     color: string | null;
     type: string | null;
+    /** Name of the type from the server (NoteTypes), null = plain note. */
+    typeLabel: string | null;
     /** Folder layers hidden below this folder (badge), 0 = none. */
     more: number;
     isGalaxy: boolean;
@@ -132,6 +135,7 @@ export function buildStarMap(
         parent: null,
         color: null,
         type: null,
+        typeLabel: null,
         more: 0,
         isGalaxy: false,
         ...extra,
@@ -182,6 +186,7 @@ export function buildStarMap(
                 node: make('note', note.id, note.title, {
                     parent: from,
                     type: note.type ?? null,
+                    typeLabel: note.type_label ?? null,
                 }),
                 children: [],
                 weight: 1,

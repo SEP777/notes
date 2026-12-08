@@ -30,7 +30,7 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 
 Grundlage für Addons, Ordner-Vorschläge und Claude.
 
-- Systemtypen „Aufgabe“, „Projekt“ und „E-Mail“ mit eigenen Eigenschaften (wie Termin/Person).
+- [x] **Step 95 – Systemtypen „Aufgabe“ und „Projekt“:** Aufgabe (Status, Fällig, Priorität, Projekt, Zuständig) und Projekt (Status, Beginn, Ziel, Beteiligte) in `NoteTypes`; Verweis-Felder werden Fäden. Symbole pro Typ an einer Stelle (`lib/noteTypeIcons.ts`), die Sternenkarte nimmt den Typ-Namen vom Server. „E-Mail“ gibt es schon als Systemtyp (vom Postfach gefüllt, nicht von Hand wählbar).
 - Eigene Typen anlegen (über die Registry für Notiztypen aus Meilenstein 2).
 - Admin und Addons können Systemtypen Eigenschaften hinzufügen und verwalten.
 - Schutz: Systemtypen und ihre festen Eigenschaften sind nicht lösch- oder änderbar.

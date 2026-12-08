@@ -137,3 +137,28 @@ it('gives the editor the types and the titles of referenced own notes', function
 
     $this->actingAs(User::factory()->create())->get(route('notes.show', $note))->assertForbidden();
 });
+
+it('has tasks and projects with references to own notes only', function () {
+    $user = User::factory()->create();
+    $project = Note::factory()->for($user)->create(['custom_title' => 'Umzug']);
+    $max = person($user);
+    $foreign = Note::factory()->create();
+    $task = Note::factory()->for($user)->create(['custom_title' => 'Kartons kaufen']);
+
+    $this->actingAs($user)->patchJson(route('notes.update', $project), [
+        'type' => 'project', 'properties' => ['status' => 'Aktiv', 'due' => '2027-03-31', 'members' => [$max->id]],
+    ])->assertOk();
+    $this->actingAs($user)->patchJson(route('notes.update', $task), [
+        'type' => 'task', 'properties' => ['status' => 'Offen', 'due' => '2027-01-15', 'priority' => 'Hoch', 'project' => $project->id, 'assignee' => $max->id],
+    ])->assertOk();
+
+    expect($task->fresh()->properties)->toBe(['status' => 'Offen', 'due' => '2027-01-15', 'priority' => 'Hoch', 'project' => $project->id, 'assignee' => $max->id])
+        ->and($task->fresh()->properties_text)->toContain('Projekt: [[Umzug]]')
+        ->and($user->galaxyBoard()->links()->where('from_note_id', min($task->id, $project->id))->where('to_note_id', max($task->id, $project->id))->exists())->toBeTrue();
+
+    $this->actingAs($user)->patchJson(route('notes.update', $task), [
+        'type' => 'task', 'properties' => ['due' => '15.01.2027', 'project' => $foreign->id],
+    ])->assertJsonValidationErrors(['properties.due', 'properties.project']);
+
+    expect(NoteTypes::selectable($user))->toContain('task', 'project')->not->toContain('email');
+});

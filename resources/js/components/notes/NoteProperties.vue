@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { CalendarClock, Mail, Plus, UserRound, X } from '@lucide/vue';
+import { Plus, UserRound, X } from '@lucide/vue';
+import { TYPE_ICONS } from '@/lib/noteTypeIcons';
 import { computed, ref } from 'vue';
 import { Checkbox } from '@/components/ui/checkbox';
 import { show as showNote, suggest } from '@/routes/notes';
@@ -24,11 +25,7 @@ const emit = defineEmits<{
     change: [properties: Record<string, unknown>];
 }>();
 
-const icons: Record<string, typeof UserRound> = {
-    person: UserRound,
-    event: CalendarClock,
-    email: Mail,
-};
+const icons = TYPE_ICONS;
 
 const fields = computed(() => Object.entries(props.definition.fields));
 

@@ -3,7 +3,6 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowDownUp,
     BookOpen,
-    CalendarClock,
     CalendarDays,
     ChevronRight,
     LayoutDashboard,
@@ -11,14 +10,13 @@ import {
     Compass,
     FolderPlus,
     FolderTree,
-    Mail,
     NotebookText,
     Orbit,
     Presentation,
     Puzzle,
     Settings2,
-    UserRound,
 } from '@lucide/vue';
+import { TYPE_ICONS as typeIcons } from '@/lib/noteTypeIcons';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -87,13 +85,6 @@ const entries = computed(() => {
 
     return sortEntries(all, page.props.sidebarOrder ?? []);
 });
-
-/** Small symbol for typed notes (as in NoteList). */
-const typeIcons: Record<string, typeof NotebookText> = {
-    person: UserRound,
-    event: CalendarClock,
-    email: Mail,
-};
 
 /** The folder that is open right now (folder page or a note inside it). */
 const activeFolderId = computed<number | null>(() => {
