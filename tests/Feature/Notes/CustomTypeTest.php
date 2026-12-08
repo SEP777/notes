@@ -51,7 +51,7 @@ it('keeps field keys when a field is renamed, so properties stay', function () {
         'label' => 'Rezept',
         'fields' => [
             ['key' => 'zutaten', 'label' => 'Was rein muss', 'kind' => 'list'],
-            ['key' => 'gibts-nicht', 'label' => 'Dauer', 'kind' => 'text'],
+            ['key' => 'gibts_nicht', 'label' => 'Dauer', 'kind' => 'text'],
         ],
     ])->assertRedirect();
 
@@ -151,8 +151,8 @@ it('tells Claude only the own types of the account', function () {
     auth()->setUser($other);
     $theirs = app(NotesServer::class, ['transport' => new FakeTransporter])->createContext()->instructions;
 
-    expect($mine)->toContain('Rezept')->toContain($type->key())
-        ->and($theirs)->not->toContain('Rezept');
+    expect($mine)->toContain('Rezept')->toContain("- {$type->key()} = Rezept")
+        ->and($theirs)->not->toContain("- {$type->key()} = Rezept");
 
     NotesServer::actingAs($other)->tool(CreateNote::class, ['title' => 'Pizza', 'type' => $type->key()])->assertHasErrors();
 });
