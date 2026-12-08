@@ -8,12 +8,12 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 
 | Meilenstein | Inhalt                                                                    | Stand            |
 | ----------- | ------------------------------------------------------------------------- | ---------------- |
-| 7           | Addon-Doku und Starter-Projekt                                            | **als Nächstes** |
-| 8           | Ordner-Vorschläge beim Schreiben                                          | geplant          |
+| 8           | Ordner-Vorschläge beim Schreiben                                          | **als Nächstes** |
 | 9           | Update-Newsletter                                                         | geplant          |
 | 10          | Geräte-Sessions                                                           | geplant          |
 | 11          | Sprechertrennung                                                          | geplant          |
 | –           | Später: Ansichten, Übersichten, E-Mail-Postfach, Admin-Galaxie, Web-Suche | ohne Termin      |
+| 7           | Addon-Doku und Starter-Projekt (Step 99–100)                              | erledigt         |
 | 6           | Typen-System (Step 95–98)                                                 | erledigt         |
 | 5           | Quick Wins (Step 90–94)                                                   | erledigt         |
 | 4           | Kalender aufs Handy (Step 83–86, 89)                                      | erledigt         |
@@ -25,12 +25,6 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 ---
 
 # Geplant
-
-## Meilenstein 7 – Addon-Doku und Starter-Projekt
-
-- Ausführliche, versionierte Dokumentation für Entwickler und KI: was im System angesprochen werden darf und was nicht (Schnittstelle `notes ^1.0`).
-- Beispiel-Starter-Projekt, auf dem Entwickler oder eine KI aufbauen können (baut auf `notes:make-addon` auf).
-- Erst nach Meilenstein 6, damit die Typen-Schnittstelle steht.
 
 ## Meilenstein 8 – Ordner-Vorschläge beim Schreiben
 
@@ -66,6 +60,13 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 # Erledigt
 
 Neueste zuerst.
+
+## Meilenstein 7 – Addon-Doku und Starter-Projekt
+
+Damit Entwickler und eine KI Addons bauen können, ohne den Kern zu lesen.
+
+- [x] **Step 99 – Versionierte Addon-Doku, Schnittstelle 1.1:** `addon-entwicklung.md` beschreibt die Schnittstelle als Vertrag: was ein Addon nutzen darf (Provider-Helfer, Registries, Ereignisse, Routen, Seiten, Claude-Werkzeuge, Export/Import, Tabellen, Tests), was nicht, und eine Kurzfassung für eine KI. Versionstabelle: 1.1 bringt `NoteTypes::addField` (Step 98), `^1.0`-Addons laden weiter. `notes:make-addon` schreibt die aktuelle Schnittstelle ins Manifest.
+- [x] **Step 100 – Starter-Projekt:** eigenes Repository [SEP777/notes-addon-starter](https://github.com/SEP777/notes-addon-starter) mit einem kleinen, vollständigen Beispiel-Addon (Lesezeichen: Tabelle, Seite, Notiztyp, Zusatzfeld, Claude-Werkzeug, Export/Import, Anleitung, Tests mit fremden Daten) und eigener CI gegen den aktuellen Notes-Stand.
 
 ## Meilenstein 6 – Typen-System
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Addons\Addons;
 use App\Models\Attachment;
 use App\Models\User;
 use App\Support\Demo;
@@ -71,7 +72,7 @@ Artisan::command('notes:make-addon {id : a–z, 0–9 und -, z. B. lesezeichen} 
     $studly = Str::studly($id);
     $name = $this->option('name');
     $name = is_string($name) && trim($name) !== '' ? trim($name) : Str::headline($id);
-    $vars = ['{{id}}' => $id, '{{Studly}}' => $studly, '{{name}}' => $name, '{{voice}}' => mb_strtolower($name), '{{prefix}}' => str_replace('-', '_', $id).'_'];
+    $vars = ['{{id}}' => $id, '{{Studly}}' => $studly, '{{name}}' => $name, '{{voice}}' => mb_strtolower($name), '{{prefix}}' => str_replace('-', '_', $id).'_', '{{api}}' => Addons::API];
     $files = [
         'addon.json' => 'addon.json.stub',
         "src/{$studly}Addon.php" => 'Addon.php.stub',

@@ -19,7 +19,7 @@ defineProps<{ items: string[] }>();
             method="post"
             reset-on-success
             class="flex gap-2"
-            #default="{ errors, processing }"
+            v-slot="{ errors, processing }"
         >
             <div class="grid flex-1 gap-1">
                 <Input name="text" placeholder="Neuer Eintrag" required />
