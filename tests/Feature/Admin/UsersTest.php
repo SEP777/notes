@@ -59,6 +59,7 @@ it('lists accounts with note count and searches them', function () {
 });
 
 it('needs no more queries for more accounts', function () {
+    withoutAddons(); // installed addons add a query of their own
     loginAsAdmin();
     $count = function () {
         $n = 0;

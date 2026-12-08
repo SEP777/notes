@@ -80,5 +80,6 @@ class NoteReadLinkController extends Controller
     {
         $note->timestamps = false;
         $note->forceFill(['read_token' => $hash, 'read_token_at' => $at])->saveQuietly();
+        $note->timestamps = true;
     }
 }
