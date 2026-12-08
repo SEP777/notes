@@ -55,6 +55,7 @@ class AddonStoreController extends Controller
         if ($entry['id'] === null || $entry['error'] !== null) {
             return $this->back('error', 'Dieses Addon lässt sich nicht installieren: '.$entry['error']);
         }
+
         return $this->queue($request, 'install', $entry['id'], $entry['key']);
     }
 
