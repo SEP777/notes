@@ -8,6 +8,7 @@ use App\Http\Requests\Notes\NoteRequest;
 use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Support\FolderSuggestions;
 use App\Support\Like;
 use App\Support\NoteLinks;
 use App\Support\NoteTypes;
@@ -89,6 +90,14 @@ class NoteController extends Controller
             ->get(['id', 'title', 'folder_id']);
 
         return response()->json($notes->map(fn (Note $n) => ['id' => $n->id, 'title' => $n->title])->values());
+    }
+
+    /** Folders that fit this note better than its current one (editor hint). */
+    public function folderSuggestions(Note $note): JsonResponse
+    {
+        Gate::authorize('view', $note);
+
+        return response()->json(FolderSuggestions::for($note));
     }
 
     public function show(Request $request, Note $note): Response

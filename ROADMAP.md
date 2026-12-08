@@ -8,11 +8,11 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 
 | Meilenstein | Inhalt                                                                    | Stand            |
 | ----------- | ------------------------------------------------------------------------- | ---------------- |
-| 8           | Ordner-Vorschläge beim Schreiben                                          | **als Nächstes** |
-| 9           | Update-Newsletter                                                         | geplant          |
+| 9           | Update-Newsletter                                                         | **als Nächstes** |
 | 10          | Geräte-Sessions                                                           | geplant          |
 | 11          | Sprechertrennung                                                          | geplant          |
 | –           | Später: Ansichten, Übersichten, E-Mail-Postfach, Admin-Galaxie, Web-Suche | ohne Termin      |
+| 8           | Ordner-Vorschläge beim Schreiben (Step 106–107)                           | erledigt         |
 | –           | Zwischendurch: Addon-Store (Step 101–104)                                 | erledigt         |
 | 7           | Addon-Doku und Starter-Projekt (Step 99–100)                              | erledigt         |
 | 6           | Typen-System (Step 95–98)                                                 | erledigt         |
@@ -26,11 +26,6 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 ---
 
 # Geplant
-
-## Meilenstein 8 – Ordner-Vorschläge beim Schreiben
-
-- Beim Schreiben einer Notiz gut sichtbar Ordner vorschlagen, mit einem Tipp verschieben.
-- Algorithmisch: Stichworte, Typ der Notiz, Verweise, ähnliche Notizen im Ordner.
 
 ## Meilenstein 9 – Update-Newsletter
 
@@ -61,6 +56,11 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 # Erledigt
 
 Neueste zuerst.
+
+## Meilenstein 8 – Ordner-Vorschläge beim Schreiben
+
+- [x] **Step 106 – Ordner-Vorschläge im Editor:** Unter der oberen Leiste einer Notiz erscheint „Passt in: …“ mit bis zu drei eigenen Ordnern, die besser passen als der aktuelle – ein Tipp verschiebt. Rein algorithmisch: gemeinsame Stichworte mit mehreren Notizen eines Ordners (seltene Wörter zählen mehr), Anteil gleichen Typs, Verweise und Rückverweise. Nie der Eingang, nie fremde Daten; aktualisiert sich nach dem Speichern, „ד blendet pro Notiz aus.
+- [x] **Step 107 – Tour und Startseite:** Die Tour nennt die Ordner-Vorschläge beim Schritt „Neue Notiz“, die Startseite führt sie unter „Ordnen“ statt im Ausblick.
 
 ## Zwischendurch – Addon-Store
 

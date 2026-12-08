@@ -23,6 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('teilen', [ShareController::class, 'store'])->middleware('throttle:30,1,share')->name('share.store');
     Route::post('notes', [NoteController::class, 'store'])->name('notes.store');
     Route::get('notes/{note}', [NoteController::class, 'show'])->name('notes.show');
+    Route::get('notes/{note}/ordner-vorschlaege', [NoteController::class, 'folderSuggestions'])->middleware('throttle:60,1,folder-suggestions')->name('notes.folder-suggestions');
     Route::patch('notes/{note}', [NoteController::class, 'update'])->name('notes.update');
     Route::delete('notes/{note}', [NoteController::class, 'destroy'])->name('notes.destroy');
     Route::post('notes/{note}/vorlesen', [NoteReadLinkController::class, 'store'])->middleware('throttle:10,1,note-read-link')->name('notes.read-link');
