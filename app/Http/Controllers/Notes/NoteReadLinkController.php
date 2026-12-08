@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Notes;
 
 use App\Http\Controllers\Controller;
 use App\Models\Note;
+use Carbon\CarbonInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
@@ -59,7 +59,7 @@ class NoteReadLinkController extends Controller
     }
 
     /** Without touching updated_at: `?heute=1` must still mean "the text changed today". */
-    private function keep(Note $note, ?string $hash, ?Carbon $at): void
+    private function keep(Note $note, ?string $hash, ?CarbonInterface $at): void
     {
         $note->timestamps = false;
         $note->forceFill(['read_token' => $hash, 'read_token_at' => $at])->saveQuietly();
