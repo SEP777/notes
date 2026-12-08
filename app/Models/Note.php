@@ -59,7 +59,7 @@ class Note extends Model
             }
             // Typed notes: only the fields of their type, plus a readable form for search.
             if ($note->isDirty('type') || $note->isDirty('properties')) {
-                if (! NoteTypes::exists($note->type)) {
+                if (! NoteTypes::exists($note->type, $note->user_id)) {
                     $note->type = null;
                 }
                 $properties = NoteTypes::clean($note->type, $note->properties ?? [], $note->user_id, $note->id, system: true);

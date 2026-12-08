@@ -9,6 +9,7 @@ use App\Models\Board;
 use App\Models\Folder;
 use App\Models\Note;
 use App\Models\User;
+use App\Support\CustomTypes;
 use App\Support\NoteHtml;
 use App\Support\NoteLinks;
 use App\Support\NoteTypes;
@@ -50,9 +51,38 @@ class ImportNotes
     /**
      * @param  array<mixed>  $data
      * @param  ZipArchive|null  $zip  the export ZIP the data came from (version 8): its files are imported too
-     * @return array{folders: int, notes: int, boards: int, files: int, skipped: list<string>}
+     * @return array{folders: int, notes: int, boards: int, files: int, skipped: list<string>, untyped: list<string>}
      */
     public function handle(User $user, array $data, ?Folder $target = null, ?ZipArchive $zip = null): array
+    {
+        /** @var list<string> $stored files written so far: removed again if the import fails */
+        $stored = [];
+
+        try {
+            // Own types come first (version 10), so notes are checked against them; a failed check rolls them back.
+            $counts = DB::transaction(function () use ($user, $data, $target, $zip, &$stored) {
+                [$data, $skippedTypes] = $this->types($user, $data);
+                $counts = $this->run($user, $data, $target, $zip, $stored);
+                $counts['untyped'] = $skippedTypes;
+
+                return $counts;
+            });
+        } catch (Throwable $e) {
+            Storage::disk('local')->delete($stored);
+            NoteTypes::flush();
+            throw $e;
+        }
+        ImportFinished::dispatch($user, $counts);
+
+        return $counts;
+    }
+
+    /**
+     * @param  array<mixed>  $data
+     * @param  list<string>  $stored
+     * @return array{folders: int, notes: int, boards: int, files: int, skipped: list<string>}
+     */
+    private function run(User $user, array $data, ?Folder $target, ?ZipArchive $zip, array &$stored): array
     {
         $this->validate($data, $user);
 
@@ -69,21 +99,80 @@ class ImportNotes
         /** @var list<array<string, mixed>> $boards */
         $boards = array_values($data['boards'] ?? []);
 
-        $order = $this->folderOrder($folders);
-        /** @var list<string> $stored files written so far: removed again if the import fails */
-        $stored = [];
+        return $this->create($user, $target, $folders, $notes, $boards, $this->folderOrder($folders), $data, $zip, $stored);
+    }
 
-        try {
-            $counts = DB::transaction(function () use ($user, $target, $folders, $notes, $boards, $order, $data, $zip, &$stored) {
-                return $this->create($user, $target, $folders, $notes, $boards, $order, $data, $zip, $stored);
-            });
-        } catch (Throwable $e) {
-            Storage::disk('local')->delete($stored);
-            throw $e;
+    /**
+     * Own types of the file ("types", version 10): an own type with the same
+     * name and fields is reused, otherwise one is created – if the account
+     * may. Else the notes keep their text without type. Notes get the new keys.
+     *
+     * @param  array<mixed>  $data
+     * @return array{0: array<mixed>, 1: list<string>}
+     */
+    private function types(User $user, array $data): array
+    {
+        if (! isset($data['types'])) {
+            return [$data, []];
         }
-        ImportFinished::dispatch($user, $counts);
+        $validator = Validator::make($data, [
+            'types' => ['array', 'max:'.CustomTypes::MAX_TYPES],
+            'types.*' => ['array'],
+            'types.*.id' => ['required', 'string', 'regex:/^u\d{1,12}$/', 'distinct'],
+            'types.*.label' => ['required', 'string', 'max:60'],
+            'types.*.fields' => ['required', 'array', 'min:1', 'max:'.CustomTypes::MAX_FIELDS],
+            'types.*.fields.*' => ['array'],
+            'types.*.fields.*.label' => ['required', 'string', 'max:60'],
+            'types.*.fields.*.kind' => ['required', 'string', 'in:'.implode(',', array_keys(CustomTypes::KINDS))],
+            'types.*.fields.*.options' => ['sometimes', 'array', 'max:30'],
+            'types.*.fields.*.options.*' => ['string', 'max:60'],
+        ], self::MESSAGES);
+        $validator->after(function ($validator) use ($data) {
+            foreach ($data['types'] ?? [] as $i => $type) {
+                foreach (array_keys(is_array($type['fields'] ?? null) ? $type['fields'] : []) as $key) {
+                    if (preg_match('/^[a-z0-9_]{1,40}$/', (string) $key) !== 1) {
+                        $validator->errors()->add("types.{$i}.fields", 'Ein Feld eines eigenen Typs hat einen ungültigen Schlüssel.');
+                    }
+                }
+            }
+        });
+        if ($validator->fails()) {
+            throw ValidationException::withMessages(['file' => 'Die Datei lässt sich nicht importieren: '.$validator->errors()->first()]);
+        }
 
-        return $counts;
+        $own = $user->noteTypes()->get();
+        $map = [];
+        $skipped = [];
+        foreach ($data['types'] as $row) {
+            $fields = [];
+            foreach ($row['fields'] as $key => $field) {
+                $fields[(string) $key] = ['label' => trim($field['label']), 'kind' => $field['kind']]
+                    + (in_array($field['kind'], ['choice', 'choices'], true) && ! empty($field['options']) ? ['options' => array_values($field['options'])] : []);
+            }
+            $label = trim($row['label']);
+            $same = $own->first(fn ($t) => $t->label === $label && array_map(fn ($f) => $f['kind'], $t->fields) === array_map(fn ($f) => $f['kind'], $fields));
+            if ($same !== null) {
+                $map[$row['id']] = $same->key();
+            } elseif ($user->can_create_types && $own->count() < CustomTypes::MAX_TYPES) {
+                $type = $user->noteTypes()->create(['label' => $label, 'fields' => $fields]);
+                $own->push($type);
+                $map[$row['id']] = $type->key();
+            } else {
+                $map[$row['id']] = null;
+                $skipped[] = $label;
+            }
+        }
+        foreach ($data['notes'] ?? [] as $i => $note) {
+            if (is_array($note) && isset($note['type']) && array_key_exists($note['type'], $map)) {
+                $data['notes'][$i]['type'] = $map[$note['type']];
+                if ($map[$note['type']] === null) {
+                    $data['notes'][$i]['properties'] = null;
+                }
+            }
+        }
+        unset($data['types']);
+
+        return [$data, $skipped];
     }
 
     /**
@@ -305,7 +394,7 @@ class ImportNotes
             'notes.*.body' => ['nullable', 'string', 'max:300000'],
             'notes.*.pinned' => ['sometimes', 'boolean'],
             'notes.*.markdown' => ['sometimes', 'boolean'],
-            'notes.*.type' => ['nullable', 'string', 'in:'.implode(',', array_keys(NoteTypes::all()))],
+            'notes.*.type' => ['nullable', 'string', 'in:'.implode(',', array_keys(NoteTypes::forUser($user)))],
             'notes.*.properties' => ['nullable', 'array'],
             'notes.*.created_at' => ['nullable', 'date'],
             'notes.*.updated_at' => ['nullable', 'date'],

@@ -165,7 +165,7 @@ class NotesServer extends Server
         $context = parent::createContext();
         $user = auth()->user();
         if ($user instanceof User) {
-            $context->instructions .= "\n\n## Typen und Felder\n\n".NoteTypes::describe()
+            $context->instructions .= "\n\n## Typen und Felder\n\n".NoteTypes::describe($user)
                 ."\nHeute ist ".Calendar::germanDay(now()->toDateString(), long: true).'.'
                 ."\n\n## Inhalt des Claude-Ordners\n\n"
                 .(new NotesKnowledge($user))->claudeContext(12000);

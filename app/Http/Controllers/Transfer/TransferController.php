@@ -138,6 +138,9 @@ class TransferController extends Controller
             ).($result['files'] > 0 ? " Dazu {$result['files']} ".($result['files'] === 1 ? 'Datei.' : 'Dateien.') : '')
             .($result['skipped'] !== []
                 ? ' Übersprungen (Erweiterung nicht eingeschaltet): '.implode(', ', $result['skipped']).'.'
+                : '')
+            .($result['untyped'] !== []
+                ? ' Ohne Typ übernommen (eigene Typen nicht erlaubt): '.implode(', ', $result['untyped']).'.'
                 : ''),
         ]);
 

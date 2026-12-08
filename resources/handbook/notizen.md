@@ -156,6 +156,7 @@ Den Typ wählst du über **…** → **Typ**:
 - **Termin:** Beginn, Ende, ganztägig, **Wiederholen** (täglich, wöchentlich, alle 2 Wochen, monatlich, jährlich) mit **Wiederholen bis**, **Erinnern** (zu Beginn bis 1 Woche vorher), Ort, Kalender (z. B. Privat oder Arbeit) und **Teilnehmer** (Personen-Notizen).
 - **Aufgabe:** Status (Offen, In Arbeit, Erledigt), **Fällig** (Datum), Priorität (Hoch, Mittel, Niedrig), **Projekt** (eine Projekt-Notiz) und **Zuständig** (z. B. eine Person).
 - **Projekt:** Status (Geplant, Aktiv, Pausiert, Abgeschlossen), Beginn, **Ziel** (Datum) und **Beteiligte** (Personen-Notizen).
+- **Eigene Typen:** alle Typen, die du selbst angelegt hast (siehe unten).
 - **Keiner:** wieder eine normale Notiz.
 
 So füllst du die Eigenschaften aus:
@@ -164,7 +165,18 @@ So füllst du die Eigenschaften aus:
 - Bei **Arbeitet bei**, **Teilnehmer**, **Projekt**, **Zuständig** und **Beteiligte** suchst du eine andere Notiz und tippst sie an. Die Verbindung wird automatisch ein **violetter Faden** in der Galaxie; ein Tipp auf den Namen öffnet die Notiz.
 - Gespeichert wird von selbst, wie beim Text.
 
-Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin, Aufgabe, Projekt). Die **Suche** findet auch Eigenschaften: Suchst du „Autos“, findest du Max, wenn das bei seinen Vorlieben steht. Wechselst du den Typ, fragt Notes vorher nach – die bisherigen Eigenschaften gehen dabei verloren, der Text bleibt.
+Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin, Aufgabe, Projekt; eigene Typen ein Formen-Symbol). Die **Suche** findet auch Eigenschaften: Suchst du „Autos“, findest du Max, wenn das bei seinen Vorlieben steht. Wechselst du den Typ, fragt Notes vorher nach – die bisherigen Eigenschaften gehen dabei verloren, der Text bleibt.
+
+### Eigene Typen
+
+Unter **Einstellungen → Eigene Typen** legst du eigene Typen an, z. B. **Rezept** mit Zutaten, Küche und „vegetarisch“. Tippe auf **Neuer Typ**, gib einen Namen und die Felder an und speichere. Für jedes Feld wählst du die Art:
+
+- **Text**, **E-Mail-Adresse**, **Datum**, **Datum und Uhrzeit**, **Ja/Nein**
+- **Auswahl (ein Wert)** oder **Auswahl (mehrere Werte)** – mit Vorschlägen, durch Komma getrennt; eigene Werte gehen trotzdem
+- **Liste** – mehrere freie Einträge
+- **Verweis auf eine Notiz** bzw. **Verweise auf Notizen** – werden wie bei Personen violette Fäden in der Galaxie
+
+Eigene Typen gelten nur für dein Konto (höchstens 20 Typen mit je 30 Feldern). Du kannst sie jederzeit ändern: Felder umbenennen behält die eingetragenen Werte, entfernte Felder verschwinden aus den Notizen. Löschst du einen Typ, behalten seine Notizen ihren Text, verlieren aber Typ und Eigenschaften. Claude kennt deine eigenen Typen und kann Notizen damit anlegen. Hat dein Admin eigene Typen für dein Konto gesperrt, bleiben vorhandene an ihren Notizen, du kannst sie aber nicht ändern oder neuen Notizen geben.
 
 ## Weitere Aktionen
 
@@ -174,7 +186,7 @@ Notizen mit Typ tragen in der Liste ein kleines Symbol (Person, Termin, Aufgabe,
 - **Überordner erstellen**: neuen Ordner anlegen und die Notiz hineinlegen
 - **Anheften / Nicht mehr anheften**
 - **In die Übersicht**: die Notiz und ihr Ordner bekommen je ein Feld in der Übersicht (siehe **Übersicht**)
-- **Typ**: Person, Termin oder keiner (siehe oben)
+- **Typ**: Person, Termin, Aufgabe, Projekt, ein eigener Typ oder keiner (siehe oben)
 - **Exportieren als** **Markdown (.md)**, **Text (.txt)** oder **JSON (.json)**: lädt nur diese Notiz herunter. Markdown behält Formatierung, Checklisten und `[[Verweise]]`, Text ist reiner Text ohne Formatierung – bei Personen und Terminen stehen die Eigenschaften jeweils oben –, JSON ist das Notes-Format und lässt sich unter **Import & Export** wieder importieren.
 - **Notiz löschen**: nach einer Rückfrage endgültig gelöscht (schneller geht es mit dem Papierkorb rechts in der Ordner-Liste, siehe **Ordner**)
 

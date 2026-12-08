@@ -68,6 +68,7 @@ function queriesPerPage(int $notes, int $folders, bool $addon = false): array
         'Export' => '/export',
         'Erweiterungen' => '/settings/erweiterungen',
         'Darstellung' => '/settings/appearance',
+        'Eigene Typen' => '/settings/typen',
         ...($addon ? ['Addon-Seite' => '/hallo/seite'] : []),
     ] as $name => $url) {
         $count = 0;

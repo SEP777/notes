@@ -21,15 +21,15 @@ class SearchNotes extends Tool
 {
     public function handle(Request $request): Response
     {
+        /** @var User $user */
+        $user = $request->user();
         $data = $request->validate([
             'query' => ['nullable', 'string', 'max:200'],
-            'type' => ['nullable', 'string', 'in:'.implode(',', array_keys(NoteTypes::all()))],
+            'type' => ['nullable', 'string', 'in:'.implode(',', array_keys(NoteTypes::forUser($user)))],
             'folder_id' => ['nullable', 'integer'],
             'limit' => ['nullable', 'integer', 'between:1,50'],
         ]);
 
-        /** @var User $user */
-        $user = $request->user();
         $knowledge = new NotesKnowledge($user);
 
         $terms = array_values(array_filter(preg_split('/\s+/u', mb_strtolower(trim((string) ($data['query'] ?? '')))) ?: []));
@@ -73,7 +73,7 @@ class SearchNotes extends Tool
     {
         return [
             'query' => $schema->string()->description('Suchwörter, z. B. "Ölwechsel Filter". Durchsucht auch Eigenschaften (Beziehung, Vorlieben, Ort …).'),
-            'type' => $schema->string()->enum(array_keys(NoteTypes::all()))->description('Nur Notizen dieses Typs, z. B. person (ohne query = alle Personen).'),
+            'type' => $schema->string()->description('Nur Notizen dieses Typs, z. B. person oder ein eigener Typ wie u12 (ohne query = alle Personen).'),
             'folder_id' => $schema->integer()->description('Optional: nur in diesem Ordner und seinen Unterordnern suchen (ID aus list-folders).'),
             'limit' => $schema->integer()->description('Höchstzahl Treffer (1–50, Standard 20).'),
         ];

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Settings\AddonController;
 use App\Http\Controllers\Settings\ConnectorController;
 use App\Http\Controllers\Settings\DeviceController;
+use App\Http\Controllers\Settings\NoteTypeController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\ThemeController;
@@ -36,6 +37,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/erweiterungen', [AddonController::class, 'show'])->name('addons.show');
     Route::patch('settings/erweiterungen/{addon}', [AddonController::class, 'update'])->name('addons.update');
+
+    Route::get('settings/typen', [NoteTypeController::class, 'index'])->name('note-types.index');
+    Route::middleware('throttle:30,1,note-types')->group(function () {
+        Route::post('settings/typen', [NoteTypeController::class, 'store'])->name('note-types.store');
+        Route::patch('settings/typen/{type}', [NoteTypeController::class, 'update'])->name('note-types.update');
+        Route::delete('settings/typen/{type}', [NoteTypeController::class, 'destroy'])->name('note-types.destroy');
+    });
 
     Route::get('settings/claude', [ConnectorController::class, 'show'])->name('connector.show');
     Route::patch('settings/claude/rechte', [ConnectorController::class, 'permissions'])->name('connector.permissions');

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Addons\Addons;
 use App\Models\Note;
+use App\Models\NoteType;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
@@ -91,18 +92,49 @@ final class NoteTypes
         ],
     ];
 
-    /** Longest text value and most entries of a list. */
+    private const CUSTOM = 'note-types.custom';
+
     /**
-     * All types: the core's own and those added with register().
+     * All types: the core's own, those added with register() and the own
+     * types of every account ("u<id>", owner = user id). Who may see or use
+     * which: forUser().
      *
-     * @return array<string, array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>}>
+     * @return array<string, array{label: string, selectable: bool, owner?: int, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>}>
      */
     public static function all(): array
     {
         /** @var array<string, array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>}> $added */
         $added = Registry::get('note-types');
 
-        return [...self::TYPES, ...array_diff_key($added, self::TYPES)];
+        return [...self::TYPES, ...array_diff_key($added, self::TYPES), ...self::custom()];
+    }
+
+    /**
+     * Own types of all accounts, loaded once per request or queue job
+     * (scoped in the container, so workers and tests never see old ones).
+     *
+     * @return array<string, array{label: string, selectable: bool, owner: int, fields: array<string, array{label: string, kind: string, options?: list<string>}>}>
+     */
+    private static function custom(): array
+    {
+        if (! app()->bound(self::CUSTOM)) {
+            app()->scoped(self::CUSTOM, function () {
+                $types = [];
+                foreach (NoteType::query()->orderBy('id')->get() as $type) {
+                    $types[$type->key()] = ['label' => $type->label, 'selectable' => true, 'owner' => $type->user_id, 'fields' => $type->fields];
+                }
+
+                return $types;
+            });
+        }
+
+        return app(self::CUSTOM);
+    }
+
+    /** Forget the loaded own types (a type was saved or deleted). */
+    public static function flush(): void
+    {
+        app()->forgetInstance(self::CUSTOM);
     }
 
     /** @param array{label: string, selectable: bool, fields: array<string, array{label: string, kind: string, options?: list<string>, readonly?: bool}>} $type */
@@ -122,6 +154,16 @@ final class NoteTypes
         $addons = app(Addons::class);
         $types = self::all();
         foreach ($types as $key => $type) {
+            // Own types of other accounts do not exist for this one; own ones only while allowed.
+            if (isset($type['owner'])) {
+                if ($type['owner'] !== $user->id) {
+                    unset($types[$key]);
+                } elseif (! $user->can_create_types) {
+                    $types[$key]['selectable'] = false;
+                }
+
+                continue;
+            }
             if (! $addons->allows($user, Registry::owner('note-types', $key))) {
                 $types[$key]['selectable'] = false;
             }
@@ -156,9 +198,12 @@ final class NoteTypes
         return $type !== null ? (self::all()[$type]['fields'] ?? []) : [];
     }
 
-    public static function exists(?string $type): bool
+    /** With $userId, own types of other accounts count as missing. */
+    public static function exists(?string $type, ?int $userId = null): bool
     {
-        return $type !== null && isset(self::all()[$type]);
+        $owner = $type !== null ? (self::all()[$type]['owner'] ?? null) : null;
+
+        return $type !== null && isset(self::all()[$type]) && ($userId === null || $owner === null || $owner === $userId);
     }
 
     /**
@@ -350,7 +395,7 @@ final class NoteTypes
     /**
      * The types and their fields as text for Claude (server instructions).
      */
-    public static function describe(): string
+    public static function describe(User $user): string
     {
         $formats = [
             'text' => 'Text', 'email' => 'E-Mail-Adresse', 'date' => 'Datum JJJJ-MM-TT',
@@ -359,7 +404,7 @@ final class NoteTypes
             'note' => 'Notiz-ID', 'notes' => 'Liste von Notiz-IDs',
         ];
         $lines = [];
-        foreach (self::all() as $key => $type) {
+        foreach (self::forUser($user) as $key => $type) {
             $fields = [];
             foreach ($type['fields'] as $name => $field) {
                 $fields[] = $name.' ('.$field['label'].': '.$formats[$field['kind']]

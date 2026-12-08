@@ -9,6 +9,7 @@ use App\Models\BoardLink;
 use App\Models\BoardNote;
 use App\Models\Folder;
 use App\Models\Note;
+use App\Models\NoteType;
 use App\Models\User;
 use App\Support\NoteTypes;
 use Illuminate\Database\Eloquent\Collection;
@@ -35,6 +36,7 @@ class ExportNotes
             'folders' => [],
             'notes' => [self::noteRow($note, null, [$note->id])],
             'boards' => [],
+            'types' => self::types($note->user, [$note->type]),
         ];
     }
 
@@ -69,6 +71,25 @@ class ExportNotes
             'created_at' => $note->created_at?->toIso8601String(),
             'updated_at' => $note->updated_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * Definitions of the own types the exported notes use (format 10).
+     *
+     * @param  list<string|null>  $used
+     * @return list<array{id: string, label: string, fields: array<string, mixed>}>
+     */
+    private static function types(User $user, array $used): array
+    {
+        $ids = [];
+        foreach (array_unique(array_filter($used)) as $type) {
+            if (preg_match('/^u(\d+)$/', (string) $type, $m) === 1) {
+                $ids[] = (int) $m[1];
+            }
+        }
+
+        return $ids === [] ? [] : $user->noteTypes()->whereIn('id', $ids)->orderBy('id')->get()
+            ->map(fn (NoteType $t) => ['id' => $t->key(), 'label' => $t->label, 'fields' => $t->fields])->values()->all();
     }
 
     /**
@@ -182,6 +203,7 @@ class ExportNotes
                     ->values()->all(),
             ])->values()->all(),
         ];
+        $file['types'] = self::types($user, $notes->pluck('type')->all());
         // Own data of the addons the user has switched on (format 7).
         $addons = NotesFormat::exportAddons($user, $root, array_combine($noteIds, array_map(fn (int $id) => "n{$id}", $noteIds)));
         if ($addons !== []) {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Plus, UserRound, X } from '@lucide/vue';
-import { TYPE_ICONS } from '@/lib/noteTypeIcons';
+import { Plus, X } from '@lucide/vue';
+import { typeIcon } from '@/lib/noteTypeIcons';
 import { computed, ref } from 'vue';
 import { Checkbox } from '@/components/ui/checkbox';
 import { show as showNote, suggest } from '@/routes/notes';
@@ -24,8 +24,6 @@ const props = defineProps<{
 const emit = defineEmits<{
     change: [properties: Record<string, unknown>];
 }>();
-
-const icons = TYPE_ICONS;
 
 const fields = computed(() => Object.entries(props.definition.fields));
 
@@ -209,7 +207,7 @@ const chipClass =
             class="flex items-center gap-2 border-b px-4 py-2.5 text-sm font-semibold"
         >
             <component
-                :is="icons[type] ?? UserRound"
+                :is="typeIcon(type)"
                 class="size-4 text-amber-600 dark:text-amber-400"
             />
             {{ definition.label }}

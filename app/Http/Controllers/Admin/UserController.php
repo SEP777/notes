@@ -45,6 +45,7 @@ class UserController extends Controller
                 'email' => $u->email,
                 'verified' => $u->email_verified_at !== null,
                 'is_admin' => $u->is_admin,
+                'can_create_types' => $u->can_create_types,
                 'created_at' => $u->created_at?->toIso8601String(),
                 // Last request of a session, else the last change to the account.
                 'last_seen' => $u->getAttribute('last_seen') !== null
@@ -95,6 +96,17 @@ class UserController extends Controller
         $this->log($request, 'Admin rights changed', $user, ['admin' => $admin]);
 
         return $this->back($admin ? 'Konto ist jetzt Admin.' : 'Admin-Rechte entzogen.');
+    }
+
+    /** Whether the account may create own note types (Step 96); existing ones stay usable. */
+    public function types(Request $request, User $user): RedirectResponse
+    {
+        $allowed = (bool) $request->validate(['allowed' => ['required', 'boolean']])['allowed'];
+        Gate::authorize('update', $user);
+        $user->forceFill(['can_create_types' => $allowed])->save();
+        $this->log($request, 'Own note types switched', $user, ['allowed' => $allowed]);
+
+        return $this->back($allowed ? 'Eigene Typen erlaubt.' : 'Eigene Typen gesperrt.');
     }
 
     public function destroy(Request $request, User $user, DeleteUser $delete): RedirectResponse
