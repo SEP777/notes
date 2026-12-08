@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import VoiceCommand from '@/components/VoiceCommand.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem } from '@/types';
 
@@ -32,6 +33,7 @@ withDefaults(
         </div>
         <div class="ml-auto flex shrink-0 items-center gap-2">
             <VoiceCommand />
+            <ThemeToggle />
             <!-- Window buttons, only shown by the Windows XP theme (decoration) -->
             <div class="xp-window-buttons hidden" aria-hidden="true">
                 <span class="xp-min" />

@@ -151,6 +151,21 @@ function remove() {
         <section class="space-y-4">
             <Heading
                 variant="small"
+                title="Hell oder dunkel"
+                description="Farbschema auf diesem Gerät – auch über den Knopf mit Sonne/Mond oben rechts"
+            />
+            <AppearanceTabs v-if="!currentTheme?.lightOnly" />
+            <p
+                v-else
+                class="rounded-lg border border-dashed p-3 text-sm text-muted-foreground"
+            >
+                Das Theme „{{ currentTheme?.name }}“ gibt es nur hell. Mit
+                „Standard“ kannst du wieder zwischen hell und dunkel wählen.
+            </p>
+        </section>
+        <section class="space-y-4">
+            <Heading
+                variant="small"
                 title="Theme"
                 description="Das Aussehen von Notes – gilt für dein Konto auf allen Geräten."
             />
@@ -390,22 +405,6 @@ function remove() {
             >
                 <RotateCcw /> Standard-Reihenfolge
             </Button>
-        </section>
-
-        <section class="space-y-4">
-            <Heading
-                variant="small"
-                title="Hell oder dunkel"
-                description="Farbschema auf diesem Gerät"
-            />
-            <AppearanceTabs v-if="!currentTheme?.lightOnly" />
-            <p
-                v-else
-                class="rounded-lg border border-dashed p-3 text-sm text-muted-foreground"
-            >
-                Das Theme „{{ currentTheme?.name }}“ gibt es nur hell. Mit
-                „Standard“ kannst du wieder zwischen hell und dunkel wählen.
-            </p>
         </section>
     </div>
 

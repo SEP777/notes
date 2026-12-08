@@ -74,20 +74,58 @@ Ein Kalender „Notes“ am Handy (plus „Geburtstage“); wohin ein Termin inn
 - [x] **Step 87 – Demo für Gäste und geführte Tour:** „Demo ausprobieren“ auf der Startseite (vom Admin unter **System** einschaltbar): eigenes Konto mit Beispieldaten, nach 24 Stunden gelöscht, Claude/Geräte/Konto gesperrt. Geführte Tour durch das Wichtigste – für Demo und neue Konten, jederzeit über „Tour“, abgebrochen fortsetzbar oder neu startbar.
 - [x] **Step 89 – Löschen kommt aufs Handy, Schutz vor Massenlöschung:** Termine, die in Notes gelöscht sind oder den Typ verloren haben, verschwinden vom Handy, auch wenn dazu noch eine Handy-Änderung wartet (Altlasten per Migration entfernt). Statt „ein Termin pro Abgleich“ darf das Handy mehrere Termine ändern und löschen; nur Massenlöschung (mehr als 5 und über die Hälfte in einem Abgleich) wartet immer auf „Erlauben“. „Alle erlauben/ablehnen“ im Kalender.
 
-## Meilenstein 5 – Ansichten und Übersichten
+## Meilenstein 5 – Quick Wins
 
-- Ansichten/Filter über Eigenschaften (z. B. „alle Freunde“).
-- Eigene Typen (über die Registry für Notiztypen aus Meilenstein 2).
-- Mehrere benannte Übersichten, auf dem Server gespeichert (geräteübergreifend).
+Kleine Verbesserungen, sofort sichtbar und von nichts anderem abhängig.
 
-## Meilenstein 6 – E-Mail (erstes Code-Addon)
+- [x] **Step 90 – Hell/Dunkel schneller umschalten:** „Hell oder dunkel“ steht ganz oben unter Darstellung; Knopf mit Sonne/Mond in der Kopfzeile rechts neben dem Mikrofon (`ThemeToggle.vue`), ausgeblendet bei Themes, die es nur hell gibt.
+- „Zuletzt“ im Seitenmenü: die letzten 3 geöffneten Notizen/Pinwände unter den angehefteten Einträgen, mit Trenner „Zuletzt“.
+- Rechtschreibprüfung beim Schreiben: zuerst die eingebaute Prüfung des Browsers (`spellcheck`, `lang="de"`), eigene Lösung nur, wenn die nicht reicht.
+- Claude: ganztägige Termine (Datum ohne Uhrzeit).
+- Claude: Sternenkarte per `show-in-app` öffnen.
 
-- Als Addon `addons/mail` auf den Andockstellen aus Meilenstein 2; der Notiztyp E-Mail zieht aus dem Kern ins Addon.
-- Postfach = Ordner in Notes, seine Unterordner (Posteingang, Gesendet, eigene) = Notes-Ordner, jede Mail = Notiz vom Typ E-Mail.
-- Zuerst Abholen (IMAP), dann Senden. Zugangsdaten verschlüsselt, Abruf im Hintergrund (Queue), HTML-Mails nur bereinigt.
+## Meilenstein 6 – Typen-System
+
+Grundlage für Addons, Ordner-Vorschläge und Claude.
+
+- Systemtypen „Aufgabe“, „Projekt“ und „E-Mail“ mit eigenen Eigenschaften (wie Termin/Person).
+- Eigene Typen anlegen (über die Registry für Notiztypen aus Meilenstein 2).
+- Admin und Addons können Systemtypen Eigenschaften hinzufügen und verwalten.
+- Schutz: Systemtypen und ihre festen Eigenschaften sind nicht lösch- oder änderbar.
+- Claude-Werkzeuge kennen die neuen Typen.
+
+## Meilenstein 7 – Addon-Doku und Starter-Projekt
+
+- Ausführliche, versionierte Dokumentation für Entwickler und KI: was im System angesprochen werden darf und was nicht (Schnittstelle `notes ^1.0`).
+- Beispiel-Starter-Projekt, auf dem Entwickler oder eine KI aufbauen können (baut auf `notes:make-addon` auf).
+- Erst nach Meilenstein 6, damit die Typen-Schnittstelle steht.
+
+## Meilenstein 8 – Ordner-Vorschläge beim Schreiben
+
+- Beim Schreiben einer Notiz gut sichtbar Ordner vorschlagen, mit einem Tipp verschieben.
+- Algorithmisch: Stichworte, Typ der Notiz, Verweise, ähnliche Notizen im Ordner.
+
+## Meilenstein 9 – Update-Newsletter
+
+- Einmal pro Woche automatisch oder vom Admin von Hand: alle neuen Funktionen seit dem letzten Newsletter; die Liste pflegt sich automatisch (aus den abgehakten Schritten).
+- Admin: Vorschau, Testversand an sich selbst oder andere, durchsuchbare Benutzerliste mit Newsletter an/aus pro Konto.
+- Admin: Mailversand, Newsletter und Verifizierungs-Mail getrennt ein- und ausschaltbar.
+- Nutzer: Newsletter in den eigenen Einstellungen abwählen.
+
+## Meilenstein 10 – Geräte-Sessions
+
+- Offene Fenster je Gerät erkennen und benennen (Handy, PC).
+- Gezielt steuern: „auf dem Handy X öffnen, am PC Y“ (Fernsteuerung/`show-in-app` mit Zielgerät).
+
+## Meilenstein 11 – Sprechertrennung
+
+- Live-Sprechertrennung im Sprachgespräch (Speaker Diarization).
 
 ## Später
 
+- Ansichten/Filter über Eigenschaften (z. B. „alle Freunde“).
+- Mehrere benannte Übersichten, auf dem Server gespeichert (geräteübergreifend).
+- E-Mail-Postfach (IMAP abholen, später senden): Postfach-Ordner werden Ordner in Notes, jede Mail eine Notiz vom Typ E-Mail.
 - **Admin-Galaxie „Server“:** eigene Galaxie nur für Admins mit allen Anwendungen auf dem Server (Notes, FinSight, Hexaria, BuildLog …) als Sterne – öffnen per Antippen, dazu Laufzeit, Prozesse, Benutzer, RAM, CPU und Speicher. Daten nur über eine feste Allowlist (wie `ServerTasks`), die Web-App führt selbst keine Shell-Befehle aus.
 - Web-Suche direkt in Notes per Mikrofon (braucht Claude-API-Schlüssel). Bis dahin über die Claude-App mit dem Connector.
 

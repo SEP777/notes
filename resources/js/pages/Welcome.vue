@@ -6,10 +6,8 @@ import {
     Download,
     Inbox,
     LayoutGrid,
-    ListFilter,
     Mail,
     Mic,
-    Network,
     Palette,
     Puzzle,
     Search,
@@ -169,24 +167,24 @@ const features = computed(() => [
 /** Planned, not built yet (same as ROADMAP.md). */
 const outlook = [
     {
-        icon: ListFilter,
-        title: 'Ansichten',
-        text: 'Filter über Eigenschaften, z. B. „alle Freunde“.',
-    },
-    {
         icon: Shapes,
-        title: 'Eigene Typen',
-        text: 'Neben Person und Termin eigene Notiztypen mit eigenen Feldern.',
+        title: 'Mehr Typen',
+        text: 'Aufgaben, Projekte und eigene Notiztypen mit eigenen Feldern.',
     },
     {
-        icon: Network,
-        title: 'Übersichten überall',
-        text: 'Mehrere benannte Übersichten, auf dem Server gespeichert und auf allen Geräten gleich.',
+        icon: Inbox,
+        title: 'Ordner-Vorschläge',
+        text: 'Schon beim Schreiben schlägt Notes passende Ordner vor – ein Tipp, und die Notiz liegt dort.',
     },
     {
         icon: Mail,
-        title: 'E-Mail',
-        text: 'Als Addon: Postfach-Ordner werden Ordner in Notes, jede Mail eine Notiz vom Typ E-Mail.',
+        title: 'Update-Newsletter',
+        text: 'Einmal pro Woche alle neuen Funktionen per E-Mail, jederzeit abbestellbar.',
+    },
+    {
+        icon: Smartphone,
+        title: 'Geräte gezielt steuern',
+        text: '„Auf dem Handy dies, am Rechner das“ – per Sprache oder Claude.',
     },
 ];
 
