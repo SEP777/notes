@@ -12,7 +12,7 @@ Gib einen Namen ein und tippe auf **Anlegen**. Du landest direkt im neuen Ordner
 
 ## Unterordner
 
-Ordner lassen sich beliebig tief verschachteln. In einem Ordner siehst du zuerst seine Unterordner, darunter seine Notizen. Der Zurück-Link oben führt eine Ebene höher – am Handy auch ein Wisch von links nach rechts. Ganz oben unter „Notizen“ öffnet derselbe Wisch das Seitenmenü. Am Rechner zeigt zusätzlich die Pfadleiste ganz oben, wo du gerade bist.
+Ordner lassen sich beliebig tief verschachteln. In einem Ordner siehst du zuerst seine Unterordner, darunter seine Notizen. Der Zurück-Link oben führt eine Ebene höher – am Handy auch ein Wisch von links nach rechts. Ganz oben unter „Notizen“ öffnet derselbe Wisch das Seitenmenü. Notes merkt sich dabei den Weg: Bist du z. B. aus einer Notiz in Ordner 3 bis ganz nach oben zurückgewischt, bringt dich ein Wisch von **rechts nach links** Schritt für Schritt wieder hinein – über Ordner 1, 2 und 3 bis zur Notiz. Der Weg gilt nur in diesem Tab und nur, solange du dazwischen nichts anderes öffnest. Am Rechner zeigt zusätzlich die Pfadleiste ganz oben, wo du gerade bist.
 
 ## Name und Farbe
 
