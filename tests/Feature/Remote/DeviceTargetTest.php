@@ -19,9 +19,9 @@ function openDeviceWindow(User $user, string $id, string $kind, string $agent): 
         ->getJson(route('remote.poll', ['device' => $id, 'kind' => $kind]))->assertOk()->json('last_id');
 }
 
-function pollDeviceWindow(User $user, string $id, string $kind, int $after): array
+function pollDeviceWindow(User $user, string $id, string $kind, int $after, ?string $browser = null): array
 {
-    return test()->actingAs($user)->getJson(route('remote.poll', ['device' => $id, 'kind' => $kind, 'after' => $after]))->json('commands');
+    return test()->actingAs($user)->getJson(route('remote.poll', array_filter(['device' => $id, 'kind' => $kind, 'after' => $after, 'browser' => $browser], fn ($v) => $v !== null)))->json('commands');
 }
 
 it('knows which windows are open on which device, only for the own account', function () {
@@ -100,5 +100,29 @@ it('finds the device only at the start or end of a step', function (string $said
     ['öffne Garten am Rechner', 'öffne Garten', 'computer'],
     ['auf dem Tablet Garten öffnen', 'öffne Garten', 'tablet'],
     ['am PC die Galaxie zeigen', 'zeig die Galaxie', 'computer'],
+    ['öffne Galaxie in Firefox', 'öffne Galaxie', 'firefox'],
+    ['im Brave Garten öffnen', 'öffne Garten', 'brave'],
     ['notiere am PC arbeiten heute', 'notiere am PC arbeiten heute', null],
 ]);
+
+it('targets one browser on the same computer („in Firefox …“)', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->getJson(route('remote.poll', ['device' => 'brave-0001', 'kind' => 'computer', 'browser' => 'brave']));
+    $this->actingAs($user)->withHeader('User-Agent', 'Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0')
+        ->getJson(route('remote.poll', ['device' => 'fox-00001', 'kind' => 'computer', 'browser' => 'firefox']));
+
+    // Brave names itself; the server would only see Chrome.
+    expect(collect(app(RemoteControl::class)->devices($user))->pluck('label')->sort()->values()->all())
+        ->toBe(['Brave', 'Linux, Firefox']);
+
+    $this->actingAs($user)->postJson(route('remote.voice'), ['text' => 'Öffne Galaxie in Firefox'])
+        ->assertJsonPath('ok', true)->assertJsonPath('remote', true);
+    expect($user->remoteCommands()->sole()->device)->toBe('firefox')
+        ->and(pollDeviceWindow($user, 'brave-0001', 'computer', 0, 'brave'))->toBe([])
+        ->and(array_column(pollDeviceWindow($user, 'fox-00001', 'computer', 0, 'firefox'), 'type'))->toBe(['galaxy']);
+
+    $this->actingAs($user)->postJson(route('remote.voice'), ['text' => 'öffne Galaxie in Safari'])->assertJsonPath('ok', false);
+    NotesServer::actingAs($user)->tool(ShowInApp::class, ['action' => 'open', 'type' => 'galaxy', 'device' => 'brave'])
+        ->assertOk()->assertSee('im Browser „Brave“');
+    $this->getJson(route('remote.poll', ['device' => 'abcdefgh', 'kind' => 'computer', 'browser' => 'netscape']))->assertUnprocessable();
+});

@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('show-in-app')]
-#[Description('Steuert die gerade geöffnete Notes-App der Person (Handy oder Rechner): öffnet eine Notiz, einen Ordner, eine Pinwand, die Galaxie, die Sternenkarte (type "starmap", 2D-Karte der Galaxie), den Kalender (type "calendar", optional text = Monat 2026-12 oder Tag 2026-12-24) oder die Startseite (action "open"), zeigt sie (action "show": ist die Galaxie offen, fliegt sie zu dem Punkt, sonst wird geöffnet), startet eine Suche (action "search" mit text), bedient die Galaxie (action "view" mit text zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close) oder geht eine Seite zurück (action "back"). Mit device (phone, tablet, computer) nur auf dieser Art Gerät, z. B. „auf dem Handy X, am Rechner Y“ = zwei Aufrufe. Die Antwort nennt, wo Notes gerade offen ist. Ändert keine Daten.')]
+#[Description('Steuert die gerade geöffnete Notes-App der Person (Handy oder Rechner): öffnet eine Notiz, einen Ordner, eine Pinwand, die Galaxie, die Sternenkarte (type "starmap", 2D-Karte der Galaxie), den Kalender (type "calendar", optional text = Monat 2026-12 oder Tag 2026-12-24) oder die Startseite (action "open"), zeigt sie (action "show": ist die Galaxie offen, fliegt sie zu dem Punkt, sonst wird geöffnet), startet eine Suche (action "search" mit text), bedient die Galaxie (action "view" mit text zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close) oder geht eine Seite zurück (action "back"). Mit device (phone, tablet, computer oder ein Browser wie firefox, brave) nur dort, z. B. „auf dem Handy X, am Rechner Y“ = zwei Aufrufe. Die Antwort nennt, wo Notes gerade offen ist. Ändert keine Daten.')]
 #[IsReadOnly(false)]
 #[IsDestructive(false)]
 class ShowInApp extends Tool
@@ -29,7 +29,7 @@ class ShowInApp extends Tool
             'type' => ['nullable', 'string', 'in:note,folder,board,galaxy,starmap,home,calendar'],
             'id' => ['nullable', 'integer'],
             'text' => ['nullable', 'string', 'max:200'],
-            'device' => ['nullable', 'string', 'in:'.implode(',', array_keys(RemoteControl::DEVICES))],
+            'device' => ['nullable', 'string', 'in:'.implode(',', [...array_keys(RemoteControl::DEVICES), ...array_keys(RemoteControl::BROWSERS)])],
         ]);
 
         /** @var User $user */
@@ -101,12 +101,12 @@ class ShowInApp extends Tool
         $open = $remote->devices($user);
         $where = $open === [] ? '' : ' Offen auf: '.implode(', ', array_map(fn (array $d) => RemoteControl::describe($d), $open)).'.';
         if ($device !== null && ! $remote->isOnline($user, $device)) {
-            return Response::error('Auf dem Gerät „'.RemoteControl::DEVICES[$device].'“ ist Notes gerade nicht offen.'.($where !== '' ? $where : ' Notes ist auf keinem Gerät offen.'));
+            return Response::error(ucfirst(RemoteControl::target($device)).' ist Notes gerade nicht offen.'.($where !== '' ? $where : ' Notes ist auf keinem Gerät offen.'));
         }
 
         $online = $remote->isOnline($user);
         $remote->send($user, $data['action'], $type, $id, in_array($data['action'], ['search', 'view'], true) ? trim((string) $data['text']) : ($type === 'calendar' ? $when : null), $device);
-        $on = $device !== null ? ' auf dem Gerät „'.RemoteControl::DEVICES[$device].'“' : '';
+        $on = $device !== null ? ' '.RemoteControl::target($device) : '';
 
         return Response::text($online
             ? "Erledigt: Notes zeigt{$on} jetzt {$label}.{$where}"
@@ -119,7 +119,7 @@ class ShowInApp extends Tool
             'action' => $schema->string()->enum(['open', 'show', 'search', 'view', 'back'])->description('open = öffnen, show = zeigen (Galaxie fliegt hin), search = suchen, view = Galaxie bedienen, back = eine Seite zurück.')->required(),
             'type' => $schema->string()->enum(['note', 'folder', 'board', 'galaxy', 'starmap', 'calendar', 'home'])->description('Art des Ziels (nur bei open und show). starmap: Sternenkarte (2D-Karte der Galaxie). calendar: Kalender, optional text = Monat (2026-12) oder Tag (2026-12-24).'),
             'id' => $schema->integer()->description('ID von Notiz, Ordner oder Pinwand.'),
-            'device' => $schema->string()->enum(array_keys(RemoteControl::DEVICES))->description('Nur auf dieser Art Gerät: phone (Handy), tablet, computer (Rechner/PC). Weglassen = überall, wo Notes offen ist.'),
+            'device' => $schema->string()->enum([...array_keys(RemoteControl::DEVICES), ...array_keys(RemoteControl::BROWSERS)])->description('Nur auf dieser Art Gerät: phone (Handy), tablet, computer (Rechner/PC) – oder nur in diesem Browser: firefox, chrome, brave, edge, safari, opera, samsung. Weglassen = überall, wo Notes offen ist.'),
             'text' => $schema->string()->description('Suchbegriff bei search; bei open/show calendar optional Monat (2026-12) oder Tag (2026-12-24); bei view: zoom-in, zoom-out, overview, rotate-on, rotate-off, links-on, links-off, close, fullscreen-on (Galaxie im Vollbild, öffnet sie bei Bedarf) oder fullscreen-off (normale Ansicht).'),
         ];
     }

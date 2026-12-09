@@ -22,9 +22,11 @@ class RemoteController extends Controller
             // Random id the window keeps in localStorage, and what kind of device it is (Meilenstein 10).
             'device' => ['nullable', 'string', 'regex:/^[A-Za-z0-9-]{8,40}$/'],
             'kind' => ['nullable', 'string', Rule::in(array_keys(RemoteControl::DEVICES))],
+            'browser' => ['nullable', 'string', Rule::in(array_keys(RemoteControl::BROWSERS))],
         ]);
+        $browser = $data['browser'] ?? null;
         $window = isset($data['device'], $data['kind'])
-            ? ['id' => $data['device'], 'kind' => $data['kind'], 'label' => RemoteControl::labelFor($request->userAgent())]
+            ? ['id' => $data['device'], 'kind' => $data['kind'], 'browser' => $browser, 'label' => RemoteControl::labelFor($request->userAgent(), $browser)]
             : null;
 
         return response()->json($remote->poll(
