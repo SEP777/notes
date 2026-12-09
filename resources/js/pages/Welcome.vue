@@ -150,7 +150,7 @@ const coreFeatures = [
     {
         icon: Smartphone,
         title: 'Mobil zuerst',
-        text: 'Als App installierbar, große Tippflächen, Wischen zurück, Teilen aus anderen Apps, Vorlese-Link für Handy-Automationen.',
+        text: 'Als App installierbar, große Tippflächen, Wischen zurück und wieder vorwärts, Teilen aus anderen Apps, Vorlese-Link für Handy-Automationen.',
     },
     {
         icon: Download,

@@ -9,6 +9,7 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 | Meilenstein | Inhalt                                                                    | Stand            |
 | ----------- | ------------------------------------------------------------------------- | ---------------- |
 | 11          | Sprechertrennung                                                          | **als Nächstes** |
+| 12          | Wischen vorwärts (Step 117)                                               | erledigt         |
 | –           | Später: Ansichten, Übersichten, E-Mail-Postfach, Admin-Galaxie, Web-Suche | ohne Termin      |
 | 10          | Geräte-Sessions (Step 113–115)                                            | erledigt         |
 | 9           | Update-Newsletter (Step 110–112, 116)                                     | erledigt         |
@@ -45,6 +46,10 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 # Erledigt
 
 Neueste zuerst.
+
+## Meilenstein 12 – Wischen vorwärts
+
+- [x] **Step 117 – Wischen vorwärts:** Am Handy merkt sich Notes den Weg, den du zurückwischst. Ein Wisch von rechts nach links bringt dich Schritt für Schritt wieder dorthin zurück – z. B. von ganz oben über Ordner 1, 2 und 3 bis in die Notiz.
 
 ## Meilenstein 10 – Geräte-Sessions
 
