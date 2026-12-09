@@ -94,13 +94,13 @@ class RemoteControl
         $devices = array_filter((array) Cache::get($this->devicesKey($user), []), fn ($d) => is_array($d) && ($d['seen'] ?? 0) >= $since);
         usort($devices, fn (array $a, array $b) => $b['seen'] <=> $a['seen']);
 
-        return array_values(array_map(fn (array $d) => [
+        return array_map(fn (array $d) => [
             'id' => (string) $d['id'],
             'kind' => (string) $d['kind'],
             'name' => self::DEVICES[$d['kind']] ?? 'Gerät',
             'label' => (string) $d['label'],
             'seen' => (int) $d['seen'],
-        ], $devices));
+        ], $devices);
     }
 
     /**
