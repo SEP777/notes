@@ -13,6 +13,7 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 | 11          | Sprechertrennung                                                          | geplant          |
 | –           | Später: Ansichten, Übersichten, E-Mail-Postfach, Admin-Galaxie, Web-Suche | ohne Termin      |
 | 8           | Ordner-Vorschläge beim Schreiben (Step 106–107)                           | erledigt         |
+| –           | Zwischendurch: Vorlesen (Step 105, 108–109)                               | erledigt         |
 | –           | Zwischendurch: Addon-Store (Step 101–104)                                 | erledigt         |
 | 7           | Addon-Doku und Starter-Projekt (Step 99–100)                              | erledigt         |
 | 6           | Typen-System (Step 95–98)                                                 | erledigt         |
@@ -56,6 +57,12 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 # Erledigt
 
 Neueste zuerst.
+
+## Zwischendurch – Vorlesen
+
+- [x] **Step 105 – Vorlese-Link:** Im Notiz-Menü „Vorlese-Link …“ erzeugt eine geheime Adresse, unter der die Notiz als reiner Text abrufbar ist – ohne Anmeldung, z. B. für eine Vorlese-App am Handy. Mit `?heute=1` nur, wenn die Notiz heute geändert wurde. Neu erzeugen beendet den alten Link.
+- [x] **Step 108 – Vorlesen als Audio:** Derselbe Link liefert mit `.wav` am Ende eine Audiofassung, die ein Addon erzeugt (Schnittstelle 1.2, `ReadAudio`). Das Addon „Vorlesen“ spricht Notizen mit einer KI-Stimme.
+- [x] **Step 109 – Gemini-Stimme:** Das Addon „Vorlesen“ spricht über die Gemini-Sprachausgabe (kostenloser Schlüssel aus Google AI Studio); unter Einstellungen → Vorlesen wählst du aus rund 30 Sprechern und hörst Proben.
 
 ## Meilenstein 8 – Ordner-Vorschläge beim Schreiben
 
