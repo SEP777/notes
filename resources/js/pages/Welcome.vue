@@ -118,6 +118,11 @@ const showcase = [
 
 const coreFeatures = [
     {
+        icon: Mail,
+        title: 'Update-Newsletter',
+        text: 'Neue Funktionen kurz per E-Mail, höchstens einmal pro Woche und jederzeit abbestellbar.',
+    },
+    {
         icon: Bot,
         title: 'Claude-Connector',
         text: 'Claude liest Notizen, trägt Termine ein, pflegt Personen und legt Dateien ab. Ändern und Löschen nur, wenn du es erlaubst.',
@@ -171,11 +176,6 @@ const features = computed(() => [
 
 /** Planned, not built yet (same as ROADMAP.md). */
 const outlook = [
-    {
-        icon: Mail,
-        title: 'Update-Newsletter',
-        text: 'Einmal pro Woche alle neuen Funktionen per E-Mail, jederzeit abbestellbar.',
-    },
     {
         icon: Smartphone,
         title: 'Geräte gezielt steuern',

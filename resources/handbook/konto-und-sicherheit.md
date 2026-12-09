@@ -6,6 +6,8 @@ Die Einstellungen erreichst du über dein **Profil** unten in der Seitenleiste �
 
 Name und E-Mail-Adresse ändern. Hier kannst du dein Konto auch löschen. Dabei werden alle deine Notizen und Ordner gelöscht.
 
+Unter **Newsletter** wählst du ab, ob du kurze Mails über neue Funktionen bekommst (höchstens einmal pro Woche). Jede dieser Mails hat unten auch einen Link zum Abbestellen – der funktioniert ohne Anmeldung.
+
 ## Sicherheit
 
 Für diese Seite fragt Notes dein Passwort noch einmal ab.

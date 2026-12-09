@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AddonStoreController;
+use App\Http\Controllers\Admin\NewsletterController;
 use App\Http\Controllers\Admin\NoteTypeController;
 use App\Http\Controllers\Admin\SystemController;
 use App\Http\Controllers\Admin\UserController;
@@ -37,6 +38,16 @@ Route::middleware(['auth', 'verified', EnsureAdmin::class])->prefix('admin')->na
         Route::patch('typen/{type}/freigabe', [NoteTypeController::class, 'access'])->whereNumber('type')->name('types.access');
         Route::delete('typen/{type}', [NoteTypeController::class, 'destroy'])->whereNumber('type')->name('types.destroy');
     });
+
+    // Update newsletter and the switches for e-mail (Meilenstein 9).
+    Route::get('newsletter', [NewsletterController::class, 'index'])->middleware('password.confirm')->name('newsletter');
+    Route::get('newsletter/vorschau', [NewsletterController::class, 'preview'])->name('newsletter.preview');
+    Route::middleware('throttle:30,1,admin-newsletter')->group(function () {
+        Route::patch('newsletter/schalter', [NewsletterController::class, 'settings'])->name('newsletter.settings');
+        Route::patch('newsletter/konten/{user}', [NewsletterController::class, 'account'])->name('newsletter.account');
+    });
+    Route::post('newsletter/test', [NewsletterController::class, 'test'])->middleware('throttle:5,1,admin-newsletter-test')->name('newsletter.test');
+    Route::post('newsletter/senden', [NewsletterController::class, 'send'])->middleware('throttle:3,1,admin-newsletter-send')->name('newsletter.send');
 
     Route::get('users', [UserController::class, 'index'])->middleware('password.confirm')->name('users');
     Route::middleware('throttle:30,1,admin-users')->group(function () {

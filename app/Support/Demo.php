@@ -22,7 +22,7 @@ final class Demo
 
     /** Routes a demo account may see but not use. */
     public const BLOCKED_ROUTES = [
-        'profile.update', 'profile.destroy', 'user-password.update',
+        'profile.update', 'profile.newsletter', 'profile.destroy', 'user-password.update',
         'two-factor.*', 'passkey.store', 'passkey.registration-options', 'passkey.destroy',
         'verification.send', 'password.confirm.store',
         'connector.permissions', 'connector.destroy',

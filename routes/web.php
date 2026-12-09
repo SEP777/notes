@@ -7,6 +7,7 @@ use App\Http\Controllers\CalendarRequestController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\GalaxyController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\NewsletterUnsubscribeController;
 use App\Http\Controllers\PaletteController;
 use App\Http\Controllers\RemoteController;
 use App\Support\Demo;
@@ -28,6 +29,12 @@ Route::get('/', fn (Request $request) => $request->user()
 
 // Guest demo: an own short-lived account with sample data.
 Route::post('demo', DemoController::class)->middleware(['guest', 'throttle:5,10,demo'])->name('demo.start');
+
+// Unsubscribe link of the update newsletter: signed, no login needed.
+Route::middleware(['signed', 'throttle:20,1,newsletter-unsubscribe'])->group(function () {
+    Route::get('newsletter/abbestellen/{user}', [NewsletterUnsubscribeController::class, 'show'])->name('newsletter.unsubscribe');
+    Route::post('newsletter/abbestellen/{user}', [NewsletterUnsubscribeController::class, 'store'])->name('newsletter.unsubscribe.store');
+});
 
 // Read by the maintenance page while an update runs (allowed in maintenance
 // mode, see bootstrap/app.php). Public: only step names, nothing personal.

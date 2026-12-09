@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { Form, Head, usePage } from '@inertiajs/vue3';
+import { Form, Head, router, usePage } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
@@ -23,8 +24,22 @@ defineOptions({
     },
 });
 
+const props = defineProps<{ newsletter: boolean }>();
+
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+
+const savingNewsletter = ref(false);
+const setNewsletter = (on: boolean) =>
+    router.patch(
+        ProfileController.newsletter.url(),
+        { newsletter: on },
+        {
+            preserveScroll: true,
+            onStart: () => (savingNewsletter.value = true),
+            onFinish: () => (savingNewsletter.value = false),
+        },
+    );
 </script>
 
 <template>
@@ -100,6 +115,28 @@ const user = computed(() => page.props.auth.user);
             </div>
         </Form>
     </div>
+
+    <section class="flex flex-col space-y-4">
+        <Heading
+            variant="small"
+            title="Newsletter"
+            description="Kurze Mail, wenn es in Notes etwas Neues gibt"
+        />
+        <label
+            class="flex min-h-11 cursor-pointer items-start gap-3"
+            data-newsletter
+        >
+            <Checkbox
+                class="mt-0.5 size-5"
+                :model-value="props.newsletter"
+                :disabled="savingNewsletter"
+                @update:model-value="(value) => setNewsletter(value === true)"
+            />
+            <span class="text-sm"
+                >Update-Newsletter bekommen (höchstens einmal pro Woche)</span
+            >
+        </label>
+    </section>
 
     <DeleteUser />
 </template>
