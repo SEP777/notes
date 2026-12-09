@@ -8,9 +8,9 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 
 | Meilenstein | Inhalt                                                                    | Stand            |
 | ----------- | ------------------------------------------------------------------------- | ---------------- |
-| 10          | Geräte-Sessions                                                           | **als Nächstes** |
-| 11          | Sprechertrennung                                                          | geplant          |
+| 11          | Sprechertrennung                                                          | **als Nächstes** |
 | –           | Später: Ansichten, Übersichten, E-Mail-Postfach, Admin-Galaxie, Web-Suche | ohne Termin      |
+| 10          | Geräte-Sessions (Step 113–114)                                            | erledigt         |
 | 9           | Update-Newsletter (Step 110–112)                                          | erledigt         |
 | 8           | Ordner-Vorschläge beim Schreiben (Step 106–107)                           | erledigt         |
 | –           | Zwischendurch: Vorlesen (Step 105, 108–109)                               | erledigt         |
@@ -27,11 +27,6 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 ---
 
 # Geplant
-
-## Meilenstein 10 – Geräte-Sessions
-
-- Offene Fenster je Gerät erkennen und benennen (Handy, PC).
-- Gezielt steuern: „auf dem Handy X öffnen, am PC Y“ (Fernsteuerung/`show-in-app` mit Zielgerät).
 
 ## Meilenstein 11 – Sprechertrennung
 
@@ -50,6 +45,11 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 # Erledigt
 
 Neueste zuerst.
+
+## Meilenstein 10 – Geräte-Sessions
+
+- [x] **Step 113 – Offene Geräte erkennen:** Jedes offene Notes-Fenster meldet, ob es auf einem Handy, Tablet oder Rechner läuft. Unter Einstellungen → Geräte steht, wo Notes gerade offen ist (mit System und Browser), das eigene Gerät ist markiert. Nichts davon wird gespeichert.
+- [x] **Step 114 – Geräte gezielt steuern:** „Auf dem Handy öffne Garten, am PC die Galaxie“ – per Sprache und über Claude geht ein Befehl nur an diese Art Gerät. Ist Notes dort nicht offen, kommt ein Hinweis statt eines Befehls ins Leere.
 
 ## Meilenstein 9 – Update-Newsletter
 

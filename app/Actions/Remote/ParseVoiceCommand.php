@@ -36,7 +36,10 @@ class ParseVoiceCommand
     private const SEARCH = '(?:such(?:e)?(?:\s+nach)?|durchsuche(?:\s+nach)?)';
 
     /** A clause of a longer sentence starts with one of these – „…, öffne X und lösche Y“. */
-    private const STARTERS = '(?:öffne|öffnen|oeffne|zeig|zeige|geh|gehe|wechsle|navigiere|lade|starte|such|suche|durchsuche|lösch|lösche|löschen|loesche|entferne|entfern|erstell|erstelle|leg|lege|mach|mache|neue|neuer|neuen|notiere|notier|merk|schreib|schreibe|ergänze|ergänz|füg|füge|häng|hänge|diktiere|verschieb|verschiebe|schieb|schiebe|pack|benenne|nenne|ändere|zoom|zoome|flieg|fliege|dreh|drehe|drehen|fäden|zurück|stopp|stop|schließ|schließe|zentrieren|wo\s+ist|finde|markiere|spring|springe|halte|hör|höre)';
+    /** „auf dem Handy“, „am PC“ … – a step meant for another device (Meilenstein 10). */
+    private const DEVICE = '(?:auf\s+dem|auf\s+das|aufs|am)\s+(handy|telefon|smartphone|tablet|ipad|pc|rechner|computer|laptop)';
+
+    private const STARTERS = '(?:(?:auf\s+dem|auf\s+das|aufs|am)\s+(?:handy|telefon|smartphone|tablet|ipad|pc|rechner|computer|laptop)|öffne|öffnen|oeffne|zeig|zeige|geh|gehe|wechsle|navigiere|lade|starte|such|suche|durchsuche|lösch|lösche|löschen|loesche|entferne|entfern|erstell|erstelle|leg|lege|mach|mache|neue|neuer|neuen|notiere|notier|merk|schreib|schreibe|ergänze|ergänz|füg|füge|häng|hänge|diktiere|verschieb|verschiebe|schieb|schiebe|pack|benenne|nenne|ändere|zoom|zoome|flieg|fliege|dreh|drehe|drehen|fäden|zurück|stopp|stop|schließ|schließe|zentrieren|wo\s+ist|finde|markiere|spring|springe|halte|hör|höre)';
 
     /** „drei Notizen“ */
     private const COUNTS = ['zwei' => 2, 'drei' => 3, 'vier' => 4, 'fünf' => 5, 'sechs' => 6, 'sieben' => 7, 'acht' => 8, 'neun' => 9, 'zehn' => 10];
@@ -87,10 +90,67 @@ class ParseVoiceCommand
     public function handle(User $user, string $sentence, array $context = []): array
     {
         [$first, $rest] = $this->splitFirst($sentence);
-        $result = $this->handleClause($user, $first, $context);
+        [$clause, $device] = $this->deviceOf($first);
+        $result = $this->handleClause($user, $clause, $context);
+        if ($device !== null) {
+            $result = $this->sendTo($user, $device, $result) ?? $this->handleClause($user, $first, $context);
+        }
         $result['rest'] = $rest !== '' ? $rest : null;
 
         return $result;
+    }
+
+    /**
+     * „auf dem Handy öffne Garten“ / „öffne Garten am PC“ / „auf dem Handy Garten öffnen“:
+     * the clause without the device, and the kind of device. Only at the start or end,
+     * so dictated text („notiere: am PC arbeiten“) stays as it is.
+     *
+     * @return array{0: string, 1: string|null}
+     */
+    public function deviceOf(string $clause): array
+    {
+        if (preg_match('/^(?:bitte\s+)?'.self::DEVICE.'\s+(.+)$/iu', $clause, $m)) {
+            [$word, $rest] = [$m[1], $m[2]];
+        } elseif (preg_match('/^(.+?)\s+'.self::DEVICE.'$/iu', $clause, $m)) {
+            [$word, $rest] = [$m[2], $m[1]];
+        } else {
+            return [$clause, null];
+        }
+        $kind = match (mb_strtolower($word)) {
+            'handy', 'telefon', 'smartphone' => 'phone',
+            'tablet', 'ipad' => 'tablet',
+            default => 'computer',
+        };
+        // Verb at the end („Garten öffnen“) → „öffne Garten“.
+        $rest = (string) preg_replace(['/^(.+?)\s+öffnen$/iu', '/^(.+?)\s+(?:an)?zeigen$/iu'], ['öffne $1', 'zeig $1'], trim($rest));
+
+        return [$rest, $kind];
+    }
+
+    /**
+     * Sends an understood command to the other device instead of running it here.
+     * Null if the step is no command (changes count everywhere) – then it runs normally.
+     *
+     * @param  array<string, mixed>  $result
+     * @return array<string, mixed>|null
+     */
+    private function sendTo(User $user, string $kind, array $result): ?array
+    {
+        $command = $result['command'] ?? null;
+        if (! ($result['ok'] ?? false)) {
+            return $result;
+        }
+        if (! is_array($command) || ($result['perform'] ?? null) !== null || ($command['action'] ?? null) === 'stop') {
+            return null;
+        }
+        $remote = app(RemoteControl::class);
+        $name = RemoteControl::DEVICES[$kind];
+        if (! $remote->isOnline($user, $kind)) {
+            return $this->fail("Auf dem Gerät „{$name}“ ist Notes gerade nicht offen.");
+        }
+        $remote->send($user, (string) $command['action'], $command['type'] ?? null, isset($command['target_id']) ? (int) $command['target_id'] : null, $command['text'] ?? null, $kind);
+
+        return ['ok' => true, 'message' => "{$name}: {$result['message']}", 'command' => null, 'perform' => null, 'confirm' => null, 'choices' => [], 'remote' => true];
     }
 
     /** @return array{0: string, 1: string} first command and the rest */

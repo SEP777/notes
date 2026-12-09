@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $target_type note|folder|board|galaxy|starmap|home|calendar
  * @property int|null $target_id
  * @property string|null $text
+ * @property string|null $device phone|tablet|computer, null = every open window
  * @property Carbon|null $created_at
  */
 #[Fillable(['action', 'target_type', 'target_id', 'text'])]
