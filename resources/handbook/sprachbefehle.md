@@ -32,6 +32,14 @@ Hänge Befehle mit **„und“**, **„dann“** oder einer Pause (Komma) aneina
 
 Die schmale Zeile zeigt jeden Schritt kurz an; im aufgeklappten Sprachfeld siehst du alle erledigten Schritte mit Häkchen. Ein „und“ innerhalb eines Namens oder Textes stört nicht: Ein neuer Schritt beginnt nur, wenn nach dem „und“ ein Befehl kommt („öffne“, „lösche“, „erstelle“ …).
 
+## Auf einem anderen Gerät
+
+Ist Notes auf mehreren Geräten offen, sagst du, wo etwas passieren soll – am Anfang oder Ende eines Schritts:
+
+> „Auf dem Handy öffne Garten, am PC öffne die Galaxie.“
+
+Notes kennt **Handy** (auch „Telefon“, „Smartphone“), **Tablet** („iPad“) und **Rechner** („PC“, „Computer“, „Laptop“). Auch „auf dem Handy Garten öffnen“ geht. Ist Notes dort gerade nicht offen, sagt Notes das. Änderungen (anlegen, löschen …) gelten ohnehin überall, dort spielt das Gerät keine Rolle. Welche Geräte gerade offen sind, siehst du unter **Einstellungen → Geräte**.
+
 **„Ihn“, „sie“, „dahin“** meinen das Letzte, worum es ging: „Erstelle Ordner Reifen und öffne ihn“, „Erstelle Ordner Reifen und verschiebe Notiz Öl dahin“.
 
 ## Öffnen und zeigen

@@ -7,6 +7,7 @@ use App\Actions\Remote\PerformVoiceAction;
 use App\Actions\Remote\RemoteControl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Remote control of the open app windows: they poll for commands (sent by
@@ -16,11 +17,20 @@ class RemoteController extends Controller
 {
     public function poll(Request $request, RemoteControl $remote): JsonResponse
     {
-        $data = $request->validate(['after' => ['nullable', 'integer', 'min:0']]);
+        $data = $request->validate([
+            'after' => ['nullable', 'integer', 'min:0'],
+            // Random id the window keeps in localStorage, and what kind of device it is (Meilenstein 10).
+            'device' => ['nullable', 'string', 'regex:/^[A-Za-z0-9-]{8,40}$/'],
+            'kind' => ['nullable', 'string', Rule::in(array_keys(RemoteControl::DEVICES))],
+        ]);
+        $window = isset($data['device'], $data['kind'])
+            ? ['id' => $data['device'], 'kind' => $data['kind'], 'label' => RemoteControl::labelFor($request->userAgent())]
+            : null;
 
         return response()->json($remote->poll(
             $request->user(),
             isset($data['after']) ? (int) $data['after'] : null,
+            $window,
         ));
     }
 

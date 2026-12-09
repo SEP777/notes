@@ -172,6 +172,29 @@ export function runCommand(command: AppCommand): boolean {
 
 const INTERVAL = 3000;
 
+/** What kind of device this window runs on (Meilenstein 10: „auf dem Handy …“). */
+export function deviceKind(): 'phone' | 'tablet' | 'computer' {
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+        return 'computer';
+    }
+
+    return Math.min(window.screen.width, window.screen.height) < 600
+        ? 'phone'
+        : 'tablet';
+}
+
+/** Random id of this browser, kept in localStorage – only to tell open windows apart. */
+export function deviceId(): string {
+    const key = 'notes.device';
+    let id = localStorage.getItem(key);
+    if (!id || !/^[A-Za-z0-9-]{8,40}$/.test(id)) {
+        id = crypto.randomUUID();
+        localStorage.setItem(key, id);
+    }
+
+    return id;
+}
+
 /** Polls for commands while the window is visible. Returns a stop function. */
 export function startRemotePolling(): () => void {
     let after: number | null = null;
@@ -186,9 +209,13 @@ export function startRemotePolling(): () => void {
         }
         busy = true;
         try {
-            const url = remotePoll.url(
-                after === null ? {} : { query: { after } },
-            );
+            const url = remotePoll.url({
+                query: {
+                    ...(after === null ? {} : { after }),
+                    device: deviceId(),
+                    kind: deviceKind(),
+                },
+            });
             const response = await fetch(url, {
                 credentials: 'same-origin',
                 headers: {

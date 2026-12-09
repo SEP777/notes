@@ -44,6 +44,8 @@ type VoiceResult = {
     confirm: string | null;
     choices: Choice[];
     rest: string | null;
+    /** Sent to another device („auf dem Handy …“), nothing to do here. */
+    remote?: boolean;
 };
 type PerformResult = {
     ok: boolean;
@@ -494,6 +496,9 @@ async function run(sentence: string): Promise<void> {
                 ok = await performStep(result.perform);
             } else if (result.ok && result.command) {
                 ok = await runStep(result.command, result.message);
+            } else if (result.ok && result.remote) {
+                done(result.message);
+                ok = true;
             } else {
                 failed(result.message);
             }

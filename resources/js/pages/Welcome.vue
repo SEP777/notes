@@ -118,6 +118,11 @@ const showcase = [
 
 const coreFeatures = [
     {
+        icon: Smartphone,
+        title: 'Geräte gezielt steuern',
+        text: '„Auf dem Handy dies, am Rechner das“ – per Sprache oder Claude.',
+    },
+    {
         icon: Mail,
         title: 'Update-Newsletter',
         text: 'Neue Funktionen kurz per E-Mail, höchstens einmal pro Woche und jederzeit abbestellbar.',
@@ -177,9 +182,14 @@ const features = computed(() => [
 /** Planned, not built yet (same as ROADMAP.md). */
 const outlook = [
     {
-        icon: Smartphone,
-        title: 'Geräte gezielt steuern',
-        text: '„Auf dem Handy dies, am Rechner das“ – per Sprache oder Claude.',
+        icon: Mic,
+        title: 'Sprechertrennung',
+        text: 'Im Sprachgespräch erkennen, wer gerade spricht.',
+    },
+    {
+        icon: Mail,
+        title: 'E-Mail-Postfach',
+        text: 'Mails abholen: Postfach-Ordner werden Ordner, jede Mail eine Notiz.',
     },
 ];
 

@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { copyText } from '@/lib/clipboard';
 import { formatLongDate } from '@/lib/date';
 import { sendJson } from '@/lib/http';
+import { deviceId } from '@/lib/remoteCommands';
 import { show } from '@/routes/devices';
 
 type Device = {
@@ -30,7 +31,11 @@ const props = defineProps<{
     autoApprove: boolean;
     /** Since when the calendar subscription exists (null = none). */
     subscription: string | null;
+    /** Windows open right now (from their polling). */
+    open: { id: string; name: string; label: string }[];
 }>();
+
+const thisDevice = deviceId();
 
 const savingRights = ref(false);
 function setRights(write: boolean, autoApprove: boolean) {
@@ -112,6 +117,40 @@ function confirmRemove() {
             description="Verbinde den Kalender deines Handys direkt mit Notes (CalDAV, z. B. mit DAVx⁵). Jedes Gerät bekommt ein eigenes App-Passwort – dein Konto-Passwort bleibt geheim."
             help="kalender"
         />
+
+        <section class="grid gap-2" data-open-devices>
+            <h3 class="text-sm font-medium">Gerade offen</h3>
+            <p class="text-sm text-muted-foreground">
+                Wo Notes gerade offen ist. Per Sprache oder Claude steuerst du
+                ein Gerät gezielt: „auf dem Handy öffne Garten, am PC die
+                Galaxie“.
+            </p>
+            <ul class="grid gap-1">
+                <li
+                    v-for="d in open"
+                    :key="d.id"
+                    class="flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 text-sm"
+                >
+                    <Smartphone
+                        class="size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                    />
+                    <span class="font-medium">{{ d.name }}</span>
+                    <span class="text-muted-foreground">{{ d.label }}</span>
+                    <span
+                        v-if="d.id === thisDevice"
+                        class="ml-auto rounded bg-muted px-1.5 py-0.5 text-xs"
+                        >dieses Gerät</span
+                    >
+                </li>
+                <li
+                    v-if="props.open.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
+                    Gerade kein Fenster erkannt – lade die Seite in ein paar
+                    Sekunden neu.
+                </li>
+            </ul>
+        </section>
 
         <section class="grid gap-2">
             <h3 class="text-sm font-medium">Kalender-Abo (nur lesen)</h3>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Actions\Remote\RemoteControl;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\DavController;
 use App\Models\AppPassword;
@@ -22,9 +23,11 @@ class DeviceController extends Controller
     /** At most this many app passwords per account. */
     public const MAX = 20;
 
-    public function show(Request $request): Response
+    public function show(Request $request, RemoteControl $remote): Response
     {
         return Inertia::render('settings/Devices', [
+            // Windows open right now (Meilenstein 10): targets for „auf dem Handy …“.
+            'open' => array_map(fn (array $d) => ['id' => $d['id'], 'name' => $d['name'], 'label' => $d['label']], $remote->devices($request->user())),
             'davUrl' => url(DavController::BASE),
             'username' => $request->user()->email,
             'write' => $request->user()->calendar_write,
