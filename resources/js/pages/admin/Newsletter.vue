@@ -15,6 +15,8 @@ interface Item {
     step: number;
     title: string;
     text: string;
+    /** Only admin accounts get it. */
+    admin: boolean;
 }
 
 interface Account {
@@ -169,7 +171,14 @@ const sentAtText = computed(() =>
                     :key="item.step"
                     class="rounded-lg bg-muted/50 p-3 text-sm"
                 >
-                    <p class="font-medium">{{ item.title }}</p>
+                    <p class="flex flex-wrap items-center gap-2 font-medium">
+                        {{ item.title }}
+                        <span
+                            v-if="item.admin"
+                            class="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-normal text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"
+                            >nur Admins</span
+                        >
+                    </p>
                     <p class="text-muted-foreground">{{ item.text }}</p>
                 </li>
             </ul>

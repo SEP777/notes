@@ -11,7 +11,7 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 | 11          | Sprechertrennung                                                          | **als Nächstes** |
 | –           | Später: Ansichten, Übersichten, E-Mail-Postfach, Admin-Galaxie, Web-Suche | ohne Termin      |
 | 10          | Geräte-Sessions (Step 113–115)                                            | erledigt         |
-| 9           | Update-Newsletter (Step 110–112)                                          | erledigt         |
+| 9           | Update-Newsletter (Step 110–112, 116)                                     | erledigt         |
 | 8           | Ordner-Vorschläge beim Schreiben (Step 106–107)                           | erledigt         |
 | –           | Zwischendurch: Vorlesen (Step 105, 108–109)                               | erledigt         |
 | –           | Zwischendurch: Addon-Store (Step 101–104)                                 | erledigt         |
@@ -54,7 +54,8 @@ Neueste zuerst.
 
 ## Meilenstein 9 – Update-Newsletter
 
-- [x] **Step 110 – Mail-Schalter:** Unter System → E-Mail & Newsletter schaltet der Admin den Mailversand ganz aus, die Bestätigungs-Mail für neue Konten (aus = sofort bestätigt) und den wöchentlichen Newsletter getrennt ein und aus.
+- [x] **Step 116 – Admin-Neuerungen getrennt (Admin):** Neuerungen nur für den Admin-Bereich stehen im Newsletter in einem eigenen Abschnitt „Nur für Admins“ und gehen nur an Admin-Konten.
+- [x] **Step 110 – Mail-Schalter (Admin):** Unter System → E-Mail & Newsletter schaltet der Admin den Mailversand ganz aus, die Bestätigungs-Mail für neue Konten (aus = sofort bestätigt) und den wöchentlichen Newsletter getrennt ein und aus.
 - [x] **Step 111 – Update-Newsletter:** Die Liste der Neuerungen pflegt sich selbst aus den abgehakten Steps dieser Roadmap. Montags um 9 Uhr (wenn eingeschaltet) oder per Knopf geht alles seit dem letzten Newsletter an bestätigte Konten; Vorschau und Testversand an bis zu fünf Adressen.
 - [x] **Step 112 – Abbestellen:** Jede Mail hat einen Abmelde-Link (ohne Anmeldung, mit Rückfrage), in Einstellungen → Profil lässt sich der Newsletter ab- und wieder anwählen, und der Admin sieht und ändert ihn pro Konto in einer durchsuchbaren Liste.
 

@@ -54,7 +54,7 @@ Unter **System** → **E-Mail & Newsletter** (fragt nach deinem Passwort):
 - **Bestätigungs-Mail bei neuen Konten** – aus, und neue Konten gelten sofort als bestätigt.
 - **Newsletter jede Woche von selbst** – montags um 9 Uhr geht der Newsletter raus, aber nur, wenn es seit dem letzten etwas Neues gibt.
 
-Der **Update-Newsletter** listet alle Neuerungen seit dem letzten Versand. Die Liste pflegt sich selbst: sie stammt aus den abgehakten Schritten der Roadmap. **Vorschau** zeigt die Mail, **Test senden** schickt sie an bis zu fünf Adressen (zählt nicht als Versand), **Jetzt verschicken** sendet sie von Hand. Er geht nur an bestätigte Konten, die ihn nicht abbestellt haben – unter **Wer ihn bekommt** siehst und änderst du das pro Konto.
+Der **Update-Newsletter** listet alle Neuerungen seit dem letzten Versand. Die Liste pflegt sich selbst: sie stammt aus den abgehakten Schritten der Roadmap. **Vorschau** zeigt die Mail, **Test senden** schickt sie an bis zu fünf Adressen (zählt nicht als Versand), **Jetzt verschicken** sendet sie von Hand. Neuerungen, die nur den Admin-Bereich betreffen, stehen in einem eigenen Abschnitt **Nur für Admins** und gehen nur an Admin-Konten – in der Liste sind sie mit „nur Admins“ markiert. Wer nur Admin-Neuerungen bekäme, bekommt keine Mail. Er geht nur an bestätigte Konten, die ihn nicht abbestellt haben – unter **Wer ihn bekommt** siehst und änderst du das pro Konto.
 
 ## Admin-Rechte und Registrierung
 
