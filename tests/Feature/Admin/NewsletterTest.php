@@ -164,7 +164,7 @@ it('unsubscribes only with a signed link and only on POST', function () {
 it('puts a working unsubscribe link into the mail', function () {
     $user = User::factory()->create();
 
-    $html = (new Newsletter([['step' => 1, 'title' => 'Neu', 'text' => 'Text']], $user))->render();
+    $html = (new Newsletter([['step' => 1, 'title' => 'Neu', 'text' => 'Text', 'admin' => false]], $user))->render();
 
     expect($html)->toContain('Neu')->toContain('newsletter/abbestellen/'.$user->id);
 });
