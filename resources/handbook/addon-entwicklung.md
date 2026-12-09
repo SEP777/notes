@@ -106,7 +106,7 @@ In Vue-Dateien darf ein Addon die Bausteine des Kerns nutzen: `@/components/ui/*
 - **Text**: `NoteHtml::fromPlainText($text)` macht aus Klartext Notiz-HTML, `NoteHtml::toPlainText($html)` umgekehrt; fremdes HTML nur über `NoteHtml::sanitize`.
 - **Typen**: `NoteTypes::forUser($user)` bzw. `NoteTypes::selectable($user)` – nie die Konstante `NoteTypes::TYPES`.
 - **Suchen**: `Like::where($query, ['spalte'], $begriff)` statt eigenem `LIKE`.
-- **Vorlese-Audio** (ab 1.2): `ReadAudio::put($note, $wav)` legt eine WAV-Datei zur Notiz ab; der Vorlese-Link liefert sie unter `….wav` aus, solange sie neuer ist als der Text (`ReadAudio::fresh`). Nur für Notizen mit Vorlese-Link (`read_token` nicht leer) und nur für Nutzer, die das Addon eingeschaltet haben.
+- **Vorlese-Audio** (ab 1.2): `ReadAudio::put($note, $wav)` legt eine WAV-Datei zur Notiz ab; der Vorlese-Link liefert sie unter `….wav` aus, solange sie neuer ist als der Text (`ReadAudio::fresh`). Nur für Notizen mit Vorlese-Link (`read_token` nicht leer) und nur für Nutzer, die das Addon eingeschaltet haben. Schlüssel für Sprachdienste stehen in `config('services.huggingface.token')` und `config('services.gemini.*')` (`key`, `tts_model`, `tts_voice`, Step 109).
 
 ### Befehle und Zeitpläne
 
