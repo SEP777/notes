@@ -73,8 +73,7 @@ it('sends to opted-in, verified, non-demo accounts and remembers the last step',
     foreach ([$optedOut, $unverified, $demo] as $user) {
         Mail::assertNotQueued(Newsletter::class, fn (Newsletter $m) => $m->hasTo($user->email));
     }
-    $all = Changelog::all();
-    expect(SendNewsletter::lastStep())->toBe(end($all)['step'])
+    expect(SendNewsletter::lastStep())->toBe(Changelog::latest())
         ->and(SendNewsletter::sentAt())->not->toBeNull();
 
     // Nothing new since then: nothing goes out.
