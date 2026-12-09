@@ -49,7 +49,7 @@ Ein Addon sagt im Manifest, welche Schnittstelle es braucht: `"requires": "^1.1"
 | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 1.0     | Step 78  | Manifest, Provider mit Slots, Sprachbefehlen und Startseiten-Funktionen, Registries für Notiztypen, Themes, Anleitung, Claude-Werkzeuge und Export/Import, Kern-Ereignisse, Routen, Seiten, eigene Tabellen, Tests |
 | 1.1     | Step 98  | `NoteTypes::addField`; die Typ-Liste enthält Systemtypen (`s…`) und eigene Typen (`u…`) – Addons, die über Typen laufen, müssen mit ihnen rechnen                                                                  |
-| 1.2     | Step 108 | `ReadAudio::put`: Audiofassung für Notizen mit Vorlese-Link (`vorlesen/{token}.wav`); `config('services.huggingface.token')`                                                                                       |
+| 1.2     | Step 108 | `ReadAudio::put`: Audiofassung für Notizen mit Vorlese-Link (`vorlesen/{token}.wav`); `config('services.huggingface.token')`, `config('services.gemini.*')` (Step 109)                                                                                       |
 
 Wer ein Addon schreibt, trägt die niedrigste Version ein, deren Funktionen es nutzt.
 

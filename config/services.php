@@ -33,6 +33,13 @@ return [
         'token' => env('HUGGINGFACE_TOKEN'),
     ],
 
+    // Gemini API (Google AI Studio) for addons, e.g. „vorlesen“ (speech).
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'tts_model' => env('GEMINI_TTS_MODEL'),
+        'tts_voice' => env('GEMINI_TTS_VOICE'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
