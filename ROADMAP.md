@@ -8,11 +8,12 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 
 | Meilenstein | Inhalt                                                                    | Stand            |
 | ----------- | ------------------------------------------------------------------------- | ---------------- |
-| 9           | Update-Newsletter                                                         | **als Nächstes** |
-| 10          | Geräte-Sessions                                                           | geplant          |
+| 10          | Geräte-Sessions                                                           | **als Nächstes** |
 | 11          | Sprechertrennung                                                          | geplant          |
 | –           | Später: Ansichten, Übersichten, E-Mail-Postfach, Admin-Galaxie, Web-Suche | ohne Termin      |
+| 9           | Update-Newsletter (Step 110–112)                                          | erledigt         |
 | 8           | Ordner-Vorschläge beim Schreiben (Step 106–107)                           | erledigt         |
+| –           | Zwischendurch: Vorlesen (Step 105, 108–109)                               | erledigt         |
 | –           | Zwischendurch: Addon-Store (Step 101–104)                                 | erledigt         |
 | 7           | Addon-Doku und Starter-Projekt (Step 99–100)                              | erledigt         |
 | 6           | Typen-System (Step 95–98)                                                 | erledigt         |
@@ -26,13 +27,6 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 ---
 
 # Geplant
-
-## Meilenstein 9 – Update-Newsletter
-
-- Einmal pro Woche automatisch oder vom Admin von Hand: alle neuen Funktionen seit dem letzten Newsletter; die Liste pflegt sich automatisch (aus den abgehakten Schritten).
-- Admin: Vorschau, Testversand an sich selbst oder andere, durchsuchbare Benutzerliste mit Newsletter an/aus pro Konto.
-- Admin: Mailversand, Newsletter und Verifizierungs-Mail getrennt ein- und ausschaltbar.
-- Nutzer: Newsletter in den eigenen Einstellungen abwählen.
 
 ## Meilenstein 10 – Geräte-Sessions
 
@@ -56,6 +50,18 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 # Erledigt
 
 Neueste zuerst.
+
+## Meilenstein 9 – Update-Newsletter
+
+- [x] **Step 110 – Mail-Schalter:** Unter System → E-Mail & Newsletter schaltet der Admin den Mailversand ganz aus, die Bestätigungs-Mail für neue Konten (aus = sofort bestätigt) und den wöchentlichen Newsletter getrennt ein und aus.
+- [x] **Step 111 – Update-Newsletter:** Die Liste der Neuerungen pflegt sich selbst aus den abgehakten Steps dieser Roadmap. Montags um 9 Uhr (wenn eingeschaltet) oder per Knopf geht alles seit dem letzten Newsletter an bestätigte Konten; Vorschau und Testversand an bis zu fünf Adressen.
+- [x] **Step 112 – Abbestellen:** Jede Mail hat einen Abmelde-Link (ohne Anmeldung, mit Rückfrage), in Einstellungen → Profil lässt sich der Newsletter ab- und wieder anwählen, und der Admin sieht und ändert ihn pro Konto in einer durchsuchbaren Liste.
+
+## Zwischendurch – Vorlesen
+
+- [x] **Step 105 – Vorlese-Link:** Im Notiz-Menü „Vorlese-Link …“ erzeugt eine geheime Adresse, unter der die Notiz als reiner Text abrufbar ist – ohne Anmeldung, z. B. für eine Vorlese-App am Handy. Mit `?heute=1` nur, wenn die Notiz heute geändert wurde. Neu erzeugen beendet den alten Link.
+- [x] **Step 108 – Vorlesen als Audio:** Derselbe Link liefert mit `.wav` am Ende eine Audiofassung, die ein Addon erzeugt (Schnittstelle 1.2, `ReadAudio`). Das Addon „Vorlesen“ spricht Notizen mit einer KI-Stimme.
+- [x] **Step 109 – Gemini-Stimme:** Das Addon „Vorlesen“ spricht über die Gemini-Sprachausgabe (kostenloser Schlüssel aus Google AI Studio); unter Einstellungen → Vorlesen wählst du aus rund 30 Sprechern und hörst Proben.
 
 ## Meilenstein 8 – Ordner-Vorschläge beim Schreiben
 

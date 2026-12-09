@@ -46,6 +46,16 @@ Unter **Felder ergänzen** siehst du die eingebauten Typen (Person, Termin, Aufg
 
 Jede Änderung an Typen steht im Log – nur mit Nummern, ohne Notizinhalte.
 
+## E-Mail und Newsletter
+
+Unter **System** → **E-Mail & Newsletter** (fragt nach deinem Passwort):
+
+- **E-Mails verschicken** – aus, und Notes verschickt gar keine Mails mehr, auch keine Links zum Zurücksetzen des Passworts.
+- **Bestätigungs-Mail bei neuen Konten** – aus, und neue Konten gelten sofort als bestätigt.
+- **Newsletter jede Woche von selbst** – montags um 9 Uhr geht der Newsletter raus, aber nur, wenn es seit dem letzten etwas Neues gibt.
+
+Der **Update-Newsletter** listet alle Neuerungen seit dem letzten Versand. Die Liste pflegt sich selbst: sie stammt aus den abgehakten Schritten der Roadmap. **Vorschau** zeigt die Mail, **Test senden** schickt sie an bis zu fünf Adressen (zählt nicht als Versand), **Jetzt verschicken** sendet sie von Hand. Er geht nur an bestätigte Konten, die ihn nicht abbestellt haben – unter **Wer ihn bekommt** siehst und änderst du das pro Konto.
+
 ## Admin-Rechte und Registrierung
 
 Das erste Konto wird automatisch Admin, danach ist die Registrierung geschlossen.

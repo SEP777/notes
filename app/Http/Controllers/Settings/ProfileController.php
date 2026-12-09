@@ -23,6 +23,7 @@ class ProfileController extends Controller
         return Inertia::render('settings/Profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'newsletter' => $request->user()->newsletter,
         ]);
     }
 
@@ -40,6 +41,17 @@ class ProfileController extends Controller
         $request->user()->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
+
+        return to_route('profile.edit');
+    }
+
+    /** Update newsletter on or off (Meilenstein 9). */
+    public function newsletter(Request $request): RedirectResponse
+    {
+        $on = (bool) $request->validate(['newsletter' => ['required', 'boolean']])['newsletter'];
+        $request->user()->forceFill(['newsletter' => $on])->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $on ? 'Newsletter eingeschaltet.' : 'Newsletter abbestellt.']);
 
         return to_route('profile.edit');
     }

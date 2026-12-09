@@ -3,12 +3,15 @@
 namespace App\Providers;
 
 use App\Addons\Addons;
+use App\Support\MailSettings;
 use App\System\ServerTasks;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterval;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Passport\Passport;
@@ -36,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureConnector();
+        // The admin's switch for all e-mail (MailSettings): false cancels the message.
+        Event::listen(MessageSending::class, fn () => MailSettings::on('mail_enabled') ? null : false);
         // After all providers booted: an addon's provider then boots right away.
         $this->app->booted(fn () => $this->app->make(Addons::class)->load());
     }

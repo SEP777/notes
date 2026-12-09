@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MailSettings;
 use App\Support\NoteHtml;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -41,6 +42,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  * @property list<string>|null $sidebar_order
  * @property string $galaxy_view "galaxy" or "map": what was used last
  * @property bool $can_create_types own note types allowed (the admin can switch it off)
+ * @property bool $newsletter gets the update newsletter (Meilenstein 9)
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -56,7 +58,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
     use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /** @var array<string, mixed> Defaults also before a fresh load (same as the columns). */
-    protected $attributes = ['galaxy_speed' => 1, 'galaxy_view' => 'galaxy', 'can_create_types' => true];
+    protected $attributes = ['galaxy_speed' => 1, 'galaxy_view' => 'galaxy', 'can_create_types' => true, 'newsletter' => true];
 
     /**
      * Get the attributes that should be cast.
@@ -79,6 +81,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
             'calendar_write' => 'boolean',
             'calendar_auto_approve' => 'boolean',
             'can_create_types' => 'boolean',
+            'newsletter' => 'boolean',
         ];
     }
 
@@ -88,6 +91,12 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
      */
     public function sendEmailVerificationNotification(): void
     {
+        // The admin switched the mail off (MailSettings): nothing to confirm then.
+        if (! MailSettings::verifies()) {
+            $this->markEmailAsVerified();
+
+            return;
+        }
         try {
             parent::sendEmailVerificationNotification();
         } catch (TransportExceptionInterface $e) {

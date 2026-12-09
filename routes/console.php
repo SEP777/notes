@@ -1,9 +1,11 @@
 <?php
 
+use App\Actions\Newsletter\SendNewsletter;
 use App\Addons\Addons;
 use App\Models\Attachment;
 use App\Models\User;
 use App\Support\Demo;
+use App\Support\MailSettings;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schedule;
@@ -55,6 +57,20 @@ Artisan::command('notes:prune-demo', function () {
 })->purpose('Delete demo accounts older than a day');
 
 Schedule::command('notes:prune-demo')->hourly();
+
+// Update newsletter (Meilenstein 9): weekly, if the admin switched it on – only when there is something new.
+Artisan::command('notes:newsletter {--force : auch ohne den Schalter „jede Woche von selbst“}', function (SendNewsletter $send) {
+    if (! $this->option('force') && ! MailSettings::on('newsletter_auto')) {
+        $this->info('Der wöchentliche Newsletter ist ausgeschaltet.');
+
+        return 0;
+    }
+    $this->info($send().' Newsletter verschickt.');
+
+    return 0;
+})->purpose('Send the update newsletter with all steps since the last one');
+
+Schedule::command('notes:newsletter')->weeklyOn(1, '9:00')->timezone('Europe/Berlin');
 
 Artisan::command('notes:make-addon {id : a–z, 0–9 und -, z. B. lesezeichen} {--name= : Anzeigename} {--path= : Zielordner (Standard: addons/)}', function (string $id) {
     if (! preg_match('/^[a-z][a-z0-9-]{1,30}$/', $id)) {
