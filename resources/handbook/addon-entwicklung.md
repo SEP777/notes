@@ -49,7 +49,7 @@ Ein Addon sagt im Manifest, welche Schnittstelle es braucht: `"requires": "^1.1"
 | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 1.0     | Step 78  | Manifest, Provider mit Slots, Sprachbefehlen und Startseiten-Funktionen, Registries für Notiztypen, Themes, Anleitung, Claude-Werkzeuge und Export/Import, Kern-Ereignisse, Routen, Seiten, eigene Tabellen, Tests |
 | 1.1     | Step 98  | `NoteTypes::addField`; die Typ-Liste enthält Systemtypen (`s…`) und eigene Typen (`u…`) – Addons, die über Typen laufen, müssen mit ihnen rechnen                                                                  |
-| 1.2     | Step 108 | `ReadAudio::put`: Audiofassung für Notizen mit Vorlese-Link (`vorlesen/{token}.wav`); `config('services.huggingface.token')`, `config('services.gemini.*')` (Step 109)                                                                                       |
+| 1.2     | Step 108 | `ReadAudio::put`: Audiofassung für Notizen mit Vorlese-Link (`vorlesen/{token}.wav`); `config('services.huggingface.token')`                                                                                       |
 
 Wer ein Addon schreibt, trägt die niedrigste Version ein, deren Funktionen es nutzt.
 
@@ -106,7 +106,7 @@ In Vue-Dateien darf ein Addon die Bausteine des Kerns nutzen: `@/components/ui/*
 - **Text**: `NoteHtml::fromPlainText($text)` macht aus Klartext Notiz-HTML, `NoteHtml::toPlainText($html)` umgekehrt; fremdes HTML nur über `NoteHtml::sanitize`.
 - **Typen**: `NoteTypes::forUser($user)` bzw. `NoteTypes::selectable($user)` – nie die Konstante `NoteTypes::TYPES`.
 - **Suchen**: `Like::where($query, ['spalte'], $begriff)` statt eigenem `LIKE`.
-- **Vorlese-Audio** (ab 1.2): `ReadAudio::put($note, $wav)` legt eine WAV-Datei zur Notiz ab; der Vorlese-Link liefert sie unter `….wav` aus, solange sie neuer ist als der Text (`ReadAudio::fresh`). Nur für Notizen mit Vorlese-Link (`read_token` nicht leer) und nur für Nutzer, die das Addon eingeschaltet haben.
+- **Vorlese-Audio** (ab 1.2): `ReadAudio::put($note, $wav)` legt eine WAV-Datei zur Notiz ab; der Vorlese-Link liefert sie unter `….wav` aus, solange sie neuer ist als der Text (`ReadAudio::fresh`). Nur für Notizen mit Vorlese-Link (`read_token` nicht leer) und nur für Nutzer, die das Addon eingeschaltet haben. Schlüssel für Sprachdienste stehen in `config('services.huggingface.token')` und `config('services.gemini.*')` (`key`, `tts_model`, `tts_voice`, Step 109).
 
 ### Befehle und Zeitpläne
 
