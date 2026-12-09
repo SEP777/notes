@@ -10,6 +10,15 @@ seit dem letzten Newsletter ist in Notes einiges dazugekommen:
 {{ $item['text'] }}
 
 @endforeach
+@if ($adminItems !== [])
+## Nur für Admins
+
+@foreach ($adminItems as $item)
+**{{ $item['title'] }}**
+{{ $item['text'] }}
+
+@endforeach
+@endif
 <x-mail::button :url="$appUrl">
 Notes öffnen
 </x-mail::button>

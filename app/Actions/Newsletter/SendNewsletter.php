@@ -28,8 +28,12 @@ class SendNewsletter
 
         $count = 0;
         self::recipients()->orderBy('id')->each(function (User $user) use ($items, &$count) {
-            Mail::to($user)->queue(new Newsletter($items, $user));
-            $count++;
+            // Admin items only for admins; nothing left for this account = no mail.
+            $mine = Changelog::for($items, $user->is_admin);
+            if ($mine !== []) {
+                Mail::to($user)->queue(new Newsletter($mine, $user));
+                $count++;
+            }
         });
 
         self::remember('newsletter_last_step', (string) end($items)['step']);
@@ -61,7 +65,7 @@ class SendNewsletter
     /**
      * Was im nächsten Newsletter steht – oder, wenn nichts Neues da ist, die letzten drei als Beispiel.
      *
-     * @return list<array{step: int, title: string, text: string}>
+     * @return list<array{step: int, title: string, text: string, admin: bool}>
      */
     public static function preview(): array
     {

@@ -41,7 +41,7 @@ it('reads the changelog from the ticked steps of the roadmap', function () {
         '- [x] **Step 4 – Neu:** Mit `code` und [Link](https://example.com) (siehe `X`). _Gebaut:_ Interna',
     ]));
 
-    expect(Changelog::since(3, $file))->toBe([['step' => 4, 'title' => 'Neu', 'text' => 'Mit code und Link.']])
+    expect(Changelog::since(3, $file))->toBe([['step' => 4, 'title' => 'Neu', 'text' => 'Mit code und Link.', 'admin' => false]])
         ->and(Changelog::since(4, $file))->toBe([]);
 });
 
@@ -188,4 +188,45 @@ it('keeps the newsletter flag out of mass assignment', function () {
     $this->actingAs($user)->patch(route('profile.update'), ['name' => 'Neu', 'email' => $user->email, 'newsletter' => false]);
 
     expect($user->fresh()->newsletter)->toBeTrue();
+});
+
+it('sends admin items only to admins', function () {
+    $file = tempnam(sys_get_temp_dir(), 'roadmap');
+    file_put_contents($file, implode("\n", [
+        '- [x] **Step 2 – Für alle:** Neu für jeden.',
+        '- [x] **Step 3 – Schalter (Admin):** Nur im Admin-Bereich.',
+    ]));
+    $items = Changelog::since(0, $file);
+
+    expect($items[1])->toBe(['step' => 3, 'title' => 'Schalter', 'text' => 'Nur im Admin-Bereich.', 'admin' => true])
+        ->and(Changelog::for($items, false))->toHaveCount(1)
+        ->and(Changelog::for($items, true))->toHaveCount(2)
+        ->and(Changelog::for([$items[1]], false))->toBe([]);
+
+    $user = User::factory()->create();
+    $userMail = (new Newsletter(Changelog::for($items, false), $user))->render();
+    $adminMail = (new Newsletter($items, $user))->render();
+
+    expect($userMail)->toContain('Für alle')->not->toContain('Schalter')->not->toContain('Nur für Admins')
+        ->and($adminMail)->toContain('Nur für Admins')->toContain('Schalter');
+});
+
+it('mails admins their admin items and skips accounts with nothing new for them', function () {
+    Mail::fake();
+    $admin = newsletterAdmin();
+    $user = User::factory()->create();
+    // Only admin items pending: Step 110 (Mail-Schalter) is marked „(Admin)“ in the roadmap.
+    DB::table('settings')->updateOrInsert(['key' => 'newsletter_last_step'], ['value' => '109']);
+    $pending = Changelog::since(109);
+    $forUsers = Changelog::for($pending, false);
+
+    $this->post(route('admin.newsletter.send'));
+
+    Mail::assertQueued(Newsletter::class, fn (Newsletter $m) => $m->hasTo($admin->email) && count($m->items) === count($pending));
+    if ($forUsers === []) {
+        Mail::assertNotQueued(Newsletter::class, fn (Newsletter $m) => $m->hasTo($user->email));
+    } else {
+        Mail::assertQueued(Newsletter::class, fn (Newsletter $m) => $m->hasTo($user->email) && collect($m->items)->every(fn ($i) => ! $i['admin']));
+    }
+    expect(collect($pending)->contains('admin', true))->toBeTrue();
 });

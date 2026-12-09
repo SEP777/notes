@@ -17,7 +17,7 @@ class Newsletter extends Mailable implements ShouldQueue
     use Queueable, SerializesModels;
 
     /**
-     * @param  list<array{step: int, title: string, text: string}>  $items
+     * @param  list<array{step: int, title: string, text: string, admin: bool}>  $items
      * @param  User|null  $user  Empfänger mit Konto (Abmelde-Link); null beim Testversand an fremde Adressen
      */
     public function __construct(public array $items, public ?User $user = null) {}
@@ -32,7 +32,8 @@ class Newsletter extends Mailable implements ShouldQueue
     public function content(): Content
     {
         return new Content(markdown: 'mail.newsletter', with: [
-            'items' => $this->items,
+            'items' => array_values(array_filter($this->items, fn (array $item) => ! $item['admin'])),
+            'adminItems' => array_values(array_filter($this->items, fn (array $item) => $item['admin'])),
             'name' => $this->user?->name,
             'appUrl' => url('/'),
             'helpUrl' => route('help.index'),
