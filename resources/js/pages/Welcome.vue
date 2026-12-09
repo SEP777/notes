@@ -180,7 +180,18 @@ const features = computed(() => [
 ]);
 
 /** Planned, not built yet (same as ROADMAP.md). */
-const outlook = [];
+const outlook = [
+    {
+        icon: Mic,
+        title: 'Sprechertrennung',
+        text: 'Im Sprachgespräch erkennen, wer gerade spricht.',
+    },
+    {
+        icon: Mail,
+        title: 'E-Mail-Postfach',
+        text: 'Mails abholen: Postfach-Ordner werden Ordner, jede Mail eine Notiz.',
+    },
+];
 
 const stack = [
     'Laravel 13',
