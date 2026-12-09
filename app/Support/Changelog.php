@@ -18,7 +18,7 @@ final class Changelog
         $items = array_filter(self::all($file), fn (array $item) => $item['step'] > $step);
         usort($items, fn (array $a, array $b) => $a['step'] <=> $b['step']);
 
-        return array_values($items);
+        return $items;
     }
 
     public static function latest(?string $file = null): int
@@ -37,7 +37,7 @@ final class Changelog
             }
             $title = rtrim(self::plain($m[2]), ' :.');
             // Only what the step does for people, not how it was built.
-            $text = self::plain(ltrim(preg_split('/_Gebaut:_|_Offen:_/u', $m[3])[0], ' :.'));
+            $text = self::plain(ltrim((preg_split('/_Gebaut:_|_Offen:_/u', $m[3]) ?: [''])[0], ' :.'));
             $items[(int) $m[1]] = ['step' => (int) $m[1], 'title' => $title, 'text' => self::shorten($text)];
         }
 
