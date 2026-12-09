@@ -39,7 +39,7 @@ Die Anmeldeseite zeigt immer das Standard-Theme; dein Theme greift, sobald du an
 
 Hier verbindest du den Kalender deines Handys direkt mit Notes (siehe Kapitel „Kalender“ → „Direkt verbinden“). Jedes Gerät bekommt ein eigenes **App-Passwort**: Es gilt nur für den Kalender, nicht zum Anmelden in Notes, und wird nur einmal angezeigt. Unter **Verbundene Geräte** siehst du, wann ein Gerät zuletzt da war; mit dem Papierkorb sperrst du es sofort aus. Unter **Was das Handy darf** erlaubst du, dass das Handy Termine anlegt, ändert und löscht – wahlweise mit **Immer erlauben** ohne Rückfrage. Die Seite fragt vorher nach deinem Passwort.
 
-Oben unter **Gerade offen** siehst du, auf welchen Geräten Notes gerade offen ist (Handy, Tablet oder Rechner, mit System und Browser) – das Gerät, an dem du sitzt, ist markiert. Diese Liste wird nirgends gespeichert; sie kommt nur daher, dass offene Fenster alle paar Sekunden nach Befehlen fragen. Gebraucht wird sie für „auf dem Handy …“ per Sprache oder Claude.
+Oben unter **Gerade offen** siehst du, auf welchen Geräten Notes gerade offen ist (Handy, Tablet oder Rechner, mit System und Browser – jeder Browser einzeln) – das Gerät, an dem du sitzt, ist markiert. Diese Liste wird nirgends gespeichert; sie kommt nur daher, dass offene Fenster alle paar Sekunden nach Befehlen fragen. Gebraucht wird sie für „auf dem Handy …“ per Sprache oder Claude.
 
 ## Claude verbinden
 

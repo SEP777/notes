@@ -37,9 +37,9 @@ class ParseVoiceCommand
 
     /** A clause of a longer sentence starts with one of these – „…, öffne X und lösche Y“. */
     /** „auf dem Handy“, „am PC“ … – a step meant for another device (Meilenstein 10). */
-    private const DEVICE = '(?:auf\s+dem|auf\s+das|aufs|am)\s+(handy|telefon|smartphone|tablet|ipad|pc|rechner|computer|laptop)';
+    private const DEVICE = '(?:auf\s+dem|auf\s+das|aufs|am|im|in|mit)\s+(handy|telefon|smartphone|tablet|ipad|pc|rechner|computer|laptop|firefox|chrome|brave|edge|safari|opera)';
 
-    private const STARTERS = '(?:(?:auf\s+dem|auf\s+das|aufs|am)\s+(?:handy|telefon|smartphone|tablet|ipad|pc|rechner|computer|laptop)|öffne|öffnen|oeffne|zeig|zeige|geh|gehe|wechsle|navigiere|lade|starte|such|suche|durchsuche|lösch|lösche|löschen|loesche|entferne|entfern|erstell|erstelle|leg|lege|mach|mache|neue|neuer|neuen|notiere|notier|merk|schreib|schreibe|ergänze|ergänz|füg|füge|häng|hänge|diktiere|verschieb|verschiebe|schieb|schiebe|pack|benenne|nenne|ändere|zoom|zoome|flieg|fliege|dreh|drehe|drehen|fäden|zurück|stopp|stop|schließ|schließe|zentrieren|wo\s+ist|finde|markiere|spring|springe|halte|hör|höre)';
+    private const STARTERS = '(?:(?:auf\s+dem|auf\s+das|aufs|am|im|in|mit)\s+(?:handy|telefon|smartphone|tablet|ipad|pc|rechner|computer|laptop|firefox|chrome|brave|edge|safari|opera)|öffne|öffnen|oeffne|zeig|zeige|geh|gehe|wechsle|navigiere|lade|starte|such|suche|durchsuche|lösch|lösche|löschen|loesche|entferne|entfern|erstell|erstelle|leg|lege|mach|mache|neue|neuer|neuen|notiere|notier|merk|schreib|schreibe|ergänze|ergänz|füg|füge|häng|hänge|diktiere|verschieb|verschiebe|schieb|schiebe|pack|benenne|nenne|ändere|zoom|zoome|flieg|fliege|dreh|drehe|drehen|fäden|zurück|stopp|stop|schließ|schließe|zentrieren|wo\s+ist|finde|markiere|spring|springe|halte|hör|höre)';
 
     /** „drei Notizen“ */
     private const COUNTS = ['zwei' => 2, 'drei' => 3, 'vier' => 4, 'fünf' => 5, 'sechs' => 6, 'sieben' => 7, 'acht' => 8, 'neun' => 9, 'zehn' => 10];
@@ -116,10 +116,11 @@ class ParseVoiceCommand
         } else {
             return [$clause, null];
         }
-        $kind = match (mb_strtolower($word)) {
+        $kind = match ($word = mb_strtolower($word)) {
             'handy', 'telefon', 'smartphone' => 'phone',
             'tablet', 'ipad' => 'tablet',
-            default => 'computer',
+            'pc', 'rechner', 'computer', 'laptop' => 'computer',
+            default => $word, // a browser from RemoteControl::BROWSERS
         };
         // Verb at the end („Garten öffnen“) → „öffne Garten“.
         $rest = (string) preg_replace(['/^(.+?)\s+öffnen$/iu', '/^(.+?)\s+(?:an)?zeigen$/iu'], ['öffne $1', 'zeig $1'], trim($rest));
@@ -144,9 +145,9 @@ class ParseVoiceCommand
             return null;
         }
         $remote = app(RemoteControl::class);
-        $name = RemoteControl::DEVICES[$kind];
+        $name = RemoteControl::DEVICES[$kind] ?? RemoteControl::BROWSERS[$kind];
         if (! $remote->isOnline($user, $kind)) {
-            return $this->fail("Auf dem Gerät „{$name}“ ist Notes gerade nicht offen.");
+            return $this->fail(ucfirst(RemoteControl::target($kind)).' ist Notes gerade nicht offen.');
         }
         $remote->send($user, (string) $command['action'], $command['type'] ?? null, isset($command['target_id']) ? (int) $command['target_id'] : null, $command['text'] ?? null, $kind);
 

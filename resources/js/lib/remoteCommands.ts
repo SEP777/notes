@@ -183,6 +183,31 @@ export function deviceKind(): 'phone' | 'tablet' | 'computer' {
         : 'tablet';
 }
 
+/** Which browser this is – Brave only says so itself (to the server it looks like Chrome). */
+export function browserName(): string | null {
+    if ('brave' in navigator) {
+        return 'brave';
+    }
+    const ua = navigator.userAgent;
+    if (/Edg\//.test(ua)) {
+        return 'edge';
+    }
+    if (/OPR\//.test(ua)) {
+        return 'opera';
+    }
+    if (/SamsungBrowser/.test(ua)) {
+        return 'samsung';
+    }
+    if (/Firefox\/|FxiOS/.test(ua)) {
+        return 'firefox';
+    }
+    if (/Chrome\/|CriOS/.test(ua)) {
+        return 'chrome';
+    }
+
+    return /Safari\//.test(ua) ? 'safari' : null;
+}
+
 /** Random id of this browser, kept in localStorage – only to tell open windows apart. */
 export function deviceId(): string {
     const key = 'notes.device';
@@ -214,6 +239,7 @@ export function startRemotePolling(): () => void {
                     ...(after === null ? {} : { after }),
                     device: deviceId(),
                     kind: deviceKind(),
+                    ...(browserName() ? { browser: browserName() } : {}),
                 },
             });
             const response = await fetch(url, {

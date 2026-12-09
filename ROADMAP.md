@@ -10,7 +10,7 @@ Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel
 | ----------- | ------------------------------------------------------------------------- | ---------------- |
 | 11          | Sprechertrennung                                                          | **als Nächstes** |
 | –           | Später: Ansichten, Übersichten, E-Mail-Postfach, Admin-Galaxie, Web-Suche | ohne Termin      |
-| 10          | Geräte-Sessions (Step 113–114)                                            | erledigt         |
+| 10          | Geräte-Sessions (Step 113–115)                                            | erledigt         |
 | 9           | Update-Newsletter (Step 110–112)                                          | erledigt         |
 | 8           | Ordner-Vorschläge beim Schreiben (Step 106–107)                           | erledigt         |
 | –           | Zwischendurch: Vorlesen (Step 105, 108–109)                               | erledigt         |
@@ -48,6 +48,7 @@ Neueste zuerst.
 
 ## Meilenstein 10 – Geräte-Sessions
 
+- [x] **Step 115 – Nach Browser steuern:** Laufen auf einem Rechner mehrere Browser, geht „Öffne Galaxie in Firefox“ nur an Firefox – per Sprache und über Claude. Brave wird jetzt als Brave erkannt statt als Chrome.
 - [x] **Step 113 – Offene Geräte erkennen:** Jedes offene Notes-Fenster meldet, ob es auf einem Handy, Tablet oder Rechner läuft. Unter Einstellungen → Geräte steht, wo Notes gerade offen ist (mit System und Browser), das eigene Gerät ist markiert. Nichts davon wird gespeichert.
 - [x] **Step 114 – Geräte gezielt steuern:** „Auf dem Handy öffne Garten, am PC die Galaxie“ – per Sprache und über Claude geht ein Befehl nur an diese Art Gerät. Ist Notes dort nicht offen, kommt ein Hinweis statt eines Befehls ins Leere.
 
