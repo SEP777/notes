@@ -2,7 +2,7 @@
 
 So wird gearbeitet: Arbeit ist in **Meilensteine** gebündelt, die der Reihe nach abgearbeitet werden. Jeder umgesetzte Punkt wird ein **Step** mit fortlaufender Nummer (Commit „Step N: …“) und wird hier abgehakt. Punkte ohne Nummer sind geplant und werden erst beim Start ihres Meilensteins in Steps zerlegt.
 
-Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel arbeitende Agents bekommen nur Aufgaben mit getrennten Dateien (eigener Worktree), jeder Auftrag enthält die Regeln aus `CLAUDE.md` – auch die graphify-Regel für alles, was Code erkundet. Änderungen an der Addon-Schnittstelle (Registries, Manifest, Slots) macht nur ein Agent zur Zeit; zusammengeführt wird erst, wenn Tests, Pint, PHPStan, Typprüfung und Build grün sind.
+Arbeitsweise mit Agents: Kern und Addon sind getrennte Arbeitsbereiche. Parallel arbeitende Agents bekommen nur Aufgaben mit getrennten Dateien (eigener Worktree), jeder Auftrag enthält die Regeln aus `CLAUDE.md` (samt passender Dateien aus `docs/claude/`) – auch die graphify-Regel für alles, was Code erkundet. Änderungen an der Addon-Schnittstelle (Registries, Manifest, Slots) macht nur ein Agent zur Zeit; zusammengeführt wird erst, wenn Tests, Pint, PHPStan, Typprüfung und Build grün sind.
 
 ## Überblick
 
