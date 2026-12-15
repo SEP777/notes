@@ -26,7 +26,7 @@ class Addons
      * Minor = something was added (older addons keep working), major = something
      * changed or went away. History and rules: resources/handbook/addon-entwicklung.md.
      */
-    public const API = '1.2';
+    public const API = '1.3';
 
     /** What an addon may declare in "permissions" (shown to the admin; PHP has no sandbox). */
     public const PERMISSIONS = [

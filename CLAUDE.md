@@ -31,15 +31,13 @@ Intuitive Notiz-App, mobil optimiert. Läuft neben FinSight, Hexaria und BuildLo
 
 Die ausführlichen Regeln stehen in `docs/claude/`. Sie sind genauso verbindlich wie diese Datei, werden aber nur gelesen, wenn ein Bereich berührt wird. **Vor jeder Änderung in einem Bereich die passende Datei ganz lesen**; ändert sich eine Regel, dort mitpflegen.
 
-| Datei | Bereich (Stichworte, Dateien) |
-|-------|-------------------------------|
-| `docs/claude/notizen.md` | Titel, Notiztext/HTML (`NoteHtml`, `lib/noteEditor.ts`, Checklisten, Verweise `NoteLinks`, Markdown-Blöcke `NoteMarkdown`), Dateien (`Attachment`, `StoreAttachment`, `FilePreview`), Absatz-Begriff, Ordner-Vorlagen/-Vorschläge/-Farben, Import/Export `NotesFormat` |
-| `docs/claude/typen-kalender.md` | Notiztypen (`NoteTypes`, `CustomTypes`, eigene/System-Typen, Zusatzfelder), Eigenschaften, Kalender, Abo (`ICalendar`), CalDAV (`App\Dav\*`, Schreiben vom Handy) |
-| `docs/claude/galaxie-pinwaende.md` | Pinwände (`Board`, `boardRouting.ts`), Galaxie-Pinwand, Galaxie 3D (`galaxyLayout.ts`, `galaxyScene.ts`, `galaxyDust.ts`), Sternenkarte |
-| `docs/claude/claude-sprache.md` | Claude-Connector (`App\Mcp\…`, `WriteTool`, Claude-Ordner), Fernsteuerung (`RemoteControl`), Sprachbefehle (`ParseVoiceCommand`, `PerformVoiceAction`) |
-| `docs/claude/oberflaeche.md` | Startseite `Welcome.vue`, Seitenmenü-Reihenfolge, Themes, Schnellnotiz/Teilen/Wischen/Link-Vorschau, Übersicht, Befehlspalette, Seitenleiste, Tour |
-| `docs/claude/betrieb.md` | Demo, E-Mail/Newsletter, Registrierung, `ServerTasks`/Addon-Store, Wartungsmodus, Leistung/N+1, CSP |
-| `docs/claude/addons.md` | Addons, Registries, Addon-Schnittstelle |
+- `docs/claude/notizen.md`: Titel, Notiztext/HTML (`NoteHtml`, `lib/noteEditor.ts`, Checklisten, Verweise `NoteLinks`, Markdown-Blöcke `NoteMarkdown`), Dateien (`Attachment`, `StoreAttachment`, `FilePreview`), Absatz-Begriff, Ordner-Vorlagen/-Vorschläge/-Farben, Import/Export `NotesFormat`
+- `docs/claude/typen-kalender.md`: Notiztypen (`NoteTypes`, `CustomTypes`, eigene/System-Typen, Zusatzfelder), Eigenschaften, Kalender, Abo (`ICalendar`), CalDAV (`App\Dav\*`, Schreiben vom Handy)
+- `docs/claude/galaxie-pinwaende.md`: Pinwände (`Board`, `boardRouting.ts`), Galaxie-Pinwand, Galaxie 3D (`galaxyLayout.ts`, `galaxyScene.ts`, `galaxyDust.ts`), Sternenkarte
+- `docs/claude/claude-sprache.md`: Claude-Connector (`App\Mcp\…`, `WriteTool`, Claude-Ordner), Fernsteuerung (`RemoteControl`), Sprachbefehle (`ParseVoiceCommand`, `PerformVoiceAction`)
+- `docs/claude/oberflaeche.md`: Startseite `Welcome.vue`, Seitenmenü-Reihenfolge, Themes, Schnellnotiz/Teilen/Wischen/Link-Vorschau, Übersicht, Befehlspalette, Seitenleiste, Tour
+- `docs/claude/betrieb.md`: Demo, E-Mail/Newsletter, Registrierung, `ServerTasks`/Addon-Store, Wartungsmodus, Leistung/N+1, CSP
+- `docs/claude/addons.md`: Addons, Registries, Addon-Schnittstelle
 
 Kurzfassung der wichtigsten Invarianten daraus (Details in den Dateien):
 

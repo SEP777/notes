@@ -2,7 +2,7 @@
 
 Addons erweitern Notes um Funktionen, die nicht zum Kern gehören. Jedes Addon ist ein eigenes Git-Repository, das der Admin nach `addons/<id>` auf dem Server klont. Dieses Kapitel ist die verbindliche Beschreibung der **Addon-Schnittstelle** – für Menschen und für eine KI, die ein Addon baut. Was hier nicht steht, gehört nicht zur Schnittstelle.
 
-**Aktuelle Schnittstelle: 1.1** (`App\Addons\Addons::API`)
+**Aktuelle Schnittstelle: 1.3** (`App\Addons\Addons::API`)
 
 ## Schnellstart
 
@@ -50,6 +50,7 @@ Ein Addon sagt im Manifest, welche Schnittstelle es braucht: `"requires": "^1.1"
 | 1.0     | Step 78  | Manifest, Provider mit Slots, Sprachbefehlen und Startseiten-Funktionen, Registries für Notiztypen, Themes, Anleitung, Claude-Werkzeuge und Export/Import, Kern-Ereignisse, Routen, Seiten, eigene Tabellen, Tests |
 | 1.1     | Step 98  | `NoteTypes::addField`; die Typ-Liste enthält Systemtypen (`s…`) und eigene Typen (`u…`) – Addons, die über Typen laufen, müssen mit ihnen rechnen                                                                  |
 | 1.2     | Step 108 | `ReadAudio::put`: Audiofassung für Notizen mit Vorlese-Link (`vorlesen/{token}.wav`); `config('services.huggingface.token')`                                                                                       |
+| 1.3     | Step 118 | `RemoteControl`: offene Notes-Fenster auf eine Seite des Addons schicken (Kommando-Typ `page`)                                                                                                                     |
 
 Wer ein Addon schreibt, trägt die niedrigste Version ein, deren Funktionen es nutzt.
 
@@ -108,6 +109,10 @@ In Vue-Dateien darf ein Addon die Bausteine des Kerns nutzen: `@/components/ui/*
 - **Suchen**: `Like::where($query, ['spalte'], $begriff)` statt eigenem `LIKE`.
 - **Vorlese-Audio** (ab 1.2): `ReadAudio::put($note, $wav)` legt eine WAV-Datei zur Notiz ab; der Vorlese-Link liefert sie unter `….wav` aus, solange sie neuer ist als der Text (`ReadAudio::fresh`). Nur für Notizen mit Vorlese-Link (`read_token` nicht leer) und nur für Nutzer, die das Addon eingeschaltet haben. Schlüssel für Sprachdienste stehen in `config('services.huggingface.token')` und `config('services.gemini.*')` (`key`, `tts_model`, `tts_voice`, Step 109).
 
+### Fernsteuerung (ab 1.3)
+
+`app(RemoteControl::class)` (`App\Actions\Remote\RemoteControl`) schickt offene Notes-Fenster des Nutzers auf eine Seite: `->send($user, 'open', 'page', null, '/pfad', $device)`. `/pfad` ist immer ein Pfad in Notes; `$device` ist `null` (alle Fenster), eine Geräteart aus `RemoteControl::DEVICES` (`phone`, `tablet`, `computer`) oder ein Browser aus `RemoteControl::BROWSERS`. `->isOnline($user, $device)` sagt, ob dort ein Fenster offen ist, `->devices($user)` mit `RemoteControl::describe($d)` nennt die offenen Fenster. Kommandos gelten nur 30 Sekunden. Typisch in einem Claude-Werkzeug („zeig mir …“, „spiel …“).
+
 ### Befehle und Zeitpläne
 
 Der Provider ist ein Laravel-Service-Provider: Artisan-Befehle per `$this->commands([...])`, Zeitpläne per `$this->callAfterResolving(Schedule::class, fn (Schedule $s) => $s->command('…')->everyFiveMinutes()->withoutOverlapping())`. Lange Läufe gehören in einen Zeitplan oder Befehl, nicht in eine Web-Anfrage.
@@ -154,7 +159,7 @@ Tests liegen in `tests/` des Addons und laufen mit `php artisan test` (Testsuite
 
 Wer mit einer KI ein Addon baut, gibt ihr dieses Kapitel mit. Die wichtigsten Punkte:
 
-1. `requires` = niedrigste Schnittstelle, deren Funktionen genutzt werden (zurzeit höchstens `^1.1`).
+1. `requires` = niedrigste Schnittstelle, deren Funktionen genutzt werden (zurzeit höchstens `^1.3`).
 2. Nur die oben genannten Klassen und Aufrufe nutzen; alles andere unter `App\` ist intern.
 3. Eigene Tabellen mit Präfix und `user_id`, jede Abfrage auf den angemeldeten Nutzer begrenzt, Tests für fremde Daten.
 4. Keine Änderungen am Kern, keine Shell, kein ungeprüftes HTML, keine Notizinhalte in Logs.
